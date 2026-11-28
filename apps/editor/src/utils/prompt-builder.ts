@@ -102,42 +102,25 @@ export namespace PromptBuilder {
     }
 
     if (params.files_context !== undefined) {
-      if (params.files_context || active_file_context) {
-        if (top_sys) full_prompt += top_sys
-        full_prompt += `# Files\n\n`
-        if (params.files_context) {
-          full_prompt += params.files_context
-        }
-        if (active_file_context) {
-          full_prompt += active_file_context
-        }
-      } else {
-        if (top_sys) full_prompt += top_sys
+      if (top_sys) full_prompt += top_sys
+      full_prompt += `# Files\n\n`
+      if (params.files_context) {
+        full_prompt += params.files_context
+      }
+      if (active_file_context) {
+        full_prompt += active_file_context
       }
     } else {
-      const has_files = !!(
-        params.files_context_part1 ||
-        params.files_context_part2 ||
-        active_file_context
-      )
-      if (has_files) {
-        if (params.files_context_part1) {
-          part1 =
-            (top_sys ? top_sys : '') +
-            `# Files\n\n${params.files_context_part1}`
-          part2 += `${params.files_context_part2 || ''}${active_file_context}`
-        } else {
-          part2 +=
-            (top_sys ? top_sys : '') +
-            `# Files\n\n${params.files_context_part2 || ''}${active_file_context}`
-        }
-        full_prompt = part1 + part2
+      if (params.files_context_part1) {
+        part1 =
+          (top_sys ? top_sys : '') + `# Files\n\n${params.files_context_part1}`
+        part2 += `${params.files_context_part2 || ''}${active_file_context}`
       } else {
-        if (top_sys) {
-          part1 += top_sys
-          full_prompt += top_sys
-        }
+        part2 +=
+          (top_sys ? top_sys : '') +
+          `# Files\n\n${params.files_context_part2 || ''}${active_file_context}`
       }
+      full_prompt = part1 + part2
     }
 
     if (params.skill_definitions) {

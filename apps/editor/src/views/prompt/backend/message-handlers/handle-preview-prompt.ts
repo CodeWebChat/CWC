@@ -46,7 +46,10 @@ export const handle_preview_prompt = async (params: {
       remove_images: true
     })
 
-    if (!collected_files) {
+    if (
+      !collected_files &&
+      params.prompt_view_provider.prompt_type !== 'edit'
+    ) {
       await show_context_cannot_be_empty_warning(params.prompt_view_provider)
       return
     }
