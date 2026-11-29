@@ -6,8 +6,7 @@ export let code_review_promise_resolve:
   | ((decision: PreviewDecision) => void)
   | undefined
 
-export const get_code_review_promise_resolve = () =>
-  code_review_promise_resolve
+export const get_code_review_promise_resolve = () => code_review_promise_resolve
 
 export const set_code_review_promise_resolve = (
   resolve: ((decision: PreviewDecision) => void) | undefined

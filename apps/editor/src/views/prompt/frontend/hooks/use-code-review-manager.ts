@@ -9,7 +9,8 @@ import {
 import { ItemInCodeReview } from '@shared/types/file-in-code-review'
 
 export const use_code_review_manager = (vscode: any) => {
-  const [items_in_preview, set_items_in_preview] = useState<ItemInCodeReview[]>()
+  const [items_in_preview, set_items_in_preview] =
+    useState<ItemInCodeReview[]>()
   const [raw_instructions, set_raw_instructions] = useState<string>()
   const [preview_item_created_at, set_preview_item_created_at] =
     useState<number>()

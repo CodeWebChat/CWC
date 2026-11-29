@@ -32,14 +32,17 @@ export const build_prompt_payload = async (params: {
     ...prompt_view_provider.completed_tasks
   ]
 
-  const { instructions: processed_instructions_array, skill_definitions, accuracy_boost } =
-    await replace_symbols({
-      instructions: instructions_to_process,
-      extension_context: prompt_view_provider.extension_context,
-      workspace_provider: prompt_view_provider.workspace_provider,
-      remove_images,
-      symbols_cache: prompt_view_provider.symbols_cache
-    })
+  const {
+    instructions: processed_instructions_array,
+    skill_definitions,
+    accuracy_boost
+  } = await replace_symbols({
+    instructions: instructions_to_process,
+    extension_context: prompt_view_provider.extension_context,
+    workspace_provider: prompt_view_provider.workspace_provider,
+    remove_images,
+    symbols_cache: prompt_view_provider.symbols_cache
+  })
 
   const processed_instructions = processed_instructions_array[0]
   const processed_completed_tasks = processed_instructions_array.slice(1)
