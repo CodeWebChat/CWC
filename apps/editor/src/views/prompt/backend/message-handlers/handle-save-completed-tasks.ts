@@ -13,6 +13,9 @@ export const handle_save_completed_tasks = async (
   message: SaveCompletedTasksMessage
 ) => {
   const instruction = message.task
+    .replace(/ #AccuracyBoost /g, ' ')
+    .replace(/ ?#AccuracyBoost ?/g, '')
+    .trim()
   const prompt_type = prompt_view_provider.prompt_type
   if (instruction) {
     prompt_view_provider.completed_tasks = [
