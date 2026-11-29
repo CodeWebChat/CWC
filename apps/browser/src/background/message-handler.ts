@@ -32,18 +32,15 @@ const handle_code_review_accepted_message = async (
   message: CodeReviewAcceptedMessage
 ) => {
   try {
-    const [active_tab] = await chrome.tabs.query({
-      active: true,
-      lastFocusedWindow: true
-    })
-    if (active_tab?.id !== undefined && active_tab.id === message.tab_id) {
+    const tab = await chrome.tabs.get(message.tab_id)
+    if (tab?.id !== undefined) {
       const window_tabs = await chrome.tabs.query({
-        windowId: active_tab.windowId
+        windowId: tab.windowId
       })
       if (window_tabs.length === 1) {
-        await chrome.tabs.create({ windowId: active_tab.windowId })
+        await chrome.tabs.create({ windowId: tab.windowId })
       }
-      await chrome.tabs.remove(active_tab.id)
+      await chrome.tabs.remove(tab.id)
     }
   } catch (error) {
     console.error('Error closing tab after code review accepted:', error)
