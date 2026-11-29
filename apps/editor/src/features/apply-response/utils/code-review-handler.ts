@@ -66,7 +66,10 @@ export const code_review_handler = async (params: {
       is_from_agentic_cli: params.is_from_agentic_cli
     })
 
-    if (code_review_result === null || code_review_result.accepted_files.length === 0) {
+    if (
+      code_review_result === null ||
+      code_review_result.accepted_files.length === 0
+    ) {
       if (code_review_result?.created_at) {
         const history = params.prompt_view_provider.response_history
         const new_history = history.filter(
@@ -172,8 +175,8 @@ export const code_review_handler = async (params: {
           })
           if (!workspace_root) return undefined
           return path.isAbsolute(f.file_path)
-            ? normalize_path(f.file_path)
-            : normalize_path(path.join(workspace_root, f.file_path))
+            ? path.normalize(f.file_path)
+            : path.join(workspace_root, f.file_path)
         })
         .filter((p): p is string => p !== undefined)
 
