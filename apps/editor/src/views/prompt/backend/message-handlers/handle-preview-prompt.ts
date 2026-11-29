@@ -9,22 +9,10 @@ import {
 } from '@/constants/edit-format-instructions'
 import { PromptBuilder } from '@/utils/prompt-builder'
 import { preview_text_in_temp_file } from '../utils/preview-text-in-temp-file'
-import * as vscode from 'vscode'
-import { t } from '@/i18n'
 
 export const handle_preview_prompt = async (params: {
   prompt_view_provider: PromptViewProvider
 }): Promise<void> => {
-  const current_instructions =
-    params.prompt_view_provider.current_instructions.trim()
-
-  if (!current_instructions) {
-    vscode.window.showInformationMessage(
-      t('views.common.handlers.common.instructions-cannot-be-empty')
-    )
-    return
-  }
-
   let text = ''
 
   if (params.prompt_view_provider.target === 'CLI') {
