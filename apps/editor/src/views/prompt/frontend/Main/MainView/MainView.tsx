@@ -633,7 +633,8 @@ export const MainView: React.FC<Props> = (props) => {
             mark_as_complete: t('prompt-field.mark-as-complete'),
             new_tab: t('prompt-field.new-tab'),
             clear_tab: t('prompt-field.clear-tab'),
-            close_tab: t('prompt-field.close-tab')
+            close_tab: t('prompt-field.close-tab'),
+            prompt_target: t('prompt-field.prompt-target')
           }}
         />
       </div>

@@ -141,6 +141,7 @@ export namespace PromptField {
       new_tab: string
       clear_tab: string
       close_tab: string
+      prompt_target: string
     }
   }
 }

@@ -30,7 +30,7 @@ export const Footer: React.FC<Props> = (props) => {
     is_terminal_interactivity_hovered,
     set_is_terminal_interactivity_hovered
   ] = useState(false)
-  const [is_target_dropdown_open, set_is_target_dropdown_open] = useState(false)
+  const [is_target_hovered, set_is_target_hovered] = useState(false)
   const [hovered_left_action, set_hovered_left_action] = useState<
     'at' | 'hash' | 'slash' | null
   >(null)
@@ -69,19 +69,6 @@ export const Footer: React.FC<Props> = (props) => {
     props.props.is_web_target,
     props.props.is_connected
   ])
-
-  useEffect(() => {
-    if (is_target_dropdown_open) {
-      const handle_click = () => {
-        set_is_target_dropdown_open(false)
-      }
-
-      document.addEventListener('click', handle_click)
-      return () => {
-        document.removeEventListener('click', handle_click)
-      }
-    }
-  }, [is_target_dropdown_open])
 
   const primary_dropdown_items =
     (props.props.target === 'API' || props.props.target === 'CLI') &&
@@ -504,70 +491,58 @@ export const Footer: React.FC<Props> = (props) => {
           ref={props.dropdown_ref}
         >
           {props.props.target && props.props.on_target_change && (
-            <div className={styles['footer__right__target-switch']}>
-              <div
-                className={cn(
-                  styles['footer__right__target-switch__dropdown-wrapper'],
-                  {
-                    [styles[
-                      'footer__right__target-switch__dropdown-wrapper--open'
-                    ]]: is_target_dropdown_open || props.is_alt_pressed
-                  }
-                )}
-              >
-                <div
-                  className={styles['footer__right__target-switch__dropdown']}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {(
-                    props.props.targets_order ||
-                    (['WEB', 'API', 'CLI'] as Target[])
-                  ).map((t, idx) => (
-                    <button
-                      key={t}
-                      className={
-                        styles['footer__right__target-switch__dropdown-item']
+            <div
+              className={styles['footer__right__target-switch']}
+              onMouseEnter={() => set_is_target_hovered(true)}
+              onMouseLeave={() => set_is_target_hovered(false)}
+            >
+              {is_target_hovered && (
+                <Tooltip
+                  message={props.props.translations.prompt_target}
+                  align="center"
+                  translate={{ y: -6 }}
+                />
+              )}
+              {(
+                props.props.targets_order || (['WEB', 'API', 'CLI'] as Target[])
+              ).map((t, idx) => {
+                const is_active = t === props.props.target
+                return (
+                  <button
+                    key={t}
+                    className={cn(
+                      styles['footer__right__submit__button'],
+                      styles['footer__right__target-switch__button'],
+                      {
+                        [styles[
+                          'footer__right__target-switch__button--active'
+                        ]]: is_active,
+                        [styles[
+                          'footer__right__target-switch__button--alt-pressed'
+                        ]]: props.is_alt_pressed
                       }
-                      onClick={(e) => {
-                        e.stopPropagation()
+                    )}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (!is_active) {
                         props.props.on_target_change!(t)
-                        set_is_target_dropdown_open(false)
-                      }}
-                      disabled={t === props.props.target}
+                      }
+                    }}
+                  >
+                    <span
+                      className={styles['footer__right__target-switch__label']}
                     >
-                      {props.is_alt_pressed && t !== props.props.target ? (
+                      {props.is_alt_pressed && !is_active ? (
                         <KeycapWrapper char={(idx + 1).toString()}>
                           <span>{t}</span>
                         </KeycapWrapper>
                       ) : (
                         t
                       )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <button
-                className={cn(
-                  styles['footer__right__submit__button'],
-                  styles['footer__right__target-switch__button'],
-                  {
-                    [styles['footer__right__submit__button--hovered']]:
-                      is_target_dropdown_open || props.is_alt_pressed
-                  }
-                )}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  set_is_target_dropdown_open(!is_target_dropdown_open)
-                }}
-              >
-                <span className={styles['footer__right__target-switch__label']}>
-                  {props.props.target === 'WEB'
-                    ? 'WEB'
-                    : props.props.target === 'API'
-                      ? 'API'
-                      : 'CLI'}
-                </span>
-              </button>
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           )}
           {!props.props.is_copy_only &&

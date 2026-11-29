@@ -74,7 +74,8 @@ export const Empty = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive'
+      terminal_interactivity_non_interactive: 'Non-interactive',
+      prompt_target: 'Prompt target'
     }}
   />
 )
@@ -148,7 +149,8 @@ export const WithText = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive'
+      terminal_interactivity_non_interactive: 'Non-interactive',
+      prompt_target: 'Prompt target'
     }}
   />
 )
@@ -222,7 +224,8 @@ export const LongText = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive'
+      terminal_interactivity_non_interactive: 'Non-interactive',
+      prompt_target: 'Prompt target'
     }}
   />
 )
@@ -296,7 +299,8 @@ export const WithPlaceholderSavedContext = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive'
+      terminal_interactivity_non_interactive: 'Non-interactive',
+      prompt_target: 'Prompt target'
     }}
   />
 )
@@ -370,7 +374,8 @@ export const WithCommit = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive'
+      terminal_interactivity_non_interactive: 'Non-interactive',
+      prompt_target: 'Prompt target'
     }}
   />
 )
@@ -443,7 +448,8 @@ export const WithCommitWithQuotes = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive'
+      terminal_interactivity_non_interactive: 'Non-interactive',
+      prompt_target: 'Prompt target'
     }}
   />
 )
@@ -524,7 +530,8 @@ export const WithEditFormatSelector = () => {
         close_tab: 'Close tab',
         terminal_interactivity: 'Terminal interactivity',
         terminal_interactivity_interactive: 'Interactive',
-        terminal_interactivity_non_interactive: 'Non-interactive'
+        terminal_interactivity_non_interactive: 'Non-interactive',
+        prompt_target: 'Prompt target'
       }}
     />
   )
@@ -597,7 +604,8 @@ export const WithWarning = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive'
+      terminal_interactivity_non_interactive: 'Non-interactive',
+      prompt_target: 'Prompt target'
     }}
   />
 )
@@ -671,7 +679,8 @@ export const WithFilePaths = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive'
+      terminal_interactivity_non_interactive: 'Non-interactive',
+      prompt_target: 'Prompt target'
     }}
   />
 )
@@ -773,7 +782,8 @@ export const WithTabs = () => {
         close_tab: 'Close tab',
         terminal_interactivity: 'Terminal interactivity',
         terminal_interactivity_interactive: 'Interactive',
-        terminal_interactivity_non_interactive: 'Non-interactive'
+        terminal_interactivity_non_interactive: 'Non-interactive',
+        prompt_target: 'Prompt target'
       }}
     />
   )

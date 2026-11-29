@@ -99,61 +99,30 @@
 
     &__target-switch {
       position: relative;
-
-      &__dropdown-wrapper {
-        position: absolute;
-        bottom: 100%;
-        left: 50%;
-        transform: translateX(-50%) translateY(4px);
-        padding-bottom: 4px;
-        z-index: 1;
-        opacity: 0;
-        pointer-events: none;
-
-        &--open {
-          opacity: 1;
-          pointer-events: all;
-          transform: translateX(-50%) translateY(0);
-          transition:
-            opacity 120ms ease-in-out,
-            transform 120ms ease-in-out;
-        }
-      }
-
-      &__dropdown {
-        background-color: var(--cwc-bg-secondary);
-        border-radius: 8px;
-        display: flex;
-        overflow: hidden;
-        backdrop-filter: blur(12px);
-      }
-
-      &__dropdown-item {
-        @include accent-font;
-        font-size: 14px;
-        padding: 1px 3px;
-        &:first-child {
-          padding-left: 7px;
-        }
-        &:last-child {
-          padding-right: 7px;
-        }
-
-        &:hover:enabled {
-          background-color: var(--cwc-bg-primary);
-        }
-
-        &:disabled {
-          opacity: var(--disabled-opacity);
-          cursor: default;
-        }
-      }
+      display: flex;
+      align-items: center;
 
       &__button {
         position: relative;
         @include accent-font;
-        font-size: 16px;
+        font-size: 15px;
         padding: 0 4px;
+        opacity: var(--disabled-opacity);
+        margin-right: -3px;
+
+        &:last-child {
+          margin-right: 0;
+        }
+
+        &:hover,
+        &--alt-pressed {
+          opacity: 1;
+        }
+
+        &--active {
+          opacity: 1;
+          cursor: default;
+        }
       }
 
       &__label {

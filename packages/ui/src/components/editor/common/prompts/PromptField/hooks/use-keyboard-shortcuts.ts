@@ -72,18 +72,24 @@ export const use_keyboard_shortcuts = (props: PromptField.Props) => {
 
         if (e.code === 'Digit1') {
           e.preventDefault()
+          e.stopPropagation()
+          e.stopImmediatePropagation()
           props.on_target_change?.(targets_order[0])
           update_alt_pressed(false)
           return
         }
         if (e.code === 'Digit2') {
           e.preventDefault()
+          e.stopPropagation()
+          e.stopImmediatePropagation()
           props.on_target_change?.(targets_order[1])
           update_alt_pressed(false)
           return
         }
         if (e.code === 'Digit3') {
           e.preventDefault()
+          e.stopPropagation()
+          e.stopImmediatePropagation()
           props.on_target_change?.(targets_order[2])
           update_alt_pressed(false)
           return
@@ -137,12 +143,16 @@ export const use_keyboard_shortcuts = (props: PromptField.Props) => {
 
       if (format) {
         e.preventDefault()
+        e.stopPropagation()
+        e.stopImmediatePropagation()
         props.on_edit_format_change!(format)
         return
       }
 
       if (interactivity) {
         e.preventDefault()
+        e.stopPropagation()
+        e.stopImmediatePropagation()
         props.on_terminal_interactivity_change!(interactivity)
         return
       }
