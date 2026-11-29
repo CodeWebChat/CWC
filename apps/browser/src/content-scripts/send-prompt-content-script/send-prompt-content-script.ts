@@ -155,7 +155,7 @@ const initialize_chat = async (params: { message: string; chat: Chat }) => {
       }
     }
     document.addEventListener('keydown', handle_key_press)
-    setTimeout(resolve, 2000)
+    setTimeout(resolve, 1500)
   })
   chrome.runtime
     .sendMessage<Message>({
