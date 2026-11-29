@@ -6,6 +6,7 @@
     "test:watch": "jest --watch",
     "lint": "eslint . --ext ts,tsx",
     "lint:fix": "eslint . --ext ts,tsx --fix",
+    "format": "prettier --write .",
     "typecheck": "pnpm -r exec tsc --noEmit"
   },
   "devDependencies": {
