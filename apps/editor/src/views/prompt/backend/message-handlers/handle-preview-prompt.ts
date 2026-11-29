@@ -11,7 +11,6 @@ import { PromptBuilder } from '@/utils/prompt-builder'
 import { preview_text_in_temp_file } from '../utils/preview-text-in-temp-file'
 import * as vscode from 'vscode'
 import { t } from '@/i18n'
-import { show_context_cannot_be_empty_warning } from './utils/show-context-cannot-be-empty-warning'
 
 export const handle_preview_prompt = async (params: {
   prompt_view_provider: PromptViewProvider
@@ -36,7 +35,6 @@ export const handle_preview_prompt = async (params: {
     const {
       other_files,
       recent_files,
-      collected_files,
       processed_instructions,
       processed_completed_tasks,
       skill_definitions,
@@ -45,14 +43,6 @@ export const handle_preview_prompt = async (params: {
       prompt_view_provider: params.prompt_view_provider,
       remove_images: true
     })
-
-    if (
-      !collected_files &&
-      params.prompt_view_provider.prompt_type !== 'edit'
-    ) {
-      await show_context_cannot_be_empty_warning(params.prompt_view_provider)
-      return
-    }
 
     let output_formatting: string | undefined = undefined
     let completed_tasks: string[] | undefined = undefined
