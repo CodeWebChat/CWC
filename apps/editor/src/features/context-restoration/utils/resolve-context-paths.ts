@@ -39,7 +39,7 @@ export const resolve_context_paths = async (params: {
       }
     } else {
       resolved_path_part = path.isAbsolute(path_part)
-        ? path_part
+        ? path.normalize(path_part)
         : path.join(params.workspace_root, path_part)
     }
 

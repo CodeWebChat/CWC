@@ -303,7 +303,7 @@ const restore_selection_for_states = async (params: {
   const consider = (file_path?: string, workspace_name?: string) => {
     if (!file_path) return
     const abs_path = path.isAbsolute(file_path)
-      ? file_path
+      ? path.normalize(file_path)
       : (() => {
           const root = resolve_workspace_root({
             workspace_name,
@@ -340,7 +340,7 @@ const sync_workspace_selection_for_states = async (params: {
   const add = (file_path?: string, workspace_name?: string) => {
     if (!file_path) return
     if (path.isAbsolute(file_path)) {
-      paths.add(file_path)
+      paths.add(path.normalize(file_path))
       return
     }
     const root = resolve_workspace_root({

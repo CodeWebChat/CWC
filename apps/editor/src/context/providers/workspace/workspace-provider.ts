@@ -805,10 +805,7 @@ export class WorkspaceProvider
         const content = await fs.promises.readFile(ranges_file_path, 'utf-8')
         const ranges = JSON.parse(content) as Record<string, string>
         for (const [relative_path, range] of Object.entries(ranges)) {
-          const absolute_path = path.join(
-            workspace_root,
-            normalize_path(relative_path)
-          )
+          const absolute_path = path.join(workspace_root, relative_path)
           this._file_ranges.set(absolute_path, range)
         }
       } catch (e) {
@@ -822,13 +819,10 @@ export class WorkspaceProvider
     for (const workspace_root of this._workspace_roots) {
       const global_ranges_for_workspace =
         all_global_ranges[workspace_root] || {}
-      for (const [rel_path, range] of Object.entries(
+      for (const [relative_path, range] of Object.entries(
         global_ranges_for_workspace
       )) {
-        const absolute_path = path.join(
-          workspace_root,
-          normalize_path(rel_path)
-        )
+        const absolute_path = path.join(workspace_root, relative_path)
         if (fs.existsSync(absolute_path)) {
           this._file_ranges.set(absolute_path, range)
         }
