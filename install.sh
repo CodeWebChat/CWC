@@ -872,6 +872,7 @@ build_extension() {
 }
 
 rm -f ./apps/editor/*.vsix
+rm -rf ./apps/browser/out
 
 run_step "$msg_step_build" build_extension
 

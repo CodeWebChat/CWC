@@ -702,6 +702,7 @@ if (-not $depsOk) {
 }
 
 Remove-Item "apps/editor/*.vsix" -Force -ErrorAction SilentlyContinue
+Remove-Item "apps/browser/out" -Recurse -Force -ErrorAction SilentlyContinue
 
 $null = Invoke-Step "$msg_step_build..." {
     pnpm --filter gemini-coder --filter browser build
