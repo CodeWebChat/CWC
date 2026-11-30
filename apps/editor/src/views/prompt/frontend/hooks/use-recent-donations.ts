@@ -50,7 +50,7 @@ export const use_recent_donations = (vscode: any) => {
       command: 'GET_DONATIONS',
       page: 1
     })
-  }, [viewing_donations, vscode])
+  }, [viewing_donations])
 
   const on_fetch_next_page = useCallback(() => {
     if (is_fetching_next || !has_more || is_fetching || page === 1) {
@@ -61,7 +61,7 @@ export const use_recent_donations = (vscode: any) => {
       command: 'GET_DONATIONS',
       page
     })
-  }, [is_fetching_next, has_more, page, is_fetching, vscode])
+  }, [is_fetching_next, has_more, page, is_fetching])
 
   return {
     viewing_donations,
