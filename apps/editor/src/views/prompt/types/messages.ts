@@ -72,6 +72,12 @@ export type ApiConfiguration = {
 
 export type FileProgressStatus = 'waiting' | 'thinking' | 'receiving'
 
+export type Donation = {
+  supporter_name?: string
+  support_message: string
+  support_note: string
+}
+
 // === FROM FRONTEND TO BACKEND ===
 export interface GetInstructionsMessage extends BaseMessage {
   command: 'GET_INSTRUCTIONS'
@@ -720,6 +726,11 @@ export interface ClipboardHasApplicableResponseMessage extends BaseMessage {
   value: boolean
 }
 
+export interface GetDonationsMessage extends BaseMessage {
+  command: 'GET_DONATIONS'
+  page: number
+}
+
 export type FrontendMessage =
   | GetInstructionsMessage
   | SaveInstructionsMessage
@@ -841,6 +852,7 @@ export type FrontendMessage =
   | SaveTargetsOrderMessage
   | GetCanApplyFromTerminalMessage
   | GetClipboardHasApplicableResponseMessage
+  | GetDonationsMessage
 
 // === FROM BACKEND TO FRONTEND ===
 export interface InstructionsMessage extends BaseMessage {
@@ -1126,6 +1138,14 @@ export interface IsModernUiMessage extends BaseMessage {
   is_modern_ui: boolean
 }
 
+export interface DonationsMessage extends BaseMessage {
+  command: 'DONATIONS'
+  donations: Donation[]
+  page: number
+  has_more: boolean
+  error?: boolean
+}
+
 export type BackendMessage =
   | InstructionsMessage
   | FocusPromptFieldMessage
@@ -1190,3 +1210,4 @@ export type BackendMessage =
   | TargetsOrderMessage
   | CanApplyFromTerminalMessage
   | ClipboardHasApplicableResponseMessage
+  | DonationsMessage

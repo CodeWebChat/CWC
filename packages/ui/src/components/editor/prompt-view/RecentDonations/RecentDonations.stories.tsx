@@ -34,7 +34,6 @@ export const Default = () => {
       donations={sample_donations}
       is_fetching={false}
       on_show_qr_code={(wallet) => console.log('Show QR code', wallet)}
-      is_revalidating={false}
       on_fetch_next_page={() => console.log('Fetching next page…')}
       has_more={false}
       translations={sample_translations}
@@ -47,7 +46,6 @@ export const Loading = () => {
     <RecentDonations
       is_fetching={true}
       on_show_qr_code={(wallet) => console.log('Show QR code', wallet)}
-      is_revalidating={false}
       on_fetch_next_page={() => console.log('Fetching next page…')}
       has_more={false}
       translations={sample_translations}
@@ -61,7 +59,6 @@ export const Revalidating = () => {
       donations={sample_donations}
       on_show_qr_code={(wallet) => console.log('Show QR code', wallet)}
       is_fetching={false}
-      is_revalidating={true}
       on_fetch_next_page={() => console.log('Fetching next page…')}
       has_more={true}
       translations={sample_translations}

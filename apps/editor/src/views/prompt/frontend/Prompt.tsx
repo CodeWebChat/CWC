@@ -166,7 +166,7 @@ export const Prompt = () => {
   }>()
 
   const { viewing_donations, set_viewing_donations, ...donations_state } =
-    use_recent_donations()
+    use_recent_donations(vscode)
 
   if (
     ask_about_context_instructions === undefined ||
@@ -597,7 +597,6 @@ export const Prompt = () => {
               <UiRecentDonations
                 donations={donations_state.donations}
                 is_fetching={donations_state.is_fetching}
-                is_revalidating={donations_state.is_revalidating}
                 on_fetch_next_page={donations_state.on_fetch_next_page}
                 has_more={donations_state.has_more}
                 on_show_qr_code={set_active_qr_wallet}

@@ -1,6 +1,5 @@
 import styles from './RecentDonations.module.scss'
 import { useEffect, useRef, useState } from 'react'
-import cn from '@shared/utils/classnames'
 import { Scrollable } from '../../common/Scrollable'
 import { Fieldset as UiFieldset } from '../Fieldset'
 import { TextButton } from '../../common/TextButton'
@@ -27,12 +26,22 @@ const get_href_from_url_like_string = (text: string): string | null => {
 }
 
 const parse_support_message = (
-  message: string
+  message: string,
+  supporter_name?: string
 ): {
   username: string
   href: string | null
   after_text: string
 } => {
+  if (supporter_name) {
+    const trimmed_name = supporter_name.trim()
+    if (trimmed_name && message.startsWith(trimmed_name)) {
+      const after_text = message.slice(trimmed_name.length).trim()
+      const href = get_href_from_url_like_string(trimmed_name)
+      return { username: trimmed_name, href, after_text }
+    }
+  }
+
   const span_match = message.match(
     /<span class="suppUsername"[^>]*>([\s\S]*?)<\/span>/i
   )
@@ -63,12 +72,21 @@ const parse_support_message = (
     return { username, href, after_text }
   }
 
+  const action_match = message.match(/^(.+?)\s+((?:bought|became)\b[\s\S]*)$/i)
+  if (action_match) {
+    const username = action_match[1].trim()
+    const after_text = action_match[2].trim()
+    const href = get_href_from_url_like_string(username)
+    return { username, href, after_text }
+  }
+
   const username = message.trim()
   const href = get_href_from_url_like_string(username)
   return { username: href ? username : message, href, after_text: '' }
 }
 
 type Donation = {
+  supporter_name?: string
   support_message: string
   support_note: string
 }
@@ -76,7 +94,6 @@ type Donation = {
 export type RecentDonationsProps = {
   donations?: Donation[]
   is_fetching?: boolean
-  is_revalidating?: boolean
   on_fetch_next_page: () => void
   has_more?: boolean
   on_show_qr_code: (wallet: { name: string; address: string }) => void
@@ -223,12 +240,7 @@ export const RecentDonations: React.FC<RecentDonationsProps> = (props) => {
               </div>
             ) : (
               <>
-                <div
-                  className={cn(styles.donations__inner, {
-                    [styles['donations__inner--revalidating']]:
-                      props.is_revalidating
-                  })}
-                >
+                <div className={styles.donations__inner}>
                   {props.donations?.map((donation, index) => (
                     <div
                       className={styles.donations__inner__donation}
@@ -236,7 +248,10 @@ export const RecentDonations: React.FC<RecentDonationsProps> = (props) => {
                     >
                       {(() => {
                         const { username, href, after_text } =
-                          parse_support_message(donation.support_message)
+                          parse_support_message(
+                            donation.support_message,
+                            donation.supporter_name
+                          )
                         const title = `${username} ${after_text}`
                         return (
                           <div
