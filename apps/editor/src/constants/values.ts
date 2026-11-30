@@ -1,4 +1,5 @@
 export const CHECKPOINT_LIFESPAN = 7 * 24 * 60 * 60 * 1000 // 7 days
+export const MAX_CHECKPOINTS = 25
 export const PROMPT_UPLOADS_LIFESPAN = 12 * 30 * 24 * 60 * 60 * 1000 // 12 months
 export const PROMPT_HISTORY_ENTRIES_LIMIT = 25
 export const MAX_FILE_TOKENS_FOR_COMMIT_MESSAGE = 20000

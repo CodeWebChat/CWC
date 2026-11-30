@@ -2,7 +2,7 @@ import * as vscode from 'vscode'
 import type { Checkpoint } from '../types'
 import { get_checkpoint_path } from '../utils'
 import { Logger } from '@shared/utils/logger'
-import { CHECKPOINT_LIFESPAN } from '@/constants/values'
+import { CHECKPOINT_LIFESPAN, MAX_CHECKPOINTS } from '@/constants/values'
 import {
   load_checkpoints_metadata,
   save_checkpoints_metadata
@@ -19,7 +19,10 @@ export const remove_old_checkpoints = async (
   const checkpoints_to_remove: Checkpoint[] = []
 
   for (const checkpoint of checkpoints) {
-    if (checkpoint.timestamp < cutoff_time) {
+    if (
+      checkpoint.timestamp < cutoff_time ||
+      checkpoints_to_keep.length >= MAX_CHECKPOINTS
+    ) {
       checkpoints_to_remove.push(checkpoint)
     } else {
       checkpoints_to_keep.push(checkpoint)
