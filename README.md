@@ -61,7 +61,7 @@ Selected files are sent alongside task instructions so the model has everything 
 <details>
 <summary><strong>Prompt caching</strong></summary>
 
-CWC orders attached files with the most recently modified ones last, followed by your task instructions at the very end.
+Attached files ordered with the most recently modified ones last, followed by task instructions at the end.
 
 </details>
 
