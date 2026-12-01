@@ -82,7 +82,7 @@ When refining instructions, old ones are not dragged in an ever-growing session 
 <details>
 <summary><strong>Effective steering</strong></summary>
 
-Selecting examples guides the model to predictable outputs without the need for skills.
+Selecting reference files guides the model to predictable outputs without the need for custom skills.
 
 </details>
 
