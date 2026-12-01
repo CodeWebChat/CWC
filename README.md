@@ -68,14 +68,14 @@ Attached files ordered with the most recently modified ones last, followed by ta
 <details>
 <summary><strong>Automatic context</strong></summary>
 
-[Agentic Search](#-agentic-search) discovers the codebase and selects relevant files for you, hands-free.
+[Agentic Search](#-agentic-search) discovers the codebase and selects relevant files for you, in tens of seconds.
 
 </details>
 
 <details>
 <summary><strong>Zero context bloat</strong></summary>
 
-When refining instructions, old ones are not dragged in an ever-growing session.
+When refining instructions, old ones are not dragged in an ever-growing session that inevitably face compactions.
 
 </details>
 
