@@ -82,7 +82,7 @@ Model is guided with broader context for outputs you're looking for.
 <details>
 <summary><strong>First-class support for prompt caching</strong></summary>
 
-When including selected files, unchanged files are placed first, followed by recently modified ones, and task instructions are placed at the very end.
+Unchanged selected files are attached first, followed by recently modified ones, and the prompt is placed at the very end.
 
 </details>
 
