@@ -45,44 +45,44 @@ No code, prompts, or usage data are collected.
 > Click ▶ to expand.
 
 <details>
-<summary><strong>It's free</strong></summary>
+<summary><strong>100% free</strong></summary>
 
 CWC works with your own chatbot accounts, API keys, and CLI tools.
 
 </details>
 
 <details>
-<summary><strong>Attaching files</strong></summary>
+<summary><strong>Fast responses</strong></summary>
 
 Selected files are sent alongside task instructions so the model has everything it needs from the start.
 
 </details>
 
 <details>
-<summary><strong>Effortless context selection</strong></summary>
+<summary><strong>Prompt caching</strong></summary>
 
-[Agentic Search](#-agentic-search) discovers the codebase and selects relevant files, hands-free.
+CWC orders attached files with the most recently modified ones last, followed by your task instructions at the very end.
 
 </details>
 
 <details>
-<summary><strong>Iterations without context bloat</strong></summary>
+<summary><strong>Automatic context</strong></summary>
+
+[Agentic Search](#-agentic-search) discovers the codebase and selects relevant files for you, hands-free.
+
+</details>
+
+<details>
+<summary><strong>Zero context bloat</strong></summary>
 
 When refining instructions, old ones are not dragged in an ever-growing session.
 
 </details>
 
 <details>
-<summary><strong>Effective steering with examples</strong></summary>
+<summary><strong>Effective steering</strong></summary>
 
-Model is guided with broader context for outputs you're looking for.
-
-</details>
-
-<details>
-<summary><strong>Quotas-preserving prompt caching</strong></summary>
-
-Unchanged selected files are attached first, followed by recently modified ones, and your task instructions are placed at the very end.
+Selecting examples guides the model to predictable outputs without the need for skills.
 
 </details>
 
