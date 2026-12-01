@@ -349,8 +349,17 @@ export const Home: React.FC<Props> = (props) => {
                       'section:api:group:system-instructions'
                     ].includes(group.id) &&
                       props.api_configurations.length === 0) ||
-                    (group.id === 'section:web:group:web-defaults' &&
-                      props.web_configurations.length === 0)
+                    ([
+                      'section:web:group:browser',
+                      'section:web:group:remote-machines',
+                      'section:web:group:web-defaults'
+                    ].includes(group.id) &&
+                      props.web_configurations.length === 0) ||
+                    ([
+                      'section:cli:group:agentic-search',
+                      'section:cli:group:agent-defaults'
+                    ].includes(group.id) &&
+                      props.cli_configurations.length === 0)
 
                   return (
                     <UiNavigationItemGroup

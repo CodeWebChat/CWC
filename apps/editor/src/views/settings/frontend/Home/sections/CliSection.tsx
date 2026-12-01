@@ -187,7 +187,10 @@ export const CliSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
           props.set_section_ref('section:cli:group:agentic-search', el)
         }
       >
-        <UiGroup title={t('cli.agentic-search.title')}>
+        <UiGroup
+          title={t('cli.agentic-search.title')}
+          is_disabled={props.cli_configurations.length === 0}
+        >
           <UiItem
             title={t('common.instructions')}
             description={t('cli.agentic-search.instructions.description')}

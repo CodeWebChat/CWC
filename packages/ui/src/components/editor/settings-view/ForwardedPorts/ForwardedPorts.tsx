@@ -21,6 +21,7 @@ export namespace ForwardedPorts {
     on_update: (ports: number[]) => void
     translations: Translations
     notice_slot?: React.ReactNode
+    is_disabled?: boolean
   }
 }
 
@@ -45,7 +46,11 @@ export const ForwardedPorts: React.FC<ForwardedPorts.Props> = (props) => {
   }
 
   return (
-    <Group title={props.translations.title} notice_slot={props.notice_slot}>
+    <Group
+      title={props.translations.title}
+      notice_slot={props.notice_slot}
+      is_disabled={props.is_disabled}
+    >
       <Item
         title={props.translations.item_title}
         description={props.translations.item_description}

@@ -354,7 +354,10 @@ export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
         </UiGroup>
       </div>
       <div ref={(el) => props.set_section_ref('section:web:group:browser', el)}>
-        <UiGroup title={t('web.browser.title')}>
+        <UiGroup
+          title={t('web.browser.title')}
+          is_disabled={props.web_configurations.length === 0}
+        >
           <UiItem
             title={t('web.browser.profiles.title')}
             description={t('web.browser.profiles.description')}
@@ -381,6 +384,7 @@ export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
         <ForwardedPorts
           forwarded_ports={props.forwarded_ports}
           on_update={props.on_update_forwarded_ports}
+          is_disabled={props.web_configurations.length === 0}
           translations={{
             title: t('web.remote-machines.title'),
             item_title: t('forwarded-ports.add.title'),
