@@ -80,9 +80,9 @@ Model is guided with broader context for outputs you're looking for.
 </details>
 
 <details>
-<summary><strong>First-class support for prompt caching</strong></summary>
+<summary><strong>Quotas-preserving prompt caching</strong></summary>
 
-Unchanged selected files are attached first, followed by recently modified ones, and the prompt is placed at the very end.
+Unchanged selected files are attached first, followed by recently modified ones, and your task instructions are placed at the very end.
 
 </details>
 
