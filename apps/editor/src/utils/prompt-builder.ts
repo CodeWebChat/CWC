@@ -152,11 +152,12 @@ export namespace PromptBuilder {
     }
 
     if (part1.length > 0 || part2.length > 0 || full_prompt.length > 0) {
-      part2 = part2.trimEnd() + '\n\n# Task\n\n'
-      full_prompt = full_prompt.trimEnd() + '\n\n# Task\n\n'
-    }
-
-    if (params.user_instructions) {
+      const task_suffix = params.user_instructions
+        ? `\n\n# Task\n\n${params.user_instructions}`
+        : '\n\n# Task\n'
+      part2 = part2.trimEnd() + task_suffix
+      full_prompt = full_prompt.trimEnd() + task_suffix
+    } else if (params.user_instructions) {
       part2 += params.user_instructions
       full_prompt += params.user_instructions
     }
