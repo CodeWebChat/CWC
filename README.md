@@ -75,7 +75,7 @@ Attached files ordered with the most recently modified ones last, followed by ta
 <details>
 <summary><strong>Zero context bloat</strong></summary>
 
-When refining instructions, old ones are not dragged in an ever-growing session that inevitably face compactions.
+When refining instructions, old ones are not dragged in a session that inevitably face compactions.
 
 </details>
 
