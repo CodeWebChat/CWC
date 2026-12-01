@@ -29,5 +29,13 @@ export const open_settings = {
         'section:api:group:models'
       )
     }
+  },
+  cli: {
+    agents: () => {
+      vscode.commands.executeCommand(
+        'codeWebChat.settings',
+        'section:cli:group:agents'
+      )
+    }
   }
 }

@@ -33,7 +33,9 @@ type Props = {
   is_landscape: boolean
   is_browser_connection_status_bar_closed: boolean
   is_content_scrollable: boolean
+  is_web_warning_visible: boolean
   is_api_warning_visible: boolean
+  is_cli_warning_visible: boolean
   response_history: ResponseHistoryItem[]
   has_update: boolean
 }
@@ -66,6 +68,7 @@ export const Header: React.FC<Props> = (props) => {
           {props.is_landscape &&
             props.target === 'WEB' &&
             (!props.is_browser_connection_status_bar_closed ||
+              props.is_web_warning_visible ||
               (props.response_history.length > 0 &&
                 props.web_prompt_type === 'edit')) &&
             !props.is_content_scrollable && (
@@ -95,6 +98,24 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
+                  {props.is_web_warning_visible && (
+                    <>
+                      <UiStatusBar
+                        icon="codicon-warning"
+                        label=""
+                        actions={[
+                          {
+                            id: 'settings',
+                            icon: 'codicon-gear',
+                            label: '',
+                            title: '',
+                            on_click: () => {}
+                          }
+                        ]}
+                      />
+                      <UiSpacer height={6} />
+                    </>
+                  )}
                   {props.response_history.length > 0 &&
                     props.web_prompt_type === 'edit' && (
                       <UiResponses
@@ -113,8 +134,9 @@ export const Header: React.FC<Props> = (props) => {
             )}
           {props.is_landscape &&
             props.target === 'CLI' &&
-            props.response_history.length > 0 &&
-            props.cli_prompt_type === 'edit' &&
+            (props.is_cli_warning_visible ||
+              (props.response_history.length > 0 &&
+                props.cli_prompt_type === 'edit')) &&
             !props.is_content_scrollable && (
               <>
                 <div
@@ -124,6 +146,24 @@ export const Header: React.FC<Props> = (props) => {
                     width: 0
                   }}
                 >
+                  {props.is_cli_warning_visible && (
+                    <>
+                      <UiStatusBar
+                        icon="codicon-warning"
+                        label=""
+                        actions={[
+                          {
+                            id: 'settings',
+                            icon: 'codicon-gear',
+                            label: '',
+                            title: '',
+                            on_click: () => {}
+                          }
+                        ]}
+                      />
+                      <UiSpacer height={6} />
+                    </>
+                  )}
                   {props.response_history.length > 0 &&
                     props.cli_prompt_type === 'edit' && (
                       <UiResponses

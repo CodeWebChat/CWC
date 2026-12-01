@@ -281,10 +281,14 @@ export const Home: React.FC<Props> = (props) => {
     useState('')
 
   const get_has_warning = (id: NavItem): boolean => {
-    if (id === 'section:api:group:providers') {
+    if (id === 'section:web:group:chatbots') {
+      return props.web_configurations.length === 0
+    } else if (id === 'section:api:group:providers') {
       return props.providers.length === 0
     } else if (id === 'section:api:group:models') {
       return props.api_configurations.length === 0
+    } else if (id === 'section:cli:group:agents') {
+      return props.cli_configurations.length === 0
     } else {
       return false
     }

@@ -435,12 +435,20 @@ export interface FixAllFailedFilesMessage extends BaseMessage {
   is_auto_run?: boolean
 }
 
+export interface ManageChatbotsMessage extends BaseMessage {
+  command: 'MANAGE_CHATBOTS'
+}
+
 export interface ManageModelsMessage extends BaseMessage {
   command: 'MANAGE_MODELS'
 }
 
 export interface ManageProvidersMessage extends BaseMessage {
   command: 'MANAGE_PROVIDERS'
+}
+
+export interface ManageAgentsMessage extends BaseMessage {
+  command: 'MANAGE_AGENTS'
 }
 
 export interface UndoMessage extends BaseMessage {
@@ -795,8 +803,10 @@ export type FrontendMessage =
   | CancelPatchRepairFileInPreviewMessage
   | UpdateLastUsedWebConfigurationMessage
   | FixAllFailedFilesMessage
+  | ManageChatbotsMessage
   | ManageModelsMessage
   | ManageProvidersMessage
+  | ManageAgentsMessage
   | UndoMessage
   | ApplyResponseFromHistoryMessage
   | RemoveResponseHistoryItemMessage

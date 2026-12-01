@@ -90,6 +90,24 @@ export const translations = {
     hu: 'Ügynökök',
     bg: 'Агенти'
   },
+  'agents.configurations.missing-agent': {
+    en: 'Missing agent.',
+    pl: 'Brak agenta.',
+    'zh-cn': '缺少智能体。',
+    ja: 'エージェントが不足しています。',
+    'zh-tw': '缺少智能體。',
+    de: 'Fehlender Agent.',
+    es: 'Falta agente.',
+    fr: 'Agent manquant.',
+    'pt-br': 'Agente ausente.',
+    ru: 'Отсутствует агент.',
+    ko: '에이전트가 누락되었습니다.',
+    it: 'Agente mancante.',
+    tr: 'Eksik aracı.',
+    cs: 'Chybějící agent.',
+    hu: 'Hiányzó ügynök.',
+    bg: 'Липсващ агент.'
+  },
   'agents.configurations.action.edit': {
     en: 'Edit Agent',
     pl: 'Edytuj agenta',

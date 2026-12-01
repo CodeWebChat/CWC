@@ -72,8 +72,10 @@ type Props = {
     insertion_index?: number
     exact_insertion?: boolean
   }) => void
+  on_manage_chatbots: () => void
   on_manage_models: () => void
   on_manage_providers: () => void
+  on_manage_agents: () => void
   currently_open_file_path?: string
   current_selection?: SelectionState | null
   chat_history: string[]
@@ -342,11 +344,17 @@ export const MainView: React.FC<Props> = (props) => {
       }
     })
 
+  const is_web_warning_visible =
+    props.target === 'WEB' && props.web_configurations.length === 0
+
   const is_api_warning_visible =
     props.target === 'API' &&
     !!props.setup_progress &&
     (!props.setup_progress.has_provider ||
       props.api_configurations.length === 0)
+
+  const is_cli_warning_visible =
+    props.target === 'CLI' && props.cli_configurations.length === 0
 
   const header = (
     <Header
@@ -360,9 +368,13 @@ export const MainView: React.FC<Props> = (props) => {
       on_cli_prompt_type_change={props.on_cli_prompt_type_change}
       is_alt_pressed={is_alt_pressed}
       is_landscape={is_landscape}
-      is_browser_connection_status_bar_closed={browser_connection.is_closed}
+      is_browser_connection_status_bar_closed={
+        browser_connection.is_closed || is_web_warning_visible
+      }
       is_content_scrollable={is_content_scrollable}
+      is_web_warning_visible={is_web_warning_visible}
       is_api_warning_visible={is_api_warning_visible}
+      is_cli_warning_visible={is_cli_warning_visible}
       response_history={props.response_history}
       has_update={props.has_update || false}
     />
@@ -402,7 +414,7 @@ export const MainView: React.FC<Props> = (props) => {
     <>
       <UiSpacer height={is_landscape ? 6 : 2} />
       <BrowserConnectionStatus
-        is_visible={props.target === 'WEB'}
+        is_visible={props.target === 'WEB' && !is_web_warning_visible}
         is_connected={props.is_connected}
         is_closed={browser_connection.is_closed}
         on_close={browser_connection.handle_close}
@@ -414,6 +426,26 @@ export const MainView: React.FC<Props> = (props) => {
           hide: t('main.browser-connection.hide')
         }}
       />
+
+      {is_web_warning_visible && (
+        <>
+          <UiStatusBar
+            theme="warning"
+            icon="codicon-warning"
+            label={t('configurations.setup-incomplete')}
+            actions={[
+              {
+                id: 'settings',
+                icon: 'codicon-gear',
+                label: t('action.settings'),
+                title: t('action.settings'),
+                on_click: props.on_manage_chatbots
+              }
+            ]}
+          />
+          <UiSpacer height={6} />
+        </>
+      )}
 
       {is_api_warning_visible && (
         <>
@@ -430,6 +462,26 @@ export const MainView: React.FC<Props> = (props) => {
                 on_click: !props.setup_progress!.has_provider
                   ? props.on_manage_providers
                   : props.on_manage_models
+              }
+            ]}
+          />
+          <UiSpacer height={6} />
+        </>
+      )}
+
+      {is_cli_warning_visible && (
+        <>
+          <UiStatusBar
+            theme="warning"
+            icon="codicon-warning"
+            label={t('configurations.setup-incomplete')}
+            actions={[
+              {
+                id: 'settings',
+                icon: 'codicon-gear',
+                label: t('action.settings'),
+                title: t('action.settings'),
+                on_click: props.on_manage_agents
               }
             ]}
           />
@@ -649,7 +701,7 @@ export const MainView: React.FC<Props> = (props) => {
     <>
       {props.target === 'WEB' && (
         <>
-          {!browser_connection.is_closed && (
+          {!browser_connection.is_closed && !is_web_warning_visible && (
             <>
               <UiStatusBar
                 icon="codicon-debug-disconnect"
@@ -658,6 +710,24 @@ export const MainView: React.FC<Props> = (props) => {
                   {
                     id: 'run',
                     icon: 'codicon-play',
+                    label: '',
+                    title: '',
+                    on_click: () => {}
+                  }
+                ]}
+              />
+              <UiSpacer height={6} />
+            </>
+          )}
+          {is_web_warning_visible && (
+            <>
+              <UiStatusBar
+                icon="codicon-warning"
+                label=""
+                actions={[
+                  {
+                    id: 'settings',
+                    icon: 'codicon-gear',
                     label: '',
                     title: '',
                     on_click: () => {}
@@ -719,6 +789,24 @@ export const MainView: React.FC<Props> = (props) => {
       )}
       {props.target === 'CLI' && (
         <>
+          {is_cli_warning_visible && (
+            <>
+              <UiStatusBar
+                icon="codicon-warning"
+                label=""
+                actions={[
+                  {
+                    id: 'settings',
+                    icon: 'codicon-gear',
+                    label: '',
+                    title: '',
+                    on_click: () => {}
+                  }
+                ]}
+              />
+              <UiSpacer height={6} />
+            </>
+          )}
           {props.response_history.length > 0 &&
             props.cli_prompt_type === 'edit' && (
               <UiResponses
@@ -739,11 +827,13 @@ export const MainView: React.FC<Props> = (props) => {
 
   const configurations_placeholder_below = (
     <>
-      {props.target === 'WEB' && !browser_connection.is_closed && (
-        <div style={{ visibility: 'hidden', pointerEvents: 'none' }}>
-          {prompt_attachments}
-        </div>
-      )}
+      {props.target === 'WEB' &&
+        !browser_connection.is_closed &&
+        !is_web_warning_visible && (
+          <div style={{ visibility: 'hidden', pointerEvents: 'none' }}>
+            {prompt_attachments}
+          </div>
+        )}
     </>
   )
 
