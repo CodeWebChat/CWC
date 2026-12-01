@@ -22,7 +22,7 @@ import {
 } from '@/constants/state-keys'
 import { t } from '@/i18n'
 import { get_api_configuration } from '@/utils/get-api-configuration'
-import { show_incomplete_setup_warning } from '@/utils/show-missing-configuration-notification'
+import { open_settings } from '@/views/settings/helpers/open-settings'
 import { get_error_message } from '@/utils/get-error-message'
 import { invoke_agentic_cli } from '@/utils/agentic-cli-invocation'
 import { get_markdown_backticks } from '@/utils/get-markdown-backticks'
@@ -491,11 +491,29 @@ export const handle_voice_input = async (
       config_codeWebChat.get<any[]>('agents') ?? default_agent_configs
 
     if (api_configurations.length === 0 && agent_configs.length === 0) {
-      show_incomplete_setup_warning('api')
       prompt_view_provider.send_message({
         command: 'RECORDING_STATE',
         is_recording: false
       })
+
+      const open_settings_label = t('common.open-settings')
+      const result = await vscode.window.showWarningMessage(
+        t('views.prompt.handlers.handle-voice-input.warning.setup-incomplete'),
+        open_settings_label
+      )
+
+      if (result === open_settings_label) {
+        const default_providers =
+          config_codeWebChat.inspect<any[]>('providers')!.defaultValue!
+        const providers =
+          config_codeWebChat.get<any[]>('providers') ?? default_providers
+
+        if (providers.length === 0) {
+          open_settings.api.providers()
+        } else {
+          open_settings.api.models()
+        }
+      }
       return
     }
   }

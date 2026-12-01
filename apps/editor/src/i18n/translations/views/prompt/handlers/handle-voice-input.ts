@@ -198,5 +198,24 @@ export const translations = {
     cs: 'Nebyla nalezena žádná konfigurace',
     hu: 'Nem található konfiguráció',
     bg: 'Не е намерена конфигурация'
+  },
+  'views.prompt.handlers.handle-voice-input.warning.setup-incomplete': {
+    en: 'Finish API or CLI setup to use voice input.',
+    pl: 'Dokończ konfigurację API lub CLI, aby korzystać z dyktowania.',
+    'zh-cn': '完成 API 或 CLI 设置以使用语音输入。',
+    ja: '音声入力を使用するには、API または CLI のセットアップを完了してください。',
+    'zh-tw': '完成 API 或 CLI 設定以使用語音輸入。',
+    de: 'Schließen Sie die API- oder CLI-Einrichtung ab, um die Spracheingabe zu verwenden.',
+    es: 'Completa la configuración de API o CLI para usar la entrada de voz.',
+    fr: 'Terminez la configuration API ou CLI pour utiliser la saisie vocale.',
+    'pt-br':
+      'Conclua a configuração de API ou CLI para usar a entrada de voz.',
+    ru: 'Завершите настройку API или CLI, чтобы использовать голосовой ввод.',
+    ko: '음성 입력을 사용하려면 API 또는 CLI 설정을 완료하세요.',
+    it: 'Completa la configurazione API o CLI per utilizzare l’input vocale.',
+    tr: 'Sesli girişi kullanmak için API veya CLI kurulumunu tamamlayın.',
+    cs: 'Dokončete nastavení API nebo CLI pro použití hlasového vstupu.',
+    hu: 'Fejezze be az API vagy CLI beállítását a hangbemenet használatához.',
+    bg: 'Завършете настройката на API или CLI, за да използвате гласово въвеждане.'
   }
 } as const
