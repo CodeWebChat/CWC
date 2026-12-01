@@ -70,97 +70,93 @@ export const Footer: React.FC<Props> = (props) => {
     props.props.is_connected
   ])
 
-  const primary_dropdown_items =
-    (props.props.target === 'API' || props.props.target === 'CLI') &&
-    !props.props.value
-      ? []
-      : [
-          ...(!props.props.value
-            ? [
-                {
-                  label: props.props.translations.send,
-                  shortcut: props.is_mac ? '↩' : 'Enter',
-                  on_click: () => {
-                    props.handle_submit({
-                      stopPropagation: () => {}
-                    } as any)
-                    props.close_dropdown()
-                  }
-                }
-              ]
-            : []),
+  const primary_dropdown_items = [
+    ...(!props.props.value && props.props.target === 'WEB'
+      ? [
+          {
+            label: props.props.translations.send,
+            shortcut: props.is_mac ? '↩' : 'Enter',
+            on_click: () => {
+              props.handle_submit({
+                stopPropagation: () => {}
+              } as any)
+              props.close_dropdown()
+            }
+          }
+        ]
+      : []),
+    ...(props.props.value || props.props.target === 'WEB'
+      ? [
           {
             label: props.props.translations.send_with_ellipsis,
             shortcut: props.is_mac ? '⌘↩' : 'Ctrl+Enter',
             on_click: props.handle_select_click
-          },
-          ...(props.props.target === 'WEB'
-            ? [
-                {
-                  label: props.props.translations.copy_prompt,
-                  shortcut: props.is_mac ? '⌘C' : 'Ctrl+C',
-                  on_click: props.handle_copy_click
-                }
-              ]
-            : []),
-
-          ...(props.props.value
-            ? [
-                {
-                  label: props.props.translations.voice_input,
-                  shortcut: props.is_mac ? '⇧⌘Space' : 'Ctrl+Shift+Space',
-                  on_click: () => {
-                    props.props.on_recording_started()
-                    props.close_dropdown()
-                  }
-                }
-              ]
-            : []),
-
+          }
+        ]
+      : []),
+    ...(props.props.target === 'WEB'
+      ? [
           {
-            label: props.props.translations.preview_prompt,
+            label: props.props.translations.copy_prompt,
+            shortcut: props.is_mac ? '⌘C' : 'Ctrl+C',
+            on_click: props.handle_copy_click
+          }
+        ]
+      : []),
+
+    ...(props.props.value
+      ? [
+          {
+            label: props.props.translations.voice_input,
+            shortcut: props.is_mac ? '⇧⌘Space' : 'Ctrl+Shift+Space',
             on_click: () => {
-              props.props.on_preview_prompt?.()
+              props.props.on_recording_started()
               props.close_dropdown()
             }
           }
         ]
+      : []),
 
-  const disconnected_dropdown_items =
-    (props.props.target === 'API' || props.props.target === 'CLI') &&
-    !props.props.value
-      ? []
-      : [
-          ...(!props.props.value
-            ? [
-                {
-                  label: props.props.translations.copy_prompt,
-                  shortcut: props.is_mac ? '⌘C' : 'Ctrl+C',
-                  on_click: props.handle_copy_click
-                }
-              ]
-            : []),
+    {
+      label: props.props.translations.preview_prompt,
+      on_click: () => {
+        props.props.on_preview_prompt?.()
+        props.close_dropdown()
+      }
+    }
+  ]
 
-          ...(props.props.value
-            ? [
-                {
-                  label: props.props.translations.voice_input,
-                  shortcut: props.is_mac ? '⇧⌘Space' : 'Ctrl+Shift+Space',
-                  on_click: () => {
-                    props.props.on_recording_started()
-                    props.close_dropdown()
-                  }
-                }
-              ]
-            : []),
+  const disconnected_dropdown_items = [
+    ...(!props.props.value
+      ? [
           {
-            label: props.props.translations.preview_prompt,
+            label: props.props.translations.copy_prompt,
+            shortcut: props.is_mac ? '⌘C' : 'Ctrl+C',
+            on_click: props.handle_copy_click
+          }
+        ]
+      : []),
+
+    ...(props.props.value
+      ? [
+          {
+            label: props.props.translations.voice_input,
+            shortcut: props.is_mac ? '⇧⌘Space' : 'Ctrl+Shift+Space',
             on_click: () => {
-              props.props.on_preview_prompt?.()
+              props.props.on_recording_started()
               props.close_dropdown()
             }
           }
         ]
+      : []),
+    {
+      label: props.props.translations.preview_prompt,
+      on_click: () => {
+        props.props.on_preview_prompt?.()
+        props.close_dropdown()
+      }
+    }
+  ]
 
   return (
     <div
@@ -221,14 +217,7 @@ export const Footer: React.FC<Props> = (props) => {
               ? props.props.translations.stop_recording
               : props.props.translations.voice_input
           }
-          offset={
-            !props.props.is_copy_only &&
-            (!props.props.is_web_target ||
-              (props.props.is_web_target && props.props.is_connected)) &&
-            primary_dropdown_items.length > 0
-              ? 28
-              : 12
-          }
+          offset={28}
           align="right"
         />
       )}
@@ -663,48 +652,45 @@ export const Footer: React.FC<Props> = (props) => {
                   onMouseLeave={() => set_is_recording_hovered(false)}
                 />
               ) : (
+                <button
+                  className={cn(
+                    styles['footer__right__submit__button'],
+                    styles['footer__right__submit__button--copy'],
+                    'codicon',
+                    'codicon-copy'
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    props.props.on_copy()
+                  }}
+                  title={props.props.translations.copy_prompt}
+                />
+              )}
+              {disconnected_dropdown_items.length > 0 && (
                 <>
                   <button
-                    className={cn(
-                      styles['footer__right__submit__button'],
-                      styles['footer__right__submit__button--copy'],
-                      'codicon',
-                      'codicon-copy'
-                    )}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      props.props.on_copy()
+                    ref={disconnected_chevron_button_ref}
+                    className={styles['footer__right__submit__button']}
+                    onClick={() => {
+                      props.toggle_dropdown()
                     }}
-                    title={props.props.translations.copy_prompt}
+                  >
+                    <span
+                      className={cn(
+                        {
+                          [styles['footer__right__submit__button--toggled']]:
+                            props.is_dropdown_open
+                        },
+                        'codicon',
+                        'codicon-chevron-down'
+                      )}
+                    />
+                  </button>
+                  <DropdownMenu
+                    anchor_ref={disconnected_chevron_button_ref}
+                    is_open={props.is_dropdown_open}
+                    items={disconnected_dropdown_items}
                   />
-                  {disconnected_dropdown_items.length > 0 && (
-                    <>
-                      <button
-                        ref={disconnected_chevron_button_ref}
-                        className={styles['footer__right__submit__button']}
-                        onClick={() => {
-                          props.toggle_dropdown()
-                        }}
-                      >
-                        <span
-                          className={cn(
-                            {
-                              [styles[
-                                'footer__right__submit__button--toggled'
-                              ]]: props.is_dropdown_open
-                            },
-                            'codicon',
-                            'codicon-chevron-down'
-                          )}
-                        />
-                      </button>
-                      <DropdownMenu
-                        anchor_ref={disconnected_chevron_button_ref}
-                        is_open={props.is_dropdown_open}
-                        items={disconnected_dropdown_items}
-                      />
-                    </>
-                  )}
                 </>
               )}
             </>
