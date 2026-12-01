@@ -38,7 +38,7 @@ powershell -c "irm https://github.com/CodeWebChat/CWC/raw/refs/heads/main/instal
 
 Compiling directly from human-readable source code protects against compromised pre-built packages.
 
-No code, prompts, or usage data are collected.
+**No code, prompts, or usage data are collected.**
 
 ## About
 
