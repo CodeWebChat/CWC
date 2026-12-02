@@ -1,5 +1,5 @@
 export const translations = {
-  'utils.agentic-cli-invocation.info.no-agents': {
+  'utils.agentic-cli-invocation.warning.no-agents': {
     en: 'No agents available.',
     pl: 'Brak dostępnych agentów.',
     'zh-cn': '没有可用的智能体。',

@@ -13,6 +13,7 @@ import { format_duration } from './utils/format-duration'
 import { ConfigAgentConfigurationFormat } from '@/utils/cli-configuration-format-converters'
 import { AGENTS } from '@/constants/agents'
 import { WaitingChain } from '@/utils/waiting-chain'
+import { open_settings } from '@/views/settings/helpers/open-settings'
 
 let _output_channel: vscode.OutputChannel | undefined
 
@@ -221,6 +222,20 @@ const show_agent_quick_pick = async (options: {
   })
 }
 
+const show_no_agents_warning = () => {
+  const open_settings_label = t('common.open-settings')
+  vscode.window
+    .showWarningMessage(
+      t('utils.agentic-cli-invocation.warning.no-agents'),
+      open_settings_label
+    )
+    .then((selection) => {
+      if (selection === open_settings_label) {
+        open_settings.cli.agents()
+      }
+    })
+}
+
 const ensure_agent_installed = async (
   agent_info: CodingAgent
 ): Promise<boolean> => {
@@ -304,9 +319,7 @@ export const invoke_agentic_cli = async (params: {
       config.get<ConfigAgentConfigurationFormat[]>('agents') ?? default_agents
 
     if (agents_config.length === 0) {
-      vscode.window.showInformationMessage(
-        t('utils.agentic-cli-invocation.info.no-agents')
-      )
+      show_no_agents_warning()
       return undefined
     }
 
@@ -1073,9 +1086,7 @@ export const invoke_agentic_cli = async (params: {
         > => {
           while (!is_finished) {
             if (build_agent_picks().length === 0) {
-              vscode.window.showInformationMessage(
-                t('utils.agentic-cli-invocation.info.no-agents')
-              )
+              show_no_agents_warning()
               return undefined
             }
 
