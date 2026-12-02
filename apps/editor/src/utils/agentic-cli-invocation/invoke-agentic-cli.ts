@@ -12,6 +12,7 @@ import { generate_diff_markdown } from './utils/generate-diff-markdown'
 import { format_duration } from './utils/format-duration'
 import { ConfigAgentConfigurationFormat } from '@/utils/cli-configuration-format-converters'
 import { AGENTS } from '@/constants/agents'
+import { MIN_PROMPT_CHARS_FOR_CLI_QUEUEING } from '@/constants/values'
 import { WaitingChain } from '@/utils/waiting-chain'
 import { open_settings } from '@/views/settings/helpers/open-settings'
 
@@ -824,10 +825,13 @@ export const invoke_agentic_cli = async (params: {
             invocation_agent.flags_string
           )
 
-          const gate = cli_waiting_chain.enqueue({
-            key: invocation_agent.config_name || invocation_executable,
-            meta: undefined
-          })
+          const gate =
+            final_prompt.length >= MIN_PROMPT_CHARS_FOR_CLI_QUEUEING
+              ? cli_waiting_chain.enqueue({
+                  key: invocation_agent.config_name || invocation_executable,
+                  meta: undefined
+                })
+              : undefined
 
           return vscode.window.withProgress(
             {
@@ -837,7 +841,7 @@ export const invoke_agentic_cli = async (params: {
             },
             async (progress, token) => {
               try {
-                if (gate.must_wait) {
+                if (gate?.must_wait) {
                   progress.report({
                     message: t(
                       'service.prompt-view-api-calls-manager.progress.queued'
@@ -946,7 +950,7 @@ export const invoke_agentic_cli = async (params: {
                               (msg) => {
                                 progress.report({ message: msg })
                                 if (msg && msg !== waiting_msg) {
-                                  gate.release()
+                                  gate?.release()
                                 }
                               }
                             )
@@ -954,7 +958,7 @@ export const invoke_agentic_cli = async (params: {
                           if (result?.output !== undefined) {
                             current_agent_output = result.output
                             if (result.output) {
-                              gate.release()
+                              gate?.release()
                             }
                           }
                         } catch {
@@ -1054,7 +1058,7 @@ export const invoke_agentic_cli = async (params: {
                   })
                 })
               } finally {
-                gate.release()
+                gate?.release()
               }
             }
           )
