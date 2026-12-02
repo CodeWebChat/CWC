@@ -8,7 +8,7 @@ export const GIT_LOG_SINCE_DURATION = '6 months ago'
 export const SYMBOL_CACHE_DURATION = 5 * 60 * 1000
 export const UPDATE_CHECK_INTERVAL = 5 * 60 * 1000 // 5 minutes
 export const MINIMUM_WAIT_TIME = 1000
-export const MIN_PROMPT_CHARS_FOR_CLI_QUEUEING = 5000
+export const MIN_PROMPT_CHARS_FOR_CLI_QUEUEING = 1000
 
 export const DIFF_PLACEHOLDERS = {
   FILE_CREATED: 'File created',
