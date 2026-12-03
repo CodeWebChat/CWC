@@ -624,11 +624,6 @@
       ],
       "view/title": [
         {
-          "command": "codeWebChat.searchSelectedFiles",
-          "when": "view == codeWebChatViewSelectedFiles",
-          "group": "navigation@1"
-        },
-        {
           "command": "codeWebChat.undoSelection",
           "when": "view == codeWebChatViewSelectedFiles",
           "group": "navigation@2"
