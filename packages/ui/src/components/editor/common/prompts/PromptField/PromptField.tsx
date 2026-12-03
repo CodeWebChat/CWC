@@ -13,7 +13,8 @@ import {
   get_caret_position_from_div,
   set_caret_position_for_div,
   map_raw_pos_to_display_pos,
-  get_highlighted_text
+  get_highlighted_text,
+  handle_symbol_click
 } from '../shared/symbols'
 import { Tabs, TabsRef } from './components/Tabs'
 import { Footer } from './components/Footer'
@@ -202,6 +203,17 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
 
   const { handle_drag_start, handle_drag_over, handle_drop, handle_drag_end } =
     use_drag_drop(props, input_ref)
+
+  const handle_completed_task_click = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement
+    const symbol_element =
+      target.closest('[data-role="symbol-text"]') ||
+      target.closest('[data-type]')
+    if (symbol_element && handle_symbol_click(symbol_element, props)) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+  }
 
   const mouse_down_pos_ref = useRef<{ x: number; y: number } | null>(null)
 
@@ -500,6 +512,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
             selected_files={props.selected_files}
             is_web_target={props.is_web_target}
             on_clear_completed_tasks={props.on_clear_completed_tasks}
+            on_symbol_click={handle_completed_task_click}
             translations={{
               completed_tasks: props.translations.completed_tasks,
               completed_task: props.translations.completed_task,

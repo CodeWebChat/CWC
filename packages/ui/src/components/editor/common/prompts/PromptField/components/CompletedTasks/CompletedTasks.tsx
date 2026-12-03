@@ -9,12 +9,14 @@ type TaskProps = {
   task: string
   selected_files?: string[]
   is_web_target?: boolean
+  on_symbol_click?: (e: React.MouseEvent<HTMLDivElement>) => void
 }
 
 export const CompletedTask: React.FC<TaskProps> = ({
   task,
   selected_files,
-  is_web_target
+  is_web_target,
+  on_symbol_click
 }) => {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -33,7 +35,11 @@ export const CompletedTask: React.FC<TaskProps> = ({
       <div className={styles['completed-task__checkbox']}>
         <Checkbox checked={true} on_change={() => {}} />
       </div>
-      <div ref={ref} className={styles['completed-task__text']} />
+      <div
+        ref={ref}
+        className={styles['completed-task__text']}
+        onClick={on_symbol_click}
+      />
     </div>
   )
 }
@@ -43,6 +49,7 @@ type Props = {
   selected_files?: string[]
   is_web_target?: boolean
   on_clear_completed_tasks?: () => void
+  on_symbol_click?: (e: React.MouseEvent<HTMLDivElement>) => void
   translations: {
     completed_tasks: string
     completed_task: string
@@ -57,6 +64,7 @@ export const CompletedTasks: React.FC<Props> = ({
   selected_files,
   is_web_target,
   on_clear_completed_tasks,
+  on_symbol_click,
   translations,
   is_expanded,
   set_is_expanded
@@ -109,6 +117,7 @@ export const CompletedTasks: React.FC<Props> = ({
               task={task}
               selected_files={selected_files}
               is_web_target={is_web_target}
+              on_symbol_click={on_symbol_click}
             />
           ))}
         </div>

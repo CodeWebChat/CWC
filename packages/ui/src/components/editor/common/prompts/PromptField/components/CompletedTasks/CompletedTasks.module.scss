@@ -63,5 +63,9 @@
 
   &__text {
     display: inline;
+
+    [data-role='symbol-icon'] {
+      pointer-events: none;
+    }
   }
 }
