@@ -84,7 +84,7 @@ export const handle_preview_web_configuration = async (
       title: t('common.info.continue-in-browser'),
       description:
         prompt_view_provider.web_prompt_type === 'edit'
-          ? t('common.info.copy-response-when-ready')
+          ? t('common.info.copied-response-will-appear-here')
           : undefined
     })
   }
