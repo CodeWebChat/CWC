@@ -13,12 +13,17 @@ import { perform_intelligent_search_mode } from './search-modes/perform-intellig
 import { Logger } from '@shared/utils/logger'
 import { WebSocketManager } from '@/services/websocket-manager'
 import { get_error_message } from '@/utils/get-error-message'
+import { agentic_search, AgenticSearchState } from '@/features/agentic-search'
+import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
+import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review/vscode-ui'
 
 export const search_files = async (params: {
   get_files: () => Promise<string[]>
   workspace_provider: WorkspaceProvider
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
+  agentic_search_state?: AgenticSearchState
+  prompt_view_provider?: PromptViewProvider
   show_back_button?: boolean
   is_sub_search?: boolean
   is_search_in_selected?: boolean
@@ -48,7 +53,7 @@ export const search_files = async (params: {
 
     let initial_search_mode =
       params.extension_context.workspaceState.get<
-        'phrase' | 'keywords' | 'intelligent'
+        'phrase' | 'keywords' | 'intelligent' | 'agentic'
       >(mode_state_key) || 'phrase'
 
     let _resolved_files: string[] | undefined
@@ -79,6 +84,12 @@ export const search_files = async (params: {
       !params.is_workspace_action &&
       !params.is_search_in_selected
 
+    const show_agentic =
+      !params.is_sub_search &&
+      !params.is_search_in_selected &&
+      !!params.agentic_search_state &&
+      !!params.prompt_view_provider
+
     while (true) {
       if (params.abort_signal?.aborted) return undefined
 
@@ -86,7 +97,8 @@ export const search_files = async (params: {
         const mode_result = await prompt_for_search_mode(
           initial_search_mode,
           params.show_back_button,
-          is_folder_search
+          is_folder_search,
+          show_agentic
         )
 
         if (mode_result === 'back') return 'back'
@@ -171,6 +183,39 @@ export const search_files = async (params: {
             get_file_content: params.get_file_content,
             abort_signal: params.abort_signal
           })
+        } else if (search_mode === 'agentic') {
+          if (get_code_review_promise_resolve()) {
+            vscode.window.showInformationMessage(
+              t('feature.agentic-search.info.disabled-during-code-review')
+            )
+            continue
+          }
+
+          if (params.agentic_search_state!.in_progress) {
+            vscode.window.showInformationMessage(
+              t('common.info.search-in-progress')
+            )
+            continue
+          }
+
+          params.agentic_search_state!.in_progress = true
+          try {
+            flow_result = await agentic_search({
+              workspace_provider: params.workspace_provider,
+              extension_context: params.extension_context,
+              websocket_manager: params.websocket_manager,
+              prompt_view_provider: params.prompt_view_provider!,
+              query: '',
+              current_instructions: '',
+              folder_path: params.folder_path,
+              abort_signal:
+                params.abort_signal ??
+                params.agentic_search_state!.abort_signal,
+              show_back_button: true
+            })
+          } finally {
+            params.agentic_search_state!.in_progress = false
+          }
         }
 
         if (flow_result === 'back') {

@@ -236,9 +236,11 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     ...search_files_commands(
       workspace_provider,
       extension_context,
-      websocket_server_instance
+      websocket_server_instance,
+      agentic_search_state,
+      prompt_view_provider
     ),
-    ...agentic_search_command({
+    agentic_search_command({
       workspace_provider,
       extension_context,
       websocket_manager: websocket_server_instance,

@@ -2,12 +2,15 @@ import * as vscode from 'vscode'
 import { t } from '@/i18n'
 
 export const prompt_for_search_mode = async (
-  last_mode: 'phrase' | 'keywords' | 'intelligent',
+  last_mode: 'phrase' | 'keywords' | 'intelligent' | 'agentic',
   show_back_button?: boolean,
-  is_folder_search?: boolean
-): Promise<'phrase' | 'keywords' | 'intelligent' | undefined | 'back'> => {
+  is_folder_search?: boolean,
+  show_agentic?: boolean
+): Promise<
+  'phrase' | 'keywords' | 'intelligent' | 'agentic' | undefined | 'back'
+> => {
   const items: (vscode.QuickPickItem & {
-    mode: 'phrase' | 'keywords' | 'intelligent'
+    mode: 'phrase' | 'keywords' | 'intelligent' | 'agentic'
   })[] = [
     {
       label: t('feature.search-files.mode.phrase'),
@@ -28,6 +31,16 @@ export const prompt_for_search_mode = async (
     }
   ]
 
+  if (show_agentic) {
+    items.push({
+      label: t('feature.search-files.mode.agentic'),
+      description: is_folder_search
+        ? t('feature.search-files.mode.agentic-description-folder')
+        : t('feature.search-files.mode.agentic-description'),
+      mode: 'agentic'
+    })
+  }
+
   const active_item = items.find((i) => i.mode === last_mode) || items[0]
 
   const close_button = {
@@ -37,7 +50,7 @@ export const prompt_for_search_mode = async (
 
   const quick_pick = vscode.window.createQuickPick<
     vscode.QuickPickItem & {
-      mode: 'phrase' | 'keywords' | 'intelligent'
+      mode: 'phrase' | 'keywords' | 'intelligent' | 'agentic'
     }
   >()
   quick_pick.items = items

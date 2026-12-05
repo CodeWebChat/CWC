@@ -565,7 +565,6 @@ Respond with the audio transcription or the word INAUDIBLE, without explanations
 - `CWC: Restore File Selection` - Restore a saved context.
 - `CWC: Select Workspace File...` - Select a file from the workspace.
 - `CWC: Search Files...` - Find files based on a search query.
-- `CWC: Search in Selected Files...` - Find within currently selected files.
 - `CWC: Agentic Search...` - Find task-relevant files using a headless CLI invocation.
 - `CWC: Select Clipboard Paths...` - Select files based on paths in your clipboard.
 - `CWC: Select Unstaged Files...` - Select files with unstaged changes.

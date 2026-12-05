@@ -42,6 +42,7 @@ export const agentic_search = async (params: {
   skip_prompt_if_not_empty?: boolean
   folder_path?: string
   abort_signal?: AbortSignal
+  show_back_button?: boolean
 }): Promise<
   | { selected_paths: string[]; matched_paths: string[]; title: string }
   | undefined
@@ -93,7 +94,7 @@ export const agentic_search = async (params: {
         last_selected_workspace_state_key:
           LAST_SELECTED_WORKSPACE_IN_AGENTIC_SEARCH_STATE_KEY,
         default_agent_key: 'isDefaultForAgenticSearch',
-        show_back_button: false,
+        show_back_button: params.show_back_button ?? false,
         invocation_count,
         allow_adding_invocations: true,
         target_folder: params.folder_path,

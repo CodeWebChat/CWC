@@ -5,6 +5,8 @@ import { Logger } from '@shared/utils/logger'
 import { t } from '@/i18n'
 import { search_files } from '@/features/search-files'
 import { WebSocketManager } from '@/services/websocket-manager'
+import { AgenticSearchState } from '@/features/agentic-search'
+import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { prompt_for_provided_results } from './utils/prompt-for-provided-results'
 import { get_target_folder_path } from './utils/get-target-folder-path'
 
@@ -13,7 +15,9 @@ let search_in_progress = false
 export const search_files_commands = (
   workspace_provider: WorkspaceProvider,
   extension_context: vscode.ExtensionContext,
-  websocket_manager: WebSocketManager
+  websocket_manager: WebSocketManager,
+  agentic_search_state: AgenticSearchState,
+  prompt_view_provider: PromptViewProvider
 ) => {
   const process_search_result = async (params: {
     result: {
@@ -213,6 +217,8 @@ export const search_files_commands = (
           workspace_provider,
           extension_context,
           websocket_manager,
+          agentic_search_state,
+          prompt_view_provider,
           folder_path,
           is_workspace_action: options?.is_workspace_action
         })
@@ -328,9 +334,6 @@ export const search_files_commands = (
     vscode.commands.registerCommand(
       'codeWebChat.searchFilesWorkspaceAction',
       () => search_handler(undefined, { is_workspace_action: true })
-    ),
-    vscode.commands.registerCommand('codeWebChat.searchSelectedFiles', () =>
-      search_selected_files_handler()
     ),
     vscode.commands.registerCommand(
       'codeWebChat.searchSelectedFilesFromDirectory',
