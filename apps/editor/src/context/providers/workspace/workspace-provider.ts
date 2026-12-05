@@ -633,13 +633,12 @@ export class WorkspaceProvider
 
     if (element.isDirectory) {
       if (formatted_total) {
-        if (is_fully_selected) {
-          display_description = `● · ${formatted_total}`
-        } else if (
+        if (
+          !is_fully_selected &&
           formatted_selected &&
           selected_token_count! < total_token_count!
         ) {
-          display_description = `◐ · ${formatted_total} · ${formatted_selected}`
+          display_description = `${formatted_total} · ${formatted_selected} selected`
         } else {
           display_description = formatted_total
         }
