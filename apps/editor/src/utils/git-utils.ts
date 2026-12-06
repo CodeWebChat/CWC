@@ -1,5 +1,6 @@
 import * as vscode from 'vscode'
-import { execFile } from 'child_process'
+import * as fs from 'fs'
+import { execFile, spawn } from 'child_process'
 import { Logger } from '@shared/utils/logger'
 
 const exec_async = (
@@ -19,6 +20,123 @@ const exec_async = (
       }
     })
   })
+}
+
+const run_git_to_stream = (params: {
+  args: string[]
+  cwd: string
+  output: fs.WriteStream
+  accepted_exit_codes: number[]
+}): Promise<void> =>
+  new Promise((resolve, reject) => {
+    const child = spawn('git', params.args, {
+      cwd: params.cwd,
+      stdio: ['ignore', 'pipe', 'pipe']
+    })
+
+    let stderr = ''
+    child.stderr.on('data', (chunk: Buffer) => {
+      if (stderr.length < 4096) stderr += chunk.toString()
+    })
+
+    const on_output_error = (error: Error) => {
+      child.kill()
+      reject(error)
+    }
+    params.output.once('error', on_output_error)
+
+    // Pipe handles backpressure, so output is never accumulated in memory
+    child.stdout.pipe(params.output, { end: false })
+
+    child.once('error', (error) => {
+      params.output.off('error', on_output_error)
+      reject(error)
+    })
+    child.once('close', (code) => {
+      params.output.off('error', on_output_error)
+      if (code !== null && params.accepted_exit_codes.includes(code)) {
+        resolve()
+      } else {
+        reject(
+          new Error(
+            `git ${params.args[0]} failed with exit code ${code}: ${stderr.trim()}`
+          )
+        )
+      }
+    })
+  })
+
+/**
+ * Streams the full working tree diff (tracked + untracked, binary-safe)
+ * to a file without holding it in memory.
+ */
+export const write_git_diff_to_file = async (
+  workspace_folder: vscode.WorkspaceFolder,
+  dest_file_path: string
+): Promise<boolean> => {
+  const cwd = workspace_folder.uri.fsPath
+  const output = fs.createWriteStream(dest_file_path)
+
+  try {
+    // `git diff` exits with 1 when differences exist in some configurations
+    await run_git_to_stream({
+      args: ['diff', '--binary', 'HEAD'],
+      cwd,
+      output,
+      accepted_exit_codes: [0, 1]
+    })
+
+    const untracked_files_output = await exec_async(
+      'git',
+      ['ls-files', '-z', '--others', '--exclude-standard'],
+      {
+        cwd,
+        encoding: 'utf8',
+        maxBuffer: 50 * 1024 * 1024
+      }
+    )
+    const untracked_files = untracked_files_output
+      .split('\0')
+      .filter((f) => f.length > 0)
+
+    // Sequential, because all output goes into a single ordered file
+    for (const file of untracked_files) {
+      try {
+        await run_git_to_stream({
+          args: ['diff', '--no-index', '--binary', '--', '/dev/null', file],
+          cwd,
+          output,
+          accepted_exit_codes: [0, 1]
+        })
+      } catch (err) {
+        if (output.destroyed) throw err
+        Logger.warn({
+          function_name: 'write_git_diff_to_file',
+          message: `Could not create diff for file: ${file}`,
+          data: err
+        })
+      }
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      output.once('error', reject)
+      output.end(resolve)
+    })
+    return true
+  } catch (error) {
+    output.destroy()
+    try {
+      await fs.promises.unlink(dest_file_path)
+    } catch {
+      // Ignore
+    }
+    Logger.error({
+      function_name: 'write_git_diff_to_file',
+      message: 'Error writing git diff to file',
+      data: error
+    })
+    return false
+  }
 }
 
 export interface GitInfo {

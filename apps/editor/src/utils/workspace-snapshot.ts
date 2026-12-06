@@ -3,7 +3,11 @@ import * as path from 'path'
 import * as vscode from 'vscode'
 import { execFileSync } from 'child_process'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
-import { get_git_diff, get_git_info, is_git_repository } from './git-utils'
+import {
+  write_git_diff_to_file,
+  get_git_info,
+  is_git_repository
+} from './git-utils'
 import { sync_directory } from './sync-directory'
 import { Logger } from '@shared/utils/logger'
 import { t } from '@/i18n'
@@ -38,19 +42,16 @@ export const create_workspace_snapshot = async (
 
       const folder_key = `${index}-${folder.name}`
       const git_info = await get_git_info(folder)
-      const diff = await get_git_diff(folder)
+      const diff_file_path = path.join(dest_dir_path, `${folder_key}.diff`)
+      const diff_written = git_info
+        ? await write_git_diff_to_file(folder, diff_file_path)
+        : false
 
-      if (git_info && diff !== null) {
+      if (git_info && diff_written) {
         git_data[folder_key] = {
           branch: git_info.branch,
           commit_hash: git_info.commit_hash
         }
-
-        const diff_file_path = path.join(dest_dir_path, `${folder_key}.diff`)
-        await vscode.workspace.fs.writeFile(
-          vscode.Uri.file(diff_file_path),
-          new Uint8Array(Buffer.from(diff, 'utf8'))
-        )
       } else {
         Logger.warn({
           function_name: 'create_workspace_snapshot',
