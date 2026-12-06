@@ -98,10 +98,14 @@ export const restore_workspace_snapshot = async (
         current_git_info.commit_hash === git_info.commit_hash
       ) {
         try {
-          execFileSync('git', ['restore', '.'], {
-            cwd: folder.uri.fsPath,
-            stdio: 'pipe'
-          })
+          execFileSync(
+            'git',
+            ['restore', '--source=HEAD', '--staged', '--worktree', '.'],
+            {
+              cwd: folder.uri.fsPath,
+              stdio: 'pipe'
+            }
+          )
           execFileSync('git', ['clean', '-fd'], {
             cwd: folder.uri.fsPath,
             stdio: 'pipe'
@@ -113,7 +117,11 @@ export const restore_workspace_snapshot = async (
             data: error
           })
           try {
-            execFileSync('git', ['checkout', '.'], {
+            execFileSync('git', ['reset', 'HEAD', '--', '.'], {
+              cwd: folder.uri.fsPath,
+              stdio: 'pipe'
+            })
+            execFileSync('git', ['checkout', 'HEAD', '--', '.'], {
               cwd: folder.uri.fsPath,
               stdio: 'pipe'
             })

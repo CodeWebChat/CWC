@@ -466,10 +466,11 @@ export const history_command = (params: {
               get_active_operation: () => active_delete_operation,
               set_active_operation: (op) => (active_delete_operation = op),
               on_did_update_checkpoints: (updated) => {
+                const previous_length = checkpoints.length
                 checkpoints = updated
                 update_view()
                 // If restoring, we might want to highlight the restored item
-                if (updated.length > checkpoints.length) {
+                if (updated.length > previous_length) {
                   // Heuristic: if count increased, likely restored
                   const restored_item = (
                     quick_pick.items as (vscode.QuickPickItem & {

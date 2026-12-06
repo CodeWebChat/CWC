@@ -18,15 +18,15 @@ export const get_incremented_description = (
   const most_recent_desc = most_recent.description || ''
   const normalized_desc = description || ''
 
-  const counter_pattern = /^(.*?)\s*\((\d+)\)$/
+  const counter_pattern = /^\((\d+)\)(?:\s+(.*))?$/
   const match = most_recent_desc.match(counter_pattern)
 
   let base_desc: string
   let counter: number
 
   if (match) {
-    base_desc = match[1].trim()
-    counter = parseInt(match[2], 10)
+    counter = parseInt(match[1], 10)
+    base_desc = (match[2] || '').trim()
   } else {
     base_desc = most_recent_desc
     counter = 0

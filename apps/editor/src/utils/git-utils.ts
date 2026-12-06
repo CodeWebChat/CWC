@@ -179,13 +179,14 @@ const run_parallel_git_to_file = async (params: {
     (_, i) => `${params.dest_file_path}.part.${i}`
   )
   const handles = await Promise.all(
-    part_paths.map((p) => fs.promises.open(p, 'a'))
+    part_paths.map((p) => fs.promises.open(p, 'w'))
   )
 
   let next_task_index = 0
+  let first_error: unknown = null
   const run_worker = async (worker_index: number) => {
     const fd = handles[worker_index].fd
-    while (true) {
+    while (!first_error) {
       const task_index = next_task_index++
       if (task_index >= params.tasks.length) break
       const task = params.tasks[task_index]
@@ -198,7 +199,10 @@ const run_parallel_git_to_file = async (params: {
           env: task.env
         })
       } catch (err) {
-        if (!task.allow_failure) throw err
+        if (!task.allow_failure) {
+          if (!first_error) first_error = err
+          return
+        }
         Logger.warn({
           function_name: 'write_git_diff_to_file',
           message: `Could not create diff for file: ${task.file_for_log}`,
@@ -209,9 +213,12 @@ const run_parallel_git_to_file = async (params: {
   }
 
   try {
-    await Promise.all(
+    await Promise.allSettled(
       Array.from({ length: concurrency }, (_, i) => run_worker(i))
     )
+    if (first_error) {
+      throw first_error
+    }
     await Promise.all(handles.map((h) => h.close()))
 
     await fs.promises.rename(part_paths[0], params.dest_file_path)
@@ -356,10 +363,17 @@ export const write_git_diff_to_file = async (
   workspace_folder: vscode.WorkspaceFolder,
   dest_file_path: string
 ): Promise<boolean> => {
-  const cwd = workspace_folder.uri.fsPath
+  let cwd = workspace_folder.uri.fsPath
   let temp_index_path: string | null = null
 
   try {
+    cwd = (
+      await exec_async('git', ['rev-parse', '--show-toplevel'], {
+        cwd,
+        encoding: 'utf8'
+      })
+    ).trim()
+
     const [tracked_files, untracked_files] = await Promise.all([
       list_changed_tracked_files(cwd),
       list_untracked_files(cwd)
@@ -382,10 +396,10 @@ export const write_git_diff_to_file = async (
       const env = temp_index_path
         ? { ...process.env, GIT_INDEX_FILE: temp_index_path }
         : undefined
-      tasks = build_batched_diff_tasks(
-        [...tracked_files, ...untracked_files],
-        env
+      const all_files = Array.from(
+        new Set([...tracked_files, ...untracked_files])
       )
+      tasks = build_batched_diff_tasks(all_files, env)
     } else {
       tasks = [
         ...build_batched_diff_tasks(tracked_files),
