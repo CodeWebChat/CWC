@@ -31,10 +31,31 @@ const exec_async = (
   })
 }
 
-const run_git_to_stream = (params: {
+const DIFF_BASE_ARGS = [
+  'diff',
+  '--binary',
+  '--no-renames',
+  '--no-ext-diff',
+  '--no-textconv',
+  '--no-color'
+]
+
+const PARALLEL_DIFF_THRESHOLD = 32
+const MAX_DIFF_WORKERS = 8
+const MAX_FILES_PER_BATCH = 100
+const MAX_BATCH_ARG_BYTES = 16 * 1024
+
+interface GitDiffTask {
+  args: string[]
+  env?: NodeJS.ProcessEnv
+  allow_failure?: boolean
+  file_for_log?: string
+}
+
+const run_git_to_fd = (params: {
   args: string[]
   cwd: string
-  output: fs.WriteStream
+  fd: number
   accepted_exit_codes: number[]
   env?: NodeJS.ProcessEnv
 }): Promise<void> =>
@@ -42,29 +63,16 @@ const run_git_to_stream = (params: {
     const child = spawn('git', params.args, {
       cwd: params.cwd,
       env: params.env,
-      stdio: ['ignore', 'pipe', 'pipe']
+      stdio: ['ignore', params.fd, 'pipe']
     })
 
     let stderr = ''
-    child.stderr.on('data', (chunk: Buffer) => {
+    child.stderr?.on('data', (chunk: Buffer) => {
       if (stderr.length < 4096) stderr += chunk.toString()
     })
 
-    const on_output_error = (error: Error) => {
-      child.kill()
-      reject(error)
-    }
-    params.output.once('error', on_output_error)
-
-    // Pipe handles backpressure, so output is never accumulated in memory
-    child.stdout.pipe(params.output, { end: false })
-
-    child.once('error', (error) => {
-      params.output.off('error', on_output_error)
-      reject(error)
-    })
+    child.once('error', reject)
     child.once('close', (code) => {
-      params.output.off('error', on_output_error)
       if (code !== null && params.accepted_exit_codes.includes(code)) {
         resolve()
       } else {
@@ -76,6 +84,186 @@ const run_git_to_stream = (params: {
       }
     })
   })
+
+const batch_paths = (
+  paths: string[],
+  max_files: number,
+  max_arg_bytes: number
+): string[][] => {
+  const batches: string[][] = []
+  let current: string[] = []
+  let current_bytes = 0
+
+  for (const p of paths) {
+    const bytes = Buffer.byteLength(p, 'utf8') + 1
+    if (
+      current.length > 0 &&
+      (current.length >= max_files || current_bytes + bytes > max_arg_bytes)
+    ) {
+      batches.push(current)
+      current = []
+      current_bytes = 0
+    }
+    current.push(p)
+    current_bytes += bytes
+  }
+
+  if (current.length > 0) {
+    batches.push(current)
+  }
+
+  return batches
+}
+
+const append_file_to_stream = (
+  src_path: string,
+  dest: fs.WriteStream
+): Promise<void> =>
+  new Promise((resolve, reject) => {
+    const src = fs.createReadStream(src_path)
+    const on_error = (err: Error) => {
+      src.destroy()
+      dest.off('error', on_error)
+      reject(err)
+    }
+    src.once('error', on_error)
+    dest.once('error', on_error)
+    src.once('end', () => {
+      dest.off('error', on_error)
+      resolve()
+    })
+    src.pipe(dest, { end: false })
+  })
+
+const run_parallel_git_to_file = async (params: {
+  tasks: GitDiffTask[]
+  cwd: string
+  dest_file_path: string
+}): Promise<void> => {
+  if (params.tasks.length === 0) {
+    await fs.promises.writeFile(params.dest_file_path, '')
+    return
+  }
+
+  if (params.tasks.length === 1) {
+    const task = params.tasks[0]
+    const handle = await fs.promises.open(params.dest_file_path, 'w')
+    try {
+      await run_git_to_fd({
+        args: task.args,
+        cwd: params.cwd,
+        fd: handle.fd,
+        accepted_exit_codes: [0, 1],
+        env: task.env
+      })
+    } catch (err) {
+      if (!task.allow_failure) throw err
+      Logger.warn({
+        function_name: 'write_git_diff_to_file',
+        message: `Could not create diff for file: ${task.file_for_log}`,
+        data: err
+      })
+    } finally {
+      await handle.close()
+    }
+    return
+  }
+
+  const concurrency = Math.min(
+    Math.max(2, os.cpus().length || 4),
+    MAX_DIFF_WORKERS,
+    params.tasks.length
+  )
+  const part_paths = Array.from(
+    { length: concurrency },
+    (_, i) => `${params.dest_file_path}.part.${i}`
+  )
+  const handles = await Promise.all(
+    part_paths.map((p) => fs.promises.open(p, 'a'))
+  )
+
+  let next_task_index = 0
+  const run_worker = async (worker_index: number) => {
+    const fd = handles[worker_index].fd
+    while (true) {
+      const task_index = next_task_index++
+      if (task_index >= params.tasks.length) break
+      const task = params.tasks[task_index]
+      try {
+        await run_git_to_fd({
+          args: task.args,
+          cwd: params.cwd,
+          fd,
+          accepted_exit_codes: [0, 1],
+          env: task.env
+        })
+      } catch (err) {
+        if (!task.allow_failure) throw err
+        Logger.warn({
+          function_name: 'write_git_diff_to_file',
+          message: `Could not create diff for file: ${task.file_for_log}`,
+          data: err
+        })
+      }
+    }
+  }
+
+  try {
+    await Promise.all(
+      Array.from({ length: concurrency }, (_, i) => run_worker(i))
+    )
+    await Promise.all(handles.map((h) => h.close()))
+
+    await fs.promises.rename(part_paths[0], params.dest_file_path)
+    part_paths[0] = ''
+
+    if (part_paths.length > 1) {
+      const out = fs.createWriteStream(params.dest_file_path, { flags: 'a' })
+      try {
+        for (let i = 1; i < part_paths.length; i++) {
+          await append_file_to_stream(part_paths[i], out)
+        }
+        await new Promise<void>((resolve, reject) => {
+          out.once('error', reject)
+          out.end(resolve)
+        })
+      } catch (err) {
+        out.destroy()
+        throw err
+      }
+    }
+  } finally {
+    await Promise.all(handles.map((h) => h.close().catch(() => {})))
+    await Promise.all(
+      part_paths
+        .filter((p) => p.length > 0)
+        .map((p) => fs.promises.unlink(p).catch(() => {}))
+    )
+  }
+}
+
+const list_changed_tracked_files = async (cwd: string): Promise<string[]> => {
+  try {
+    const output = await exec_async(
+      'git',
+      ['diff', '--name-only', '--no-renames', '-z', 'HEAD'],
+      {
+        cwd,
+        encoding: 'utf8',
+        maxBuffer: 50 * 1024 * 1024
+      }
+    )
+    return output.split('\0').filter((f) => f.length > 0)
+  } catch (err) {
+    if ((err as any).status === 1 && (err as any).stdout) {
+      return (err as any).stdout
+        .toString()
+        .split('\0')
+        .filter((f: string) => f.length > 0)
+    }
+    throw err
+  }
+}
 
 const list_untracked_files = async (cwd: string): Promise<string[]> => {
   const output = await exec_async(
@@ -91,7 +279,8 @@ const list_untracked_files = async (cwd: string): Promise<string[]> => {
 }
 
 const create_temp_index_with_untracked = async (
-  cwd: string
+  cwd: string,
+  untracked_files: string[]
 ): Promise<string | null> => {
   const temp_index_path = path.join(
     os.tmpdir(),
@@ -109,26 +298,23 @@ const create_temp_index_with_untracked = async (
     )
     await fs.promises.copyFile(real_index_path, temp_index_path)
 
-    const untracked_files = await list_untracked_files(cwd)
-    if (untracked_files.length > 0) {
-      await exec_async(
-        'git',
-        [
-          '--literal-pathspecs',
-          'add',
-          '--intent-to-add',
-          '--pathspec-from-file=-',
-          '--pathspec-file-nul'
-        ],
-        {
-          cwd,
-          encoding: 'utf8',
-          env: { ...process.env, GIT_INDEX_FILE: temp_index_path },
-          maxBuffer: 50 * 1024 * 1024
-        },
-        untracked_files.join('\0') + '\0'
-      )
-    }
+    await exec_async(
+      'git',
+      [
+        '--literal-pathspecs',
+        'add',
+        '--intent-to-add',
+        '--pathspec-from-file=-',
+        '--pathspec-file-nul'
+      ],
+      {
+        cwd,
+        encoding: 'utf8',
+        env: { ...process.env, GIT_INDEX_FILE: temp_index_path },
+        maxBuffer: 50 * 1024 * 1024
+      },
+      untracked_files.join('\0') + '\0'
+    )
     return temp_index_path
   } catch (error) {
     Logger.warn({
@@ -145,70 +331,79 @@ const create_temp_index_with_untracked = async (
   }
 }
 
+const build_batched_diff_tasks = (
+  files: string[],
+  env?: NodeJS.ProcessEnv
+): GitDiffTask[] => {
+  if (files.length === 0) return []
+
+  if (files.length <= PARALLEL_DIFF_THRESHOLD) {
+    return [{ args: [...DIFF_BASE_ARGS, 'HEAD'], env }]
+  }
+
+  const workers = Math.min(Math.max(2, os.cpus().length || 4), MAX_DIFF_WORKERS)
+  const max_files = Math.min(
+    MAX_FILES_PER_BATCH,
+    Math.max(1, Math.ceil(files.length / (workers * 2)))
+  )
+  return batch_paths(files, max_files, MAX_BATCH_ARG_BYTES).map((batch) => ({
+    args: ['--literal-pathspecs', ...DIFF_BASE_ARGS, 'HEAD', '--', ...batch],
+    env
+  }))
+}
+
 export const write_git_diff_to_file = async (
   workspace_folder: vscode.WorkspaceFolder,
   dest_file_path: string
 ): Promise<boolean> => {
   const cwd = workspace_folder.uri.fsPath
-  const output = fs.createWriteStream(dest_file_path)
+  let temp_index_path: string | null = null
 
   try {
-    const temp_index_path = await create_temp_index_with_untracked(cwd)
+    const [tracked_files, untracked_files] = await Promise.all([
+      list_changed_tracked_files(cwd),
+      list_untracked_files(cwd)
+    ])
 
-    if (temp_index_path) {
-      try {
-        await run_git_to_stream({
-          args: ['diff', '--binary', 'HEAD'],
-          cwd,
-          output,
-          accepted_exit_codes: [0, 1],
-          env: { ...process.env, GIT_INDEX_FILE: temp_index_path }
-        })
-      } finally {
-        try {
-          await fs.promises.unlink(temp_index_path)
-        } catch {
-          // Ignore
-        }
-      }
-    } else {
-      // `git diff` exits with 1 when differences exist in some configurations
-      await run_git_to_stream({
-        args: ['diff', '--binary', 'HEAD'],
-        cwd,
-        output,
-        accepted_exit_codes: [0, 1]
-      })
-
-      const untracked_files = await list_untracked_files(cwd)
-
-      // Sequential, because all output goes into a single ordered file
-      for (const file of untracked_files) {
-        try {
-          await run_git_to_stream({
-            args: ['diff', '--no-index', '--binary', '--', '/dev/null', file],
-            cwd,
-            output,
-            accepted_exit_codes: [0, 1]
-          })
-        } catch (err) {
-          if (output.destroyed) throw err
-          Logger.warn({
-            function_name: 'write_git_diff_to_file',
-            message: `Could not create diff for file: ${file}`,
-            data: err
-          })
-        }
-      }
+    if (tracked_files.length === 0 && untracked_files.length === 0) {
+      await fs.promises.writeFile(dest_file_path, '')
+      return true
     }
 
-    await new Promise<void>((resolve, reject) => {
-      output.once('error', reject)
-      output.end(resolve)
+    if (untracked_files.length > 0) {
+      temp_index_path = await create_temp_index_with_untracked(
+        cwd,
+        untracked_files
+      )
+    }
+
+    let tasks: GitDiffTask[]
+    if (untracked_files.length === 0 || temp_index_path) {
+      const env = temp_index_path
+        ? { ...process.env, GIT_INDEX_FILE: temp_index_path }
+        : undefined
+      tasks = build_batched_diff_tasks(
+        [...tracked_files, ...untracked_files],
+        env
+      )
+    } else {
+      tasks = [
+        ...build_batched_diff_tasks(tracked_files),
+        ...untracked_files.map((file) => ({
+          args: [...DIFF_BASE_ARGS, '--no-index', '--', '/dev/null', file],
+          allow_failure: true,
+          file_for_log: file
+        }))
+      ]
+    }
+
+    await run_parallel_git_to_file({
+      tasks,
+      cwd,
+      dest_file_path
     })
     return true
   } catch (error) {
-    output.destroy()
     try {
       await fs.promises.unlink(dest_file_path)
     } catch {
@@ -220,6 +415,14 @@ export const write_git_diff_to_file = async (
       data: error
     })
     return false
+  } finally {
+    if (temp_index_path) {
+      try {
+        await fs.promises.unlink(temp_index_path)
+      } catch {
+        // Ignore
+      }
+    }
   }
 }
 
@@ -233,19 +436,16 @@ export const get_git_info = async (
   workspace_folder: vscode.WorkspaceFolder
 ): Promise<GitInfo | null> => {
   try {
-    const branch = (
-      await exec_async('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+    const [branch, commit_hash] = await Promise.all([
+      exec_async('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
         cwd: workspace_folder.uri.fsPath,
         encoding: 'utf8'
-      })
-    ).trim()
-
-    const commit_hash = (
-      await exec_async('git', ['rev-parse', 'HEAD'], {
+      }).then((s) => s.trim()),
+      exec_async('git', ['rev-parse', 'HEAD'], {
         cwd: workspace_folder.uri.fsPath,
         encoding: 'utf8'
-      })
-    ).trim()
+      }).then((s) => s.trim())
+    ])
 
     return {
       branch,
