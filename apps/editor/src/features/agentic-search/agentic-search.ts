@@ -14,6 +14,7 @@ import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-fil
 import { show_search_results_quick_pick } from '@/features/search-files/utils/show-search-results-quick-pick'
 import { prompt_for_search_term } from './utils/prompt-for-search-term'
 import { prompt_for_additional_instructions } from './utils/prompt-for-additional-instructions'
+import { prompt_for_workspace } from './utils/prompt-for-workspace'
 import { build_agent_prompt } from './utils/build-agent-prompt'
 import { replace_symbols } from '@/views/prompt/backend/utils/symbols/replace-symbols'
 import { search_files } from '@/features/search-files'
@@ -72,7 +73,137 @@ export const agentic_search = async (params: {
     }
   }
 
+  const has_workspace_step = !params.folder_path && roots.length > 1
+  let selected_root: string | undefined =
+    params.folder_path ?? (roots.length === 1 ? roots[0] : undefined)
+
   while (true) {
+    if (params.abort_signal?.aborted) {
+      return undefined
+    }
+
+    if (!selected_root) {
+      const last_selected_root =
+        params.extension_context.workspaceState.get<string>(
+          LAST_SELECTED_WORKSPACE_IN_AGENTIC_SEARCH_STATE_KEY
+        )
+
+      const workspace_result = await prompt_for_workspace({
+        workspace_provider: params.workspace_provider,
+        roots,
+        last_selected_root,
+        show_back_button: params.show_back_button,
+        abort_signal: params.abort_signal
+      })
+
+      if (workspace_result === 'back') {
+        return 'back'
+      }
+
+      if (!workspace_result) {
+        return undefined
+      }
+
+      selected_root = workspace_result
+      await params.extension_context.workspaceState.update(
+        LAST_SELECTED_WORKSPACE_IN_AGENTIC_SEARCH_STATE_KEY,
+        selected_root
+      )
+    }
+
+    let current_query = query
+    let additional_instructions = ''
+    let go_back_to_workspace = false
+
+    while (true) {
+      if (params.abort_signal?.aborted) {
+        return undefined
+      }
+
+      if (first_run && params.skip_prompt_if_not_empty && query.trim() !== '') {
+        const last_additional =
+          params.extension_context.workspaceState.get<string>(
+            LAST_AGENTIC_SEARCH_ADDITIONAL_INSTRUCTIONS_STATE_KEY
+          ) || ''
+        const additional_instructions_result =
+          await prompt_for_additional_instructions({
+            show_back_button: has_workspace_step || params.show_back_button,
+            initial_value: last_additional,
+            abort_signal: params.abort_signal,
+            on_change: (value) => {
+              params.extension_context.workspaceState.update(
+                LAST_AGENTIC_SEARCH_ADDITIONAL_INSTRUCTIONS_STATE_KEY,
+                value
+              )
+            }
+          })
+
+        if (additional_instructions_result.back) {
+          if (has_workspace_step) {
+            go_back_to_workspace = true
+            break
+          }
+          return 'back'
+        }
+
+        if (additional_instructions_result.value === undefined) {
+          return undefined
+        }
+
+        current_query = query.trim()
+        additional_instructions = additional_instructions_result.value.trim()
+      } else {
+        const query_result = await prompt_for_search_term(query, {
+          show_back_button: has_workspace_step || params.show_back_button,
+          abort_signal: params.abort_signal,
+          on_change: (value) => {
+            query = value
+            params.extension_context.workspaceState.update(
+              LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
+              {
+                instructions: params.current_instructions,
+                query: value
+              }
+            )
+          }
+        })
+
+        if (query_result.back) {
+          if (has_workspace_step) {
+            go_back_to_workspace = true
+            break
+          }
+          return 'back'
+        }
+
+        if (query_result.value === undefined) {
+          return undefined
+        }
+
+        query = query_result.value
+        current_query = query
+      }
+
+      if (current_query.trim() === '') {
+        continue
+      }
+
+      break
+    }
+
+    if (go_back_to_workspace) {
+      selected_root = undefined
+      continue
+    }
+
+    await params.extension_context.workspaceState.update(
+      LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
+      {
+        instructions: params.current_instructions,
+        query
+      }
+    )
+
     const config = vscode.workspace.getConfiguration('codeWebChat')
     const default_invocation_count = config.inspect<number>(
       'agenticSearchInvocationCount'
@@ -94,135 +225,53 @@ export const agentic_search = async (params: {
         last_selected_workspace_state_key:
           LAST_SELECTED_WORKSPACE_IN_AGENTIC_SEARCH_STATE_KEY,
         default_agent_key: 'isDefaultForAgenticSearch',
-        show_back_button: params.show_back_button ?? false,
+        show_back_button: true,
         invocation_count,
         allow_adding_invocations: true,
-        target_folder: params.folder_path,
+        target_folder: selected_root,
         abort_signal: params.abort_signal,
         build_prompt: async () => {
-          while (true) {
-            if (params.abort_signal?.aborted) {
-              return undefined
-            }
+          if (params.abort_signal?.aborted) {
+            return undefined
+          }
 
-            let current_query = query
-            let additional_instructions = ''
+          const instructions_to_process = [
+            current_query,
+            additional_instructions
+          ]
+          if (params.completed_tasks) {
+            instructions_to_process.push(...params.completed_tasks)
+          }
 
-            if (
-              first_run &&
-              params.skip_prompt_if_not_empty &&
-              query.trim() !== ''
-            ) {
-              const last_additional =
-                params.extension_context.workspaceState.get<string>(
-                  LAST_AGENTIC_SEARCH_ADDITIONAL_INSTRUCTIONS_STATE_KEY
-                ) || ''
-              const additional_instructions_result =
-                await prompt_for_additional_instructions({
-                  show_back_button: true,
-                  initial_value: last_additional,
-                  abort_signal: params.abort_signal,
-                  on_change: (value) => {
-                    params.extension_context.workspaceState.update(
-                      LAST_AGENTIC_SEARCH_ADDITIONAL_INSTRUCTIONS_STATE_KEY,
-                      value
-                    )
-                  }
-                })
-
-              if (additional_instructions_result.back) {
-                return 'back'
-              }
-
-              if (additional_instructions_result.value === undefined) {
-                return undefined
-              }
-
-              first_run = false
-
-              current_query = query.trim()
-              additional_instructions =
-                additional_instructions_result.value.trim()
-            } else {
-              const query_result = await prompt_for_search_term(query, {
-                show_back_button: true,
-                abort_signal: params.abort_signal,
-                on_change: (value) => {
-                  query = value
-                  params.extension_context.workspaceState.update(
-                    LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
-                    {
-                      instructions: params.current_instructions,
-                      query: value
-                    }
-                  )
-                }
-              })
-
-              if (query_result.back) {
-                return 'back'
-              }
-
-              if (query_result.value === undefined) {
-                return undefined
-              }
-
-              first_run = false
-
-              query = query_result.value
-              current_query = query
-            }
-
-            if (current_query.trim() === '') {
-              continue
-            }
-
-            await params.extension_context.workspaceState.update(
-              LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
-              {
-                instructions: params.current_instructions,
-                query
-              }
-            )
-
-            const instructions_to_process = [
-              current_query,
-              additional_instructions
-            ]
-            if (params.completed_tasks) {
-              instructions_to_process.push(...params.completed_tasks)
-            }
-
-            const { instructions: processed_queries, skill_definitions } =
-              await replace_symbols({
-                instructions: instructions_to_process,
-                extension_context: params.extension_context,
-                workspace_provider: params.workspace_provider,
-                image_as_paths: true
-              })
-
-            const processed_query = processed_queries[0]
-            const processed_additional_instructions = processed_queries[1]
-            const processed_completed_tasks = processed_queries.slice(2)
-
-            const final_query = skill_definitions
-              ? `${processed_query}\n\n${skill_definitions}`
-              : processed_query
-
-            snapshot_checkpoint = await create_checkpoint({
-              workspace_provider: params.workspace_provider,
+          const { instructions: processed_queries, skill_definitions } =
+            await replace_symbols({
+              instructions: instructions_to_process,
               extension_context: params.extension_context,
-              prompt_view_provider: params.prompt_view_provider,
-              trigger: 'before-agentic-search',
-              hide_notification: true
+              workspace_provider: params.workspace_provider,
+              image_as_paths: true
             })
 
-            return build_agent_prompt(
-              final_query,
-              processed_completed_tasks,
-              processed_additional_instructions
-            )
-          }
+          const processed_query = processed_queries[0]
+          const processed_additional_instructions = processed_queries[1]
+          const processed_completed_tasks = processed_queries.slice(2)
+
+          const final_query = skill_definitions
+            ? `${processed_query}\n\n${skill_definitions}`
+            : processed_query
+
+          snapshot_checkpoint = await create_checkpoint({
+            workspace_provider: params.workspace_provider,
+            extension_context: params.extension_context,
+            prompt_view_provider: params.prompt_view_provider,
+            trigger: 'before-agentic-search',
+            hide_notification: true
+          })
+
+          return build_agent_prompt(
+            final_query,
+            processed_completed_tasks,
+            processed_additional_instructions
+          )
         }
       })
     } finally {
@@ -256,14 +305,16 @@ export const agentic_search = async (params: {
     }
 
     if (result === 'back') {
-      return 'back'
+      continue
     }
 
     if (!result) {
       return undefined
     }
 
-    const { agent_output, selected_root } = result
+    first_run = false
+
+    const { agent_output } = result
 
     if (agent_output.trim() === '') {
       vscode.window.showInformationMessage(
