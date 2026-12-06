@@ -1,15 +1,18 @@
 import * as vscode from 'vscode'
 import * as fs from 'fs'
+import * as os from 'os'
+import * as path from 'path'
 import { execFile, spawn } from 'child_process'
 import { Logger } from '@shared/utils/logger'
 
 const exec_async = (
   command: string,
   args: string[],
-  options: any
+  options: any,
+  input?: string
 ): Promise<string> => {
   return new Promise((resolve, reject) => {
-    execFile(command, args, options, (error, stdout, stderr) => {
+    const child = execFile(command, args, options, (error, stdout, stderr) => {
       if (error) {
         ;(error as any).stdout = stdout
         ;(error as any).stderr = stderr
@@ -19,6 +22,12 @@ const exec_async = (
         resolve(stdout.toString())
       }
     })
+    if (input !== undefined) {
+      child.stdin?.on('error', () => {
+        // Surfaced through the exit code
+      })
+      child.stdin?.end(input)
+    }
   })
 }
 
@@ -27,10 +36,12 @@ const run_git_to_stream = (params: {
   cwd: string
   output: fs.WriteStream
   accepted_exit_codes: number[]
+  env?: NodeJS.ProcessEnv
 }): Promise<void> =>
   new Promise((resolve, reject) => {
     const child = spawn('git', params.args, {
       cwd: params.cwd,
+      env: params.env,
       stdio: ['ignore', 'pipe', 'pipe']
     })
 
@@ -66,10 +77,74 @@ const run_git_to_stream = (params: {
     })
   })
 
-/**
- * Streams the full working tree diff (tracked + untracked, binary-safe)
- * to a file without holding it in memory.
- */
+const list_untracked_files = async (cwd: string): Promise<string[]> => {
+  const output = await exec_async(
+    'git',
+    ['ls-files', '-z', '--others', '--exclude-standard'],
+    {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 50 * 1024 * 1024
+    }
+  )
+  return output.split('\0').filter((f) => f.length > 0)
+}
+
+const create_temp_index_with_untracked = async (
+  cwd: string
+): Promise<string | null> => {
+  const temp_index_path = path.join(
+    os.tmpdir(),
+    `cwc-diff-index-${Date.now()}-${Math.random().toString().slice(2)}`
+  )
+  try {
+    const real_index_path = path.resolve(
+      cwd,
+      (
+        await exec_async('git', ['rev-parse', '--git-path', 'index'], {
+          cwd,
+          encoding: 'utf8'
+        })
+      ).trim()
+    )
+    await fs.promises.copyFile(real_index_path, temp_index_path)
+
+    const untracked_files = await list_untracked_files(cwd)
+    if (untracked_files.length > 0) {
+      await exec_async(
+        'git',
+        [
+          '--literal-pathspecs',
+          'add',
+          '--intent-to-add',
+          '--pathspec-from-file=-',
+          '--pathspec-file-nul'
+        ],
+        {
+          cwd,
+          encoding: 'utf8',
+          env: { ...process.env, GIT_INDEX_FILE: temp_index_path },
+          maxBuffer: 50 * 1024 * 1024
+        },
+        untracked_files.join('\0') + '\0'
+      )
+    }
+    return temp_index_path
+  } catch (error) {
+    Logger.warn({
+      function_name: 'create_temp_index_with_untracked',
+      message: 'Fast diff path unavailable, falling back to per-file diffs',
+      data: error
+    })
+    try {
+      await fs.promises.unlink(temp_index_path)
+    } catch {
+      // Ignore
+    }
+    return null
+  }
+}
+
 export const write_git_diff_to_file = async (
   workspace_folder: vscode.WorkspaceFolder,
   dest_file_path: string
@@ -78,43 +153,52 @@ export const write_git_diff_to_file = async (
   const output = fs.createWriteStream(dest_file_path)
 
   try {
-    // `git diff` exits with 1 when differences exist in some configurations
-    await run_git_to_stream({
-      args: ['diff', '--binary', 'HEAD'],
-      cwd,
-      output,
-      accepted_exit_codes: [0, 1]
-    })
+    const temp_index_path = await create_temp_index_with_untracked(cwd)
 
-    const untracked_files_output = await exec_async(
-      'git',
-      ['ls-files', '-z', '--others', '--exclude-standard'],
-      {
-        cwd,
-        encoding: 'utf8',
-        maxBuffer: 50 * 1024 * 1024
-      }
-    )
-    const untracked_files = untracked_files_output
-      .split('\0')
-      .filter((f) => f.length > 0)
-
-    // Sequential, because all output goes into a single ordered file
-    for (const file of untracked_files) {
+    if (temp_index_path) {
       try {
         await run_git_to_stream({
-          args: ['diff', '--no-index', '--binary', '--', '/dev/null', file],
+          args: ['diff', '--binary', 'HEAD'],
           cwd,
           output,
-          accepted_exit_codes: [0, 1]
+          accepted_exit_codes: [0, 1],
+          env: { ...process.env, GIT_INDEX_FILE: temp_index_path }
         })
-      } catch (err) {
-        if (output.destroyed) throw err
-        Logger.warn({
-          function_name: 'write_git_diff_to_file',
-          message: `Could not create diff for file: ${file}`,
-          data: err
-        })
+      } finally {
+        try {
+          await fs.promises.unlink(temp_index_path)
+        } catch {
+          // Ignore
+        }
+      }
+    } else {
+      // `git diff` exits with 1 when differences exist in some configurations
+      await run_git_to_stream({
+        args: ['diff', '--binary', 'HEAD'],
+        cwd,
+        output,
+        accepted_exit_codes: [0, 1]
+      })
+
+      const untracked_files = await list_untracked_files(cwd)
+
+      // Sequential, because all output goes into a single ordered file
+      for (const file of untracked_files) {
+        try {
+          await run_git_to_stream({
+            args: ['diff', '--no-index', '--binary', '--', '/dev/null', file],
+            cwd,
+            output,
+            accepted_exit_codes: [0, 1]
+          })
+        } catch (err) {
+          if (output.destroyed) throw err
+          Logger.warn({
+            function_name: 'write_git_diff_to_file',
+            message: `Could not create diff for file: ${file}`,
+            data: err
+          })
+        }
       }
     }
 
