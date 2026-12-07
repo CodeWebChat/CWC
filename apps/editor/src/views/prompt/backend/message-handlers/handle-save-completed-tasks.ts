@@ -74,7 +74,7 @@ export const handle_save_completed_tasks = async (
       })
     }
   } else {
-    vscode.window.showInformationMessage(
+    vscode.window.showWarningMessage(
       t('views.common.handlers.common.instructions-cannot-be-empty')
     )
   }

@@ -9,9 +9,9 @@ type Props = {
   translations: {
     attaching_file: string
     attaching_files: string
-    agentic_search: string
+    auto_context: string
     clear_context: string
-    find_context_files: string
+    discover_codebase: string
   }
   is_alt_pressed?: boolean
   on_agentic_search: () => void
@@ -38,10 +38,10 @@ export const PromptAttachments: React.FC<Props> = (props) => {
       }
       actions={[
         {
-          id: 'agentic-search',
-          icon: 'codicon-search-sparkle',
-          label: props.translations.agentic_search,
-          tooltip: props.translations.find_context_files,
+          id: 'auto-context',
+          icon: 'codicon-sparkle',
+          label: props.translations.auto_context,
+          tooltip: props.translations.discover_codebase,
           keycap: props.is_alt_pressed ? 'F' : undefined,
           on_click: props.on_agentic_search
         },

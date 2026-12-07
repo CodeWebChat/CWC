@@ -403,9 +403,9 @@ export const MainView: React.FC<Props> = (props) => {
       translations={{
         attaching_file: t('selected-files.attaching-file'),
         attaching_files: t('selected-files.attaching-files'),
-        agentic_search: t('selected-files.agentic-search'),
+        auto_context: t('selected-files.auto-context'),
         clear_context: t('selected-files.clear-context'),
-        find_context_files: t('selected-files.find-context-files')
+        discover_codebase: t('selected-files.discover-codebase')
       }}
     />
   )

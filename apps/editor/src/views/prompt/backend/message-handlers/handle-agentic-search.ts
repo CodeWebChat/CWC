@@ -23,6 +23,13 @@ export const handle_agentic_search = async (
 
   const current_instructions = prompt_view_provider.current_instructions.trim()
 
+  if (!current_instructions) {
+    vscode.window.showWarningMessage(
+      t('views.common.handlers.common.instructions-cannot-be-empty')
+    )
+    return
+  }
+
   const last_query_state =
     prompt_view_provider.extension_context.workspaceState.get<{
       instructions: string
@@ -51,7 +58,7 @@ export const handle_agentic_search = async (
         prompt_view_provider.prompt_type === 'edit'
           ? prompt_view_provider.completed_tasks
           : undefined,
-      skip_prompt_if_not_empty: current_instructions !== '',
+      skip_prompt_if_not_empty: true,
       abort_signal: prompt_view_provider.agentic_search_state.abort_signal
     })
 
