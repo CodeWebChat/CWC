@@ -162,6 +162,12 @@ type Props = {
   on_agentic_search_invocation_count_change: (count: 1 | 2 | 3) => void
   agentic_search_run_automatically: boolean
   on_agentic_search_run_automatically_change: (enabled: boolean) => void
+  agentic_search_auto_context_confirmation: boolean
+  on_agentic_search_auto_context_confirmation_change: (enabled: boolean) => void
+  agentic_search_auto_context_additional_instructions: boolean
+  on_agentic_search_auto_context_additional_instructions_change: (
+    enabled: boolean
+  ) => void
   gemini_user_id: number | null
   ai_studio_user_id: number | null
   send_with_shift_enter: boolean
@@ -618,6 +624,18 @@ export const Home: React.FC<Props> = (props) => {
           }
           on_agentic_search_run_automatically_change={
             props.on_agentic_search_run_automatically_change
+          }
+          agentic_search_auto_context_confirmation={
+            props.agentic_search_auto_context_confirmation
+          }
+          on_agentic_search_auto_context_confirmation_change={
+            props.on_agentic_search_auto_context_confirmation_change
+          }
+          agentic_search_auto_context_additional_instructions={
+            props.agentic_search_auto_context_additional_instructions
+          }
+          on_agentic_search_auto_context_additional_instructions_change={
+            props.on_agentic_search_auto_context_additional_instructions_change
           }
         />
       </UiLayout>

@@ -1067,6 +1067,16 @@
           "scope": "resource",
           "default": false
         },
+        "codeWebChat.agenticSearchAutoContextConfirmation": {
+          "type": "boolean",
+          "scope": "resource",
+          "default": false
+        },
+        "codeWebChat.agenticSearchAutoContextAdditionalInstructions": {
+          "type": "boolean",
+          "scope": "resource",
+          "default": false
+        },
         "codeWebChat.editFilesSystemInstructions": {
           "type": "string",
           "scope": "resource",

@@ -6,12 +6,14 @@ import { t } from '@/i18n'
 import {
   LAST_SELECTED_WORKSPACE_IN_AGENTIC_SEARCH_STATE_KEY,
   LAST_USED_AGENTIC_SEARCH_AGENT_STATE_KEY,
-  LAST_AGENTIC_SEARCH_QUERY_STATE_KEY
+  LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
+  LAST_AGENTIC_SEARCH_ADDITIONAL_INSTRUCTIONS_STATE_KEY
 } from '@/constants/state-keys'
 import { extract_paths_from_bullet_list } from '@/utils/extract-paths-from-bullet-list'
 import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-files'
 import { show_search_results_quick_pick } from '@/features/search-files/utils/show-search-results-quick-pick'
 import { prompt_for_search_term } from './utils/prompt-for-search-term'
+import { prompt_for_additional_instructions } from './utils/prompt-for-additional-instructions'
 import { prompt_for_workspace } from './utils/prompt-for-workspace'
 import { build_agent_prompt } from './utils/build-agent-prompt'
 import { replace_symbols } from '@/views/prompt/backend/utils/symbols/replace-symbols'
@@ -39,6 +41,8 @@ export const agentic_search = async (params: {
   current_instructions: string
   completed_tasks?: string[]
   skip_prompt_if_not_empty?: boolean
+  skip_additional_instructions_prompt?: boolean
+  skip_results_confirmation?: boolean
   folder_path?: string
   abort_signal?: AbortSignal
   show_back_button?: boolean
@@ -110,49 +114,84 @@ export const agentic_search = async (params: {
     }
 
     let current_query = query
+    let additional_instructions = ''
     let go_back_to_workspace = false
-    const skipped_prompt =
-      first_run && params.skip_prompt_if_not_empty && query.trim() !== ''
+    let skipped_prompt = false
 
     while (true) {
       if (params.abort_signal?.aborted) {
         return undefined
       }
 
-      if (skipped_prompt) {
-        current_query = query.trim()
-        break
-      }
-
-      const query_result = await prompt_for_search_term(query, {
-        show_back_button: has_workspace_step || params.show_back_button,
-        abort_signal: params.abort_signal,
-        on_change: (value) => {
-          query = value
-          params.extension_context.workspaceState.update(
-            LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
-            {
-              instructions: params.current_instructions,
-              query: value
-            }
-          )
-        }
-      })
-
-      if (query_result.back) {
-        if (has_workspace_step) {
-          go_back_to_workspace = true
+      if (first_run && params.skip_prompt_if_not_empty && query.trim() !== '') {
+        if (params.skip_additional_instructions_prompt) {
+          current_query = query.trim()
+          skipped_prompt = true
           break
         }
-        return 'back'
-      }
 
-      if (query_result.value === undefined) {
-        return undefined
-      }
+        const last_additional =
+          params.extension_context.workspaceState.get<string>(
+            LAST_AGENTIC_SEARCH_ADDITIONAL_INSTRUCTIONS_STATE_KEY
+          ) || ''
+        const additional_instructions_result =
+          await prompt_for_additional_instructions({
+            show_back_button: has_workspace_step || params.show_back_button,
+            initial_value: last_additional,
+            abort_signal: params.abort_signal,
+            on_change: (value) => {
+              params.extension_context.workspaceState.update(
+                LAST_AGENTIC_SEARCH_ADDITIONAL_INSTRUCTIONS_STATE_KEY,
+                value
+              )
+            }
+          })
 
-      query = query_result.value
-      current_query = query
+        if (additional_instructions_result.back) {
+          if (has_workspace_step) {
+            go_back_to_workspace = true
+            break
+          }
+          return 'back'
+        }
+
+        if (additional_instructions_result.value === undefined) {
+          return undefined
+        }
+
+        current_query = query.trim()
+        additional_instructions = additional_instructions_result.value.trim()
+      } else {
+        const query_result = await prompt_for_search_term(query, {
+          show_back_button: has_workspace_step || params.show_back_button,
+          abort_signal: params.abort_signal,
+          on_change: (value) => {
+            query = value
+            params.extension_context.workspaceState.update(
+              LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
+              {
+                instructions: params.current_instructions,
+                query: value
+              }
+            )
+          }
+        })
+
+        if (query_result.back) {
+          if (has_workspace_step) {
+            go_back_to_workspace = true
+            break
+          }
+          return 'back'
+        }
+
+        if (query_result.value === undefined) {
+          return undefined
+        }
+
+        query = query_result.value
+        current_query = query
+      }
 
       if (current_query.trim() === '') {
         continue
@@ -206,7 +245,10 @@ export const agentic_search = async (params: {
             return undefined
           }
 
-          const instructions_to_process = [current_query]
+          const instructions_to_process = [
+            current_query,
+            additional_instructions
+          ]
           if (params.completed_tasks) {
             instructions_to_process.push(...params.completed_tasks)
           }
@@ -220,7 +262,8 @@ export const agentic_search = async (params: {
             })
 
           const processed_query = processed_queries[0]
-          const processed_completed_tasks = processed_queries.slice(1)
+          const processed_additional_instructions = processed_queries[1]
+          const processed_completed_tasks = processed_queries.slice(2)
 
           const final_query = skill_definitions
             ? `${processed_query}\n\n${skill_definitions}`
@@ -234,7 +277,11 @@ export const agentic_search = async (params: {
             hide_notification: true
           })
 
-          return build_agent_prompt(final_query, processed_completed_tasks)
+          return build_agent_prompt(
+            final_query,
+            processed_completed_tasks,
+            processed_additional_instructions
+          )
         }
       })
     } finally {
@@ -335,6 +382,18 @@ export const agentic_search = async (params: {
       )
       show_agentic_cli_output_channel()
       continue
+    }
+
+    if (params.abort_signal?.aborted) {
+      return undefined
+    }
+
+    if (params.skip_results_confirmation) {
+      return {
+        selected_paths: absolute_paths,
+        matched_paths: absolute_paths,
+        title: t('views.prompt.handlers.handle-agentic-search.results')
+      }
     }
 
     let final_decision:

@@ -69,6 +69,14 @@ export const use_settings = (vscode: any) => {
     agentic_search_run_automatically,
     set_agentic_search_run_automatically
   ] = useState<boolean | undefined>(undefined)
+  const [
+    agentic_search_auto_context_confirmation,
+    set_agentic_search_auto_context_confirmation
+  ] = useState<boolean | undefined>(undefined)
+  const [
+    agentic_search_auto_context_additional_instructions,
+    set_agentic_search_auto_context_additional_instructions
+  ] = useState<boolean | undefined>(undefined)
   const [attach_ascii_tree_of_context, set_attach_ascii_tree_of_context] =
     useState<'ask' | 'always' | 'never' | undefined>(undefined)
   const [
@@ -120,6 +128,12 @@ export const use_settings = (vscode: any) => {
     post_message(vscode, { command: 'GET_AGENTIC_SEARCH_INSTRUCTIONS' })
     post_message(vscode, { command: 'GET_AGENTIC_SEARCH_INVOCATION_COUNT' })
     post_message(vscode, { command: 'GET_AGENTIC_SEARCH_RUN_AUTOMATICALLY' })
+    post_message(vscode, {
+      command: 'GET_AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION'
+    })
+    post_message(vscode, {
+      command: 'GET_AGENTIC_SEARCH_AUTO_CONTEXT_ADDITIONAL_INSTRUCTIONS'
+    })
     post_message(vscode, {
       command: 'GET_ATTACH_ASCII_TREE_OF_CONTEXT'
     })
@@ -177,6 +191,15 @@ export const use_settings = (vscode: any) => {
         set_agentic_search_invocation_count(message.count)
       } else if (message.command === 'AGENTIC_SEARCH_RUN_AUTOMATICALLY') {
         set_agentic_search_run_automatically(message.enabled)
+      } else if (
+        message.command === 'AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION'
+      ) {
+        set_agentic_search_auto_context_confirmation(message.enabled)
+      } else if (
+        message.command ===
+        'AGENTIC_SEARCH_AUTO_CONTEXT_ADDITIONAL_INSTRUCTIONS'
+      ) {
+        set_agentic_search_auto_context_additional_instructions(message.enabled)
       } else if (message.command === 'ATTACH_ASCII_TREE_OF_CONTEXT') {
         set_attach_ascii_tree_of_context(message.value)
       } else if (
@@ -408,6 +431,26 @@ export const use_settings = (vscode: any) => {
     })
   }
 
+  const handle_agentic_search_auto_context_confirmation_change = (
+    enabled: boolean
+  ) => {
+    set_agentic_search_auto_context_confirmation(enabled)
+    post_message(vscode, {
+      command: 'UPDATE_AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION',
+      enabled
+    })
+  }
+
+  const handle_agentic_search_auto_context_additional_instructions_change = (
+    enabled: boolean
+  ) => {
+    set_agentic_search_auto_context_additional_instructions(enabled)
+    post_message(vscode, {
+      command: 'UPDATE_AGENTIC_SEARCH_AUTO_CONTEXT_ADDITIONAL_INSTRUCTIONS',
+      enabled
+    })
+  }
+
   const handle_attach_ascii_tree_of_context_change = (
     value: 'ask' | 'always' | 'never'
   ) => {
@@ -587,6 +630,8 @@ export const use_settings = (vscode: any) => {
     default_agentic_search_instructions,
     agentic_search_invocation_count,
     agentic_search_run_automatically,
+    agentic_search_auto_context_confirmation,
+    agentic_search_auto_context_additional_instructions,
     attach_ascii_tree_of_context,
     use_context_files_in_commit_message_prompt,
     select_all_prompts_in_commit_messages_by_default,
@@ -622,6 +667,8 @@ export const use_settings = (vscode: any) => {
     handle_agentic_search_instructions_change,
     handle_agentic_search_invocation_count_change,
     handle_agentic_search_run_automatically_change,
+    handle_agentic_search_auto_context_confirmation_change,
+    handle_agentic_search_auto_context_additional_instructions_change,
     handle_attach_ascii_tree_of_context_change,
     handle_use_context_files_in_commit_message_prompt_change,
     handle_select_all_prompts_in_commit_messages_by_default_change,

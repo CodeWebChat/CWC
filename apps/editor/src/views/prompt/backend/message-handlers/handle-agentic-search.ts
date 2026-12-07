@@ -45,6 +45,20 @@ export const handle_agentic_search = async (
     initial_query = last_query_state.query
   }
 
+  const config = vscode.workspace.getConfiguration('codeWebChat')
+  const default_auto_context_confirmation = config.inspect<boolean>(
+    'agenticSearchAutoContextConfirmation'
+  )!.defaultValue!
+  const auto_context_confirmation =
+    config.get<boolean>('agenticSearchAutoContextConfirmation') ??
+    default_auto_context_confirmation
+  const default_auto_context_additional_instructions = config.inspect<boolean>(
+    'agenticSearchAutoContextAdditionalInstructions'
+  )!.defaultValue!
+  const auto_context_additional_instructions =
+    config.get<boolean>('agenticSearchAutoContextAdditionalInstructions') ??
+    default_auto_context_additional_instructions
+
   prompt_view_provider.agentic_search_state.in_progress = true
   try {
     const result = await agentic_search({
@@ -59,6 +73,9 @@ export const handle_agentic_search = async (
           ? prompt_view_provider.completed_tasks
           : undefined,
       skip_prompt_if_not_empty: true,
+      skip_additional_instructions_prompt:
+        !auto_context_additional_instructions,
+      skip_results_confirmation: !auto_context_confirmation,
       abort_signal: prompt_view_provider.agentic_search_state.abort_signal
     })
 

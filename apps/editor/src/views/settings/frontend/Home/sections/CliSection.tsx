@@ -40,6 +40,12 @@ type Props = {
   on_agentic_search_invocation_count_change: (count: 1 | 2 | 3) => void
   agentic_search_run_automatically: boolean
   on_agentic_search_run_automatically_change: (enabled: boolean) => void
+  agentic_search_auto_context_confirmation: boolean
+  on_agentic_search_auto_context_confirmation_change: (enabled: boolean) => void
+  agentic_search_auto_context_additional_instructions: boolean
+  on_agentic_search_auto_context_additional_instructions_change: (
+    enabled: boolean
+  ) => void
   set_section_ref: (id: NavItem, el: HTMLDivElement | null) => void
 }
 
@@ -259,6 +265,38 @@ export const CliSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
               <UiToggler
                 is_on={props.agentic_search_run_automatically}
                 on_toggle={props.on_agentic_search_run_automatically_change}
+              />
+            }
+          />
+          <UiItem
+            title={t('cli.agentic-search.auto-context-confirmation.title')}
+            description={t(
+              'cli.agentic-search.auto-context-confirmation.description'
+            )}
+            slot_right={
+              <UiToggler
+                is_on={props.agentic_search_auto_context_confirmation}
+                on_toggle={
+                  props.on_agentic_search_auto_context_confirmation_change
+                }
+              />
+            }
+          />
+          <UiItem
+            title={t(
+              'cli.agentic-search.auto-context-additional-instructions.title'
+            )}
+            description={t(
+              'cli.agentic-search.auto-context-additional-instructions.description'
+            )}
+            slot_right={
+              <UiToggler
+                is_on={
+                  props.agentic_search_auto_context_additional_instructions
+                }
+                on_toggle={
+                  props.on_agentic_search_auto_context_additional_instructions_change
+                }
               />
             }
           />

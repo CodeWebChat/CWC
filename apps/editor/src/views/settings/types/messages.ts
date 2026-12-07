@@ -164,6 +164,24 @@ export interface UpdateAgenticSearchRunAutomaticallyMessage {
   enabled: boolean
 }
 
+export interface GetAgenticSearchAutoContextConfirmationMessage {
+  command: 'GET_AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION'
+}
+
+export interface UpdateAgenticSearchAutoContextConfirmationMessage {
+  command: 'UPDATE_AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION'
+  enabled: boolean
+}
+
+export interface GetAgenticSearchAutoContextAdditionalInstructionsMessage {
+  command: 'GET_AGENTIC_SEARCH_AUTO_CONTEXT_ADDITIONAL_INSTRUCTIONS'
+}
+
+export interface UpdateAgenticSearchAutoContextAdditionalInstructionsMessage {
+  command: 'UPDATE_AGENTIC_SEARCH_AUTO_CONTEXT_ADDITIONAL_INSTRUCTIONS'
+  enabled: boolean
+}
+
 export interface UpdateVoiceInputInstructionsMessage {
   command: 'UPDATE_VOICE_INPUT_INSTRUCTIONS'
   instructions: string
@@ -488,6 +506,10 @@ export type FrontendMessage =
   | UpdateAgenticSearchInvocationCountMessage
   | GetAgenticSearchRunAutomaticallyMessage
   | UpdateAgenticSearchRunAutomaticallyMessage
+  | GetAgenticSearchAutoContextConfirmationMessage
+  | UpdateAgenticSearchAutoContextConfirmationMessage
+  | GetAgenticSearchAutoContextAdditionalInstructionsMessage
+  | UpdateAgenticSearchAutoContextAdditionalInstructionsMessage
   | GetEditFilesSystemInstructionsMessage
   | UpdateEditFilesSystemInstructionsMessage
   | SettingsUiReadyMessage
@@ -614,6 +636,16 @@ export interface AgenticSearchInvocationCountMessage {
 
 export interface AgenticSearchRunAutomaticallyMessage {
   command: 'AGENTIC_SEARCH_RUN_AUTOMATICALLY'
+  enabled: boolean
+}
+
+export interface AgenticSearchAutoContextConfirmationMessage {
+  command: 'AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION'
+  enabled: boolean
+}
+
+export interface AgenticSearchAutoContextAdditionalInstructionsMessage {
+  command: 'AGENTIC_SEARCH_AUTO_CONTEXT_ADDITIONAL_INSTRUCTIONS'
   enabled: boolean
 }
 
@@ -797,6 +829,8 @@ export type BackendMessage =
   | AgenticSearchInstructionsMessage
   | AgenticSearchInvocationCountMessage
   | AgenticSearchRunAutomaticallyMessage
+  | AgenticSearchAutoContextConfirmationMessage
+  | AgenticSearchAutoContextAdditionalInstructionsMessage
   | EditFilesSystemInstructionsMessage
   | GeminiUserIdMessage
   | AiStudioUserIdMessage
