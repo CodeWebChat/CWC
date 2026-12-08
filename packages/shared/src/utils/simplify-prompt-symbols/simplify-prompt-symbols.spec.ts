@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import {
   simplify_prompt_symbols,
   is_prompt_empty_or_only_symbols

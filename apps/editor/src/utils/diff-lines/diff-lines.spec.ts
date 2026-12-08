@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { diff_lines, Diff_Change } from './diff-lines'
 
 const to_xml = (changes: Diff_Change[]): string =>

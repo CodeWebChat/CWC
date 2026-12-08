@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import * as fs from 'fs'
 import * as path from 'path'
 import { apply_search_replace_to_content } from './apply-search-replace-to-content'
