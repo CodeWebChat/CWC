@@ -26,6 +26,7 @@ export namespace Configurations {
     }) => void
     on_edit: (id: string) => void
     on_delete: (id: string) => void
+    on_open_in_terminal?: (id: string) => void
     empty_landscape_placeholder_above?: React.ReactNode
     empty_landscape_placeholder_below?: React.ReactNode
     translations: {
@@ -36,6 +37,7 @@ export namespace Configurations {
       insert: string
       edit: string
       delete: string
+      open_in_terminal?: string
     }
   }
 }
@@ -88,6 +90,16 @@ export const Configurations: React.FC<Configurations.Props> = (props) => {
             e.stopPropagation()
           }}
         >
+          {props.on_open_in_terminal && (
+            <IconButton
+              codicon_icon="terminal"
+              title={props.translations.open_in_terminal}
+              on_click={(e) => {
+                e.stopPropagation()
+                props.on_open_in_terminal!(configuration.id)
+              }}
+            />
+          )}
           {props.on_toggle_pinned && (
             <IconButton
               codicon_icon={configuration.is_pinned ? 'pinned' : 'pin'}

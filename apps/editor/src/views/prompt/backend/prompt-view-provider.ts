@@ -851,6 +851,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             )
           } else if (message.command === 'INVOKE_AGENTIC_CLI') {
             await handlers.handle_invoke_agentic_cli(this, message as any)
+          } else if (message.command === 'OPEN_CLI_IN_TERMINAL') {
+            await handlers.handle_open_cli_in_terminal(this, message)
           } else if (message.command === 'GET_EDIT_FORMAT_INSTRUCTIONS') {
             handlers.handle_get_edit_format_instructions(this)
           } else if (message.command === 'GET_EDIT_FORMAT') {

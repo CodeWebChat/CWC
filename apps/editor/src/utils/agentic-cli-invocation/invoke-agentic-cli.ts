@@ -43,6 +43,14 @@ type AgentSelectionResult =
   | undefined
   | { cmd: string; flag_value: string; config_name: string }
 
+const quote_arg = (arg: string) => {
+  if (os.platform() === 'win32') {
+    return `"${arg.replace(/"/g, '""')}"`
+  } else {
+    return `'${arg.replace(/'/g, "'\\''")}'`
+  }
+}
+
 const parse_flags = (flags_string?: string): string[] => {
   const custom_args: string[] = []
   if (!flags_string?.trim()) return custom_args
@@ -719,14 +727,6 @@ export const invoke_agentic_cli = async (params: {
 
         let args = [...base_args, ...custom_args]
 
-        const quote_arg = (arg: string) => {
-          if (os.platform() === 'win32') {
-            return `"${arg.replace(/"/g, '""')}"`
-          } else {
-            return `'${arg.replace(/'/g, "'\\''")}'`
-          }
-        }
-
         let command: string
         if (agent_info.get_prompt_file_args) {
           args = [...args, ...agent_info.get_prompt_file_args(temp_prompt_path)]
@@ -1233,4 +1233,115 @@ export const invoke_agentic_cli = async (params: {
   }
 
   return undefined
+}
+
+export const open_agentic_cli_in_terminal = async (params: {
+  workspace_provider: WorkspaceProvider
+  extension_context: vscode.ExtensionContext
+  cli_configuration_name: string
+  last_selected_workspace_state_key: string
+}): Promise<void> => {
+  const config = vscode.workspace.getConfiguration('codeWebChat')
+  const default_agents =
+    config.inspect<ConfigAgentConfigurationFormat[]>('agents')!.defaultValue!
+  const agents_config =
+    config.get<ConfigAgentConfigurationFormat[]>('agents') ?? default_agents
+
+  const config_item = agents_config.find(
+    (c) => c.name === params.cli_configuration_name
+  )
+  if (!config_item) return
+
+  const agent_info = CLI_AGENTS.find((a) => a.label === config_item.agent)
+  if (!agent_info) return
+
+  if (!(await ensure_agent_installed(agent_info))) {
+    return
+  }
+
+  const roots = params.workspace_provider.get_workspace_roots()
+  let selected_root: string | undefined
+
+  if (roots.length === 1) {
+    selected_root = roots[0]
+  } else if (roots.length > 1) {
+    const picks = roots.map((root) => ({
+      label: params.workspace_provider.get_workspace_name(root),
+      description: root,
+      root
+    }))
+
+    const last_selected_root =
+      params.extension_context.workspaceState.get<string>(
+        params.last_selected_workspace_state_key
+      )
+    const active_item =
+      picks.find((p) => p.root === last_selected_root) || picks[0]
+
+    const close_button: vscode.QuickInputButton = {
+      iconPath: new vscode.ThemeIcon('close'),
+      tooltip: t('common.close')
+    }
+
+    const quick_pick = vscode.window.createQuickPick<
+      vscode.QuickPickItem & { root: string }
+    >()
+    quick_pick.items = picks
+    if (active_item) {
+      quick_pick.activeItems = [active_item]
+    }
+    quick_pick.title = t('utils.agentic-cli-invocation.agent.select-workspace')
+    quick_pick.placeholder = t(
+      'utils.agentic-cli-invocation.agent.select-workspace-placeholder'
+    )
+    quick_pick.buttons = [close_button]
+
+    const res = await new Promise<string | undefined>((resolve) => {
+      let is_resolved = false
+
+      quick_pick.onDidTriggerButton((button) => {
+        if (button === close_button) {
+          is_resolved = true
+          resolve(undefined)
+          quick_pick.hide()
+        }
+      })
+
+      quick_pick.onDidAccept(() => {
+        const selected = quick_pick.selectedItems[0]
+        if (selected) {
+          is_resolved = true
+          resolve(selected.root)
+          quick_pick.hide()
+        }
+      })
+
+      quick_pick.onDidHide(() => {
+        if (!is_resolved) {
+          resolve(undefined)
+        }
+        quick_pick.dispose()
+      })
+
+      quick_pick.show()
+    })
+
+    if (!res) return
+
+    selected_root = res
+    await params.extension_context.workspaceState.update(
+      params.last_selected_workspace_state_key,
+      selected_root
+    )
+  }
+
+  const custom_args = parse_flags(config_item.flags)
+  const command = [agent_info.cmd, ...custom_args.map(quote_arg)].join(' ')
+
+  const terminal = vscode.window.createTerminal({
+    name: agent_info.label,
+    cwd: selected_root
+  })
+  terminal.show()
+  terminal.sendText(command)
 }

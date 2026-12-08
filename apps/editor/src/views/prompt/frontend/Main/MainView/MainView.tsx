@@ -62,6 +62,7 @@ type Props = {
   }) => void
   cli_configurations: CliConfiguration[]
   on_cli_configuration_click: (name: string) => void
+  on_open_cli_in_terminal: (name: string) => void
   on_cli_configurations_reorder: (
     reordered_configurations: CliConfiguration[]
   ) => void
@@ -929,6 +930,9 @@ export const MainView: React.FC<Props> = (props) => {
           on_toggle_pinned={(id) => {
             props.on_toggle_pinned_cli_configuration(id)
           }}
+          on_open_in_terminal={(id) => {
+            props.on_open_cli_in_terminal(id)
+          }}
           selected_configuration_id={props.selected_cli_configuration_name}
           translations={{
             empty: t('agents.empty'),
@@ -937,7 +941,8 @@ export const MainView: React.FC<Props> = (props) => {
             unpin: t('actions.unpin'),
             insert: t('actions.insert'),
             edit: t('action.edit'),
-            delete: t('action.delete')
+            delete: t('action.delete'),
+            open_in_terminal: t('action.open-in-terminal')
           }}
         />
       )}
