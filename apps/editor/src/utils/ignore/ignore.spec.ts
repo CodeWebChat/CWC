@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { Ignore } from './ignore'
 
 const make = (...patterns: string[]) => new Ignore().add(patterns)

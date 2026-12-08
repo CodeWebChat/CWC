@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import * as fs from 'fs'
 import * as path from 'path'
 import { process_truncations } from './truncations-processor'

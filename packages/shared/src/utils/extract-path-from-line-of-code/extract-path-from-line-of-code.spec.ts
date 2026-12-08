@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { extract_path_from_line_of_code } from './extract-path-from-line-of-code'
 
 describe('extract_path_from_line_of_code', () => {

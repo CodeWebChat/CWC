@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { extract_paths_from_text } from './extract-paths-from-text'
 
 describe('extract_paths_from_text', () => {

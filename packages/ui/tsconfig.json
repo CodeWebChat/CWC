@@ -8,7 +8,7 @@
     "noFallthroughCasesInSwitch": true,
     "isolatedModules": true,
     "declaration": true,
-    "types": ["node", "jest"],
+    "types": ["node"],
     "sourceMap": true,
     "paths": {
       "@shared/*": ["../shared/src/*"],

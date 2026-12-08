@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { is_newer } from './is-newer'
 
 describe('is_newer', () => {
