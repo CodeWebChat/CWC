@@ -107,14 +107,26 @@ export const handle_agentic_search = async (
     })
 
     if (!auto_context_confirmation) {
+      const selected_count = result.selected_paths.length
       prompt_view_provider.send_message({
         command: 'SHOW_MODAL',
         title: t('common.success.context-updated'),
         description:
           result.duration_ms !== undefined
-            ? t('utils.agentic-cli-invocation.agent.finished', {
-                duration: format_duration(result.duration_ms)
-              })
+            ? selected_count === 1
+              ? t(
+                  'views.prompt.handlers.handle-agentic-search.selected-file-in',
+                  {
+                    duration: format_duration(result.duration_ms)
+                  }
+                )
+              : t(
+                  'views.prompt.handlers.handle-agentic-search.selected-files-in',
+                  {
+                    count: selected_count,
+                    duration: format_duration(result.duration_ms)
+                  }
+                )
             : undefined
       })
     } else {

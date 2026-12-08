@@ -16,5 +16,41 @@ export const translations = {
     cs: 'Výsledky agentního vyhledávání',
     hu: 'Ügynökkeresési eredmények',
     bg: 'Резултати от агентно търсене'
+  },
+  'views.prompt.handlers.handle-agentic-search.selected-file-in': {
+    en: 'Selected 1 file in {duration}.',
+    pl: 'Wybrano 1 plik w {duration}.',
+    'zh-cn': '在 {duration} 内选择了 1 个文件。',
+    ja: '{duration} で 1 個のファイルを選択しました。',
+    'zh-tw': '在 {duration} 內選取了 1 個檔案。',
+    de: '1 Datei in {duration} ausgewählt.',
+    es: 'Se seleccionó 1 archivo en {duration}.',
+    fr: '1 fichier sélectionné en {duration}.',
+    'pt-br': '1 arquivo selecionado em {duration}.',
+    ru: 'Выбран 1 файл за {duration}.',
+    ko: '{duration} 만에 1개 파일을 선택했습니다.',
+    it: 'Selezionato 1 file in {duration}.',
+    tr: '{duration} içinde 1 dosya seçildi.',
+    cs: 'Vybrán 1 soubor za {duration}.',
+    hu: '1 fájl kiválasztva {duration} alatt.',
+    bg: 'Избран е 1 файл за {duration}.'
+  },
+  'views.prompt.handlers.handle-agentic-search.selected-files-in': {
+    en: 'Selected {count} files in {duration}.',
+    pl: 'Wybrano {count} plików w {duration}.',
+    'zh-cn': '在 {duration} 内选择了 {count} 个文件。',
+    ja: '{duration} で {count} 個のファイルを選択しました。',
+    'zh-tw': '在 {duration} 內選取了 {count} 個檔案。',
+    de: '{count} Dateien in {duration} ausgewählt.',
+    es: 'Se seleccionaron {count} archivos en {duration}.',
+    fr: '{count} fichiers sélectionnés en {duration}.',
+    'pt-br': '{count} arquivos selecionados em {duration}.',
+    ru: 'Выбрано {count} файлов за {duration}.',
+    ko: '{duration} 만에 {count}개 파일을 선택했습니다.',
+    it: 'Selezionati {count} file in {duration}.',
+    tr: '{duration} içinde {count} dosya seçildi.',
+    cs: 'Vybráno {count} souborů za {duration}.',
+    hu: '{count} fájl kiválasztva {duration} alatt.',
+    bg: 'Избрани са {count} файла за {duration}.'
   }
 } as const
