@@ -1041,7 +1041,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           } else if (message.command === 'CLEAR_COMPLETED_TASKS') {
             await handlers.handle_clear_completed_tasks(this)
           } else if (message.command === 'UPDATE_EXTENSION') {
-            handlers.handle_update_extension(this)
+            await handlers.handle_update_extension(this)
           } else if (message.command === 'GET_TARGETS_ORDER') {
             this.send_targets_order()
           } else if (message.command === 'SAVE_TARGETS_ORDER') {
