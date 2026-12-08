@@ -104,7 +104,14 @@ export const handle_agentic_search = async (
       data: { paths: result.selected_paths }
     })
 
-    vscode.window.showInformationMessage(t('common.success.context-updated'))
+    if (!auto_context_confirmation) {
+      prompt_view_provider.send_message({
+        command: 'SHOW_AUTO_CLOSING_MODAL',
+        title: t('common.success.context-updated')
+      })
+    } else {
+      vscode.window.showInformationMessage(t('common.success.context-updated'))
+    }
   } finally {
     prompt_view_provider.agentic_search_state.in_progress = false
   }
