@@ -39,9 +39,7 @@ export const t = (
 
   if (placeholders) {
     for (const [k, v] of Object.entries(placeholders)) {
-      text = text.replace(new RegExp(`\\{\\{${k}\\}\\}|\\{${k}\\}`, 'g'), () =>
-        String(v)
-      )
+      text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v))
     }
   }
 
