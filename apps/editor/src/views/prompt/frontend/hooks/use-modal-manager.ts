@@ -20,6 +20,14 @@ export const use_modal_manager = () => {
     | undefined
   >()
 
+  const [modal_data, set_modal_data] = useState<
+    | {
+        title: string
+        description?: string
+      }
+    | undefined
+  >()
+
   const [
     is_preview_ongoing_modal_visible,
     set_is_preview_ongoing_modal_visible
@@ -44,6 +52,11 @@ export const use_modal_manager = () => {
           description: message.description,
           non_dismissable: message.non_dismissable
         })
+      } else if (message.command === 'SHOW_MODAL') {
+        set_modal_data({
+          title: message.title,
+          description: message.description
+        })
       } else if (message.command === 'SHOW_PREVIEW_ONGOING_MODAL') {
         set_is_preview_ongoing_modal_visible(true)
       } else if (message.command === 'CODE_REVIEW_STARTED') {
@@ -60,6 +73,8 @@ export const use_modal_manager = () => {
     set_progress_state,
     auto_closing_modal_data,
     set_auto_closing_modal_data,
+    modal_data,
+    set_modal_data,
     is_preview_ongoing_modal_visible,
     set_is_preview_ongoing_modal_visible
   }

@@ -5,6 +5,7 @@ import { t } from '@/i18n'
 import { agentic_search } from '@/features/agentic-search'
 import { LAST_AGENTIC_SEARCH_QUERY_STATE_KEY } from '@/constants/state-keys'
 import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review/vscode-ui'
+import { format_duration } from '@/utils/agentic-cli-invocation/utils/format-duration'
 
 export const handle_agentic_search = async (
   prompt_view_provider: PromptViewProvider
@@ -76,6 +77,7 @@ export const handle_agentic_search = async (
       skip_additional_instructions_prompt:
         !auto_context_additional_instructions,
       skip_results_confirmation: !auto_context_confirmation,
+      hide_finished_notification: !auto_context_confirmation,
       abort_signal: prompt_view_provider.agentic_search_state.abort_signal
     })
 
@@ -106,8 +108,14 @@ export const handle_agentic_search = async (
 
     if (!auto_context_confirmation) {
       prompt_view_provider.send_message({
-        command: 'SHOW_AUTO_CLOSING_MODAL',
-        title: t('common.success.context-updated')
+        command: 'SHOW_MODAL',
+        title: t('common.success.context-updated'),
+        description:
+          result.duration_ms !== undefined
+            ? t('utils.agentic-cli-invocation.agent.finished', {
+                duration: format_duration(result.duration_ms)
+              })
+            : undefined
       })
     } else {
       vscode.window.showInformationMessage(t('common.success.context-updated'))

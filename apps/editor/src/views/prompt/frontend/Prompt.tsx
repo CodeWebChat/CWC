@@ -156,6 +156,8 @@ export const Prompt = () => {
     set_progress_state,
     auto_closing_modal_data,
     set_auto_closing_modal_data,
+    modal_data,
+    set_modal_data,
     is_preview_ongoing_modal_visible,
     set_is_preview_ongoing_modal_visible
   } = use_modal_manager()
@@ -832,6 +834,39 @@ export const Prompt = () => {
                 set_chat_input_focus_key((k) => k + 1)
               }}
               non_dismissable={auto_closing_modal_data.non_dismissable}
+            />
+          </div>
+        )}
+
+        {modal_data && (
+          <div
+            className={styles.slot}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation()
+                set_modal_data(undefined)
+                set_chat_input_focus_key((k) => k + 1)
+              }
+            }}
+          >
+            <UiModal
+              title={modal_data.title}
+              description={modal_data.description}
+              on_background_click={() => {
+                set_modal_data(undefined)
+                set_chat_input_focus_key((k) => k + 1)
+              }}
+              footer_slot={
+                <UiButton
+                  on_click={() => {
+                    set_modal_data(undefined)
+                    set_chat_input_focus_key((k) => k + 1)
+                  }}
+                  is_focused={true}
+                >
+                  {t('configurations.close')}
+                </UiButton>
+              }
             />
           </div>
         )}

@@ -1081,6 +1081,12 @@ export interface ShowAutoClosingModalMessage extends BaseMessage {
   non_dismissable?: boolean
 }
 
+export interface ShowModalMessage extends BaseMessage {
+  command: 'SHOW_MODAL'
+  title: string
+  description?: string
+}
+
 export interface ShowNeverClosingModalMessage extends BaseMessage {
   command: 'SHOW_NEVER_CLOSING_MODAL'
   title: string
@@ -1195,6 +1201,7 @@ export type BackendMessage =
   | ShowProgressMessage
   | HideProgressMessage
   | ShowAutoClosingModalMessage
+  | ShowModalMessage
   | ShowNeverClosingModalMessage
   | UpdateFileInPreviewMessage
   | RemoveFileFromPreviewMessage

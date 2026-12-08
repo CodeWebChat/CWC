@@ -298,11 +298,13 @@ export const invoke_agentic_cli = async (params: {
   target_folder?: string
   raw_instructions?: string
   abort_signal?: AbortSignal
+  hide_finished_notification?: boolean
 }): Promise<
   | {
       agent_output: string
       selected_root: string
       cli_configuration_details?: { agent: string; flags?: string }
+      duration_ms: number
     }
   | undefined
   | 'back'
@@ -1196,6 +1198,7 @@ export const invoke_agentic_cli = async (params: {
       }
 
       const agent_output = agent_outputs.filter(Boolean).join('\n\n')
+      const duration_ms = Date.now() - start_time
 
       Logger.info({
         function_name: 'invoke_agentic_cli',
@@ -1203,11 +1206,13 @@ export const invoke_agentic_cli = async (params: {
         data: agent_output
       })
 
-      vscode.window.showInformationMessage(
-        t('utils.agentic-cli-invocation.agent.finished', {
-          duration: format_duration(Date.now() - start_time)
-        })
-      )
+      if (!params.hide_finished_notification) {
+        vscode.window.showInformationMessage(
+          t('utils.agentic-cli-invocation.agent.finished', {
+            duration: format_duration(duration_ms)
+          })
+        )
+      }
 
       return {
         agent_output,
@@ -1217,7 +1222,8 @@ export const invoke_agentic_cli = async (params: {
               agent: selected_agent_info.label,
               flags: flags_string
             }
-          : undefined
+          : undefined,
+        duration_ms
       }
     }
 
