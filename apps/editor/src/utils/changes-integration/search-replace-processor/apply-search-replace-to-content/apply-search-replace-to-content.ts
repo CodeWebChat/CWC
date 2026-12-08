@@ -8,6 +8,7 @@ const EQUALS_DIVIDER_REGEX = /^={7}$/
 const MAX_CONTEXT_LINES = 5
 
 type Normalizer = (line: string) => string
+type MatchMode = 'exact' | 'strict' | 'loose'
 
 type IndexedLine = {
   start: number
@@ -17,12 +18,15 @@ type IndexedLine = {
 
 type LineIndexCache = {
   content: string
+  exact?: IndexedLine[]
   strict?: IndexedLine[]
   loose?: IndexedLine[]
 }
 
 const strip_invisible = (text: string): string =>
   text.replace(INVISIBLE_CHARS_REGEX, '')
+
+const normalize_exact: Normalizer = (line) => strip_invisible(line).trimEnd()
 
 const normalize_strict: Normalizer = (line) => strip_invisible(line).trim()
 
@@ -82,13 +86,19 @@ const slice_indexed_lines_from = (
   return lo === 0 ? lines : lines.slice(lo)
 }
 
+const get_normalizer = (mode: MatchMode): Normalizer => {
+  if (mode === 'exact') return normalize_exact
+  if (mode === 'strict') return normalize_strict
+  return normalize_loose
+}
+
 const get_indexed_lines = (params: {
   cache: LineIndexCache
   from: number
-  mode: 'strict' | 'loose'
+  mode: MatchMode
 }): IndexedLine[] => {
   const { cache, from, mode } = params
-  const normalize = mode === 'strict' ? normalize_strict : normalize_loose
+  const normalize = get_normalizer(mode)
 
   if (from === 0 || cache.content[from - 1] === '\n') {
     let indexed = cache[mode]
@@ -230,10 +240,9 @@ const find_block = (params: {
   context_before: string[]
   original: string[]
   context_after: string[]
-  mode: 'strict' | 'loose'
+  mode: MatchMode
 }): BlockMatch | null => {
-  const normalize =
-    params.mode === 'strict' ? normalize_strict : normalize_loose
+  const normalize = get_normalizer(params.mode)
   const prepare = (lines: string[]) =>
     lines.map(normalize).filter((l) => l !== '')
 
@@ -313,12 +322,14 @@ const find_block_with_fallback = (params: {
     context_after: params.context_after
   }
   let match =
+    find_block({ ...find_params, mode: 'exact' }) ??
     find_block({ ...find_params, mode: 'strict' }) ??
     find_block({ ...find_params, mode: 'loose' })
 
   if (!match && params.cursor > 0) {
     const fallback_params = { ...find_params, from: 0 }
     match =
+      find_block({ ...fallback_params, mode: 'exact' }) ??
       find_block({ ...fallback_params, mode: 'strict' }) ??
       find_block({ ...fallback_params, mode: 'loose' })
   }
