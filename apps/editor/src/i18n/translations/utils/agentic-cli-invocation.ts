@@ -288,21 +288,21 @@ export const translations = {
     bg: 'Инструкции за инсталиране'
   },
   'utils.agentic-cli-invocation.agent.finished': {
-    en: 'Agent finished in {duration}.',
-    pl: 'Agent zakończył działanie w {duration}.',
-    'zh-cn': '智能体完成于 {duration}。',
-    ja: 'エージェントは {duration} で完了しました。',
-    'zh-tw': '智能體完成於 {duration}。',
-    de: 'Agent abgeschlossen in {duration}.',
-    es: 'Agente finalizado en {duration}.',
-    fr: 'Agent terminé en {duration}.',
-    'pt-br': 'Agente finalizado em {duration}.',
-    ru: 'Агент завершил работу за {duration}.',
-    ko: '{duration}만에 에이전트 완료.',
-    it: 'Agente completato in {duration}.',
-    tr: 'Aracı {duration} içinde tamamlandı.',
-    cs: 'Agent dokončen za {duration}.',
-    hu: 'Az ügynök befejezte {duration} alatt.',
-    bg: 'Агентът завърши за {duration}.'
+    en: 'Agent finished in {seconds}s.',
+    pl: 'Agent zakończył działanie w {seconds}s.',
+    'zh-cn': '智能体完成于 {seconds} 秒。',
+    ja: 'エージェントは {seconds}秒で完了しました。',
+    'zh-tw': '智能體完成於 {seconds} 秒。',
+    de: 'Agent abgeschlossen in {seconds}s.',
+    es: 'Agente finalizado en {seconds}s.',
+    fr: 'Agent terminé en {seconds}s.',
+    'pt-br': 'Agente finalizado em {seconds}s.',
+    ru: 'Агент завершил работу за {seconds} с.',
+    ko: '{seconds}초 만에 에이전트 완료.',
+    it: 'Agente completato in {seconds}s.',
+    tr: 'Aracı {seconds} sn içinde tamamlandı.',
+    cs: 'Agent dokončen za {seconds}s.',
+    hu: 'Az ügynök befejezte {seconds}s alatt.',
+    bg: 'Агентът завърши за {seconds} сек.'
   }
 } as const

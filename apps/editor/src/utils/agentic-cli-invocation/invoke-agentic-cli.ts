@@ -9,7 +9,6 @@ import { CLI_AGENTS } from './agents'
 import { CodingAgent } from './types'
 import { Logger } from '@shared/utils/logger'
 import { generate_diff_markdown } from './utils/generate-diff-markdown'
-import { format_duration } from './utils/format-duration'
 import { ConfigAgentConfigurationFormat } from '@/utils/cli-configuration-format-converters'
 import { AGENTS } from '@/constants/agents'
 import { MIN_PROMPT_CHARS_FOR_CLI_QUEUEING } from '@/constants/values'
@@ -1209,7 +1208,7 @@ export const invoke_agentic_cli = async (params: {
       if (!params.hide_finished_notification) {
         vscode.window.showInformationMessage(
           t('utils.agentic-cli-invocation.agent.finished', {
-            duration: format_duration(duration_ms)
+            seconds: Math.round(duration_ms / 1000)
           })
         )
       }

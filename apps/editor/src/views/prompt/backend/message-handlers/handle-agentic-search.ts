@@ -5,7 +5,6 @@ import { t } from '@/i18n'
 import { agentic_search } from '@/features/agentic-search'
 import { LAST_AGENTIC_SEARCH_QUERY_STATE_KEY } from '@/constants/state-keys'
 import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review/vscode-ui'
-import { format_duration } from '@/utils/agentic-cli-invocation/utils/format-duration'
 
 export const handle_agentic_search = async (
   prompt_view_provider: PromptViewProvider
@@ -117,14 +116,14 @@ export const handle_agentic_search = async (
               ? t(
                   'views.prompt.handlers.handle-agentic-search.selected-file-in',
                   {
-                    duration: format_duration(result.duration_ms)
+                    seconds: Math.round(result.duration_ms / 1000)
                   }
                 )
               : t(
                   'views.prompt.handlers.handle-agentic-search.selected-files-in',
                   {
                     count: selected_count,
-                    duration: format_duration(result.duration_ms)
+                    seconds: Math.round(result.duration_ms / 1000)
                   }
                 )
             : undefined
