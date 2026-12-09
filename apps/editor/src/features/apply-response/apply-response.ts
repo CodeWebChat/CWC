@@ -501,7 +501,9 @@ export const setup_apply_response = (params: {
           cli_configuration_details: args?.cli_configuration_details,
           web_configuration_details: args?.web_configuration_details,
           is_code_at_cursor,
-          is_from_agentic_cli: args?.is_from_agentic_cli
+          is_from_agentic_cli: args?.is_from_agentic_cli,
+          sandbox_dir: args?.sandbox_dir,
+          on_code_review_started: args?.on_code_review_started
         })
 
         if (changes_accepted) {

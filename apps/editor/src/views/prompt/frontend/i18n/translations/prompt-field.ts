@@ -557,24 +557,6 @@ export const prompt_field = {
     hu: 'Lap bezárása',
     bg: 'Затваряне на раздела'
   },
-  'prompt-field.apply-from-terminal': {
-    en: "Review agent's code when ready",
-    pl: 'Przejrzyj kod agenta, gdy ten skończy pracę',
-    'zh-cn': '准备好后审查代理的代码',
-    ja: '準備ができたらエージェントのコードを確認',
-    'zh-tw': '準備好後審查代理的程式碼',
-    de: 'Code des Agenten überprüfen, sobald bereit',
-    es: 'Revisar el código del agente cuando esté listo',
-    fr: "Examiner le code de l'agent lorsqu'il est prêt",
-    'pt-br': 'Revisar o código do agente quando estiver pronto',
-    ru: 'Проверьте код агента, когда он будет готов',
-    ko: '준비가 되면 에이전트의 코드 검토',
-    it: "Rivedi il codice dell'agente quando è pronto",
-    tr: 'Hazır olduğunda aracının kodunu incele',
-    cs: 'Zkontrolujte kód agenta, až bude připraven',
-    hu: 'Tekintse át az ügynök kódját, ha elkészült',
-    bg: 'Прегледайте кода на агента, когато е готов'
-  },
   'prompt-field.action.apply': {
     en: 'Apply',
     pl: 'Zastosuj',

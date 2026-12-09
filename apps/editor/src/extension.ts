@@ -49,7 +49,6 @@ import {
   copy_merge_commit_details_command,
   check_for_updates_command,
   install_specific_version_command,
-  apply_from_terminal_command,
   apply_from_workspace_command,
   uninstall_browser_command
 } from './commands'
@@ -166,7 +165,6 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     }),
     check_for_updates_command(prompt_view_provider),
     install_specific_version_command(extension_context),
-    apply_from_terminal_command(),
     apply_from_workspace_command({ workspace_provider }),
     uninstall_browser_command()
   )

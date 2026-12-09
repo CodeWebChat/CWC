@@ -163,7 +163,6 @@ type Props = {
   on_clear_completed_tasks: () => void
   has_update?: boolean
   targets_order: Target[]
-  can_apply_from_terminal: boolean
   clipboard_has_applicable_response: boolean
   on_run_browser: () => void
 }
@@ -503,26 +502,6 @@ export const MainView: React.FC<Props> = (props) => {
                 title: t('prompt-field.action.apply'),
                 on_click: () =>
                   props.on_quick_action_click('codeWebChat.applyFromClipboard')
-              }
-            ]}
-          />
-          <UiSpacer height={6} />
-        </>
-      )}
-
-      {props.target === 'CLI' && props.can_apply_from_terminal && (
-        <>
-          <UiStatusBar
-            icon="codicon-terminal"
-            label={t('prompt-field.apply-from-terminal')}
-            actions={[
-              {
-                id: 'apply',
-                icon: 'codicon-sparkle',
-                label: t('prompt-field.action.apply'),
-                title: t('prompt-field.action.apply'),
-                on_click: () =>
-                  props.on_quick_action_click('codeWebChat.applyFromTerminal')
               }
             ]}
           />

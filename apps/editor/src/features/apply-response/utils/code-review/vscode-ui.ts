@@ -14,6 +14,17 @@ export const set_code_review_promise_resolve = (
   code_review_promise_resolve = resolve
 }
 
+let active_code_review_sandbox_dir: string | undefined
+
+export const get_active_code_review_sandbox_dir = () =>
+  active_code_review_sandbox_dir
+
+export const set_active_code_review_sandbox_dir = (
+  sandbox_dir: string | undefined
+) => {
+  active_code_review_sandbox_dir = sandbox_dir
+}
+
 export const close_preview_diff_editors = async (
   prepared_files: PreparedFile[]
 ): Promise<void> => {

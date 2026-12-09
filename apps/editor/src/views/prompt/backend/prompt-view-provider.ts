@@ -30,7 +30,6 @@ import {
 } from '@shared/types/prompt-types'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
-import { get_terminal_cwd } from '@/utils/get-terminal-cwd'
 import { ResponseHistoryItem } from '@shared/types/response-history-item'
 import { ProvidersManager } from '@/services/providers-manager'
 import { SharedContextState } from '@/context/shared-context-state'
@@ -52,7 +51,6 @@ import {
 import { is_response_applicable } from '@/utils/is-response-applicable'
 import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-files'
 import * as path from 'path'
-import * as os from 'os'
 import { TasksStorage, NotesStorage } from '@/utils/global-workspace-storage'
 
 export class PromptViewProvider implements vscode.WebviewViewProvider {
@@ -91,7 +89,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   public prompt_view_api_calls_manager!: PromptViewApiCallsManager
   public response_history: ResponseHistoryItem[] = []
   public message_listeners: ((message: BackendMessage) => void)[] = []
-  public can_apply_from_terminal: boolean = false
   public clipboard_has_applicable_response = false
 
   public update_response_history() {
@@ -261,39 +258,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         }
       })
     )
-
-    const check_active_terminal = () => {
-      const cwd_path = get_terminal_cwd(vscode.window.activeTerminal)
-      const can_apply = Boolean(
-        cwd_path && cwd_path.startsWith(path.join(os.tmpdir(), 'cwc-cli-edit-'))
-      )
-
-      if (this.can_apply_from_terminal !== can_apply) {
-        this.can_apply_from_terminal = can_apply
-        if (this.webview_view) {
-          this.send_message({
-            command: 'CAN_APPLY_FROM_TERMINAL',
-            can_apply
-          })
-        }
-      }
-    }
-
-    this.extension_context.subscriptions.push(
-      vscode.window.onDidChangeActiveTerminal(check_active_terminal)
-    )
-    this.extension_context.subscriptions.push(
-      vscode.window.onDidOpenTerminal(check_active_terminal)
-    )
-    this.extension_context.subscriptions.push(
-      vscode.window.onDidCloseTerminal(check_active_terminal)
-    )
-    if (vscode.window.onDidChangeTerminalShellIntegration) {
-      this.extension_context.subscriptions.push(
-        vscode.window.onDidChangeTerminalShellIntegration(check_active_terminal)
-      )
-    }
-    check_active_terminal()
 
     this.websocket_server_instance.on_connection_status_change((connected) => {
       if (this.webview_view) {
@@ -1062,11 +1026,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
                 ...this.update_info,
                 is_updating: this.is_updating
               }
-            })
-          } else if (message.command === 'GET_CAN_APPLY_FROM_TERMINAL') {
-            this.send_message({
-              command: 'CAN_APPLY_FROM_TERMINAL',
-              can_apply: this.can_apply_from_terminal
             })
           } else if (
             message.command === 'GET_CLIPBOARD_HAS_APPLICABLE_RESPONSE'

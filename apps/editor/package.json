@@ -415,12 +415,6 @@
         "category": "%codeWebChat.category%"
       },
       {
-        "command": "codeWebChat.applyFromTerminal",
-        "title": "%codeWebChat.applyFromTerminal.title%",
-        "category": "%codeWebChat.category%",
-        "icon": "$(terminal)"
-      },
-      {
         "command": "codeWebChat.applyFromWorkspace",
         "title": "%codeWebChat.applyFromWorkspace.title%",
         "category": "%codeWebChat.category%"

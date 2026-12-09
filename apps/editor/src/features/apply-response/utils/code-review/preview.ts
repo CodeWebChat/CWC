@@ -14,7 +14,11 @@ import {
   create_temp_files_with_original_content,
   cleanup_temp_files
 } from './temp-file-manager'
-import { close_preview_diff_editors, show_diff_with_actions } from './vscode-ui'
+import {
+  close_preview_diff_editors,
+  set_active_code_review_sandbox_dir,
+  show_diff_with_actions
+} from './vscode-ui'
 import { PreparedFile, PreviewableFile } from './types'
 import { ItemInCodeReview } from '@shared/types/file-in-code-review'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
@@ -32,6 +36,8 @@ export const preview = async (params: {
   web_configuration_details?: WebConfigurationDetails
   workspace_provider: WorkspaceProvider
   is_from_agentic_cli?: boolean
+  sandbox_dir?: string
+  on_code_review_started?: () => void
 }): Promise<{
   accepted_files: PreviewableFile[]
   rejected_states: OriginalFileState[]
@@ -157,6 +163,9 @@ export const preview = async (params: {
       workspace_provider: params.workspace_provider
     })
 
+    set_active_code_review_sandbox_dir(params.sandbox_dir)
+    params.on_code_review_started?.()
+
     create_temp_files_with_original_content(prepared_files)
 
     const preview_items = prepared_files.map((file) => ({
@@ -182,9 +191,13 @@ export const preview = async (params: {
 
       const result = await show_diff_with_actions(preview_item.file)
 
-      if (prepared_files.length > preview_items.length) {
-        const new_prepared_files = prepared_files.slice(preview_items.length)
-        for (const pf of new_prepared_files) {
+      for (let i = preview_items.length - 1; i >= 0; i--) {
+        if (!prepared_files.includes(preview_items[i].file)) {
+          preview_items.splice(i, 1)
+        }
+      }
+      for (const pf of prepared_files) {
+        if (!preview_items.some((item) => item.file === pf)) {
           preview_items.push({
             file: pf,
             status: 'pending'
@@ -303,6 +316,7 @@ export const preview = async (params: {
 
     return { accepted_files, rejected_states }
   } finally {
+    set_active_code_review_sandbox_dir(undefined)
     listener_disposer?.dispose()
     await close_preview_diff_editors(prepared_files)
     cleanup_temp_files(prepared_files)

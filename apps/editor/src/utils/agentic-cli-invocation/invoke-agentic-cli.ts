@@ -9,6 +9,15 @@ import { CLI_AGENTS } from './agents'
 import { CodingAgent } from './types'
 import { Logger } from '@shared/utils/logger'
 import { generate_diff_markdown } from './utils/generate-diff-markdown'
+import {
+  compute_sandbox_changes,
+  refresh_sandbox_baseline
+} from './utils/sandbox'
+import { quote_arg } from './utils/quote-arg'
+import { parse_flags } from './utils/parse-flags'
+import { apply_response } from '@/features/apply-response/apply-response'
+import { get_active_code_review_sandbox_dir } from '@/features/apply-response/utils/code-review/vscode-ui'
+import { update_code_review_from_sandbox } from '@/features/apply-response/utils/code-review/workspace-listener'
 import { ConfigAgentConfigurationFormat } from '@/utils/cli-configuration-format-converters'
 import { AGENTS } from '@/constants/agents'
 import { MIN_PROMPT_CHARS_FOR_CLI_QUEUEING } from '@/constants/values'
@@ -41,44 +50,6 @@ type AgentSelectionResult =
   | 'back'
   | undefined
   | { cmd: string; flag_value: string; config_name: string }
-
-const quote_arg = (arg: string) => {
-  if (os.platform() === 'win32') {
-    return `"${arg.replace(/"/g, '""')}"`
-  } else {
-    return `'${arg.replace(/'/g, "'\\''")}'`
-  }
-}
-
-const parse_flags = (flags_string?: string): string[] => {
-  const custom_args: string[] = []
-  if (!flags_string?.trim()) return custom_args
-
-  let current_arg = ''
-  let in_single_quote = false
-  let in_double_quote = false
-
-  for (let i = 0; i < flags_string.length; i++) {
-    const char = flags_string[i]
-    if (char === "'" && !in_double_quote) {
-      in_single_quote = !in_single_quote
-    } else if (char === '"' && !in_single_quote) {
-      in_double_quote = !in_double_quote
-    } else if (char === ' ' && !in_single_quote && !in_double_quote) {
-      if (current_arg.length > 0) {
-        custom_args.push(current_arg)
-        current_arg = ''
-      }
-    } else {
-      current_arg += char
-    }
-  }
-  if (current_arg.length > 0) {
-    custom_args.push(current_arg)
-  }
-
-  return custom_args
-}
 
 const build_agent_picks = (): AgentPickItem[] => {
   const agent_picks: AgentPickItem[] = []
@@ -763,6 +734,141 @@ export const invoke_agentic_cli = async (params: {
           })
         })
 
+        let sandbox_watcher: vscode.FileSystemWatcher | undefined
+        let debounce_timer: NodeJS.Timeout | undefined
+        let is_terminal_closed = false
+
+        if (prompt_type === 'edit' && temp_dir_path) {
+          const sandbox_dir = temp_dir_path
+          let is_syncing = false
+          let needs_resync = false
+          let is_opening_review = false
+
+          const schedule_sync = () => {
+            if (is_terminal_closed) return
+            if (debounce_timer) {
+              clearTimeout(debounce_timer)
+            }
+            debounce_timer = setTimeout(() => {
+              debounce_timer = undefined
+              void run_sync()
+            }, 300)
+          }
+
+          const run_sync = async () => {
+            if (is_terminal_closed) return
+            if (is_syncing) {
+              needs_resync = true
+              return
+            }
+
+            is_syncing = true
+            try {
+              if (
+                get_active_code_review_sandbox_dir() === sandbox_dir &&
+                update_code_review_from_sandbox
+              ) {
+                const changes = await compute_sandbox_changes(
+                  sandbox_dir,
+                  file_mappings
+                )
+                const diff_markdown = await generate_diff_markdown(
+                  sandbox_dir,
+                  file_mappings
+                )
+                if (
+                  !is_terminal_closed &&
+                  get_active_code_review_sandbox_dir() === sandbox_dir &&
+                  update_code_review_from_sandbox
+                ) {
+                  await update_code_review_from_sandbox({
+                    changes,
+                    response: diff_markdown
+                  })
+                }
+              } else if (is_opening_review) {
+                needs_resync = true
+              } else {
+                const diff_markdown = await generate_diff_markdown(
+                  sandbox_dir,
+                  file_mappings
+                )
+                if (!diff_markdown.trim() || is_terminal_closed) {
+                  return
+                }
+
+                is_opening_review = true
+                let review_started = false
+                apply_response({
+                  response: diff_markdown,
+                  raw_instructions: params.raw_instructions,
+                  is_from_agentic_cli: true,
+                  cli_configuration_details: selected_agent_info
+                    ? {
+                        agent: selected_agent_info.label,
+                        flags: flags_string
+                      }
+                    : undefined,
+                  sandbox_dir,
+                  on_code_review_started: () => {
+                    review_started = true
+                    is_opening_review = false
+                    if (needs_resync && !is_terminal_closed) {
+                      needs_resync = false
+                      schedule_sync()
+                    }
+                  }
+                })
+                  .then(async (accepted) => {
+                    if (accepted && !is_terminal_closed) {
+                      await refresh_sandbox_baseline(sandbox_dir, file_mappings)
+                    }
+                  })
+                  .catch((error) => {
+                    Logger.error({
+                      function_name: 'invoke_agentic_cli',
+                      message: 'Failed to apply sandbox changes',
+                      data: error
+                    })
+                  })
+                  .finally(() => {
+                    is_opening_review = false
+                    if (!review_started) {
+                      needs_resync = false
+                    }
+                  })
+              }
+            } catch (error) {
+              Logger.error({
+                function_name: 'invoke_agentic_cli',
+                message: 'Failed to sync sandbox changes to code review',
+                data: error
+              })
+            } finally {
+              is_syncing = false
+              if (needs_resync && !is_opening_review && !is_terminal_closed) {
+                needs_resync = false
+                schedule_sync()
+              }
+            }
+          }
+
+          const handle_sandbox_event = (uri: vscode.Uri) => {
+            const rel = path.relative(sandbox_dir, uri.fsPath)
+            if (rel === '.cwc' || rel.startsWith(`.cwc${path.sep}`)) {
+              return
+            }
+            schedule_sync()
+          }
+
+          sandbox_watcher = vscode.workspace.createFileSystemWatcher(
+            new vscode.RelativePattern(vscode.Uri.file(sandbox_dir), '**/*')
+          )
+          sandbox_watcher.onDidCreate(handle_sandbox_event)
+          sandbox_watcher.onDidChange(handle_sandbox_event)
+          sandbox_watcher.onDidDelete(handle_sandbox_event)
+        }
+
         terminal.show()
         terminal.sendText(command)
 
@@ -776,6 +882,12 @@ export const invoke_agentic_cli = async (params: {
         }
 
         await terminal_closed
+
+        is_terminal_closed = true
+        if (debounce_timer) {
+          clearTimeout(debounce_timer)
+        }
+        sandbox_watcher?.dispose()
 
         if (temp_dir_path) {
           try {

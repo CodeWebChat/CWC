@@ -10,7 +10,5 @@ export const handle_apply = async (
 
   if (target === 'WEB') {
     await vscode.commands.executeCommand('codeWebChat.applyFromClipboard')
-  } else if (target === 'CLI') {
-    await vscode.commands.executeCommand('codeWebChat.applyFromTerminal')
   }
 }

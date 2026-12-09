@@ -1,8 +1,27 @@
 import { CodingAgent } from '../types'
 import { check_command_exists } from '../utils/check-command-exists'
+import { get_progress_dots } from '../utils/get-progress-dots'
 import { AGENTS } from '../../../constants/agents'
 
+let last_action_name = ''
+let action_count = 0
 let accumulated_output = ''
+
+const report_action_progress = (
+  raw_name: string,
+  report_progress: (msg: string) => void
+) => {
+  const action_name = raw_name.replace(/_/g, ' ').toLowerCase()
+
+  if (action_name === last_action_name) {
+    action_count++
+  } else {
+    last_action_name = action_name
+    action_count = 1
+  }
+
+  report_progress(`${action_name}${get_progress_dots(action_count)}`)
+}
 
 const agent_name = 'Grok Build'
 
@@ -16,17 +35,22 @@ export const grok_agent: CodingAgent = {
     '--prompt-file',
     temp_prompt_path
   ],
-  get_headless_args: () => ['--yolo', '--output-format', 'streaming-json'],
+  get_headless_args: () => {
+    last_action_name = ''
+    action_count = 0
+    accumulated_output = ''
+    return ['--yolo', '--output-format', 'streaming-json']
+  },
   // get_post_integrated_terminal_args: () => ['continue'], // Broken on their end
   parse_stream_line: (parsed, report_progress) => {
     if (parsed.type === 'tool_call' && parsed.tool) {
-      report_progress(parsed.tool)
+      report_action_progress(parsed.tool, report_progress)
     } else if (parsed.type === 'step_update' && parsed.step) {
-      report_progress(parsed.step)
+      report_action_progress(parsed.step, report_progress)
     } else if (parsed.method === 'session/update') {
       const update = parsed.params?.update
       if (update?.sessionUpdate === 'tool_call' && update.toolName) {
-        report_progress(update.toolName)
+        report_action_progress(update.toolName, report_progress)
       } else if (
         update?.sessionUpdate === 'agent_message_chunk' &&
         update.content?.text
@@ -43,6 +67,8 @@ export const grok_agent: CodingAgent = {
     }
 
     if (parsed.type === 'result' && parsed.result) {
+      last_action_name = ''
+      action_count = 0
       return {
         output:
           typeof parsed.result === 'string'
@@ -55,6 +81,8 @@ export const grok_agent: CodingAgent = {
     }
   },
   parse_final_output: (parsed, current_output) => {
+    last_action_name = ''
+    action_count = 0
     if (parsed.type === 'result' && parsed.result) {
       return typeof parsed.result === 'string'
         ? parsed.result

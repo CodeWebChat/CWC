@@ -68,6 +68,8 @@ export type ApplyResponseArgs = {
   is_from_agentic_cli?: boolean
   edit_format?: string
   tab_id?: number
+  sandbox_dir?: string
+  on_code_review_started?: () => void
 }
 
 export const process_response = async (params: {

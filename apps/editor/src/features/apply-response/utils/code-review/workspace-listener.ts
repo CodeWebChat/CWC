@@ -12,6 +12,23 @@ import { create_temp_files_with_original_content } from './temp-file-manager'
 import { normalize_path } from '@/utils/normalize-path'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { resolve_workspace_root } from '../workspace'
+import { create_safe_path } from '@/utils/path-sanitizer'
+import { preview_document_provider } from './virtual-document-provider'
+import { get_code_review_promise_resolve } from './vscode-ui'
+
+export type SandboxFileChange = {
+  file_path: string
+  workspace_name?: string
+  content: string
+  file_state?: 'new' | 'deleted'
+}
+
+export let update_code_review_from_sandbox:
+  | ((params: {
+      changes: SandboxFileChange[]
+      response?: string
+    }) => Promise<void>)
+  | undefined
 
 export let toggle_file_preview_state:
   | ((file: {
@@ -86,6 +103,7 @@ export const setup_workspace_listeners = (params: {
   workspace_provider: WorkspaceProvider
 }) => {
   const deleted_files_content_cache = new Map<string, string>()
+  let is_syncing_from_sandbox = false
 
   const remove_from_preview = (file_path: string, workspace_name?: string) => {
     const pf_index = params.prepared_files.findIndex(
@@ -176,6 +194,7 @@ export const setup_workspace_listeners = (params: {
 
   const text_document_change_listener =
     vscode.workspace.onDidChangeTextDocument(async (event) => {
+      if (is_syncing_from_sandbox) return
       if (
         event.document.uri.scheme !== 'file' &&
         event.document.uri.scheme !== 'untitled'
@@ -331,6 +350,7 @@ export const setup_workspace_listeners = (params: {
     })
 
   const file_delete_listener = vscode.workspace.onDidDeleteFiles((event) => {
+    if (is_syncing_from_sandbox) return
     const uris_to_process: vscode.Uri[] = []
 
     for (const uri of event.files) {
@@ -492,6 +512,7 @@ export const setup_workspace_listeners = (params: {
 
   const file_created_listener = vscode.workspace.onDidCreateFiles(
     async (event) => {
+      if (is_syncing_from_sandbox) return
       for (const uri of event.files) {
         if (uri.scheme !== 'file') continue
 
@@ -603,6 +624,7 @@ export const setup_workspace_listeners = (params: {
 
   const file_renamed_listener = vscode.workspace.onDidRenameFiles(
     async (event) => {
+      if (is_syncing_from_sandbox) return
       for (const { oldUri, newUri } of event.files) {
         if (oldUri.scheme !== 'file' || newUri.scheme !== 'file') continue
 
@@ -1086,6 +1108,291 @@ export const setup_workspace_listeners = (params: {
     }
   }
 
+  update_code_review_from_sandbox = async ({ changes, response }) => {
+    is_syncing_from_sandbox = true
+    params.workspace_provider.pause_file_watcher()
+    try {
+      const incoming_keys = new Set(
+        changes.map((c) => `${c.workspace_name || ''}:${c.file_path}`)
+      )
+
+      for (const pf of [...params.prepared_files]) {
+        if (pf.reviewable_file.added_in_code_review) continue
+        const key = `${pf.reviewable_file.workspace_name || ''}:${pf.reviewable_file.file_path}`
+        if (!incoming_keys.has(key)) {
+          const workspace_root = resolve_workspace_root({
+            workspace_name: pf.reviewable_file.workspace_name,
+            workspace_map: params.workspace_map,
+            default_workspace: params.default_workspace
+          })
+
+          if (pf.reviewable_file.is_checked) {
+            if (!pf.file_exists) {
+              try {
+                if (fs.existsSync(pf.sanitized_path)) {
+                  await vscode.workspace.fs.delete(
+                    vscode.Uri.file(pf.sanitized_path)
+                  )
+                  await remove_directory_if_empty({
+                    dir_path: path.dirname(pf.sanitized_path),
+                    workspace_root
+                  })
+                }
+              } catch {
+                // Ignore
+              }
+            } else {
+              await fs.promises.mkdir(path.dirname(pf.sanitized_path), {
+                recursive: true
+              })
+              await vscode.workspace.fs.writeFile(
+                vscode.Uri.file(pf.sanitized_path),
+                new Uint8Array(Buffer.from(pf.original_content, 'utf8'))
+              )
+            }
+          }
+
+          preview_document_provider.deleteContent(
+            vscode.Uri.parse(pf.original_uri)
+          )
+          remove_from_preview(
+            pf.reviewable_file.file_path,
+            pf.reviewable_file.workspace_name
+          )
+        }
+      }
+
+      for (const change of changes) {
+        const workspace_root = resolve_workspace_root({
+          workspace_name: change.workspace_name,
+          workspace_map: params.workspace_map,
+          default_workspace: params.default_workspace
+        })
+        const sanitized_path = create_safe_path(
+          workspace_root,
+          change.file_path
+        )
+        if (!sanitized_path) continue
+
+        const existing = params.prepared_files.find(
+          (pf) => pf.sanitized_path === sanitized_path
+        )
+
+        if (existing) {
+          if (change.file_state === 'deleted') {
+            if (
+              existing.reviewable_file.file_state !== 'deleted' ||
+              existing.reviewable_file.content !== ''
+            ) {
+              existing.reviewable_file.file_state = 'deleted'
+              existing.reviewable_file.content = ''
+              existing.reviewable_file.proposed_content = ''
+              existing.content_to_restore = ''
+
+              const diff_stats = get_diff_stats({
+                original_content: existing.original_content,
+                new_content: ''
+              })
+              existing.reviewable_file.lines_added = diff_stats.lines_added
+              existing.reviewable_file.lines_removed = diff_stats.lines_removed
+
+              if (existing.reviewable_file.is_checked) {
+                try {
+                  if (fs.existsSync(sanitized_path)) {
+                    await vscode.workspace.fs.delete(
+                      vscode.Uri.file(sanitized_path)
+                    )
+                    await remove_directory_if_empty({
+                      dir_path: path.dirname(sanitized_path),
+                      workspace_root
+                    })
+                  }
+                } catch {
+                  // Ignore
+                }
+              }
+
+              update_response_history({
+                prompt_view_provider: params.prompt_view_provider,
+                created_at: params.created_at,
+                updated_file: existing.reviewable_file
+              })
+              params.prompt_view_provider.send_message({
+                command: 'UPDATE_FILE_IN_PREVIEW',
+                file: existing.reviewable_file
+              })
+            }
+          } else {
+            const target_file_state = existing.file_exists ? undefined : 'new'
+            if (
+              existing.reviewable_file.content !== change.content ||
+              existing.reviewable_file.file_state !== target_file_state
+            ) {
+              existing.reviewable_file.file_state = target_file_state
+              existing.reviewable_file.content = change.content
+              existing.reviewable_file.proposed_content = change.content
+              existing.content_to_restore = change.content
+
+              const diff_stats = get_diff_stats({
+                original_content: existing.original_content,
+                new_content: change.content
+              })
+              existing.reviewable_file.lines_added = diff_stats.lines_added
+              existing.reviewable_file.lines_removed = diff_stats.lines_removed
+
+              if (existing.reviewable_file.is_checked) {
+                await fs.promises.mkdir(path.dirname(sanitized_path), {
+                  recursive: true
+                })
+                await vscode.workspace.fs.writeFile(
+                  vscode.Uri.file(sanitized_path),
+                  new Uint8Array(Buffer.from(change.content, 'utf8'))
+                )
+              }
+
+              update_response_history({
+                prompt_view_provider: params.prompt_view_provider,
+                created_at: params.created_at,
+                updated_file: existing.reviewable_file
+              })
+              params.prompt_view_provider.send_message({
+                command: 'UPDATE_FILE_IN_PREVIEW',
+                file: existing.reviewable_file
+              })
+            }
+          }
+        } else {
+          let original_content = ''
+          let file_existed = false
+          if (fs.existsSync(sanitized_path)) {
+            file_existed = true
+            try {
+              original_content = await fs.promises.readFile(
+                sanitized_path,
+                'utf8'
+              )
+            } catch {
+              original_content = ''
+            }
+          }
+
+          if (change.file_state === 'deleted' && !file_existed) {
+            continue
+          }
+
+          const is_new = !file_existed && change.file_state !== 'deleted'
+          const file_state =
+            change.file_state === 'deleted'
+              ? 'deleted'
+              : is_new
+                ? 'new'
+                : undefined
+          const new_content =
+            change.file_state === 'deleted' ? '' : change.content
+
+          const new_original_state: OriginalFileState = {
+            file_path: change.file_path,
+            content: original_content,
+            workspace_name: change.workspace_name,
+            file_state
+          }
+
+          const diff_stats = get_diff_stats({
+            original_content,
+            new_content
+          })
+
+          const hash = crypto
+            .createHash('md5')
+            .update(sanitized_path)
+            .digest('hex')
+          const original_uri = vscode.Uri.file(sanitized_path)
+            .with({ scheme: 'cwc-preview', query: `hash=${hash}` })
+            .toString()
+
+          const reviewable_file: PreviewableFile = {
+            type: 'file',
+            file_path: change.file_path,
+            content: new_content,
+            proposed_content: new_content,
+            workspace_name: change.workspace_name,
+            file_state,
+            lines_added: diff_stats.lines_added,
+            lines_removed: diff_stats.lines_removed,
+            is_checked: true
+          }
+
+          const new_prepared_file: PreparedFile = {
+            reviewable_file,
+            sanitized_path,
+            original_content,
+            original_uri,
+            file_exists: !is_new
+          }
+
+          params.original_states.push(new_original_state)
+          params.prepared_files.push(new_prepared_file)
+          create_temp_files_with_original_content([new_prepared_file])
+
+          if (change.file_state === 'deleted') {
+            try {
+              if (fs.existsSync(sanitized_path)) {
+                await vscode.workspace.fs.delete(
+                  vscode.Uri.file(sanitized_path)
+                )
+                await remove_directory_if_empty({
+                  dir_path: path.dirname(sanitized_path),
+                  workspace_root
+                })
+              }
+            } catch {
+              // Ignore
+            }
+          } else {
+            await fs.promises.mkdir(path.dirname(sanitized_path), {
+              recursive: true
+            })
+            await vscode.workspace.fs.writeFile(
+              vscode.Uri.file(sanitized_path),
+              new Uint8Array(Buffer.from(new_content, 'utf8'))
+            )
+          }
+
+          update_response_history({
+            prompt_view_provider: params.prompt_view_provider,
+            created_at: params.created_at,
+            updated_file: reviewable_file
+          })
+          params.prompt_view_provider.send_message({
+            command: 'UPDATE_FILE_IN_PREVIEW',
+            file: reviewable_file
+          })
+        }
+      }
+
+      if (params.created_at && response !== undefined) {
+        const item_to_update =
+          params.prompt_view_provider.response_history.find(
+            (i) => i.created_at === params.created_at
+          )
+        if (item_to_update) {
+          item_to_update.response = response
+          params.prompt_view_provider.update_response_history()
+        }
+      }
+
+      if (params.prepared_files.length === 0) {
+        const resolve_fn = get_code_review_promise_resolve()
+        if (resolve_fn) {
+          resolve_fn({ accepted_files: [] })
+        }
+      }
+    } finally {
+      params.workspace_provider.resume_file_watcher()
+      is_syncing_from_sandbox = false
+    }
+  }
+
   const dispose = () => {
     file_will_delete_listener.dispose()
     text_document_change_listener.dispose()
@@ -1095,6 +1402,7 @@ export const setup_workspace_listeners = (params: {
     toggle_file_preview_state = undefined
     discard_user_changes_in_preview = undefined
     set_file_applied_with_patch_repair = undefined
+    update_code_review_from_sandbox = undefined
   }
 
   return { dispose }
