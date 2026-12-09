@@ -586,12 +586,9 @@ Respond with the audio transcription or the word INAUDIBLE, without explanations
 - `CWC: History` - Manage saved states of the workspace.
 - `CWC: Create New Checkpoint` - Create a history entry of the workspace state.
 
-### Actions
-
-- `CWC: Review Uncommitted Changes` - Code review based on uncommitted changes.
-
 ### Misc
 
+- `CWC: Review Uncommitted Changes` - Code review based on uncommitted changes.
 - `CWC: Duplicate Workspace` - Copy the extension's state in a new window.
 - `CWC: Check for Updates` - Check for extension updates.
 - `CWC: Install Specific Version...` - Install a specific version of the extension.
