@@ -29,6 +29,10 @@ type FileMessage =
   | { type: 'loading'; text: string }
 
 const get_file_message = (file: FileInCodeReview): FileMessage | null => {
+  if (file.file_state === 'deleted') {
+    return null
+  }
+
   if (file.is_applying) {
     let text = 'Applying...'
     if (file.apply_status === 'waiting') text = 'Waiting for server...'
@@ -125,12 +129,34 @@ export const FileItem: FC<Props> = (props) => {
         }
       : undefined
 
+  const can_discard_user_changes =
+    props.file.content !== undefined &&
+    props.file.proposed_content !== undefined &&
+    props.file.content !== props.file.proposed_content
+  const can_preview_generated_code =
+    !!props.file.ai_content &&
+    !props.is_from_agentic_cli &&
+    !props.is_from_uncommitted_changes
+  const can_patch_repair =
+    props.file.file_state !== 'new' &&
+    props.file.file_state !== 'deleted' &&
+    !props.file.added_in_code_review &&
+    !props.is_from_agentic_cli &&
+    !props.is_from_uncommitted_changes
+  const can_go_to_file = props.file.file_state !== 'deleted'
+  const has_actions =
+    can_discard_user_changes ||
+    can_preview_generated_code ||
+    can_patch_repair ||
+    can_go_to_file
+
   return (
     <div className={styles.container}>
       <div
         className={cn(styles.file, {
           [styles['file--selected']]: props.is_selected,
-          [styles['file--deleted']]: props.file.file_state === 'deleted'
+          [styles['file--deleted']]: props.file.file_state === 'deleted',
+          [styles['file--has-actions']]: has_actions
         })}
         onClick={
           props.file.file_state === 'deleted' ? undefined : props.on_click
@@ -190,47 +216,39 @@ export const FileItem: FC<Props> = (props) => {
                   )}
               </div>
               <div className={styles['file__actions']}>
-                {props.file.content !== undefined &&
-                  props.file.proposed_content !== undefined &&
-                  props.file.content !== props.file.proposed_content && (
-                    <IconButton
-                      codicon_icon="discard"
-                      title="Discard user changes"
-                      on_click={(e) => {
-                        e.stopPropagation()
-                        props.on_discard_user_changes()
-                      }}
-                    />
-                  )}
-                {props.file.ai_content &&
-                  !props.is_from_agentic_cli &&
-                  !props.is_from_uncommitted_changes && (
-                    <IconButton
-                      codicon_icon="open-preview"
-                      title="Preview generated code"
-                      on_click={(e) => {
-                        e.stopPropagation()
-                        props.on_preview_generated_code()
-                      }}
-                    />
-                  )}
-                {props.file.file_state !== 'new' &&
-                  props.file.file_state !== 'deleted' &&
-                  !props.file.added_in_code_review &&
-                  !props.is_from_agentic_cli &&
-                  !props.is_from_uncommitted_changes && (
-                    <IconButton
-                      codicon_icon="sparkle"
-                      title="Apply with Patch Repair"
-                      on_click={(e) => {
-                        e.stopPropagation()
-                        props.on_patch_repair(
-                          !!props.file.applied_with_patch_repair
-                        )
-                      }}
-                    />
-                  )}
-                {props.file.file_state !== 'deleted' && (
+                {can_discard_user_changes && (
+                  <IconButton
+                    codicon_icon="discard"
+                    title="Discard user changes"
+                    on_click={(e) => {
+                      e.stopPropagation()
+                      props.on_discard_user_changes()
+                    }}
+                  />
+                )}
+                {can_preview_generated_code && (
+                  <IconButton
+                    codicon_icon="open-preview"
+                    title="Preview generated code"
+                    on_click={(e) => {
+                      e.stopPropagation()
+                      props.on_preview_generated_code()
+                    }}
+                  />
+                )}
+                {can_patch_repair && (
+                  <IconButton
+                    codicon_icon="sparkle"
+                    title="Apply with Patch Repair"
+                    on_click={(e) => {
+                      e.stopPropagation()
+                      props.on_patch_repair(
+                        !!props.file.applied_with_patch_repair
+                      )
+                    }}
+                  />
+                )}
+                {can_go_to_file && (
                   <IconButton
                     codicon_icon="go-to-file"
                     title="Go to file"

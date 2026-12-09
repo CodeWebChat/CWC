@@ -40,7 +40,7 @@
     margin: 0 10px;
   }
 
-  &:not(.file--deleted):hover {
+  &.file--has-actions:hover {
     .file__actions {
       display: flex;
     }

@@ -148,6 +148,7 @@ export const CodeReview: FC<Props> = (props) => {
       files_in_code_review.filter(
         (f) =>
           f.type === 'file' &&
+          f.file_state !== 'deleted' &&
           f.diff_application_method === 'search_and_replace' &&
           !f.applied_with_patch_repair &&
           !f.is_applying
@@ -160,6 +161,7 @@ export const CodeReview: FC<Props> = (props) => {
       files_in_code_review.filter(
         (f) =>
           f.type === 'file' &&
+          f.file_state !== 'deleted' &&
           f.apply_failed &&
           !f.applied_with_patch_repair &&
           !f.is_applying
@@ -180,7 +182,10 @@ export const CodeReview: FC<Props> = (props) => {
       const files_to_fix = files_in_code_review
         .filter(
           (f) =>
-            f.type === 'file' && f.apply_failed && !f.applied_with_patch_repair
+            f.type === 'file' &&
+            f.file_state !== 'deleted' &&
+            f.apply_failed &&
+            !f.applied_with_patch_repair
         )
         .map((f) => ({
           file_path: f.file_path,
@@ -357,6 +362,7 @@ export const CodeReview: FC<Props> = (props) => {
                           .filter(
                             (f) =>
                               f.type === 'file' &&
+                              f.file_state !== 'deleted' &&
                               f.apply_failed &&
                               !f.applied_with_patch_repair &&
                               !f.is_applying

@@ -926,17 +926,15 @@ export const setup_workspace_listeners = (params: {
 
     if (file_to_discard.reviewable_file.applied_with_patch_repair) {
       file_to_discard.reviewable_file.applied_with_patch_repair = false
-      update_response_history({
-        prompt_view_provider: params.prompt_view_provider,
-        created_at: params.created_at,
-        updated_file: file_to_discard.reviewable_file
-      })
     }
 
     const proposed = file_to_discard.reviewable_file.proposed_content
 
     params.workspace_provider.pause_file_watcher()
     try {
+      await fs.promises.mkdir(path.dirname(file_to_discard.sanitized_path), {
+        recursive: true
+      })
       await vscode.workspace.fs.writeFile(
         vscode.Uri.file(file_to_discard.sanitized_path),
         new Uint8Array(Buffer.from(proposed, 'utf8'))
@@ -944,6 +942,34 @@ export const setup_workspace_listeners = (params: {
     } finally {
       params.workspace_provider.resume_file_watcher()
     }
+
+    if (file_to_discard.reviewable_file.file_state === 'deleted') {
+      file_to_discard.reviewable_file.file_state = file_to_discard.file_exists
+        ? undefined
+        : 'new'
+    }
+    file_to_discard.reviewable_file.content = proposed
+    if (file_to_discard.content_to_restore !== undefined) {
+      file_to_discard.content_to_restore = proposed
+    }
+
+    const diff_stats = get_diff_stats({
+      original_content: file_to_discard.original_content,
+      new_content: proposed
+    })
+    file_to_discard.reviewable_file.lines_added = diff_stats.lines_added
+    file_to_discard.reviewable_file.lines_removed = diff_stats.lines_removed
+
+    update_response_history({
+      prompt_view_provider: params.prompt_view_provider,
+      created_at: params.created_at,
+      updated_file: file_to_discard.reviewable_file
+    })
+
+    params.prompt_view_provider.send_message({
+      command: 'UPDATE_FILE_IN_PREVIEW',
+      file: file_to_discard.reviewable_file
+    })
   }
 
   toggle_file_preview_state = async ({
@@ -958,6 +984,31 @@ export const setup_workspace_listeners = (params: {
     )
 
     if (!file_to_toggle) return
+
+    if (
+      !is_checked &&
+      file_to_toggle.reviewable_file.added_in_code_review &&
+      file_to_toggle.reviewable_file.file_state === 'deleted'
+    ) {
+      params.workspace_provider.pause_file_watcher()
+      try {
+        await fs.promises.mkdir(path.dirname(file_to_toggle.sanitized_path), {
+          recursive: true
+        })
+        await vscode.workspace.fs.writeFile(
+          vscode.Uri.file(file_to_toggle.sanitized_path),
+          new Uint8Array(Buffer.from(file_to_toggle.original_content, 'utf8'))
+        )
+      } finally {
+        params.workspace_provider.resume_file_watcher()
+      }
+
+      preview_document_provider.deleteContent(
+        vscode.Uri.parse(file_to_toggle.original_uri)
+      )
+      remove_from_preview(file_path, workspace_name)
+      return
+    }
 
     file_to_toggle.reviewable_file.is_checked = is_checked
 
