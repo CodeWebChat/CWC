@@ -84,7 +84,7 @@ export const code_review = {
     tr: 'Tümünü düzelt'
   },
   'code-review.put-back': {
-    en: 'Put back',
+    en: 'Put Back',
     pl: 'Odłóż',
     zh: '放回',
     es: 'Devolver',
