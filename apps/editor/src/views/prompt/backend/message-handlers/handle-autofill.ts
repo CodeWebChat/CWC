@@ -121,7 +121,7 @@ export const handle_autofill = async (params: {
       title: t('common.info.continue-in-browser').slice(0, -1),
       description:
         prompt_type === 'edit'
-          ? t('common.info.copied-response-will-appear-here')
+          ? t('common.info.copy-response-to-apply')
           : undefined
     })
   }
