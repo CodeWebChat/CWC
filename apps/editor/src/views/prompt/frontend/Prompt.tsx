@@ -264,12 +264,20 @@ export const Prompt = () => {
     })
   }
 
+  const handle_review_action_click = () => {
+    post_message(vscode, {
+      command: 'EXECUTE_COMMAND',
+      command_id: 'codeWebChat.reviewUncommittedChanges'
+    })
+  }
+
   const layout_context_value = {
     can_undo,
     has_changes_to_commit,
     target,
     on_undo_click: handle_undo_click,
-    on_commit_click: handle_commit_action_click
+    on_commit_click: handle_commit_action_click,
+    on_review_click: handle_review_action_click
   }
 
   const current_state = get_current_instructions_state()
