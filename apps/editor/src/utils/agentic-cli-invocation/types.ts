@@ -7,7 +7,9 @@ export type CodingAgent = {
   get_headless_args: (params: { cwd: string }) => string[]
   get_integrated_terminal_edit_args?: (params: { cwd: string }) => string[]
   get_integrated_terminal_ask_args?: (params: { cwd: string }) => string[]
-  get_post_integrated_terminal_args?: () => string[]
+  get_post_integrated_terminal_args?: (params: {
+    cli_prompt_type?: 'edit' | 'ask'
+  }) => string[]
   get_prompt_file_args?: (temp_prompt_path: string) => string[]
   get_integrated_terminal_prompt_args?: (temp_prompt_path: string) => string
   parse_stream_line?: (

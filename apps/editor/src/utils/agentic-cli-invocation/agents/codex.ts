@@ -33,10 +33,12 @@ export const codex_agent: CodingAgent = {
     '--sandbox',
     'read-only'
   ],
-  get_post_integrated_terminal_args: () => [
+  get_post_integrated_terminal_args: (params) => [
     'resume',
     '--include-non-interactive',
-    '--last'
+    '--last',
+    '--sandbox',
+    params.cli_prompt_type === 'edit' ? 'workspace-write' : 'read-only'
   ],
   parse_stream_line: (parsed, report_progress) => {
     if (parsed.type === 'item.started' && parsed.item) {

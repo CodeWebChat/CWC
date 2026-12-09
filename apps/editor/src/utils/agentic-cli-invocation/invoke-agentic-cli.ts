@@ -880,7 +880,9 @@ export const invoke_agentic_cli = async (params: {
         terminal.sendText(command)
 
         if (agent_info.get_post_integrated_terminal_args) {
-          const post_args = agent_info.get_post_integrated_terminal_args()
+          const post_args = agent_info.get_post_integrated_terminal_args({
+            cli_prompt_type: prompt_type
+          })
           const post_command_args = [
             executable,
             ...post_args.map(quote_arg)
