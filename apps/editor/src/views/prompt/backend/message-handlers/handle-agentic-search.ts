@@ -106,26 +106,33 @@ export const handle_agentic_search = async (
     })
 
     if (!auto_context_confirmation) {
-      const selected_count = result.selected_paths.length
+      const newly_selected_count = result.selected_paths.filter(
+        (p) => !currently_selected.includes(p)
+      ).length
+      const seconds =
+        result.duration_ms !== undefined
+          ? Math.round(result.duration_ms / 1000)
+          : undefined
+
       prompt_view_provider.send_message({
         command: 'SHOW_MODAL',
         title: t('common.success.context-updated'),
         description:
-          result.duration_ms !== undefined
-            ? selected_count === 1
+          seconds !== undefined
+            ? newly_selected_count === 0
               ? t(
-                  'views.prompt.handlers.handle-agentic-search.selected-file-in',
-                  {
-                    seconds: Math.round(result.duration_ms / 1000)
-                  }
+                  'views.prompt.handlers.handle-agentic-search.finished-all-already-selected',
+                  { seconds }
                 )
-              : t(
-                  'views.prompt.handlers.handle-agentic-search.selected-files-in',
-                  {
-                    count: selected_count,
-                    seconds: Math.round(result.duration_ms / 1000)
-                  }
-                )
+              : newly_selected_count === 1
+                ? t(
+                    'views.prompt.handlers.handle-agentic-search.finished-with-new-selection',
+                    { seconds }
+                  )
+                : t(
+                    'views.prompt.handlers.handle-agentic-search.finished-with-new-selections',
+                    { count: newly_selected_count, seconds }
+                  )
             : undefined
       })
     } else {
