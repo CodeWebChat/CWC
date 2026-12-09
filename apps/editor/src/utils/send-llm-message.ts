@@ -178,16 +178,16 @@ export const send_llm_message = async (params: {
 
   let stream_start_time = 0
   let last_on_chunk_time = 0
-  let total_tokens = 0
+  let total_chars = 0
+  const chunk_history: { time: number; length: number }[] = []
   let is_first_thinking_chunk = true
 
   const handle_chunk_metrics = (chunk: string) => {
     if (!params.on_chunk || !chunk) return
 
-    const chunk_tokens = Math.ceil(chunk.length / 4)
-    total_tokens += chunk_tokens
-
-    const current_time = Date.now()
+    total_chars += chunk.length
+    const current_time = performance.now()
+    const total_tokens = Math.ceil(total_chars / 4)
 
     if (stream_start_time === 0) {
       stream_start_time = current_time
@@ -196,13 +196,28 @@ export const send_llm_message = async (params: {
       return
     }
 
+    chunk_history.push({ time: current_time, length: chunk.length })
+
     const elapsed_since_last = current_time - last_on_chunk_time
 
     if (elapsed_since_last >= 1000) {
-      const total_elapsed_seconds = (current_time - stream_start_time) / 1000
+      const WINDOW_MS = 3000
+      const window_start = current_time - WINDOW_MS
+      while (chunk_history.length > 0 && chunk_history[0].time < window_start) {
+        chunk_history.shift()
+      }
+
+      const window_chars = chunk_history.reduce(
+        (sum, entry) => sum + entry.length,
+        0
+      )
+      const window_seconds = Math.min(
+        (current_time - stream_start_time) / 1000,
+        WINDOW_MS / 1000
+      )
       const tokens_per_second =
-        total_elapsed_seconds > 0
-          ? Math.round(total_tokens / total_elapsed_seconds)
+        window_seconds > 0
+          ? Math.round(window_chars / 4 / window_seconds)
           : 0
 
       params.on_chunk(tokens_per_second, total_tokens)
