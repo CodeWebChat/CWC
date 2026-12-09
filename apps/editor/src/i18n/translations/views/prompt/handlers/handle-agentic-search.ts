@@ -70,5 +70,23 @@ export const translations = {
     cs: 'Dokončeno za {seconds}s, všechny soubory již byly vybrány.',
     hu: 'Befejezve {seconds}s alatt, minden fájl már ki volt választva.',
     bg: 'Завършено за {seconds} сек., всички файлове вече са избрани.'
+  },
+  'views.prompt.handlers.handle-agentic-search.context-updated': {
+    en: 'Context has been updated',
+    pl: 'Kontekst został zaktualizowany',
+    'zh-cn': '上下文已更新',
+    ja: 'コンテキストが更新されました',
+    'zh-tw': '上下文已更新',
+    de: 'Kontext wurde aktualisiert',
+    es: 'El contexto ha sido actualizado',
+    fr: 'Le contexte a été mis à jour',
+    'pt-br': 'O contexto foi atualizado',
+    ru: 'Контекст был обновлен',
+    ko: '컨텍스트가 업데이트되었습니다',
+    it: 'Il contesto è stato aggiornato',
+    tr: 'Bağlam güncellendi',
+    cs: 'Kontext byl aktualizován',
+    hu: 'A kontextus frissítve lett',
+    bg: 'Контекстът е актуализиран'
   }
 } as const

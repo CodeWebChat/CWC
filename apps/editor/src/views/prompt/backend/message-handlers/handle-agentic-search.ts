@@ -116,7 +116,7 @@ export const handle_agentic_search = async (
 
       prompt_view_provider.send_message({
         command: 'SHOW_MODAL',
-        title: t('common.success.context-updated'),
+        title: t('views.prompt.handlers.handle-agentic-search.context-updated'),
         description:
           seconds !== undefined
             ? newly_selected_count === 0
