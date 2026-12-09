@@ -273,7 +273,13 @@ export const create_handle_key_down = (
       return
     }
 
-    if (selection?.isCollapsed && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    if (
+      selection?.isCollapsed &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !e.shiftKey
+    ) {
       const raw_pos = refs.raw_caret_pos_ref.current
 
       const symbol_ranges = get_symbol_ranges({
@@ -297,30 +303,51 @@ export const create_handle_key_down = (
       }
     }
 
-    if (e.ctrlKey || e.metaKey) {
+    if (e.ctrlKey || e.metaKey || e.altKey) {
       e.preventDefault()
       const raw_pos = refs.raw_caret_pos_ref.current
       if (raw_pos === 0) return
 
-      const value = props.value
+      const { value, selected_files = [] } = props
       let i = raw_pos - 1
 
       while (i >= 0 && /\s/.test(value[i])) {
         i--
       }
 
-      if (i >= 0) {
-        const is_word_char = /\w/.test(value[i])
-        while (i >= 0) {
-          const current_is_word = /\w/.test(value[i])
-          if (/\s/.test(value[i]) || current_is_word !== is_word_char) {
-            break
+      let new_start_pos: number
+
+      if (i < 0) {
+        new_start_pos = 0
+      } else {
+        const symbol_ranges = get_symbol_ranges({
+          text: value,
+          selected_files
+        })
+        const symbol_at_i = symbol_ranges.find(
+          (range) => i >= range.start && i < range.end
+        )
+
+        if (symbol_at_i) {
+          new_start_pos = symbol_at_i.start
+        } else {
+          const is_word_char = /\w/.test(value[i])
+          while (i >= 0) {
+            if (
+              symbol_ranges.some((range) => i >= range.start && i < range.end)
+            ) {
+              break
+            }
+            const current_is_word = /\w/.test(value[i])
+            if (/\s/.test(value[i]) || current_is_word !== is_word_char) {
+              break
+            }
+            i--
           }
-          i--
+          new_start_pos = i + 1
         }
       }
 
-      const new_start_pos = i + 1
       const new_value =
         value.substring(0, new_start_pos) + value.substring(raw_pos)
       refs.has_modified_current_entry_ref.current = new_value !== ''

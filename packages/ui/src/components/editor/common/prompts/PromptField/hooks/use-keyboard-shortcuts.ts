@@ -136,7 +136,7 @@ export const use_keyboard_shortcuts = (props: PromptField.Props) => {
           pending_terminal_interactivity_ref.current = interactivity
         }
         update_alt_pressed(false)
-      } else if (e.code === 'AltLeft') {
+      } else if (e.code === 'AltLeft' && !e.repeat) {
         is_alt_consumed_ref.current = false
         update_alt_pressed(true)
       }
