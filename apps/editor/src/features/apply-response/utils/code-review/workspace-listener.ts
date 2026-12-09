@@ -27,7 +27,7 @@ export let update_code_review_from_sandbox:
   | ((params: {
       changes: SandboxFileChange[]
       response?: string
-    }) => Promise<void>)
+    }) => Promise<boolean>)
   | undefined
 
 export let toggle_file_preview_state:
@@ -1385,8 +1385,11 @@ export const setup_workspace_listeners = (params: {
         const resolve_fn = get_code_review_promise_resolve()
         if (resolve_fn) {
           resolve_fn({ accepted_files: [] })
+          return true
         }
       }
+
+      return false
     } finally {
       params.workspace_provider.resume_file_watcher()
       is_syncing_from_sandbox = false

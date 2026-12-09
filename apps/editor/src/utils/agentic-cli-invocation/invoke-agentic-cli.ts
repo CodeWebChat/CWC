@@ -9,10 +9,7 @@ import { CLI_AGENTS } from './agents'
 import { CodingAgent } from './types'
 import { Logger } from '@shared/utils/logger'
 import { generate_diff_markdown } from './utils/generate-diff-markdown'
-import {
-  compute_sandbox_changes,
-  refresh_sandbox_baseline
-} from './utils/sandbox'
+import { compute_sandbox_changes } from './utils/sandbox'
 import { quote_arg } from './utils/quote-arg'
 import { parse_flags } from './utils/parse-flags'
 import { apply_response } from '@/features/apply-response/apply-response'
@@ -743,6 +740,7 @@ export const invoke_agentic_cli = async (params: {
           let is_syncing = false
           let needs_resync = false
           let is_opening_review = false
+          let closed_by_empty_sandbox = false
 
           const schedule_sync = () => {
             if (is_terminal_closed) return
@@ -781,10 +779,13 @@ export const invoke_agentic_cli = async (params: {
                   get_active_code_review_sandbox_dir() === sandbox_dir &&
                   update_code_review_from_sandbox
                 ) {
-                  await update_code_review_from_sandbox({
+                  const closed = await update_code_review_from_sandbox({
                     changes,
                     response: diff_markdown
                   })
+                  if (closed) {
+                    closed_by_empty_sandbox = true
+                  }
                 }
               } else if (is_opening_review) {
                 needs_resync = true
@@ -798,6 +799,7 @@ export const invoke_agentic_cli = async (params: {
                 }
 
                 is_opening_review = true
+                closed_by_empty_sandbox = false
                 let review_started = false
                 apply_response({
                   response: diff_markdown,
@@ -819,9 +821,14 @@ export const invoke_agentic_cli = async (params: {
                     }
                   }
                 })
-                  .then(async (accepted) => {
-                    if (accepted && !is_terminal_closed) {
-                      await refresh_sandbox_baseline(sandbox_dir, file_mappings)
+                  .then(() => {
+                    if (
+                      review_started &&
+                      !closed_by_empty_sandbox &&
+                      !is_terminal_closed
+                    ) {
+                      is_terminal_closed = true
+                      terminal.dispose()
                     }
                   })
                   .catch((error) => {
