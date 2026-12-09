@@ -135,6 +135,7 @@ export const use_code_review_manager = (vscode: any) => {
     items_in_preview,
     set_items_in_preview,
     raw_instructions,
+    set_raw_instructions,
     preview_item_created_at,
     handle_discard_user_changes_in_preview,
     api_configuration_details,

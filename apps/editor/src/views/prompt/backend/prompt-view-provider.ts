@@ -911,6 +911,13 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             handlers.handle_cancel_patch_repair_file_in_preview(this, message)
           } else if (message.command === 'CODE_REVIEW') {
             await handlers.handle_code_review(message)
+          } else if (message.command === 'UPDATE_CODE_REVIEW_INSTRUCTIONS') {
+            this.response_history = this.response_history.map((item) =>
+              item.created_at === message.created_at
+                ? { ...item, raw_instructions: message.raw_instructions }
+                : item
+            )
+            this.update_response_history()
           } else if (message.command === 'REMOVE_RESPONSE_HISTORY_ITEM') {
             this.response_history = this.response_history.filter(
               (item) => item.created_at !== message.created_at

@@ -36,6 +36,7 @@ export const preview = async (params: {
   accepted_files: PreviewableFile[]
   rejected_states: OriginalFileState[]
   created_at?: number
+  raw_instructions?: string
   active_editor_state?: {
     file_path: string
     position: vscode.Position
@@ -257,6 +258,7 @@ export const preview = async (params: {
           accepted_files,
           rejected_states,
           created_at: decision.created_at,
+          raw_instructions: decision.raw_instructions,
           active_editor_state
         }
       }

@@ -20,12 +20,7 @@
   font-size: 14px;
   line-height: 1.3;
   font-weight: 500;
-  user-select: text;
-
-  &--expanded {
-    display: block;
-    -webkit-line-clamp: unset;
-  }
+  cursor: text;
 
   @include modern-ui {
     margin: 0 10px;
@@ -37,6 +32,18 @@
 
   &--small {
     font-size: 13px;
+  }
+
+  &--empty {
+    font-style: italic;
+  }
+}
+
+.instructions-editor {
+  margin: 0 12px;
+
+  @include modern-ui {
+    margin: 0 10px;
   }
 }
 

@@ -71,6 +71,9 @@ const InteractiveCodeReview = (props: any) => {
       f.type === 'file' ? { ...f, is_checked: true } : f
     )
   )
+  const [raw_instructions, set_raw_instructions] = useState<string | undefined>(
+    props.raw_instructions
+  )
 
   const handle_toggle_file = ({
     file_path,
@@ -97,6 +100,22 @@ const InteractiveCodeReview = (props: any) => {
     <CodeReview
       {...props}
       items={items}
+      raw_instructions={raw_instructions}
+      on_raw_instructions_change={(instructions) => {
+        set_raw_instructions(instructions)
+        log_action('on_raw_instructions_change')(instructions)
+      }}
+      translations={{
+        failed_to_apply_changes_to_file: 'Failed to apply changes to file',
+        files_failed_to_apply_changes:
+          '{error_count} of {total_count} files failed to apply changes',
+        files_applied_with_fallback:
+          '{count} of {total_count} files applied with fallback',
+        fix: 'Fix',
+        fix_all: 'Fix all',
+        no_instructions: 'No instructions',
+        ...props.translations
+      }}
       on_toggle_file={handle_toggle_file}
       on_focus_file={log_action('on_focus_file')}
       on_go_to_file={log_action('on_go_to_file')}

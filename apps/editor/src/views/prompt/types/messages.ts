@@ -364,6 +364,13 @@ export interface CodeReviewMessage extends BaseMessage {
   command: 'CODE_REVIEW'
   files: FileInCodeReview[]
   created_at?: number
+  raw_instructions?: string
+}
+
+export interface UpdateCodeReviewInstructionsMessage extends BaseMessage {
+  command: 'UPDATE_CODE_REVIEW_INSTRUCTIONS'
+  created_at: number
+  raw_instructions?: string
 }
 
 export interface GetSendWithShiftEnterMessage extends BaseMessage {
@@ -796,6 +803,7 @@ export type FrontendMessage =
   | GetVersionMessage
   | RequestCurrentlyOpenFileTextMessage
   | CodeReviewMessage
+  | UpdateCodeReviewInstructionsMessage
   | GetSendWithShiftEnterMessage
   | ToggleFileInPreviewMessage
   | RemoveFileFromPreviewMessage

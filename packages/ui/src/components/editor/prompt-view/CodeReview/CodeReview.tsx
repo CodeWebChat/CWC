@@ -13,6 +13,7 @@ import cn from '@shared/utils/classnames'
 import styles from './CodeReview.module.scss'
 import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
+import { Textarea } from '../../common/Textarea'
 import { StatusBar } from '../StatusBar'
 
 type Props = {
@@ -48,6 +49,7 @@ type Props = {
     is_auto_run?: boolean
   ) => void
   raw_instructions?: string
+  on_raw_instructions_change: (raw_instructions?: string) => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -58,6 +60,7 @@ type Props = {
     files_applied_with_fallback: string
     fix: string
     fix_all: string
+    no_instructions: string
   }
 }
 
@@ -77,7 +80,8 @@ export const CodeReview: FC<Props> = (props) => {
   )
   const [is_fixing_all, set_is_fixing_all] = useState(false)
   const [has_attempted_auto_fix, set_has_attempted_auto_fix] = useState(false)
-  const [instructions_expanded, set_instructions_expanded] = useState(false)
+  const [is_editing_instructions, set_is_editing_instructions] = useState(false)
+  const [edited_instructions, set_edited_instructions] = useState('')
   const scroll_top_ref = useRef(0)
   const scrollable_ref = useRef<any>(null)
 
@@ -225,6 +229,20 @@ export const CodeReview: FC<Props> = (props) => {
     [props.raw_instructions]
   )
 
+  const handle_instructions_click = () => {
+    set_edited_instructions(simplified_instructions)
+    set_is_editing_instructions(true)
+  }
+
+  const handle_instructions_blur = () => {
+    set_is_editing_instructions(false)
+    const trimmed = edited_instructions.trim()
+    const next_value = trimmed.length > 0 ? trimmed : undefined
+    if (next_value !== (simplified_instructions.trim() || undefined)) {
+      props.on_raw_instructions_change(next_value)
+    }
+  }
+
   return (
     <Scrollable
       top_shadow
@@ -236,26 +254,32 @@ export const CodeReview: FC<Props> = (props) => {
       }}
     >
       <div className={styles.container}>
-        {props.raw_instructions && (
+        {is_editing_instructions ? (
+          <div className={styles['instructions-editor']}>
+            <Textarea
+              value={edited_instructions}
+              on_change={set_edited_instructions}
+              on_blur={handle_instructions_blur}
+              placeholder={props.translations.no_instructions}
+              autofocus={true}
+              blur_on_enter={true}
+              min_rows={1}
+              max_rows={6}
+            />
+          </div>
+        ) : (
           <div
             className={cn(
               styles.instructions,
               get_instructions_font_size_class(simplified_instructions),
               {
-                [styles['instructions--expanded']]: instructions_expanded
+                [styles['instructions--empty']]: !simplified_instructions
               }
             )}
-            title={props.raw_instructions}
-            onClick={() => {
-              if (
-                typeof window !== 'undefined' &&
-                window.getSelection()?.toString()
-              )
-                return
-              set_instructions_expanded(!instructions_expanded)
-            }}
+            title={props.raw_instructions || props.translations.no_instructions}
+            onClick={handle_instructions_click}
           >
-            {simplified_instructions}
+            {simplified_instructions || props.translations.no_instructions}
           </div>
         )}
 

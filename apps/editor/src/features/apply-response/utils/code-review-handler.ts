@@ -221,12 +221,17 @@ export const code_review_handler = async (params: {
         }
       }
 
+      const effective_raw_instructions =
+        'raw_instructions' in code_review_result
+          ? code_review_result.raw_instructions
+          : params.raw_instructions
+
       if (!params.is_code_at_cursor) {
         for (const [workspace_root, files] of files_by_workspace.entries()) {
           CommitMessageDetails.add({
             extension_context: params.extension_context,
             workspace_root,
-            prompt: params.raw_instructions,
+            prompt: effective_raw_instructions,
             files,
             selected_files:
               selected_files_by_workspace.get(workspace_root) || []
@@ -240,7 +245,7 @@ export const code_review_handler = async (params: {
         states: accepted_states,
         applied_content: params.chat_response,
         original_editor_state: params.original_editor_state,
-        raw_instructions: params.raw_instructions
+        raw_instructions: effective_raw_instructions
       })
 
       if (code_review_result.active_editor_state) {

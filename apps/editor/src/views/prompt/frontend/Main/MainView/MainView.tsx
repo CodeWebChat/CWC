@@ -544,7 +544,7 @@ export const MainView: React.FC<Props> = (props) => {
             props.on_response_history_item_remove
           }
           translations={{
-            applied_manually: t('main.applied-manually'),
+            no_instructions: t('main.no-instructions'),
             reject: t('action.reject')
           }}
         />
@@ -746,7 +746,7 @@ export const MainView: React.FC<Props> = (props) => {
                 on_selected_history_item_change={() => {}}
                 on_response_history_item_remove={() => {}}
                 translations={{
-                  applied_manually: t('main.applied-manually'),
+                  no_instructions: t('main.no-instructions'),
                   reject: t('action.reject')
                 }}
               />
@@ -781,7 +781,7 @@ export const MainView: React.FC<Props> = (props) => {
                 on_selected_history_item_change={() => {}}
                 on_response_history_item_remove={() => {}}
                 translations={{
-                  applied_manually: t('main.applied-manually'),
+                  no_instructions: t('main.no-instructions'),
                   reject: t('action.reject')
                 }}
               />
@@ -816,7 +816,7 @@ export const MainView: React.FC<Props> = (props) => {
                 on_selected_history_item_change={() => {}}
                 on_response_history_item_remove={() => {}}
                 translations={{
-                  applied_manually: t('main.applied-manually'),
+                  no_instructions: t('main.no-instructions'),
                   reject: t('action.reject')
                 }}
               />

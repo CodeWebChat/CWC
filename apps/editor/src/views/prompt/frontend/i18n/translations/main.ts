@@ -161,22 +161,22 @@ export const main = {
     hu: 'Elrejtés',
     bg: 'Скриване'
   },
-  'main.applied-manually': {
-    en: 'Applied manually',
-    pl: 'Zastosowano ręcznie',
-    'zh-cn': '手动应用',
-    ja: '手動で適用',
-    'zh-tw': '手動應用',
-    de: 'Manuell angewendet',
-    es: 'Aplicado manualmente',
-    fr: 'Appliqué manuellement',
-    'pt-br': 'Aplicado manualmente',
-    ru: 'Применено вручную',
-    ko: '수동으로 적용됨',
-    it: 'Applicato manualmente',
-    tr: 'Manuel olarak uygulandı',
-    cs: 'Ručně aplikováno',
-    hu: 'Manuálisan alkalmazva',
-    bg: 'Приложено ръчно'
+  'main.no-instructions': {
+    en: 'No instructions',
+    pl: 'Brak instrukcji',
+    'zh-cn': '无指令',
+    ja: '指示なし',
+    'zh-tw': '無指令',
+    de: 'Keine Anweisungen',
+    es: 'Sin instrucciones',
+    fr: 'Aucune instruction',
+    'pt-br': 'Sem instruções',
+    ru: 'Нет инструкций',
+    ko: '지시사항 없음',
+    it: 'Nessuna istruzione',
+    tr: 'Talimat yok',
+    cs: 'Žádné pokyny',
+    hu: 'Nincsenek utasítások',
+    bg: 'Няма инструкции'
   }
 } as const

@@ -16,7 +16,7 @@ type Props = {
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
   translations: {
-    applied_manually: string
+    no_instructions: string
     reject: string
   }
 }
@@ -76,7 +76,7 @@ export const Responses: React.FC<Props> = (props) => {
                     ]
                   }
                 >
-                  {props.translations.applied_manually}
+                  {props.translations.no_instructions}
                 </span>
               )}
             </div>
