@@ -71,5 +71,23 @@ export const translations = {
     cs: 'Agentní vyhledávání je během revize kódu zakázáno.',
     hu: 'Az ügynökkeresés kódellenőrzés közben le van tiltva.',
     bg: 'Агентното търсене е деактивирано по време на преглед на код.'
+  },
+  'feature.agentic-search.progress.preparing': {
+    en: 'preparing...',
+    pl: 'przygotowywanie...',
+    'zh-cn': '准备中...',
+    ja: '準備中...',
+    'zh-tw': '準備中...',
+    de: 'Vorbereitung...',
+    es: 'preparando...',
+    fr: 'préparation...',
+    'pt-br': 'preparando...',
+    ru: 'подготовка...',
+    ko: '준비 중...',
+    it: 'preparazione...',
+    tr: 'hazırlanıyor...',
+    cs: 'příprava...',
+    hu: 'előkészítés...',
+    bg: 'подготовка...'
   }
 } as const

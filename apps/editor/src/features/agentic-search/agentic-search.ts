@@ -276,13 +276,43 @@ export const agentic_search = async (params: {
             ? `${processed_query}\n\n${skill_definitions}`
             : processed_query
 
-          snapshot_checkpoint = await create_checkpoint({
-            workspace_provider: params.workspace_provider,
-            extension_context: params.extension_context,
-            prompt_view_provider: params.prompt_view_provider,
-            trigger: 'before-agentic-search',
-            hide_notification: true
-          })
+          let resolve_progress: (() => void) | undefined
+          let is_checkpoint_done = false
+          const progress_timer = setTimeout(() => {
+            if (is_checkpoint_done) return
+            vscode.window.withProgress(
+              {
+                location: vscode.ProgressLocation.Notification,
+                title: t('feature.agentic-search.title.agentic-search'),
+                cancellable: false
+              },
+              (progress) => {
+                progress.report({
+                  message: t('feature.agentic-search.progress.preparing')
+                })
+                if (is_checkpoint_done) {
+                  return Promise.resolve()
+                }
+                return new Promise<void>((resolve) => {
+                  resolve_progress = resolve
+                })
+              }
+            )
+          }, 2000)
+
+          try {
+            snapshot_checkpoint = await create_checkpoint({
+              workspace_provider: params.workspace_provider,
+              extension_context: params.extension_context,
+              prompt_view_provider: params.prompt_view_provider,
+              trigger: 'before-agentic-search',
+              hide_notification: true
+            })
+          } finally {
+            is_checkpoint_done = true
+            clearTimeout(progress_timer)
+            resolve_progress?.()
+          }
 
           return build_agent_prompt(
             final_query,
