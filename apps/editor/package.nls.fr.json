@@ -1,7 +1,6 @@
 {
   "codeWebChat.saveContext.title": "Enregistrer le contexte...",
   "codeWebChat.restoreContext.title": "Restaurer le contexte...",
-  "codeWebChat.applyFromClipboard.title": "Appliquer depuis le presse-papiers",
   "codeWebChat.copyMarkdown.title": "Copier le Markdown",
   "codeWebChat.history.title": "Historique",
   "codeWebChat.undoSelection.title": "Annuler la sélection",

@@ -17,7 +17,6 @@ import {
 } from './migrations'
 import {
   agentic_search_command,
-  apply_from_clipboard_command,
   copy_markdown_commands,
   copy_paths_commands,
   save_context_command,
@@ -49,7 +48,7 @@ import {
   copy_merge_commit_details_command,
   check_for_updates_command,
   install_specific_version_command,
-  apply_from_workspace_command,
+  review_uncommitted_changes_command,
   uninstall_browser_command
 } from './commands'
 import { setup_git_discard_file_watcher } from './services/git-discard-file-watcher'
@@ -151,7 +150,6 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
       }
     ),
     reference_in_prompt_command({ prompt_view_provider, workspace_provider }),
-    apply_from_clipboard_command({ prompt_view_provider }),
     ...code_at_cursor_commands({
       workspace_provider,
       open_editors_provider,
@@ -165,7 +163,7 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     }),
     check_for_updates_command(prompt_view_provider),
     install_specific_version_command(extension_context),
-    apply_from_workspace_command({ workspace_provider }),
+    review_uncommitted_changes_command({ workspace_provider }),
     uninstall_browser_command()
   )
 

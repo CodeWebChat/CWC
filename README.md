@@ -588,8 +588,7 @@ Respond with the audio transcription or the word INAUDIBLE, without explanations
 
 ### Actions
 
-- `CWC: Apply from Clipboard` - Code review based on copied chatbot's response.
-- `CWC: Apply from Workspace` - Code review based on uncommitted changes.
+- `CWC: Review Uncommitted Changes` - Code review based on uncommitted changes.
 
 ### Misc
 

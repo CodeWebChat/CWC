@@ -237,11 +237,6 @@
         "icon": "$(files)"
       },
       {
-        "command": "codeWebChat.applyFromClipboard",
-        "title": "%codeWebChat.applyFromClipboard.title%",
-        "category": "%codeWebChat.category%"
-      },
-      {
         "command": "codeWebChat.newFolder",
         "title": "%codeWebChat.newFolder.title%",
         "icon": "$(new-folder)"
@@ -415,8 +410,8 @@
         "category": "%codeWebChat.category%"
       },
       {
-        "command": "codeWebChat.applyFromWorkspace",
-        "title": "%codeWebChat.applyFromWorkspace.title%",
+        "command": "codeWebChat.reviewUncommittedChanges",
+        "title": "%codeWebChat.reviewUncommittedChanges.title%",
         "category": "%codeWebChat.category%"
       },
       {

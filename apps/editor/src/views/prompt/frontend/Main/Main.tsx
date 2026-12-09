@@ -596,10 +596,9 @@ export const Main: React.FC<Props> = (props) => {
     update_chat_history(instruction)
   }
 
-  const handle_quick_action_click = (command: string) => {
+  const handle_apply = () => {
     post_message(props.vscode, {
-      command: 'EXECUTE_COMMAND',
-      command_id: command
+      command: 'APPLY'
     })
   }
 
@@ -711,7 +710,7 @@ export const Main: React.FC<Props> = (props) => {
       on_edit_cli_configuration={handle_edit_cli_configuration}
       on_delete_cli_configuration={handle_delete_cli_configuration}
       currently_open_file_path={props.currently_open_file_path}
-      on_quick_action_click={handle_quick_action_click}
+      on_apply={handle_apply}
       current_selection={props.current_selection}
       chat_history={current_history || []}
       selected_files_token_count={props.selected_files_token_count}

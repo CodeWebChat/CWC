@@ -27,6 +27,7 @@ import {
   CwcPreviewProvider
 } from './utils/code-review/virtual-document-provider'
 import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-files'
+import { is_response_applicable } from '@/utils/is-response-applicable'
 import { parse_response, PatchRepairItem } from './utils/response-parser'
 import { Checkpoint } from '@/features/checkpoints/types'
 import { get_invalid_file_path } from './utils/file-checks'
@@ -46,8 +47,17 @@ let in_progress = false
 let initialization_mutex = Promise.resolve()
 export type { ApplyResponseArgs }
 
+export type ApplyFromClipboardArgs = {
+  raw_instructions?: string
+  web_configuration_details?: any
+  tab_id?: number
+}
+
 let apply_response_instance:
   | ((args: ApplyResponseArgs) => Promise<boolean>)
+  | null = null
+let apply_from_clipboard_instance:
+  | ((args?: ApplyFromClipboardArgs) => Promise<boolean>)
   | null = null
 let command_lifecycle_promise: Promise<void> | null = null
 let resolve_command_lifecycle: (() => void) | null = null
@@ -64,7 +74,14 @@ export const setup_apply_response = (params: {
     vscode.workspace.registerTextDocumentContentProvider(
       CwcPreviewProvider.scheme,
       preview_document_provider
-    )
+    ),
+    params.websocket_manager.on_apply_response((apply_msg) => {
+      apply_from_clipboard({
+        raw_instructions: apply_msg.raw_instructions,
+        web_configuration_details: apply_msg.web_configuration_details,
+        tab_id: apply_msg.tab_id
+      })
+    })
   )
 
   initialization_mutex = initialization_mutex.then(async () => {
@@ -555,6 +572,45 @@ export const setup_apply_response = (params: {
 
     return changes_accepted_result
   }
+
+  apply_from_clipboard_instance = async (args?: ApplyFromClipboardArgs) => {
+    const clipboard_text = await vscode.env.clipboard.readText()
+    if (!clipboard_text) {
+      vscode.window.showInformationMessage(
+        t('command.apply-response-command.info.clipboard-empty')
+      )
+      return false
+    }
+
+    const is_single_root_folder_workspace =
+      (vscode.workspace.workspaceFolders?.length ?? 0) <= 1
+    const workspace_files = await get_all_workspace_files({
+      workspace_provider: params.workspace_provider
+    })
+
+    const is_applicable = is_response_applicable({
+      response: clipboard_text,
+      is_single_root_folder_workspace,
+      workspace_files
+    })
+
+    if (!is_applicable) {
+      vscode.window.showWarningMessage(
+        t('command.apply-response-command.warning.no-valid-response')
+      )
+      return false
+    }
+
+    await vscode.env.clipboard.writeText('')
+    await params.prompt_view_provider.check_clipboard_for_applicable_response()
+
+    return apply_response({
+      response: clipboard_text,
+      raw_instructions: args?.raw_instructions,
+      web_configuration_details: args?.web_configuration_details,
+      tab_id: args?.tab_id
+    })
+  }
 }
 
 export const apply_response = async (
@@ -564,4 +620,13 @@ export const apply_response = async (
     throw new Error('apply_response is not initialized')
   }
   return apply_response_instance(args)
+}
+
+export const apply_from_clipboard = async (
+  args?: ApplyFromClipboardArgs
+): Promise<boolean> => {
+  if (!apply_from_clipboard_instance) {
+    throw new Error('apply_from_clipboard is not initialized')
+  }
+  return apply_from_clipboard_instance(args)
 }

@@ -27,12 +27,17 @@ export class WebSocketManager {
   private client: WebSocket.WebSocket | null = null
   private _on_connection_status_change: vscode.EventEmitter<boolean> =
     new vscode.EventEmitter<boolean>()
+  private _on_apply_response: vscode.EventEmitter<ApplyResponseMessage> =
+    new vscode.EventEmitter<ApplyResponseMessage>()
   private reconnect_timer: NodeJS.Timeout | null = null
   private has_connected_browser: boolean = false
   private client_id: string | null = null
 
   public readonly on_connection_status_change: vscode.Event<boolean> =
     this._on_connection_status_change.event
+
+  public readonly on_apply_response: vscode.Event<ApplyResponseMessage> =
+    this._on_apply_response.event
 
   send_forwarded_ports(ports: number[]) {
     if (this.client?.readyState === WebSocket.WebSocket.OPEN) {
@@ -284,12 +289,7 @@ export class WebSocketManager {
             config.get<number[]>('forwardedPorts') ?? default_forwarded_ports
           this.send_forwarded_ports(forwarded_ports)
         } else if (message.action === 'apply-response') {
-          const apply_msg = message as ApplyResponseMessage
-          vscode.commands.executeCommand('codeWebChat.applyFromClipboard', {
-            raw_instructions: apply_msg.raw_instructions,
-            web_configuration_details: apply_msg.web_configuration_details,
-            tab_id: apply_msg.tab_id
-          })
+          this._on_apply_response.fire(message as ApplyResponseMessage)
         }
       } catch (error) {
         Logger.error({

@@ -45,7 +45,7 @@ type Props = {
   on_at_sign_click: (search_value?: string) => void
   on_hash_sign_click: () => void
   on_slash_click: () => void
-  on_quick_action_click: (command: string) => void
+  on_apply: () => void
   is_connected: boolean
   web_configurations: WebConfiguration[]
   api_configurations: ApiConfiguration[]
@@ -500,8 +500,7 @@ export const MainView: React.FC<Props> = (props) => {
                 icon: 'codicon-sparkle',
                 label: t('prompt-field.action.apply'),
                 title: t('prompt-field.action.apply'),
-                on_click: () =>
-                  props.on_quick_action_click('codeWebChat.applyFromClipboard')
+                on_click: props.on_apply
               }
             ]}
           />

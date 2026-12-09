@@ -1,6 +1,5 @@
 import { translations as generate_commit_message_command } from './generate-commit-message-command'
 import { translations as code_at_cursor_command } from './code-at-cursor-command'
-import { translations as apply_from_clipboard_command } from './apply-from-clipboard-command'
 import { translations as apply_response_command } from './apply-response-command'
 import { translations as restore_context_command } from './restore-context-command'
 import { translations as save_context_command } from './save-context-command'
@@ -23,17 +22,16 @@ import { translations as copy_merge_commit_details_command } from './copy-merge-
 import { translations as reference_in_prompt_command } from './reference-in-prompt-command'
 import { translations as check_for_updates_command } from './check-for-updates-command'
 import { translations as install_specific_version_command } from './install-specific-version-command'
-import { translations as apply_from_workspace_command } from './apply-from-workspace-command'
+import { translations as review_uncommitted_changes_command } from './review-uncommitted-changes-command'
 import { translations as uninstall_browser_command } from './uninstall-browser-command'
 
 export const translations = {
   ...check_for_updates_command,
   ...install_specific_version_command,
-  ...apply_from_workspace_command,
+  ...review_uncommitted_changes_command,
   ...uninstall_browser_command,
   ...generate_commit_message_command,
   ...code_at_cursor_command,
-  ...apply_from_clipboard_command,
   ...apply_response_command,
   ...restore_context_command,
   ...save_context_command,

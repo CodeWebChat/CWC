@@ -19,7 +19,10 @@ import { create_safe_path } from '@/utils/path-sanitizer'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
 import { set_file_applied_with_patch_repair } from '@/features/apply-response/utils/code-review'
-import { apply_response } from '@/features/apply-response/apply-response'
+import {
+  apply_response,
+  apply_from_clipboard
+} from '@/features/apply-response/apply-response'
 import { t } from '@/i18n'
 import { show_incomplete_setup_warning } from '@/utils/show-missing-configuration-notification'
 import { show_configurations_quick_pick } from '@/utils/show-configurations-quick-pick'
@@ -247,7 +250,7 @@ export const handle_patch_repair = async (params: {
   }
 
   if (action === 'apply-from-clipboard') {
-    await vscode.commands.executeCommand('codeWebChat.applyFromClipboard')
+    await apply_from_clipboard()
     return
   }
 
