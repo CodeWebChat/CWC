@@ -27,7 +27,7 @@ import { get_workspace_map_and_default } from '../workspace'
 export const preview = async (params: {
   original_states: OriginalFileState[]
   prompt_view_provider: PromptViewProvider
-  raw_instructions?: string
+  instructions?: string
   chat_response: string
   extension_context: vscode.ExtensionContext
   created_at?: number
@@ -43,7 +43,7 @@ export const preview = async (params: {
   accepted_files: PreviewableFile[]
   rejected_states: OriginalFileState[]
   created_at?: number
-  raw_instructions?: string
+  instructions?: string
   active_editor_state?: {
     file_path: string
     position: vscode.Position
@@ -141,7 +141,7 @@ export const preview = async (params: {
       params.prompt_view_provider.send_message({
         command: 'CODE_REVIEW_STARTED',
         items: items_for_preview,
-        raw_instructions: params.raw_instructions,
+        instructions: params.instructions,
         created_at: params.created_at,
         api_configuration_details: params.api_configuration_details,
         cli_configuration_details: params.cli_configuration_details,
@@ -273,7 +273,7 @@ export const preview = async (params: {
           accepted_files,
           rejected_states,
           created_at: decision.created_at,
-          raw_instructions: decision.raw_instructions,
+          instructions: decision.instructions,
           active_editor_state
         }
       }

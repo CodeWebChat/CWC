@@ -5,7 +5,7 @@ type ChatInitializedMessage = {
 type ApplyResponseMessage = {
   action: 'apply-response'
   client_id: string
-  raw_instructions?: string
+  instructions?: string
   web_configuration_details?: {
     chatbot: string
     model?: string

@@ -33,7 +33,7 @@ export const code_review_handler = async (params: {
     file_path: string
     position: { line: number; character: number }
   }
-  raw_instructions?: string
+  instructions?: string
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
@@ -43,7 +43,7 @@ export const code_review_handler = async (params: {
   is_from_uncommitted_changes?: boolean
   sandbox_dir?: string
   on_code_review_started?: () => void
-}): Promise<boolean> => {
+}): Promise<{ accepted: boolean; instructions?: string }> => {
   let resolve_cleanup_promise: () => void
   ongoing_preview_cleanup_promise = new Promise((resolve) => {
     resolve_cleanup_promise = resolve
@@ -58,7 +58,7 @@ export const code_review_handler = async (params: {
     const code_review_result = await preview({
       original_states: params.original_states,
       prompt_view_provider: params.prompt_view_provider,
-      raw_instructions: params.raw_instructions,
+      instructions: params.instructions,
       chat_response: params.chat_response,
       extension_context: params.extension_context,
       created_at: params.created_at,
@@ -131,7 +131,7 @@ export const code_review_handler = async (params: {
         prompt_view_provider: params.prompt_view_provider,
         states: null
       })
-      return false
+      return { accepted: false }
     }
 
     if (code_review_result.rejected_states.length > 0) {
@@ -227,17 +227,17 @@ export const code_review_handler = async (params: {
         }
       }
 
-      const effective_raw_instructions =
-        'raw_instructions' in code_review_result
-          ? code_review_result.raw_instructions
-          : params.raw_instructions
+      const effective_instructions =
+        'instructions' in code_review_result
+          ? code_review_result.instructions
+          : params.instructions
 
       if (!params.is_code_at_cursor) {
         for (const [workspace_root, files] of files_by_workspace.entries()) {
           CommitMessageDetails.add({
             extension_context: params.extension_context,
             workspace_root,
-            prompt: effective_raw_instructions,
+            prompt: effective_instructions,
             files,
             selected_files:
               selected_files_by_workspace.get(workspace_root) || []
@@ -251,7 +251,7 @@ export const code_review_handler = async (params: {
         states: accepted_states,
         applied_content: params.chat_response,
         original_editor_state: params.original_editor_state,
-        raw_instructions: effective_raw_instructions
+        instructions: effective_instructions
       })
 
       if (code_review_result.active_editor_state) {
@@ -285,14 +285,14 @@ export const code_review_handler = async (params: {
         }
       }
 
-      return true
+      return { accepted: true, instructions: effective_instructions }
     } else {
       update_undo_button_state({
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
         states: null
       })
-      return false
+      return { accepted: false }
     }
   } finally {
     resolve_cleanup_promise!()

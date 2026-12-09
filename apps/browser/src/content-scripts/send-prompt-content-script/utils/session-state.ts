@@ -1,6 +1,6 @@
 export let session_state: {
   client_id: string
-  raw_instructions?: string
+  instructions?: string
   bind_copy?: boolean
   web_configuration_details?: {
     chatbot: string

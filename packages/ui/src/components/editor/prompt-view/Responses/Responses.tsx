@@ -40,7 +40,7 @@ export const Responses: React.FC<Props> = (props) => {
               props.response_history.length > 1 &&
               props.selected_history_item_created_at === item.created_at
           })}
-          title={item.raw_instructions}
+          title={item.instructions}
         >
           <div
             role="button"
@@ -64,9 +64,9 @@ export const Responses: React.FC<Props> = (props) => {
                   className={`codicon codicon-circle-filled ${styles['responses__item__content__instructions__new-indicator']}`}
                 />
               ) : null}
-              {item.raw_instructions ? (
+              {item.instructions ? (
                 <span>
-                  {simplify_prompt_symbols({ prompt: item.raw_instructions })}
+                  {simplify_prompt_symbols({ prompt: item.instructions })}
                 </span>
               ) : (
                 <span

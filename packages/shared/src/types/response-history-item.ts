@@ -19,7 +19,7 @@ export type WebConfigurationDetails = {
 
 export type ResponseHistoryItem = {
   response: string
-  raw_instructions?: string
+  instructions?: string
   created_at: number
   lines_added?: number
   lines_removed?: number

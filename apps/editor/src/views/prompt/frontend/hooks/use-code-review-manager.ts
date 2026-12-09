@@ -11,7 +11,7 @@ import { ItemInCodeReview } from '@shared/types/file-in-code-review'
 export const use_code_review_manager = (vscode: any) => {
   const [items_in_preview, set_items_in_preview] =
     useState<ItemInCodeReview[]>()
-  const [raw_instructions, set_raw_instructions] = useState<string>()
+  const [instructions, set_instructions] = useState<string>()
   const [preview_item_created_at, set_preview_item_created_at] =
     useState<number>()
   const [api_configuration_details, set_api_configuration_details] =
@@ -41,7 +41,7 @@ export const use_code_review_manager = (vscode: any) => {
       const message = event.data
       if (message.command === 'CODE_REVIEW_STARTED') {
         set_items_in_preview(message.items)
-        set_raw_instructions(message.raw_instructions)
+        set_instructions(message.instructions)
         set_preview_item_created_at(message.created_at)
         set_api_configuration_details(message.api_configuration_details)
         set_cli_configuration_details(message.cli_configuration_details)
@@ -123,7 +123,7 @@ export const use_code_review_manager = (vscode: any) => {
         })
       } else if (message.command === 'CODE_REVIEW_FINISHED') {
         set_items_in_preview(undefined)
-        set_raw_instructions(undefined)
+        set_instructions(undefined)
         set_preview_item_created_at(undefined)
         set_api_configuration_details(undefined)
         set_cli_configuration_details(undefined)
@@ -140,8 +140,8 @@ export const use_code_review_manager = (vscode: any) => {
   return {
     items_in_preview,
     set_items_in_preview,
-    raw_instructions,
-    set_raw_instructions,
+    instructions,
+    set_instructions,
     preview_item_created_at,
     handle_discard_user_changes_in_preview,
     api_configuration_details,

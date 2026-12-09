@@ -8,7 +8,7 @@ export const handle_code_review = async (
     code_review_promise_resolve({
       accepted_files: message.files,
       created_at: message.created_at,
-      raw_instructions: message.raw_instructions
+      instructions: message.instructions
     })
   }
 }

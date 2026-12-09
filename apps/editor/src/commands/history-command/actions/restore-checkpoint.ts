@@ -172,7 +172,12 @@ export const restore_checkpoint = async (params: {
           )
           const history_data =
             await vscode.workspace.fs.readFile(history_file_path)
-          loaded_history = JSON.parse(new TextDecoder().decode(history_data))
+          loaded_history = JSON.parse(
+            new TextDecoder().decode(history_data)
+          ).map((item: any) => ({
+            ...item,
+            instructions: item.instructions ?? item.raw_instructions
+          }))
         } catch {
           // Ignore
         }
@@ -292,7 +297,7 @@ export const restore_checkpoint = async (params: {
           if (item_to_review) {
             apply_response({
               response: item_to_review.response,
-              raw_instructions: item_to_review.raw_instructions,
+              instructions: item_to_review.instructions,
               files_with_content: item_to_review.files,
               created_at: item_to_review.created_at,
               api_configuration_details:

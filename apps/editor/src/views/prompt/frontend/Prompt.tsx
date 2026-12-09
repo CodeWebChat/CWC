@@ -103,8 +103,8 @@ export const Prompt = () => {
   const {
     items_in_preview,
     set_items_in_preview,
-    raw_instructions,
-    set_raw_instructions,
+    instructions,
+    set_instructions,
     preview_item_created_at,
     handle_discard_user_changes_in_preview,
     api_configuration_details,
@@ -228,7 +228,7 @@ export const Prompt = () => {
     post_message(vscode, {
       command: 'APPLY_RESPONSE_FROM_HISTORY',
       response: item.response,
-      raw_instructions: item.raw_instructions,
+      instructions: item.instructions,
       files: item.files,
       created_at: item.created_at,
       api_configuration_details: item.api_configuration_details,
@@ -664,7 +664,7 @@ export const Prompt = () => {
                       command: 'CODE_REVIEW',
                       files: accepted_files,
                       created_at: preview_item_created_at,
-                      raw_instructions
+                      instructions
                     })
                   }}
                   is_accept_disabled={
@@ -685,21 +685,21 @@ export const Prompt = () => {
             >
               <UiCodeReview
                 items={items_in_preview}
-                raw_instructions={raw_instructions}
-                on_raw_instructions_change={(new_instructions) => {
-                  set_raw_instructions(new_instructions)
+                instructions={instructions}
+                on_instructions_change={(new_instructions) => {
+                  set_instructions(new_instructions)
                   if (preview_item_created_at) {
                     set_response_history((prev) =>
                       prev.map((item) =>
                         item.created_at === preview_item_created_at
-                          ? { ...item, raw_instructions: new_instructions }
+                          ? { ...item, instructions: new_instructions }
                           : item
                       )
                     )
                     post_message(vscode, {
                       command: 'UPDATE_CODE_REVIEW_INSTRUCTIONS',
                       created_at: preview_item_created_at,
-                      raw_instructions: new_instructions
+                      instructions: new_instructions
                     })
                   }
                 }}

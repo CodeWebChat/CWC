@@ -16,7 +16,7 @@ export type InitializeChatMessage = {
   reasoning_effort?: string
   system_instructions?: string
   options?: string[]
-  raw_instructions?: string
+  instructions?: string
   inject_apply_response_button?: boolean
 }
 
@@ -28,7 +28,7 @@ export type BrowserConnectionStatusMessage = {
 export type ApplyResponseMessage = {
   action: 'apply-response'
   client_id: string
-  raw_instructions?: string
+  instructions?: string
   web_configuration_details?: {
     chatbot: string
     model?: string

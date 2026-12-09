@@ -30,7 +30,7 @@ export class PromptViewApiCallsManager {
     provider_name: string
     model?: string
     reasoning_effort?: string
-    raw_instructions: string
+    instructions: string
   }): Promise<{ response: string; thoughts?: string } | null> {
     const request_id = randomUUID()
     const abort_controller = new AbortController()
@@ -151,7 +151,7 @@ export class PromptViewApiCallsManager {
               provider_name: params.provider_name,
               model: params.model,
               reasoning_effort: params.reasoning_effort,
-              raw_instructions: params.raw_instructions,
+              instructions: params.instructions,
               response: result.response,
               thoughts: result.thoughts
             })

@@ -8,7 +8,7 @@ export type Chatbot = {
   enter_system_instructions?: (chat: Chat) => Promise<void>
   setup_observer?: (params: {
     client_id: string
-    raw_instructions?: string
+    instructions?: string
     bind_copy: boolean
   }) => void
   enter_message?: (params: { message: string }) => Promise<void>

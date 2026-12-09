@@ -188,7 +188,7 @@ const main = async () => {
       text: string
       current_chat: Chat
       client_id: string
-      raw_instructions?: string
+      instructions?: string
       inject_apply_response_button?: boolean
       web_configuration_details?: {
         chatbot: string
@@ -239,16 +239,18 @@ const main = async () => {
 
     if (chatbot?.setup_observer) {
       const bind_copy = stored_data.inject_apply_response_button ?? false
+      const instructions =
+        stored_data.instructions ?? (stored_data as any).raw_instructions
 
       set_session_state({
         client_id: stored_data.client_id,
-        raw_instructions: stored_data.raw_instructions,
+        instructions,
         bind_copy,
         web_configuration_details: stored_data.web_configuration_details
       })
       chatbot.setup_observer({
         client_id: stored_data.client_id,
-        raw_instructions: stored_data.raw_instructions,
+        instructions,
         bind_copy
       })
     } else {
@@ -260,7 +262,7 @@ const main = async () => {
         if (chatbot.setup_observer) {
           chatbot.setup_observer({
             client_id: session_state.client_id,
-            raw_instructions: session_state.raw_instructions,
+            instructions: session_state.instructions,
             bind_copy: session_state.bind_copy ?? true
           })
         }

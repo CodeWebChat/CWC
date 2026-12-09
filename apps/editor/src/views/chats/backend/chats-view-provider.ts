@@ -11,7 +11,7 @@ export interface ApiChatResult {
   provider_name: string
   model?: string
   reasoning_effort?: string
-  raw_instructions: string
+  instructions: string
   response: string
   thoughts?: string
 }
@@ -25,10 +25,14 @@ export class ChatsViewProvider implements vscode.WebviewViewProvider {
     private readonly _extensionUri: vscode.Uri,
     public readonly extension_context: vscode.ExtensionContext
   ) {
-    this.chats =
+    this.chats = (
       this.extension_context.workspaceState.get<ApiChatResult[]>(
         CHATS_VIEW_CHAT_HISTORY_STATE_KEY
       ) || []
+    ).map((chat: any) => ({
+      ...chat,
+      instructions: chat.instructions ?? chat.raw_instructions ?? ''
+    }))
   }
 
   set_prompt_view_api_calls_manager(

@@ -48,7 +48,7 @@ let initialization_mutex = Promise.resolve()
 export type { ApplyResponseArgs }
 
 export type ApplyFromClipboardArgs = {
-  raw_instructions?: string
+  instructions?: string
   web_configuration_details?: any
   tab_id?: number
 }
@@ -77,7 +77,8 @@ export const setup_apply_response = (params: {
     ),
     params.websocket_manager.on_apply_response((apply_msg) => {
       apply_from_clipboard({
-        raw_instructions: apply_msg.raw_instructions,
+        instructions:
+          apply_msg.instructions ?? (apply_msg as any).raw_instructions,
         web_configuration_details: apply_msg.web_configuration_details,
         tab_id: apply_msg.tab_id
       })
@@ -331,7 +332,7 @@ export const setup_apply_response = (params: {
         if (!args?.created_at) {
           const new_item: ResponseHistoryItem = {
             response,
-            raw_instructions: args?.raw_instructions,
+            instructions: args?.instructions,
             created_at: Date.now(),
             api_configuration_details: args?.api_configuration_details,
             cli_configuration_details: args?.cli_configuration_details,
@@ -436,7 +437,7 @@ export const setup_apply_response = (params: {
             extension_context: params.extension_context,
             prompt_view_provider: params.prompt_view_provider,
             trigger: 'before-code-reviewed',
-            description: args?.raw_instructions,
+            description: args?.instructions,
             hide_notification: true
           })
         }
@@ -485,7 +486,7 @@ export const setup_apply_response = (params: {
             created_at_for_code_review = Date.now()
             const new_item: ResponseHistoryItem = {
               response: code_review_data.response,
-              raw_instructions: args?.raw_instructions,
+              instructions: args?.instructions,
               created_at: created_at_for_code_review,
               lines_added: total_lines_added,
               lines_removed: total_lines_removed,
@@ -506,7 +507,7 @@ export const setup_apply_response = (params: {
         const history_for_checkpoint = [
           ...params.prompt_view_provider.response_history
         ]
-        const changes_accepted = await code_review_handler({
+        const code_review_result = await code_review_handler({
           selected_paths_before: selected_paths_before_apply,
           original_states: code_review_data.original_states,
           chat_response: code_review_data.response,
@@ -514,7 +515,7 @@ export const setup_apply_response = (params: {
           workspace_provider: params.workspace_provider,
           extension_context: params.extension_context,
           original_editor_state: args?.original_editor_state,
-          raw_instructions: args?.raw_instructions,
+          instructions: args?.instructions,
           created_at: created_at_for_code_review,
           api_configuration_details: args?.api_configuration_details,
           cli_configuration_details: args?.cli_configuration_details,
@@ -526,17 +527,30 @@ export const setup_apply_response = (params: {
           on_code_review_started: args?.on_code_review_started
         })
 
-        if (changes_accepted) {
+        if (code_review_result.accepted) {
           params.prompt_view_api_calls_manager.cancel_all_requests()
           if (args?.tab_id !== undefined) {
             params.websocket_manager.send_code_review_accepted(args.tab_id)
           }
           if (before_checkpoint) {
+            const updated_history_for_checkpoint =
+              created_at_for_code_review !== undefined
+                ? history_for_checkpoint.map((item) =>
+                    item.created_at === created_at_for_code_review
+                      ? {
+                          ...item,
+                          instructions: code_review_result.instructions
+                        }
+                      : item
+                  )
+                : history_for_checkpoint
+
             await accept_checkpoint({
               extension_context: params.extension_context,
               checkpoint: before_checkpoint,
-              history_for_checkpoint,
-              created_at_for_code_review
+              history_for_checkpoint: updated_history_for_checkpoint,
+              created_at_for_code_review,
+              description: code_review_result.instructions
             })
           }
 
@@ -545,7 +559,7 @@ export const setup_apply_response = (params: {
           await restore_tab_groups(saved_tab_groups)
         }
 
-        changes_accepted_result = changes_accepted
+        changes_accepted_result = code_review_result.accepted
       }
     } catch (err: any) {
       params.prompt_view_provider.send_message({
@@ -609,7 +623,7 @@ export const setup_apply_response = (params: {
 
     return apply_response({
       response: clipboard_text,
-      raw_instructions: args?.raw_instructions,
+      instructions: args?.instructions,
       web_configuration_details: args?.web_configuration_details,
       tab_id: args?.tab_id
     })

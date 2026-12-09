@@ -280,9 +280,14 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       []
     )
 
-    this.response_history = this.extension_context.workspaceState.get<
-      ResponseHistoryItem[]
-    >(state_keys.CHATS_VIEW_RESPONSE_HISTORY_STATE_KEY, [])
+    this.response_history = this.extension_context.workspaceState
+      .get<
+        ResponseHistoryItem[]
+      >(state_keys.CHATS_VIEW_RESPONSE_HISTORY_STATE_KEY, [])
+      .map((item: any) => ({
+        ...item,
+        instructions: item.instructions ?? item.raw_instructions
+      }))
 
     this.edit_format =
       this.extension_context.workspaceState.get<EditFormat>(
@@ -878,7 +883,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           } else if (message.command === 'UPDATE_CODE_REVIEW_INSTRUCTIONS') {
             this.response_history = this.response_history.map((item) =>
               item.created_at === message.created_at
-                ? { ...item, raw_instructions: message.raw_instructions }
+                ? { ...item, instructions: message.instructions }
                 : item
             )
             this.update_response_history()

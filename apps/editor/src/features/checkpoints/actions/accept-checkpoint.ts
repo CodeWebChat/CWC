@@ -1,6 +1,6 @@
 import * as vscode from 'vscode'
 import type { Checkpoint } from '../types'
-import { get_checkpoint_path } from '../utils'
+import { get_checkpoint_path, get_incremented_description } from '../utils'
 import { ResponseHistoryItem } from '@shared/types/response-history-item'
 import {
   load_checkpoints_metadata,
@@ -12,6 +12,7 @@ export const accept_checkpoint = async (params: {
   checkpoint: Checkpoint
   history_for_checkpoint: ResponseHistoryItem[]
   created_at_for_code_review?: number
+  description?: string
 }) => {
   const checkpoints = await load_checkpoints_metadata(params.extension_context)
 
@@ -46,6 +47,16 @@ export const accept_checkpoint = async (params: {
     checkpoint_to_update.trigger = 'response-accepted'
     checkpoint_to_update.code_review_item_created_at =
       params.created_at_for_code_review
+    if ('description' in params) {
+      const other_checkpoints = checkpoints
+        .filter((_, i) => i !== checkpoint_index)
+        .sort((a, b) => b.timestamp - a.timestamp)
+      checkpoint_to_update.description = get_incremented_description(
+        'response-accepted',
+        params.description,
+        other_checkpoints
+      )
+    }
 
     try {
       const history_file_path = vscode.Uri.joinPath(

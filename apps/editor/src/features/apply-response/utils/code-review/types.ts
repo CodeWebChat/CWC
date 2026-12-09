@@ -6,7 +6,7 @@ export type PreviewDecision =
   | {
       accepted_files: FileInCodeReview[]
       created_at?: number
-      raw_instructions?: string
+      instructions?: string
     }
 
 export type PreviewResult = {

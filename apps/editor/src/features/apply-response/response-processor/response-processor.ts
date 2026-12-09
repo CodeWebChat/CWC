@@ -55,7 +55,7 @@ export type CodeReviewData = {
 
 export type ApplyResponseArgs = {
   response?: string
-  raw_instructions?: string
+  instructions?: string
   original_editor_state?: {
     file_path: string
     position: { line: number; character: number }
@@ -130,7 +130,7 @@ export const process_response = async (params: {
           states: augmented_states,
           applied_content: params.response,
           original_editor_state: params.args?.original_editor_state,
-          raw_instructions: params.args?.raw_instructions
+          instructions: params.args?.instructions
         })
         return {
           original_states: augmented_states,
@@ -384,7 +384,7 @@ export const process_response = async (params: {
           states: all_original_states,
           applied_content: params.response,
           original_editor_state: params.args?.original_editor_state,
-          raw_instructions: params.args?.raw_instructions
+          instructions: params.args?.instructions
         })
       }
 
@@ -531,7 +531,7 @@ export const process_response = async (params: {
         states: final_original_states,
         applied_content: params.response,
         original_editor_state: params.args?.original_editor_state,
-        raw_instructions: params.args?.raw_instructions
+        instructions: params.args?.instructions
       })
 
       return {

@@ -101,10 +101,7 @@ const InteractiveCodeReview = (props: any) => {
       {...props}
       items={items}
       raw_instructions={raw_instructions}
-      on_raw_instructions_change={(instructions) => {
-        set_raw_instructions(instructions)
-        log_action('on_raw_instructions_change')(instructions)
-      }}
+      on_raw_instructions_change={() => {}}
       translations={{
         failed_to_apply_changes_to_file: 'Failed to apply changes to file',
         files_failed_to_apply_changes:

@@ -88,7 +88,9 @@ const process_next_chat = async () => {
         options: current_chat_message.options
       },
       client_id: current_chat_message.client_id,
-      raw_instructions: current_chat_message.raw_instructions,
+      instructions:
+        current_chat_message.instructions ??
+        (current_chat_message as any).raw_instructions,
       inject_apply_response_button:
         current_chat_message.inject_apply_response_button,
       web_configuration_details: current_chat_message.chatbot
@@ -199,7 +201,7 @@ export const setup_message_listeners = () => {
         send_message_to_server({
           action: 'apply-response',
           client_id: message.client_id,
-          raw_instructions: message.raw_instructions,
+          instructions: message.instructions,
           web_configuration_details: message.web_configuration_details,
           tab_id: sender.tab?.id
         } as ApplyResponseMessage)

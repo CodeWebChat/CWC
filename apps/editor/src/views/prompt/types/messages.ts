@@ -364,13 +364,13 @@ export interface CodeReviewMessage extends BaseMessage {
   command: 'CODE_REVIEW'
   files: FileInCodeReview[]
   created_at?: number
-  raw_instructions?: string
+  instructions?: string
 }
 
 export interface UpdateCodeReviewInstructionsMessage extends BaseMessage {
   command: 'UPDATE_CODE_REVIEW_INSTRUCTIONS'
   created_at: number
-  raw_instructions?: string
+  instructions?: string
 }
 
 export interface GetSendWithShiftEnterMessage extends BaseMessage {
@@ -470,7 +470,7 @@ export interface UndoMessage extends BaseMessage {
 export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   command: 'APPLY_RESPONSE_FROM_HISTORY'
   response: string
-  raw_instructions?: string
+  instructions?: string
   files?: FileInCodeReview[]
   created_at: number
   api_configuration_details?: ApiConfigurationDetails
@@ -1026,7 +1026,7 @@ export interface SendWithShiftEnterMessage extends BaseMessage {
 export interface CodeReviewStartedMessage extends BaseMessage {
   command: 'CODE_REVIEW_STARTED'
   items: ItemInCodeReview[]
-  raw_instructions?: string
+  instructions?: string
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails

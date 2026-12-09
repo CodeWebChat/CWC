@@ -3,7 +3,7 @@ import {
   LAST_APPLIED_CHANGES_EDITOR_STATE_STATE_KEY,
   LAST_APPLIED_CHANGES_STATE_KEY,
   LAST_APPLIED_CLIPBOARD_CONTENT_STATE_KEY,
-  LAST_APPLIED_RAW_INSTRUCTIONS_STATE_KEY
+  LAST_APPLIED_INSTRUCTIONS_STATE_KEY
 } from '@/constants/state-keys'
 import { t } from '@/i18n'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
@@ -26,9 +26,9 @@ export const handle_undo = async (
       }
     | undefined
   >(LAST_APPLIED_CHANGES_EDITOR_STATE_STATE_KEY)
-  const raw_instructions = extension_context.workspaceState.get<
-    string | undefined
-  >(LAST_APPLIED_RAW_INSTRUCTIONS_STATE_KEY)
+  const instructions = extension_context.workspaceState.get<string | undefined>(
+    LAST_APPLIED_INSTRUCTIONS_STATE_KEY
+  )
 
   if (!original_states || original_states.length === 0) {
     vscode.window.showInformationMessage(
@@ -44,10 +44,10 @@ export const handle_undo = async (
       return
     }
 
-    if (raw_instructions) {
+    if (instructions) {
       CommitMessageDetails.remove({
         extension_context,
-        prompt: raw_instructions
+        prompt: instructions
       })
     }
 
@@ -85,7 +85,7 @@ export const handle_undo = async (
       null
     )
     extension_context.workspaceState.update(
-      LAST_APPLIED_RAW_INSTRUCTIONS_STATE_KEY,
+      LAST_APPLIED_INSTRUCTIONS_STATE_KEY,
       null
     )
     prompt_view_provider.set_undo_button_state(false)

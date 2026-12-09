@@ -171,7 +171,7 @@ export const handle_make_api_call = async (
             provider_name: api_configuration.provider_name,
             model: api_configuration.model,
             reasoning_effort: api_configuration.reasoning_effort,
-            raw_instructions: current_instructions
+            instructions: current_instructions
           }
         )
 
@@ -185,7 +185,7 @@ export const handle_make_api_call = async (
         if (prompt_type === 'edit') {
           apply_response({
             response: result.response,
-            raw_instructions: current_instructions,
+            instructions: current_instructions,
             edit_format: edit_format as any,
             api_configuration_details
           })

@@ -110,7 +110,7 @@ export const handle_autofill = async (params: {
       {
         text,
         web_configuration_name: resolved_web_configuration_name,
-        raw_instructions: current_instructions,
+        instructions: current_instructions,
         inject_apply_response_button
       }
     )

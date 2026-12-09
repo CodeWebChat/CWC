@@ -263,7 +263,7 @@ export const invoke_agentic_cli = async (params: {
   invocation_count?: number
   allow_adding_invocations?: boolean
   target_folder?: string
-  raw_instructions?: string
+  instructions?: string
   abort_signal?: AbortSignal
   hide_finished_notification?: boolean
 }): Promise<
@@ -517,7 +517,7 @@ export const invoke_agentic_cli = async (params: {
               agent: selected_agent_info?.label,
               flags: flags_string,
               files: files_array,
-              instructions: params.raw_instructions
+              instructions: params.instructions
             }),
             'utf-8'
           )
@@ -803,7 +803,7 @@ export const invoke_agentic_cli = async (params: {
                 let review_started = false
                 apply_response({
                   response: diff_markdown,
-                  raw_instructions: params.raw_instructions,
+                  instructions: params.instructions,
                   is_from_agentic_cli: true,
                   cli_configuration_details: selected_agent_info
                     ? {

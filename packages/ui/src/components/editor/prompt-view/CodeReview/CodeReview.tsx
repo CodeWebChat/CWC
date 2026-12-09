@@ -48,8 +48,8 @@ type Props = {
     files: { file_path: string; workspace_name?: string }[],
     is_auto_run?: boolean
   ) => void
-  raw_instructions?: string
-  on_raw_instructions_change: (raw_instructions?: string) => void
+  instructions?: string
+  on_instructions_change: (instructions?: string) => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -227,10 +227,10 @@ export const CodeReview: FC<Props> = (props) => {
 
   const simplified_instructions = useMemo(
     () =>
-      props.raw_instructions
-        ? simplify_prompt_symbols({ prompt: props.raw_instructions })
+      props.instructions
+        ? simplify_prompt_symbols({ prompt: props.instructions })
         : '',
-    [props.raw_instructions]
+    [props.instructions]
   )
 
   const handle_instructions_click = () => {
@@ -243,7 +243,7 @@ export const CodeReview: FC<Props> = (props) => {
     const trimmed = edited_instructions.trim()
     const next_value = trimmed.length > 0 ? trimmed : undefined
     if (next_value !== (simplified_instructions.trim() || undefined)) {
-      props.on_raw_instructions_change(next_value)
+      props.on_instructions_change(next_value)
     }
   }
 
@@ -280,7 +280,7 @@ export const CodeReview: FC<Props> = (props) => {
                 [styles['instructions--empty']]: !simplified_instructions
               }
             )}
-            title={props.raw_instructions || props.translations.no_instructions}
+            title={props.instructions || props.translations.no_instructions}
             onClick={handle_instructions_click}
           >
             {simplified_instructions || props.translations.no_instructions}

@@ -74,7 +74,7 @@ export const handle_preview_web_configuration = async (
         web_configuration: web_configuration_for_preview,
         inject_apply_response_button:
           prompt_view_provider.web_prompt_type === 'edit',
-        raw_instructions: current_instructions
+        instructions: current_instructions
       }
     )
 

@@ -349,7 +349,7 @@ export class WebSocketManager {
   async initialize_chat(params: {
     text: string
     web_configuration_name: string
-    raw_instructions?: string
+    instructions?: string
     inject_apply_response_button?: boolean
   }): Promise<boolean> {
     if (!this.has_connected_browser) {
@@ -439,7 +439,7 @@ export class WebSocketManager {
           : undefined),
       options: web_configuration.options,
       client_id: this.client_id!,
-      raw_instructions: params.raw_instructions,
+      instructions: params.instructions,
       inject_apply_response_button: params.inject_apply_response_button
     }
 
@@ -461,7 +461,7 @@ export class WebSocketManager {
   async preview_web_configuration(params: {
     instruction: string
     web_configuration: WebConfiguration
-    raw_instructions: string
+    instructions: string
     inject_apply_response_button?: boolean
   }): Promise<boolean> {
     if (!this.has_connected_browser) {
@@ -544,7 +544,7 @@ export class WebSocketManager {
           : undefined),
       options: params.web_configuration.options,
       client_id: this.client_id!,
-      raw_instructions: params.raw_instructions,
+      instructions: params.instructions,
       inject_apply_response_button: params.inject_apply_response_button
     }
 
