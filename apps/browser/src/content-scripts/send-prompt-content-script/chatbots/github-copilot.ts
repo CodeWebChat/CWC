@@ -37,7 +37,7 @@ export const github_copilot: Chatbot = {
     const bind_buttons = (footer: Element) => {
       bind_copy_button({
         client_id: params.client_id,
-        raw_instructions: params.raw_instructions,
+        instructions: params.instructions,
         footer,
         get_copy_button: (f) => {
           const copy_button = f.querySelector(
