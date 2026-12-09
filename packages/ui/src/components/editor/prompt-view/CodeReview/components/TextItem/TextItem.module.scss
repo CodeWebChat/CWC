@@ -38,6 +38,12 @@
     overflow: auto;
   }
 
+  :global(.katex-display) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0.5em 0;
+  }
+
   &__collapse {
     margin-top: 4px;
 

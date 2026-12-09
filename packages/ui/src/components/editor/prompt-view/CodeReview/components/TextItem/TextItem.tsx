@@ -1,5 +1,8 @@
 import { FC, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
+import 'katex/dist/katex.min.css'
 import styles from './TextItem.module.scss'
 import { IconButton } from '../../../../common/IconButton'
 
@@ -81,7 +84,10 @@ export const TextItem: FC<Props> = (props) => {
       </div>
       {props.is_expanded && (
         <div className={styles.text}>
-          <ReactMarkdown remarkPlugins={[remark_strong_asterisks]}>
+          <ReactMarkdown
+            remarkPlugins={[remarkMath, remark_strong_asterisks]}
+            rehypePlugins={[rehypeKatex]}
+          >
             {props.content}
           </ReactMarkdown>
           <div

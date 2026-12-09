@@ -10,11 +10,14 @@
   "dependencies": {
     "@vscode/codicons": "0.0.46-51",
     "dayjs": "1.11.10",
+    "katex": "0.16.21",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-markdown": "10.1.0",
     "react-qr-code": "2.0.18",
     "react-sortablejs": "6.1.4",
+    "rehype-katex": "7.0.1",
+    "remark-math": "6.0.0",
     "simplebar-react": "3.3.1",
     "vite-plugin-svgr": "3.2.0"
   }
