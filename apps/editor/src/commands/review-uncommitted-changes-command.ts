@@ -533,15 +533,17 @@ const execute_revert_plans = async (
   }
 }
 
-export const apply_from_workspace_command = (params: {
+export const review_uncommitted_changes_command = (params: {
   workspace_provider: WorkspaceProvider
 }): vscode.Disposable => {
   return vscode.commands.registerCommand(
-    'codeWebChat.applyFromWorkspace',
+    'codeWebChat.reviewUncommittedChanges',
     async () => {
       if (get_code_review_promise_resolve()) {
         vscode.window.showInformationMessage(
-          t('command.apply-from-workspace-command.disabled-during-preview')
+          t(
+            'command.review-uncommitted-changes-command.disabled-during-preview'
+          )
         )
         return
       }
@@ -588,7 +590,7 @@ export const apply_from_workspace_command = (params: {
 
         if (!combined_diff_markdown.trim()) {
           vscode.window.showInformationMessage(
-            t('command.apply-from-workspace-command.info.no-changes')
+            t('command.review-uncommitted-changes-command.info.no-changes')
           )
           return
         }
@@ -605,12 +607,12 @@ export const apply_from_workspace_command = (params: {
         })
       } catch (error) {
         Logger.error({
-          function_name: 'apply_from_workspace_command',
-          message: 'Failed to apply from workspace',
+          function_name: 'review_uncommitted_changes_command',
+          message: 'Failed to review uncommitted changes',
           data: error
         })
         vscode.window.showErrorMessage(
-          t('command.apply-from-workspace-command.error.failed', {
+          t('command.review-uncommitted-changes-command.error.failed', {
             error: error instanceof Error ? error.message : String(error)
           })
         )
