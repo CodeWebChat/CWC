@@ -421,6 +421,11 @@
         "icon": "$(terminal)"
       },
       {
+        "command": "codeWebChat.applyFromWorkspace",
+        "title": "%codeWebChat.applyFromWorkspace.title%",
+        "category": "%codeWebChat.category%"
+      },
+      {
         "command": "codeWebChat.uninstallBrowser",
         "title": "%codeWebChat.uninstallBrowser.title%",
         "category": "%codeWebChat.category%"

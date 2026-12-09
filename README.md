@@ -588,8 +588,9 @@ Respond with the audio transcription or the word INAUDIBLE, without explanations
 
 ### Actions
 
-- `CWC: Apply from Clipboard` - Integrate edits from clipboard.
-- `CWC: Apply from Terminal` - Integrate edits from active terminal session.
+- `CWC: Apply from Clipboard` - Code review based on copied chatbot's response.
+- `CWC: Apply from Terminal` - Code review based on edits made by an interactive agentic session.
+- `CWC: Apply from Workspace` - Code review based on uncommitted changes.
 
 ### Misc
 

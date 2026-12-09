@@ -50,6 +50,7 @@ import {
   check_for_updates_command,
   install_specific_version_command,
   apply_from_terminal_command,
+  apply_from_workspace_command,
   uninstall_browser_command
 } from './commands'
 import { setup_git_discard_file_watcher } from './services/git-discard-file-watcher'
@@ -166,6 +167,7 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     check_for_updates_command(prompt_view_provider),
     install_specific_version_command(extension_context),
     apply_from_terminal_command(),
+    apply_from_workspace_command({ workspace_provider }),
     uninstall_browser_command()
   )
 

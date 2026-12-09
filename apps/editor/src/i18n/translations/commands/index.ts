@@ -24,12 +24,14 @@ import { translations as reference_in_prompt_command } from './reference-in-prom
 import { translations as check_for_updates_command } from './check-for-updates-command'
 import { translations as install_specific_version_command } from './install-specific-version-command'
 import { translations as apply_from_terminal_command } from './apply-from-terminal-command'
+import { translations as apply_from_workspace_command } from './apply-from-workspace-command'
 import { translations as uninstall_browser_command } from './uninstall-browser-command'
 
 export const translations = {
   ...check_for_updates_command,
   ...install_specific_version_command,
   ...apply_from_terminal_command,
+  ...apply_from_workspace_command,
   ...uninstall_browser_command,
   ...generate_commit_message_command,
   ...code_at_cursor_command,
