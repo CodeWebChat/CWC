@@ -82,5 +82,47 @@ export const code_review = {
     ru: 'Исправить все',
     it: 'Correggi tutto',
     tr: 'Tümünü düzelt'
+  },
+  'code-review.put-back': {
+    en: 'Put back',
+    pl: 'Odłóż',
+    zh: '放回',
+    es: 'Devolver',
+    de: 'Zurücklegen',
+    fr: 'Remettre',
+    ja: '戻す',
+    ko: '되돌려 놓기',
+    pt: 'Devolver',
+    ru: 'Отложить',
+    it: 'Riponi',
+    tr: 'Geri koy'
+  },
+  'code-review.reject': {
+    en: 'Reject',
+    pl: 'Odrzuć',
+    zh: '拒绝',
+    es: 'Rechazar',
+    de: 'Ablehnen',
+    fr: 'Rejeter',
+    ja: '拒否',
+    ko: '거부',
+    pt: 'Rejeitar',
+    ru: 'Отклонить',
+    it: 'Rifiuta',
+    tr: 'Reddet'
+  },
+  'code-review.accept': {
+    en: 'Accept',
+    pl: 'Akceptuj',
+    zh: '接受',
+    es: 'Aceptar',
+    de: 'Akzeptieren',
+    fr: 'Accepter',
+    ja: '承認',
+    ko: '수락',
+    pt: 'Aceitar',
+    ru: 'Принять',
+    it: 'Accetta',
+    tr: 'Kabul et'
   }
 } as const

@@ -665,6 +665,11 @@ export const Prompt = () => {
                       (f) => f.type === 'file' && f.is_applying
                     )
                   }
+                  translations={{
+                    put_back: t('code-review.put-back'),
+                    reject: t('code-review.reject'),
+                    accept: t('code-review.accept')
+                  }}
                 />
               }
             >
