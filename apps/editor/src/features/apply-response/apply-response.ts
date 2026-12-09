@@ -337,7 +337,8 @@ export const setup_apply_response = (params: {
             cli_configuration_details: args?.cli_configuration_details,
             web_configuration_details: args?.web_configuration_details,
             is_not_looked_at: true,
-            is_from_agentic_cli: args?.is_from_agentic_cli
+            is_from_agentic_cli: args?.is_from_agentic_cli,
+            is_from_uncommitted_changes: args?.is_from_uncommitted_changes
           }
 
           created_at_for_switch = new_item.created_at
@@ -492,7 +493,8 @@ export const setup_apply_response = (params: {
               api_configuration_details: args?.api_configuration_details,
               cli_configuration_details: args?.cli_configuration_details,
               web_configuration_details: args?.web_configuration_details,
-              is_from_agentic_cli: args?.is_from_agentic_cli
+              is_from_agentic_cli: args?.is_from_agentic_cli,
+              is_from_uncommitted_changes: args?.is_from_uncommitted_changes
             }
 
             history.push(new_item)
@@ -519,6 +521,7 @@ export const setup_apply_response = (params: {
           web_configuration_details: args?.web_configuration_details,
           is_code_at_cursor,
           is_from_agentic_cli: args?.is_from_agentic_cli,
+          is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
           sandbox_dir: args?.sandbox_dir,
           on_code_review_started: args?.on_code_review_started
         })

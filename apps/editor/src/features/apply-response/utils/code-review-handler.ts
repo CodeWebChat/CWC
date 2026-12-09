@@ -40,6 +40,7 @@ export const code_review_handler = async (params: {
   web_configuration_details?: WebConfigurationDetails
   is_code_at_cursor?: boolean
   is_from_agentic_cli?: boolean
+  is_from_uncommitted_changes?: boolean
   sandbox_dir?: string
   on_code_review_started?: () => void
 }): Promise<boolean> => {
@@ -66,6 +67,7 @@ export const code_review_handler = async (params: {
       web_configuration_details: params.web_configuration_details,
       workspace_provider: params.workspace_provider,
       is_from_agentic_cli: params.is_from_agentic_cli,
+      is_from_uncommitted_changes: params.is_from_uncommitted_changes,
       sandbox_dir: params.sandbox_dir,
       on_code_review_started: params.on_code_review_started
     })

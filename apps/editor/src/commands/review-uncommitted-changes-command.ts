@@ -603,7 +603,8 @@ export const review_uncommitted_changes_command = (params: {
         }
 
         await apply_response({
-          response: combined_diff_markdown
+          response: combined_diff_markdown,
+          is_from_uncommitted_changes: true
         })
       } catch (error) {
         Logger.error({

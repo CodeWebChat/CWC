@@ -22,6 +22,8 @@ export const use_code_review_manager = (vscode: any) => {
     useState<WebConfigurationDetails>()
   const [is_from_agentic_cli, set_is_from_agentic_cli] =
     useState<boolean>(false)
+  const [is_from_uncommitted_changes, set_is_from_uncommitted_changes] =
+    useState<boolean>(false)
 
   const handle_discard_user_changes_in_preview = (file: {
     file_path: string
@@ -45,6 +47,9 @@ export const use_code_review_manager = (vscode: any) => {
         set_cli_configuration_details(message.cli_configuration_details)
         set_web_configuration_details(message.web_configuration_details)
         set_is_from_agentic_cli(message.is_from_agentic_cli ?? false)
+        set_is_from_uncommitted_changes(
+          message.is_from_uncommitted_changes ?? false
+        )
       } else if (message.command === 'UPDATE_FILE_IN_PREVIEW') {
         set_items_in_preview((current_items) => {
           const items = current_items ?? []
@@ -124,6 +129,7 @@ export const use_code_review_manager = (vscode: any) => {
         set_cli_configuration_details(undefined)
         set_web_configuration_details(undefined)
         set_is_from_agentic_cli(false)
+        set_is_from_uncommitted_changes(false)
       }
     }
 
@@ -141,6 +147,7 @@ export const use_code_review_manager = (vscode: any) => {
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,
-    is_from_agentic_cli
+    is_from_agentic_cli,
+    is_from_uncommitted_changes
   }
 }

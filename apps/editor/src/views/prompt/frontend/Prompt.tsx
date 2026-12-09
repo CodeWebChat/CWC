@@ -110,7 +110,8 @@ export const Prompt = () => {
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,
-    is_from_agentic_cli
+    is_from_agentic_cli,
+    is_from_uncommitted_changes
   } = use_code_review_manager(vscode)
 
   const {
@@ -233,7 +234,8 @@ export const Prompt = () => {
       api_configuration_details: item.api_configuration_details,
       cli_configuration_details: item.cli_configuration_details,
       web_configuration_details: item.web_configuration_details,
-      is_from_agentic_cli: item.is_from_agentic_cli
+      is_from_agentic_cli: item.is_from_agentic_cli,
+      is_from_uncommitted_changes: item.is_from_uncommitted_changes
     })
   }
 
@@ -721,6 +723,7 @@ export const Prompt = () => {
                 web_configuration_details={web_configuration_details}
                 has_multiple_workspaces={workspace_folder_count > 1}
                 is_from_agentic_cli={is_from_agentic_cli}
+                is_from_uncommitted_changes={is_from_uncommitted_changes}
                 on_focus_file={(file) => {
                   post_message(vscode, {
                     command: 'FOCUS_ON_FILE_IN_PREVIEW',

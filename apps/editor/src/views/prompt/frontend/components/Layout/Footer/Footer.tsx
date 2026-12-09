@@ -100,8 +100,8 @@ export const Footer: React.FC<Props> = (props) => {
             is_compact={compact_step >= 4}
             on_click={on_review_click}
             disabled={!has_changes_to_commit}
-            codicon="diff"
-            label={t('footer.action.review')}
+            codicon="diff-multiple"
+            label={t('footer.action.changes')}
           />
         </div>
         {props.is_home_active && (

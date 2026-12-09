@@ -54,6 +54,7 @@ type Props = {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
+  is_from_uncommitted_changes?: boolean
   translations: {
     failed_to_apply_changes_to_file: string
     files_failed_to_apply_changes: string
@@ -171,7 +172,8 @@ export const CodeReview: FC<Props> = (props) => {
       error_count > 0 &&
       !is_fixing_all &&
       !has_attempted_auto_fix &&
-      !props.is_from_agentic_cli
+      !props.is_from_agentic_cli &&
+      !props.is_from_uncommitted_changes
     ) {
       set_is_fixing_all(true)
       set_has_attempted_auto_fix(true)
@@ -191,7 +193,8 @@ export const CodeReview: FC<Props> = (props) => {
     is_fixing_all,
     has_attempted_auto_fix,
     files_in_code_review,
-    props.is_from_agentic_cli
+    props.is_from_agentic_cli,
+    props.is_from_uncommitted_changes
   ])
 
   const get_status_text = (file: FileInCodeReview) => {
@@ -339,7 +342,7 @@ export const CodeReview: FC<Props> = (props) => {
                 : props.translations.failed_to_apply_changes_to_file
             }
             actions={
-              !props.is_from_agentic_cli
+              !props.is_from_agentic_cli && !props.is_from_uncommitted_changes
                 ? [
                     {
                       id: 'fix',
@@ -395,6 +398,9 @@ export const CodeReview: FC<Props> = (props) => {
                   has_multiple_workspaces={props.has_multiple_workspaces}
                   total_files_count={files_in_code_review.length}
                   is_from_agentic_cli={props.is_from_agentic_cli}
+                  is_from_uncommitted_changes={
+                    props.is_from_uncommitted_changes
+                  }
                   on_click={() => {
                     set_last_clicked_file_index(index)
                     props.on_focus_file({

@@ -66,6 +66,7 @@ export type ApplyResponseArgs = {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
+  is_from_uncommitted_changes?: boolean
   edit_format?: string
   tab_id?: number
   sandbox_dir?: string

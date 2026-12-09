@@ -12,6 +12,7 @@ export const handle_apply_response_from_history = async (
     api_configuration_details: message.api_configuration_details,
     cli_configuration_details: message.cli_configuration_details,
     web_configuration_details: message.web_configuration_details,
-    is_from_agentic_cli: message.is_from_agentic_cli
+    is_from_agentic_cli: message.is_from_agentic_cli,
+    is_from_uncommitted_changes: message.is_from_uncommitted_changes
   })
 }

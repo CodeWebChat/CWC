@@ -29,4 +29,5 @@ export type ResponseHistoryItem = {
   web_configuration_details?: WebConfigurationDetails
   is_not_looked_at?: boolean
   is_from_agentic_cli?: boolean
+  is_from_uncommitted_changes?: boolean
 }

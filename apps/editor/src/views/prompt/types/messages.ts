@@ -477,6 +477,7 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
+  is_from_uncommitted_changes?: boolean
 }
 
 export interface RemoveResponseHistoryItemMessage extends BaseMessage {
@@ -1031,6 +1032,7 @@ export interface CodeReviewStartedMessage extends BaseMessage {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
+  is_from_uncommitted_changes?: boolean
 }
 
 export interface CodeReviewFinishedMessage extends BaseMessage {
