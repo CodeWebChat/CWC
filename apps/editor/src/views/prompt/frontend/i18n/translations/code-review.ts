@@ -124,5 +124,19 @@ export const code_review = {
     ru: 'Принять',
     it: 'Accetta',
     tr: 'Kabul et'
+  },
+  'code-review.type-something': {
+    en: 'Type something',
+    pl: 'Wpisz coś',
+    zh: '输入内容',
+    es: 'Escribe algo',
+    de: 'Etwas eingeben',
+    fr: 'Écrivez quelque chose',
+    ja: '何か入力してください',
+    ko: '내용을 입력하세요',
+    pt: 'Digite algo',
+    ru: 'Введите что-нибудь',
+    it: 'Scrivi qualcosa',
+    tr: 'Bir şeyler yazın'
   }
 } as const

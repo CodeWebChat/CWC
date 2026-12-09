@@ -489,7 +489,7 @@ export const MainView: React.FC<Props> = (props) => {
         </>
       )}
 
-      {props.target === 'WEB' && props.clipboard_has_applicable_response && (
+      {props.clipboard_has_applicable_response && (
         <>
           <UiStatusBar
             icon="codicon-clippy"

@@ -61,6 +61,7 @@ type Props = {
     fix: string
     fix_all: string
     no_instructions: string
+    type_something: string
   }
 }
 
@@ -260,7 +261,7 @@ export const CodeReview: FC<Props> = (props) => {
               value={edited_instructions}
               on_change={set_edited_instructions}
               on_blur={handle_instructions_blur}
-              placeholder={props.translations.no_instructions}
+              placeholder={props.translations.type_something}
               autofocus={true}
               blur_on_enter={true}
               min_rows={1}

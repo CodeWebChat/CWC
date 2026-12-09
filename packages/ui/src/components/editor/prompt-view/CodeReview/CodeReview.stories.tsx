@@ -114,6 +114,7 @@ const InteractiveCodeReview = (props: any) => {
         fix: 'Fix',
         fix_all: 'Fix all',
         no_instructions: 'No instructions',
+        type_something: 'Type something',
         ...props.translations
       }}
       on_toggle_file={handle_toggle_file}

@@ -705,7 +705,8 @@ export const Prompt = () => {
                   ),
                   fix: t('code-review.fix'),
                   fix_all: t('code-review.fix-all'),
-                  no_instructions: t('main.no-instructions')
+                  no_instructions: t('main.no-instructions'),
+                  type_something: t('code-review.type-something')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}
