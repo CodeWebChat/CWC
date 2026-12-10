@@ -378,15 +378,14 @@ export class ProvidersManager {
     old_name: string
     new_name: string
   }): Promise<void> {
-    const { old_name, new_name } = params
     const config = vscode.workspace.getConfiguration('codeWebChat')
     const default_models =
       config.inspect<{ providerName: string }[]>('models')!.defaultValue!
     const configs =
       config.get<{ providerName: string }[]>('models') ?? default_models
     const updated_configs = configs.map((c) => {
-      if (c.providerName === old_name) {
-        return { ...c, providerName: new_name }
+      if (c.providerName === params.old_name) {
+        return { ...c, providerName: params.new_name }
       }
       return c
     })

@@ -14,9 +14,7 @@ const handle_reference_selection = async (params: {
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
 }) => {
-  const { matched_files, workspace_provider, extension_context } = params
-
-  if (matched_files.length === 0) {
+  if (params.matched_files.length === 0) {
     vscode.window.showInformationMessage(
       t('common.info.no-items-found', { items: 'references' })
     )
@@ -24,9 +22,9 @@ const handle_reference_selection = async (params: {
   }
 
   const selected_paths = await prompt_for_referencing_files({
-    matched_files,
-    workspace_provider,
-    extension_context,
+    matched_files: params.matched_files,
+    workspace_provider: params.workspace_provider,
+    extension_context: params.extension_context,
     websocket_manager: params.websocket_manager
   })
 
@@ -36,11 +34,11 @@ const handle_reference_selection = async (params: {
 
   const selected_paths_set = new Set(selected_paths)
   const unselected_files_set = new Set(
-    matched_files
+    params.matched_files
       .map((m) => m.file_path)
       .filter((file_path) => !selected_paths_set.has(file_path))
   )
-  const selected_files = workspace_provider.get_selected_files()
+  const selected_files = params.workspace_provider.get_selected_files()
   const filtered_selected_files = selected_files.filter(
     (file) => !unselected_files_set.has(file)
   )
@@ -53,7 +51,7 @@ const handle_reference_selection = async (params: {
     data: { paths: selected_paths }
   })
 
-  await workspace_provider.set_selected_files(paths_to_apply)
+  await params.workspace_provider.set_selected_files(paths_to_apply)
 }
 
 export const select_referencing_files_commands = (

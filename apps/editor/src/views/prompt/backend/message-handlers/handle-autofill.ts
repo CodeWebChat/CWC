@@ -137,14 +137,7 @@ const show_web_configuration_quick_pick = async (params: {
   prompt_type: WebPromptType
   prompt_view_provider: PromptViewProvider
 }): Promise<{ web_configuration_name: string | undefined } | undefined> => {
-  const {
-    web_configurations,
-    extension_context,
-    prompt_type,
-    prompt_view_provider
-  } = params
-
-  const valid_web_configurations = web_configurations.filter(
+  const valid_web_configurations = params.web_configurations.filter(
     (c) => c.chatbot && Object.keys(CHATBOTS).includes(c.chatbot)
   )
 
@@ -152,10 +145,10 @@ const show_web_configuration_quick_pick = async (params: {
     return
   }
 
-  const recents_key = get_last_used_web_configuration_key(prompt_type)
+  const recents_key = get_last_used_web_configuration_key(params.prompt_type)
   const last_selected_name =
-    extension_context.workspaceState.get<string>(recents_key) ??
-    extension_context.globalState.get<string>(recents_key)
+    params.extension_context.workspaceState.get<string>(recents_key) ??
+    params.extension_context.globalState.get<string>(recents_key)
 
   const result = await show_configurations_quick_pick({
     items: valid_web_configurations,
@@ -164,7 +157,7 @@ const show_web_configuration_quick_pick = async (params: {
   })
 
   if (!result || result === 'back') {
-    prompt_view_provider.send_message({ command: 'FOCUS_PROMPT_FIELD' })
+    params.prompt_view_provider.send_message({ command: 'FOCUS_PROMPT_FIELD' })
     return
   }
 
@@ -172,7 +165,7 @@ const show_web_configuration_quick_pick = async (params: {
 
   if (web_configuration.name) {
     update_last_used_web_configuration({
-      prompt_view_provider,
+      prompt_view_provider: params.prompt_view_provider,
       web_configuration_name: web_configuration.name
     })
   }

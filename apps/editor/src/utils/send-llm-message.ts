@@ -25,13 +25,14 @@ const extract_stream_delta = (params: {
   json_data: any
   format: ChatApiFormat
 }): { content: string; reasoning_content: string; error_message?: string } => {
-  const { json_data } = params
-
   if (params.format === 'openai-responses') {
-    switch (json_data.type) {
+    switch (params.json_data.type) {
       case 'response.output_text.delta':
         return {
-          content: typeof json_data.delta === 'string' ? json_data.delta : '',
+          content:
+            typeof params.json_data.delta === 'string'
+              ? params.json_data.delta
+              : '',
           reasoning_content: ''
         }
       case 'response.reasoning_summary_text.delta':
@@ -40,32 +41,35 @@ const extract_stream_delta = (params: {
         return {
           content: '',
           reasoning_content:
-            typeof json_data.delta === 'string' ? json_data.delta : ''
+            typeof params.json_data.delta === 'string'
+              ? params.json_data.delta
+              : ''
         }
       case 'response.reasoning_summary_part.added':
         return {
           content: '',
-          reasoning_content: json_data.summary_index > 0 ? '\n\n' : ''
+          reasoning_content: params.json_data.summary_index > 0 ? '\n\n' : ''
         }
       case 'response.failed':
         return {
           content: '',
           reasoning_content: '',
-          error_message: json_data.response?.error?.message || 'Response failed'
+          error_message:
+            params.json_data.response?.error?.message || 'Response failed'
         }
       case 'error':
         return {
           content: '',
           reasoning_content: '',
-          error_message: json_data.message || 'Unknown stream error'
+          error_message: params.json_data.message || 'Unknown stream error'
         }
     }
     return { content: '', reasoning_content: '' }
   }
 
   if (params.format === 'anthropic-messages') {
-    if (json_data.type === 'content_block_delta') {
-      const delta = json_data.delta
+    if (params.json_data.type === 'content_block_delta') {
+      const delta = params.json_data.delta
       if (delta?.type === 'text_delta' && typeof delta.text === 'string') {
         return { content: delta.text, reasoning_content: '' }
       }
@@ -75,17 +79,17 @@ const extract_stream_delta = (params: {
       ) {
         return { content: '', reasoning_content: delta.thinking }
       }
-    } else if (json_data.type === 'error') {
+    } else if (params.json_data.type === 'error') {
       return {
         content: '',
         reasoning_content: '',
-        error_message: json_data.error?.message || 'Unknown stream error'
+        error_message: params.json_data.error?.message || 'Unknown stream error'
       }
     }
     return { content: '', reasoning_content: '' }
   }
 
-  const delta = json_data.choices?.[0]?.delta
+  const delta = params.json_data.choices?.[0]?.delta
   return {
     content: typeof delta?.content === 'string' ? delta.content : '',
     reasoning_content:
@@ -216,9 +220,7 @@ export const send_llm_message = async (params: {
         WINDOW_MS / 1000
       )
       const tokens_per_second =
-        window_seconds > 0
-          ? Math.round(window_chars / 4 / window_seconds)
-          : 0
+        window_seconds > 0 ? Math.round(window_chars / 4 / window_seconds) : 0
 
       params.on_chunk(tokens_per_second, total_tokens)
       last_on_chunk_time = current_time

@@ -6,8 +6,6 @@ export const use_scroll_to = (params: {
   nav_items_config: NavConfigItem[]
   scroll_to_section_on_load?: NavItem
 }) => {
-  const { nav_items_config, scroll_to_section_on_load } = params
-
   const scroll_container_ref = useRef<HTMLDivElement>(null)
   const section_refs = useRef<Partial<Record<NavItem, HTMLDivElement | null>>>(
     {}
@@ -21,13 +19,13 @@ export const use_scroll_to = (params: {
   )
 
   const [active_nav_item_id, set_active_nav_item_id] = useState<NavItem>(
-    nav_items_config[0].id
+    params.nav_items_config[0].id
   )
   const [is_layout_ready, set_is_layout_ready] = useState(false)
 
   const last_rendered_item_id = useMemo(() => {
-    return nav_items_config[nav_items_config.length - 1].id
-  }, [nav_items_config])
+    return params.nav_items_config[params.nav_items_config.length - 1].id
+  }, [params.nav_items_config])
 
   useEffect(() => {
     const scroll_container = scroll_container_ref.current
@@ -39,7 +37,7 @@ export const use_scroll_to = (params: {
 
     const update = () => {
       if (last_el_content_height && last_container_height) {
-        const is_subsection = nav_items_config
+        const is_subsection = params.nav_items_config
           .find((i) => i.id === last_rendered_item_id)
           ?.id.includes(':group:')
         const target_y = is_subsection ? SECTION_HEADER_HEIGHT : 0
@@ -73,11 +71,11 @@ export const use_scroll_to = (params: {
       observer.disconnect()
       if (el) el.style.paddingBottom = ''
     }
-  }, [last_rendered_item_id, nav_items_config])
+  }, [last_rendered_item_id, params.nav_items_config])
 
   const active_parent_id = useMemo(() => {
     let current_parent: NavItem | null = null
-    for (const item of nav_items_config) {
+    for (const item of params.nav_items_config) {
       if (item.id.startsWith('section:') && !item.id.includes(':group:')) {
         current_parent = item.id
       }
@@ -86,7 +84,7 @@ export const use_scroll_to = (params: {
       }
     }
     return null
-  }, [active_nav_item_id, nav_items_config])
+  }, [active_nav_item_id, params.nav_items_config])
 
   useEffect(() => {
     const scroll_container = scroll_container_ref.current
@@ -94,9 +92,9 @@ export const use_scroll_to = (params: {
 
     const handle_scroll = () => {
       const container_rect = scroll_container.getBoundingClientRect()
-      let new_active_id = nav_items_config[0].id
+      let new_active_id = params.nav_items_config[0].id
 
-      for (const item of nav_items_config) {
+      for (const item of params.nav_items_config) {
         const el = section_refs.current[item.id]
         if (el) {
           const rect = el.getBoundingClientRect()
@@ -119,7 +117,7 @@ export const use_scroll_to = (params: {
       scroll_container.removeEventListener('scroll', handle_scroll)
       window.removeEventListener('resize', handle_scroll)
     }
-  }, [nav_items_config])
+  }, [params.nav_items_config])
 
   const handle_scroll_to_section = useCallback(
     (item_id: NavItem) => {
@@ -133,7 +131,7 @@ export const use_scroll_to = (params: {
         const offset = section_rect.top - container_rect.top
 
         let extra_offset = 0
-        const is_subsection = nav_items_config
+        const is_subsection = params.nav_items_config
           .find((i) => i.id === item_id)
           ?.id.includes(':group:')
         if (is_subsection) {
@@ -149,14 +147,18 @@ export const use_scroll_to = (params: {
         })
       }
     },
-    [nav_items_config]
+    [params.nav_items_config]
   )
 
   useEffect(() => {
-    if (scroll_to_section_on_load && is_layout_ready) {
-      handle_scroll_to_section(scroll_to_section_on_load)
+    if (params.scroll_to_section_on_load && is_layout_ready) {
+      handle_scroll_to_section(params.scroll_to_section_on_load)
     }
-  }, [scroll_to_section_on_load, is_layout_ready, handle_scroll_to_section])
+  }, [
+    params.scroll_to_section_on_load,
+    is_layout_ready,
+    handle_scroll_to_section
+  ])
 
   const handle_nav_click = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, item_id: NavItem) => {

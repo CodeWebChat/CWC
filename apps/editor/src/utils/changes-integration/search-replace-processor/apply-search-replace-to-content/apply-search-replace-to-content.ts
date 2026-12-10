@@ -42,20 +42,21 @@ const index_non_blank_lines = (params: {
   from: number
   normalize: Normalizer
 }): IndexedLine[] => {
-  const { content, from, normalize } = params
   const result: IndexedLine[] = []
-  let line_start = from
+  let line_start = params.from
 
-  while (line_start <= content.length) {
-    let line_end = content.indexOf('\n', line_start)
-    if (line_end === -1) line_end = content.length
+  while (line_start <= params.content.length) {
+    let line_end = params.content.indexOf('\n', line_start)
+    if (line_end === -1) line_end = params.content.length
 
-    const normalized = normalize(content.slice(line_start, line_end))
+    const normalized = params.normalize(
+      params.content.slice(line_start, line_end)
+    )
     if (normalized !== '') {
       let content_end = line_end
       while (
         content_end > line_start &&
-        IGNORABLE_CHAR_REGEX.test(content[content_end - 1])
+        IGNORABLE_CHAR_REGEX.test(params.content[content_end - 1])
       ) {
         content_end--
       }
@@ -97,25 +98,24 @@ const get_indexed_lines = (params: {
   from: number
   mode: MatchMode
 }): IndexedLine[] => {
-  const { cache, from, mode } = params
-  const normalize = get_normalizer(mode)
+  const normalize = get_normalizer(params.mode)
 
-  if (from === 0 || cache.content[from - 1] === '\n') {
-    let indexed = cache[mode]
+  if (params.from === 0 || params.cache.content[params.from - 1] === '\n') {
+    let indexed = params.cache[params.mode]
     if (!indexed) {
       indexed = index_non_blank_lines({
-        content: cache.content,
+        content: params.cache.content,
         from: 0,
         normalize
       })
-      cache[mode] = indexed
+      params.cache[params.mode] = indexed
     }
-    return slice_indexed_lines_from(indexed, from)
+    return slice_indexed_lines_from(indexed, params.from)
   }
 
   return index_non_blank_lines({
-    content: cache.content,
-    from,
+    content: params.cache.content,
+    from: params.from,
     normalize
   })
 }
@@ -350,53 +350,47 @@ const recover_split_equals_block = (params: {
   updated_lines: string[]
   match: BlockMatch | null
 } => {
-  const {
-    cache,
-    cursor,
-    context_before,
-    original_lines: raw_original,
-    updated_lines: raw_updated,
-    context_after,
-    initial_match
-  } = params
-
-  const has_non_blank_after = context_after.some(
+  const has_non_blank_after = params.context_after.some(
     (line) => normalize_loose(line) !== ''
   )
-  if (initial_match && has_non_blank_after) {
+  if (params.initial_match && has_non_blank_after) {
     return {
-      original_lines: raw_original,
-      updated_lines: raw_updated,
-      match: initial_match
+      original_lines: params.original_lines,
+      updated_lines: params.updated_lines,
+      match: params.initial_match
     }
   }
 
-  let original_lines = raw_original
-  let updated_lines = raw_updated
-  let match = initial_match
+  let original_lines = params.original_lines
+  let updated_lines = params.updated_lines
+  let match = params.initial_match
 
-  for (let k = 0; k < raw_updated.length; k++) {
-    if (!EQUALS_DIVIDER_REGEX.test(strip_invisible(raw_updated[k]).trim())) {
+  for (let k = 0; k < params.updated_lines.length; k++) {
+    if (
+      !EQUALS_DIVIDER_REGEX.test(
+        strip_invisible(params.updated_lines[k]).trim()
+      )
+    ) {
       continue
     }
 
     const cand_original = [
-      ...raw_original,
-      raw_updated[k],
-      ...raw_updated.slice(0, k)
+      ...params.original_lines,
+      params.updated_lines[k],
+      ...params.updated_lines.slice(0, k)
     ]
 
     const cand_match = find_block_with_fallback({
-      cache,
-      cursor,
-      context_before,
+      cache: params.cache,
+      cursor: params.cursor,
+      context_before: params.context_before,
       original: cand_original,
-      context_after
+      context_after: params.context_after
     })
 
     if (cand_match) {
       original_lines = cand_original
-      updated_lines = raw_updated.slice(k + 1)
+      updated_lines = params.updated_lines.slice(k + 1)
       match = cand_match
     }
   }
@@ -414,21 +408,23 @@ const align_non_blank_lines = (params: {
   upd_structure: BlockStructure
   aligned_orig_idx: (number | null)[]
 } => {
-  const { current_content, match, original_lines, updated_lines } = params
   const orig_structure = get_non_blank_structure(
-    original_lines,
+    params.original_lines,
     normalize_loose
   )
-  const upd_structure = get_non_blank_structure(updated_lines, normalize_loose)
-  const orig_normalized = match.original_indexed_lines.map((l) =>
-    normalize_loose(current_content.slice(l.start, l.content_end))
+  const upd_structure = get_non_blank_structure(
+    params.updated_lines,
+    normalize_loose
+  )
+  const orig_normalized = params.match.original_indexed_lines.map((l) =>
+    normalize_loose(params.current_content.slice(l.start, l.content_end))
   )
   const lcs_mapping = compute_lcs(
     orig_normalized,
     upd_structure.non_blanks.map((l) => l.normalized)
   )
 
-  const orig_count = match.original_indexed_lines.length
+  const orig_count = params.match.original_indexed_lines.length
   const upd_count = upd_structure.non_blanks.length
 
   const aligned_orig_idx: (number | null)[] = Array(upd_count).fill(null)
@@ -483,35 +479,29 @@ const build_replacement_text = (params: {
   original_start: number
   original_end: number
 } => {
-  const {
-    current_content,
-    match,
-    orig_structure,
-    upd_structure,
-    aligned_orig_idx,
-    line_ending
-  } = params
-  const orig_count = match.original_indexed_lines.length
-  const upd_count = upd_structure.non_blanks.length
+  const orig_count = params.match.original_indexed_lines.length
+  const upd_count = params.upd_structure.non_blanks.length
 
   const get_curr_gap = (orig_idx: number): string => {
     const gap_start =
       orig_idx === 0
-        ? match.original_start
-        : match.original_indexed_lines[orig_idx - 1].content_end
-    const gap_end = match.original_indexed_lines[orig_idx].start
-    return current_content.slice(gap_start, gap_end)
+        ? params.match.original_start
+        : params.match.original_indexed_lines[orig_idx - 1].content_end
+    const gap_end = params.match.original_indexed_lines[orig_idx].start
+    return params.current_content.slice(gap_start, gap_end)
   }
 
   let replacement_text = ''
   const format_upd_gap = (upd_idx: number): string => {
     let out = ''
-    if (replacement_text.length > 0 || match.leading_newline_needed) {
-      out += line_ending
+    if (replacement_text.length > 0 || params.match.leading_newline_needed) {
+      out += params.line_ending
     }
-    const upd_gap = upd_structure.gaps[upd_idx]
+    const upd_gap = params.upd_structure.gaps[upd_idx]
     if (upd_gap.length > 0) {
-      out += upd_gap.map(strip_invisible).join(line_ending) + line_ending
+      out +=
+        upd_gap.map(strip_invisible).join(params.line_ending) +
+        params.line_ending
     }
     return out
   }
@@ -519,15 +509,21 @@ const build_replacement_text = (params: {
   const used_orig_gaps = new Set<number>()
 
   for (let j = 0; j < upd_count; j++) {
-    const orig_idx = aligned_orig_idx[j]
+    const orig_idx = params.aligned_orig_idx[j]
     if (
       orig_idx !== null &&
       !used_orig_gaps.has(orig_idx) &&
-      same_gap(orig_structure.gaps[orig_idx], upd_structure.gaps[j])
+      same_gap(
+        params.orig_structure.gaps[orig_idx],
+        params.upd_structure.gaps[j]
+      )
     ) {
       used_orig_gaps.add(orig_idx)
       let gap_text = get_curr_gap(orig_idx)
-      if (replacement_text.length === 0 && !match.leading_newline_needed) {
+      if (
+        replacement_text.length === 0 &&
+        !params.match.leading_newline_needed
+      ) {
         gap_text = ''
       } else if (replacement_text.length > 0 && !gap_text.includes('\n')) {
         gap_text = format_upd_gap(j)
@@ -540,31 +536,32 @@ const build_replacement_text = (params: {
       replacement_text += format_upd_gap(j)
     }
 
-    replacement_text += strip_invisible(upd_structure.non_blanks[j].text)
+    replacement_text += strip_invisible(params.upd_structure.non_blanks[j].text)
   }
 
-  let original_start = match.original_start
-  let original_end = match.original_end
-  const last_orig_gap = orig_structure.gaps[orig_count]
-  const last_upd_gap = upd_structure.gaps[upd_count]
+  let original_start = params.match.original_start
+  let original_end = params.match.original_end
+  const last_orig_gap = params.orig_structure.gaps[orig_count]
+  const last_upd_gap = params.upd_structure.gaps[upd_count]
 
   if (!same_gap(last_orig_gap, last_upd_gap)) {
     if (last_upd_gap.length > last_orig_gap.length) {
       const extra_blank_lines = last_upd_gap.slice(last_orig_gap.length)
       if (replacement_text.length > 0 && !replacement_text.endsWith('\n')) {
-        replacement_text += line_ending
+        replacement_text += params.line_ending
       }
       replacement_text += extra_blank_lines
         .map(strip_invisible)
-        .join(line_ending)
+        .join(params.line_ending)
     } else {
       let to_remove = last_orig_gap.length - last_upd_gap.length
-      while (to_remove > 0 && original_end < current_content.length) {
-        const nl = current_content.indexOf('\n', original_end)
+      while (to_remove > 0 && original_end < params.current_content.length) {
+        const nl = params.current_content.indexOf('\n', original_end)
         if (nl === -1) break
-        const next_nl = current_content.indexOf('\n', nl + 1)
-        const line_end = next_nl === -1 ? current_content.length : next_nl
-        const line_between = current_content.slice(nl + 1, line_end)
+        const next_nl = params.current_content.indexOf('\n', nl + 1)
+        const line_end =
+          next_nl === -1 ? params.current_content.length : next_nl
+        const line_between = params.current_content.slice(nl + 1, line_end)
         if (normalize_loose(line_between) !== '') break
         original_end = line_end
         to_remove--
@@ -572,24 +569,25 @@ const build_replacement_text = (params: {
     }
   }
 
-  if (match.trailing_newline_needed && replacement_text.length > 0) {
-    replacement_text += line_ending
+  if (params.match.trailing_newline_needed && replacement_text.length > 0) {
+    replacement_text += params.line_ending
   }
 
   if (
     replacement_text.length === 0 &&
-    !match.leading_newline_needed &&
-    match.original_indexed_lines.length > 0
+    !params.match.leading_newline_needed &&
+    params.match.original_indexed_lines.length > 0
   ) {
-    const next_line_break = current_content.indexOf('\n', original_end)
+    const next_line_break = params.current_content.indexOf('\n', original_end)
     if (next_line_break !== -1) {
       original_end = next_line_break + 1
     } else if (
       original_start > 0 &&
-      current_content[original_start - 1] === '\n'
+      params.current_content[original_start - 1] === '\n'
     ) {
       original_start -=
-        original_start >= 2 && current_content[original_start - 2] === '\r'
+        original_start >= 2 &&
+        params.current_content[original_start - 2] === '\r'
           ? 2
           : 1
     }

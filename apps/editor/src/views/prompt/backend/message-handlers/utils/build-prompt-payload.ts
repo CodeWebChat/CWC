@@ -14,22 +14,21 @@ export const build_prompt_payload = async (params: {
   skill_definitions: string
   accuracy_boost: boolean
 }> => {
-  const { prompt_view_provider, remove_images } = params
   let other_files = ''
   let recent_files = ''
   let collected_files = ''
 
   const collected = await FilesCollector.collect_files({
-    workspace_provider: prompt_view_provider.workspace_provider,
-    open_editors_provider: prompt_view_provider.open_editors_provider
+    workspace_provider: params.prompt_view_provider.workspace_provider,
+    open_editors_provider: params.prompt_view_provider.open_editors_provider
   })
   other_files = collected.other_files
   recent_files = collected.recent_files
   collected_files = other_files + recent_files
 
   const instructions_to_process = [
-    prompt_view_provider.current_instructions.trim() || '',
-    ...prompt_view_provider.completed_tasks
+    params.prompt_view_provider.current_instructions.trim() || '',
+    ...params.prompt_view_provider.completed_tasks
   ]
 
   const {
@@ -38,10 +37,10 @@ export const build_prompt_payload = async (params: {
     accuracy_boost
   } = await replace_symbols({
     instructions: instructions_to_process,
-    extension_context: prompt_view_provider.extension_context,
-    workspace_provider: prompt_view_provider.workspace_provider,
-    remove_images,
-    symbols_cache: prompt_view_provider.symbols_cache
+    extension_context: params.prompt_view_provider.extension_context,
+    workspace_provider: params.prompt_view_provider.workspace_provider,
+    remove_images: params.remove_images,
+    symbols_cache: params.prompt_view_provider.symbols_cache
   })
 
   const processed_instructions = processed_instructions_array[0]

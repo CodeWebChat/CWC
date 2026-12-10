@@ -11,14 +11,14 @@ export const build_cli_prompt = async (params: {
   selected_root?: string
   temp_dir_path?: string
 }): Promise<string> => {
-  const { prompt_view_provider } = params
-  let { selected_root } = params
+  let selected_root = params.selected_root
 
-  const current_instructions = prompt_view_provider.current_instructions.trim()
+  const current_instructions =
+    params.prompt_view_provider.current_instructions.trim()
 
   const instructions_to_process = [
     current_instructions,
-    ...prompt_view_provider.completed_tasks
+    ...params.prompt_view_provider.completed_tasks
   ]
 
   const {
@@ -27,21 +27,22 @@ export const build_cli_prompt = async (params: {
     accuracy_boost
   } = await replace_symbols({
     instructions: instructions_to_process,
-    extension_context: prompt_view_provider.extension_context,
-    workspace_provider: prompt_view_provider.workspace_provider,
+    extension_context: params.prompt_view_provider.extension_context,
+    workspace_provider: params.prompt_view_provider.workspace_provider,
     image_as_paths: true,
-    symbols_cache: prompt_view_provider.symbols_cache,
+    symbols_cache: params.prompt_view_provider.symbols_cache,
     copy_images_to_dir: params.temp_dir_path
   })
 
   const processed_query = processed_instructions_array[0]
   const processed_completed_tasks = processed_instructions_array.slice(1)
 
-  const roots = prompt_view_provider.workspace_provider.get_workspace_roots()
+  const roots =
+    params.prompt_view_provider.workspace_provider.get_workspace_roots()
 
   if (!selected_root) {
     const last_selected_root =
-      prompt_view_provider.extension_context.workspaceState.get<string>(
+      params.prompt_view_provider.extension_context.workspaceState.get<string>(
         LAST_SELECTED_WORKSPACE_IN_AGENTIC_CLI_STATE_KEY
       )
     selected_root =
@@ -51,13 +52,15 @@ export const build_cli_prompt = async (params: {
   }
 
   const selected_files =
-    prompt_view_provider.workspace_provider.get_selected_files()
+    params.prompt_view_provider.workspace_provider.get_selected_files()
 
   let files_context = ''
 
   for (const f of selected_files) {
     const root =
-      prompt_view_provider.workspace_provider.get_workspace_root_for_file(f)
+      params.prompt_view_provider.workspace_provider.get_workspace_root_for_file(
+        f
+      )
     let relative_path = f
 
     if (root) {
@@ -65,7 +68,9 @@ export const build_cli_prompt = async (params: {
       const temp_rel =
         roots.length > 1
           ? path.join(
-              prompt_view_provider.workspace_provider.get_workspace_name(root),
+              params.prompt_view_provider.workspace_provider.get_workspace_name(
+                root
+              ),
               rel
             )
           : rel
@@ -93,7 +98,7 @@ export const build_cli_prompt = async (params: {
 
   let completed_tasks: string[] | undefined = undefined
 
-  if (prompt_view_provider.cli_prompt_type === 'edit') {
+  if (params.prompt_view_provider.cli_prompt_type === 'edit') {
     completed_tasks = processed_completed_tasks
     requirements_list.push(cli_edit_ask_requirements.exception_read_images)
     requirements_list.push(
