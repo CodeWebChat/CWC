@@ -3,10 +3,6 @@ import * as path from 'path'
 import * as vscode from 'vscode'
 import { CONTEXT_SELECTED_PATHS_STATE_KEY } from '@/constants/state-keys'
 import { IGNORED_LOCK_FILES } from '@/constants/ignored-lock-files'
-import {
-  IGNORE_FILE_NAMES,
-  is_ignore_file
-} from '@/constants/ignore-file-names'
 import { natural_sort } from '@/utils/natural-sort'
 import { Logger } from '@shared/utils/logger'
 import { display_token_count } from '@shared/utils/display-token-count'
@@ -136,9 +132,8 @@ export class WorkspaceProvider
     this._watcher.onDidChange((uri) => this._on_file_system_changed(uri.fsPath))
     this._watcher.onDidDelete((uri) => this._on_file_system_changed(uri.fsPath))
 
-    this._gitignore_watcher = vscode.workspace.createFileSystemWatcher(
-      `**/{${IGNORE_FILE_NAMES.join(',')}}`
-    )
+    this._gitignore_watcher =
+      vscode.workspace.createFileSystemWatcher('**/.gitignore')
     this._gitignore_watcher.onDidCreate(() => this._load_all_gitignore_files())
     this._gitignore_watcher.onDidChange(() => this._load_all_gitignore_files())
     this._gitignore_watcher.onDidDelete(() => this._load_all_gitignore_files())
@@ -384,7 +379,7 @@ export class WorkspaceProvider
     const workspace_root = this.get_workspace_root_for_file(changed_file_path)
     if (!workspace_root) return
 
-    if (is_ignore_file(changed_file_path)) {
+    if (path.basename(changed_file_path) === '.gitignore') {
       return
     }
 
@@ -425,7 +420,7 @@ export class WorkspaceProvider
     const workspace_root = this.get_workspace_root_for_file(created_file_path)
     if (!workspace_root) return
 
-    if (is_ignore_file(created_file_path)) {
+    if (path.basename(created_file_path) === '.gitignore') {
       return
     }
 
@@ -1170,7 +1165,7 @@ export class WorkspaceProvider
 
           if (entry.isDirectory()) {
             await walk(full_path)
-          } else if (is_ignore_file(entry.name)) {
+          } else if (entry.name === '.gitignore') {
             gitignore_files.push(full_path)
           }
         }
@@ -1207,7 +1202,7 @@ export class WorkspaceProvider
       } catch (error) {
         Logger.error({
           function_name: '_load_all_gitignore_files',
-          message: `Error reading ignore file at ${gitignore_path}`,
+          message: `Error reading .gitignore at ${gitignore_path}`,
           data: error
         })
       }
