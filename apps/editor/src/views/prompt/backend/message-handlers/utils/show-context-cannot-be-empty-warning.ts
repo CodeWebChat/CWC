@@ -14,6 +14,17 @@ export const show_context_cannot_be_empty_warning = async (
     config.get<boolean>('agenticSearchRunAutomatically') ??
     default_run_automatically
 
+  const has_instructions = !!prompt_view_provider.current_instructions.trim()
+
+  if (!has_instructions) {
+    void vscode.window.showWarningMessage(
+      t(
+        'views.common.handlers.utils.show-context-cannot-be-empty-warning.context-cannot-be-empty'
+      )
+    )
+    return
+  }
+
   if (run_automatically) {
     void vscode.window.showWarningMessage(
       t(

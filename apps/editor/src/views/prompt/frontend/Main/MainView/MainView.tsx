@@ -568,13 +568,7 @@ export const MainView: React.FC<Props> = (props) => {
           on_pasted_lines_click={props.on_pasted_lines_click}
           on_open_website={props.on_open_website}
           target={props.target}
-          active_border_color={
-            is_context_missing
-              ? 'yellow'
-              : is_edit_prompt_type
-                ? 'blue'
-                : 'purple'
-          }
+          active_border_color={is_edit_prompt_type ? 'blue' : 'purple'}
           on_paste_image={props.on_paste_image}
           on_open_image={props.on_open_image}
           on_paste_long_text={props.on_paste_long_text}
