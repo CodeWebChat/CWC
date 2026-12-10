@@ -1,7 +1,6 @@
 import * as vscode from 'vscode'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { get_last_used_template_key } from '@/constants/state-keys'
-import { ApiPromptType, WebPromptType } from '@shared/types/prompt-types'
 import { t } from '@/i18n'
 import { open_settings } from '../../../settings/helpers/open-settings'
 
@@ -13,10 +12,7 @@ type Template = {
 export const handle_template_quick_pick = async (
   prompt_view_provider: PromptViewProvider
 ): Promise<void> => {
-  const prompt_type: WebPromptType | ApiPromptType | undefined =
-    prompt_view_provider.target === 'WEB'
-      ? prompt_view_provider.web_prompt_type
-      : prompt_view_provider.api_prompt_type
+  const prompt_type = prompt_view_provider.prompt_type
 
   if (!prompt_type) {
     return
@@ -36,7 +32,7 @@ export const handle_template_quick_pick = async (
 
   const config = vscode.workspace.getConfiguration('codeWebChat')
   const default_templates =
-    config.inspect<Template[]>(templates_key)!.defaultValue!
+    config.inspect<Template[]>(templates_key)?.defaultValue ?? []
   const templates = config.get<Template[]>(templates_key) ?? default_templates
 
   if (!templates.length) {
