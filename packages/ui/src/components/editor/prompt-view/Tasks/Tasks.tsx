@@ -53,9 +53,10 @@ export const Tasks: React.FC<Tasks.Props> = (props) => {
   const [editing_current_text, set_editing_current_text] = useState<string>('')
   const [copied_timestamp, set_copied_timestamp] = useState<number | null>(null)
   const prevent_edit_ref = useRef(false)
-  const is_canceling_ref = useRef(false)
+  const is_closing_ref = useRef(false)
 
   const handle_set_editing = (timestamp: number | null, text?: string) => {
+    is_closing_ref.current = false
     set_editing_timestamp(timestamp)
     if (text !== undefined) {
       set_editing_initial_text(text)
@@ -78,33 +79,14 @@ export const Tasks: React.FC<Tasks.Props> = (props) => {
     }
   }
 
-  const handle_cancel_edit = (task: Task) => {
-    is_canceling_ref.current = true
-    set_editing_timestamp(null)
-
-    const has_children = task.children && task.children.length > 0
-    if (!editing_initial_text.trim() && !has_children) {
-      props.on_delete(task.created_at)
-    }
-
-    setTimeout(() => {
-      is_canceling_ref.current = false
-    }, 100)
-  }
-
   const handle_stop_editing = (task: Task) => {
-    if (is_canceling_ref.current) return
+    if (is_closing_ref.current) return
     if (editing_timestamp !== task.created_at) return
-    set_editing_timestamp(null)
-    commit_edit(task)
-  }
-
-  const handle_save_edit = (task: Task) => {
-    is_canceling_ref.current = true
+    is_closing_ref.current = true
     set_editing_timestamp(null)
     commit_edit(task)
     setTimeout(() => {
-      is_canceling_ref.current = false
+      is_closing_ref.current = false
     }, 100)
   }
 
@@ -259,12 +241,9 @@ export const Tasks: React.FC<Tasks.Props> = (props) => {
                 handle_stop_editing(params.task)
               }}
               on_key_down={(e) => {
-                if (e.key === 'Escape') {
+                if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) {
                   e.preventDefault()
-                  handle_cancel_edit(params.task)
-                } else if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  handle_save_edit(params.task)
+                  handle_stop_editing(params.task)
                 }
               }}
             />
