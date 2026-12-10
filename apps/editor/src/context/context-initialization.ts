@@ -127,6 +127,25 @@ export const context_initialization = async (
     token_count_emitter.emit('token-count-updated', context_token_count)
   }
 
+  let badge_update_timeout: NodeJS.Timeout | null = null
+  const schedule_update_view_badges = (delay = 100) => {
+    if (badge_update_timeout) {
+      clearTimeout(badge_update_timeout)
+    }
+    badge_update_timeout = setTimeout(() => {
+      badge_update_timeout = null
+      update_view_badges()
+    }, delay)
+  }
+
+  extension_context.subscriptions.push({
+    dispose: () => {
+      if (badge_update_timeout) {
+        clearTimeout(badge_update_timeout)
+      }
+    }
+  })
+
   shared_context_state.set_providers(workspace_provider, open_editors_provider)
 
   extension_context.subscriptions.push({
@@ -179,6 +198,24 @@ export const context_initialization = async (
     open_editors_view
   )
 
+  const recreate_tree_view = async (
+    view_id: string,
+    provider: vscode.TreeDataProvider<FileItem>,
+    current_view: vscode.TreeView<FileItem>
+  ): Promise<vscode.TreeView<FileItem>> => {
+    current_view.dispose()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const new_view = vscode.window.createTreeView(view_id, {
+      treeDataProvider: provider,
+      manageCheckboxStateManually: true
+    })
+
+    register_workspace_view_handlers(new_view)
+    extension_context.subscriptions.push(new_view)
+    return new_view
+  }
+
   extension_context.subscriptions.push(
     vscode.commands.registerCommand(
       'codeWebChat.expandContextFolders',
@@ -186,19 +223,11 @@ export const context_initialization = async (
         workspace_provider.set_selected_files_view_collapsible_state(
           vscode.TreeItemCollapsibleState.Expanded
         )
-        selected_files_view.dispose()
-        await new Promise((resolve) => setTimeout(resolve, 0))
-
-        selected_files_view = vscode.window.createTreeView(
+        selected_files_view = await recreate_tree_view(
           'codeWebChatViewSelectedFiles',
-          {
-            treeDataProvider: selected_files_provider,
-            manageCheckboxStateManually: true
-          }
+          selected_files_provider,
+          selected_files_view
         )
-
-        register_workspace_view_handlers(selected_files_view)
-        extension_context.subscriptions.push(selected_files_view)
       }
     ),
     vscode.commands.registerCommand(
@@ -207,19 +236,11 @@ export const context_initialization = async (
         workspace_provider.set_selected_files_view_collapsible_state(
           vscode.TreeItemCollapsibleState.Collapsed
         )
-        selected_files_view.dispose()
-        await new Promise((resolve) => setTimeout(resolve, 0))
-
-        selected_files_view = vscode.window.createTreeView(
+        selected_files_view = await recreate_tree_view(
           'codeWebChatViewSelectedFiles',
-          {
-            treeDataProvider: selected_files_provider,
-            manageCheckboxStateManually: true
-          }
+          selected_files_provider,
+          selected_files_view
         )
-
-        register_workspace_view_handlers(selected_files_view)
-        extension_context.subscriptions.push(selected_files_view)
       }
     ),
     vscode.commands.registerCommand(
@@ -228,19 +249,11 @@ export const context_initialization = async (
         workspace_provider.set_workspace_view_collapsible_state(
           vscode.TreeItemCollapsibleState.Collapsed
         )
-        workspace_view.dispose()
-        await new Promise((resolve) => setTimeout(resolve, 0))
-
-        workspace_view = vscode.window.createTreeView(
+        workspace_view = await recreate_tree_view(
           'codeWebChatViewWorkspace',
-          {
-            treeDataProvider: workspace_provider!,
-            manageCheckboxStateManually: true
-          }
+          workspace_provider,
+          workspace_view
         )
-
-        register_workspace_view_handlers(workspace_view)
-        extension_context.subscriptions.push(workspace_view)
       }
     ),
     vscode.commands.registerCommand('codeWebChat.clearContext', async () => {
@@ -282,30 +295,14 @@ export const context_initialization = async (
 
   extension_context.subscriptions.push(
     workspace_provider.onDidChangeSelectedFiles(() => {
-      update_view_badges()
-    }),
-    open_editors_provider.onDidChangeSelectedFiles(() => {
-      update_view_badges()
+      schedule_update_view_badges()
     }),
     workspace_provider.onDidChangeTreeData(() => {
-      update_view_badges()
-    })
-  )
-
-  let tab_change_timeout: NodeJS.Timeout | null = null
-  extension_context.subscriptions.push(
+      schedule_update_view_badges()
+    }),
     vscode.window.tabGroups.onDidChangeTabs(() => {
-      if (tab_change_timeout) {
-        clearTimeout(tab_change_timeout)
-      }
-      tab_change_timeout = setTimeout(() => {
-        update_view_badges()
-        tab_change_timeout = null
-      }, 100)
-    })
-  )
-
-  extension_context.subscriptions.push(
+      schedule_update_view_badges()
+    }),
     vscode.workspace.onDidChangeWorkspaceFolders(async () => {
       if (vscode.workspace.workspaceFolders) {
         await workspace_provider.update_workspace_folders(
@@ -314,30 +311,12 @@ export const context_initialization = async (
         open_editors_provider.update_workspace_folders(
           vscode.workspace.workspaceFolders
         )
-        shared_context_state.set_providers(
-          workspace_provider,
-          open_editors_provider
-        )
-        update_view_badges()
+        schedule_update_view_badges()
       }
     })
   )
 
-  workspace_view.onDidCollapseElement(() => {
-    workspace_provider!.refresh()
-  })
-
-  extension_context.subscriptions.push(
-    open_editors_provider.onDidChangeTreeData(() => {
-      if (open_editors_provider!.is_initialized()) {
-        update_view_badges()
-      }
-    })
-  )
-
-  setTimeout(() => {
-    update_view_badges()
-  }, 1000)
+  schedule_update_view_badges(1000)
 
   return {
     workspace_provider,

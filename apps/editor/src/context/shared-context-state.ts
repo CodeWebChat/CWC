@@ -1,11 +1,9 @@
 import * as fs from 'fs'
-import * as path from 'path'
 import * as vscode from 'vscode'
-import {
-  WorkspaceProvider,
-  FileItem
-} from './providers/workspace/workspace-provider'
+import { WorkspaceProvider } from './providers/workspace/workspace-provider'
 import { OpenEditorsProvider } from './providers/open-editors/open-editors-provider'
+import { get_open_editor_uris } from '@/utils/get-open-editor-uris'
+import { walk_ancestors } from '@/utils/walk-ancestors'
 
 type ContextState = {
   files: string[]
@@ -17,10 +15,9 @@ export class SharedContextState {
 
   private _workspace_provider?: WorkspaceProvider
   private _open_editors_provider?: OpenEditorsProvider
+  private _provider_disposables: vscode.Disposable[] = []
 
   private _selected_files = new Set<string>()
-  private _unselected_in_open_editors = new Set<string>()
-  private _unselected_in_workspace = new Set<string>()
   private _undo_stack: ContextState[] = []
   private _redo_stack: ContextState[] = []
 
@@ -33,24 +30,28 @@ export class SharedContextState {
     workspace_provider: WorkspaceProvider,
     open_editors_provider: OpenEditorsProvider
   ) {
+    this._provider_disposables.forEach((d) => d.dispose())
+    this._provider_disposables = []
+
     this._workspace_provider = workspace_provider
     this._open_editors_provider = open_editors_provider
 
-    workspace_provider.onDidChangeSelectedFiles(() => {
-      if (!this._is_synchronizing && !this._is_undoing_redoing) {
-        this._synchronizing_provider = 'workspace'
-        this.synchronize_state()
-        this._synchronizing_provider = null
-      }
-    })
-
-    open_editors_provider.onDidChangeSelectedFiles(() => {
-      if (!this._is_synchronizing && !this._is_undoing_redoing) {
-        this._synchronizing_provider = 'openEditors'
-        this.synchronize_state()
-        this._synchronizing_provider = null
-      }
-    })
+    this._provider_disposables.push(
+      workspace_provider.onDidChangeSelectedFiles(() => {
+        if (!this._is_synchronizing && !this._is_undoing_redoing) {
+          this._synchronizing_provider = 'workspace'
+          this.synchronize_state()
+          this._synchronizing_provider = null
+        }
+      }),
+      open_editors_provider.onDidChangeSelectedFiles(() => {
+        if (!this._is_synchronizing && !this._is_undoing_redoing) {
+          this._synchronizing_provider = 'openEditors'
+          this.synchronize_state()
+          this._synchronizing_provider = null
+        }
+      })
+    )
 
     setTimeout(() => {
       if (!this._is_initialized) {
@@ -126,8 +127,7 @@ export class SharedContextState {
       const open_editors_selected_files =
         this._open_editors_provider.get_selected_files()
 
-      const open_editor_uris = this.get_open_editor_uris()
-      const open_editor_paths = open_editor_uris.map((uri) => uri.fsPath)
+      const open_editor_paths = get_open_editor_uris().map((uri) => uri.fsPath)
 
       if (this._synchronizing_provider === 'workspace') {
         for (const file of open_editor_paths) {
@@ -141,15 +141,6 @@ export class SharedContextState {
               file,
               is_selected_in_workspace
             )
-
-            if (is_selected_in_workspace) {
-              this._unselected_in_open_editors.delete(file)
-            } else {
-              // Only track as explicitly unselected if it was selected before
-              if (open_editors_selected_files.includes(file)) {
-                this._unselected_in_open_editors.add(file)
-              }
-            }
           }
         }
       } else if (this._synchronizing_provider === 'openEditors') {
@@ -222,27 +213,13 @@ export class SharedContextState {
       return false
     }
 
-    let current_dir = path.dirname(file_path)
-    while (current_dir.startsWith(workspace_root)) {
+    for (const current_dir of walk_ancestors(file_path, workspace_root)) {
       if (workspace_selected_files.includes(current_dir)) {
         return true
       }
-      current_dir = path.dirname(current_dir)
     }
 
     return false
-  }
-
-  private get_open_editor_uris(): vscode.Uri[] {
-    const open_uris: vscode.Uri[] = []
-    vscode.window.tabGroups.all.forEach((group) => {
-      group.tabs.forEach((tab) => {
-        if (tab.input instanceof vscode.TabInputText) {
-          open_uris.push(tab.input.uri)
-        }
-      })
-    })
-    return open_uris
   }
 
   private async update_file_in_open_editors(
@@ -255,24 +232,10 @@ export class SharedContextState {
       ? vscode.TreeItemCheckboxState.Checked
       : vscode.TreeItemCheckboxState.Unchecked
 
-    const fake_item: FileItem = {
-      resourceUri: vscode.Uri.file(file_path),
-      label: path.basename(file_path),
-      collapsibleState: vscode.TreeItemCollapsibleState.None,
-      isDirectory: false,
-      checkboxState: state,
-      isSymbolicLink: false,
-      isOpenFile: true,
-      tokenCount: 0,
-      command: undefined,
-      iconPath: undefined,
-      tooltip: file_path,
-      description: '',
-      contextValue: 'openEditor',
-      isWorkspaceRoot: false
-    }
-
-    await this._open_editors_provider.update_checkbox_state(fake_item, state)
+    await this._open_editors_provider.update_checkbox_state(
+      { resourceUri: vscode.Uri.file(file_path) },
+      state
+    )
   }
 
   private async update_file_checkbox_state_in_workspace(
@@ -285,24 +248,10 @@ export class SharedContextState {
       ? vscode.TreeItemCheckboxState.Checked
       : vscode.TreeItemCheckboxState.Unchecked
 
-    const fake_item: FileItem = {
-      resourceUri: vscode.Uri.file(file_path),
-      label: path.basename(file_path),
-      collapsibleState: vscode.TreeItemCollapsibleState.None,
-      isDirectory: false,
-      checkboxState: state,
-      isSymbolicLink: false,
-      isOpenFile: false,
-      tokenCount: 0,
-      isWorkspaceRoot: false,
-      command: undefined,
-      iconPath: undefined,
-      tooltip: file_path,
-      description: '',
-      contextValue: 'file'
-    }
-
-    await this._workspace_provider.update_checkbox_state(fake_item, state)
+    await this._workspace_provider.update_checkbox_state(
+      { resourceUri: vscode.Uri.file(file_path), isDirectory: false },
+      state
+    )
   }
 
   private update_selected_files_set() {
@@ -326,8 +275,6 @@ export class SharedContextState {
   async update_checked_file(file_path: string, is_checked: boolean) {
     if (is_checked) {
       this._selected_files.add(file_path)
-      this._unselected_in_open_editors.delete(file_path)
-      this._unselected_in_workspace.delete(file_path)
     } else {
       this._selected_files.delete(file_path)
     }
@@ -336,6 +283,8 @@ export class SharedContextState {
   }
 
   dispose() {
+    this._provider_disposables.forEach((d) => d.dispose())
+    this._provider_disposables = []
     this._on_did_change_selected_files.dispose()
   }
 }

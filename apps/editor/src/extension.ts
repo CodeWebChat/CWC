@@ -196,7 +196,7 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
       open_editors_provider,
       extension_context
     ),
-    open_file_from_workspace_command(open_editors_provider),
+    open_file_from_workspace_command(),
     close_editor_command(),
     close_all_editors_command(),
     save_all_command(),

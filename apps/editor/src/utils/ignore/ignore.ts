@@ -240,15 +240,10 @@ export class Ignore {
   }
 
   ignores(pathname: string): boolean {
-    const normalized = IS_WINDOWS ? pathname.replace(/\\/g, '/') : pathname
-    const is_dir = normalized.endsWith('/')
-    const segments = normalized.split('/').filter(Boolean)
+    const { segments, is_dir } = this._parse_path(pathname)
 
-    let current = ''
-    for (let i = 0; i < segments.length; i++) {
-      current = current ? `${current}/${segments[i]}` : segments[i]
-      const level_is_dir = is_dir || i < segments.length - 1
-      if (this._test(current, level_is_dir)) return true
+    for (const prefix of this._build_prefixes(segments, is_dir)) {
+      if (this._test(prefix.path, prefix.is_dir)) return true
     }
 
     return false
@@ -257,9 +252,7 @@ export class Ignore {
   matches(pathname: string): boolean {
     if (this._rules.length === 0) return false
 
-    const normalized = IS_WINDOWS ? pathname.replace(/\\/g, '/') : pathname
-    const is_dir = normalized.endsWith('/')
-    const segments = normalized.split('/').filter(Boolean)
+    const { segments, is_dir } = this._parse_path(pathname)
     if (segments.length === 0) return false
 
     const key = is_dir ? `${segments.join('/')}/` : segments.join('/')
@@ -284,8 +277,7 @@ export class Ignore {
   could_match_in_dir(dir_path: string): boolean {
     if (this._rules.length === 0) return false
 
-    const normalized = IS_WINDOWS ? dir_path.replace(/\\/g, '/') : dir_path
-    const segments = normalized.split('/').filter(Boolean)
+    const { segments } = this._parse_path(dir_path)
     if (segments.length === 0) return false
 
     const key = segments.join('/')
@@ -323,6 +315,17 @@ export class Ignore {
 
     this._dir_cache.set(key, result)
     return result
+  }
+
+  private _parse_path(pathname: string): {
+    segments: string[]
+    is_dir: boolean
+  } {
+    const normalized = IS_WINDOWS ? pathname.replace(/\\/g, '/') : pathname
+    return {
+      segments: normalized.split('/').filter(Boolean),
+      is_dir: normalized.endsWith('/')
+    }
   }
 
   private _build_prefixes(

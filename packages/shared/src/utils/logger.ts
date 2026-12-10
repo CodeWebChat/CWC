@@ -39,53 +39,33 @@ export namespace Logger {
     return sanitized
   }
 
-  export function info(params: {
+  type LogParams = {
     function_name?: string
     message: string
     data?: any
-  }) {
-    const function_name = params.function_name
-      ? `[${params.function_name}] `
-      : ''
-    if (params.data !== undefined) {
-      console.log(
-        `${LOG_PREFIX}${function_name}${params.message}`,
-        sanitize_data(params.data)
-      )
-    } else {
-      console.log(`${LOG_PREFIX}${function_name}${params.message}`)
-    }
   }
 
-  export function warn(params: {
-    function_name?: string
-    message: string
-    data?: any
-  }) {
+  const log = (method: 'log' | 'warn' | 'error', params: LogParams) => {
     const prefix = params.function_name ? `[${params.function_name}] ` : ''
     if (params.data !== undefined) {
-      console.warn(
+      console[method](
         `${LOG_PREFIX}${prefix}${params.message}`,
         sanitize_data(params.data)
       )
     } else {
-      console.warn(`${LOG_PREFIX}${prefix}${params.message}`)
+      console[method](`${LOG_PREFIX}${prefix}${params.message}`)
     }
   }
 
-  export function error(params: {
-    function_name?: string
-    message: string
-    data?: any
-  }) {
-    const prefix = params.function_name ? `[${params.function_name}] ` : ''
-    if (params.data !== undefined) {
-      console.error(
-        `${LOG_PREFIX}${prefix}${params.message}`,
-        sanitize_data(params.data)
-      )
-    } else {
-      console.error(`${LOG_PREFIX}${prefix}${params.message}`)
-    }
+  export function info(params: LogParams) {
+    log('log', params)
+  }
+
+  export function warn(params: LogParams) {
+    log('warn', params)
+  }
+
+  export function error(params: LogParams) {
+    log('error', params)
   }
 }

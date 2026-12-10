@@ -1,12 +1,18 @@
 import * as fs from 'fs'
-import * as path from 'path'
 import * as vscode from 'vscode'
 import { Logger } from '@shared/utils/logger'
 import type { IWorkspaceProvider } from '../workspace-provider'
 import { is_binary_file } from '@/utils/is-binary'
-import { normalize_path } from '@/utils/normalize-path'
+import { walk_ancestors } from '@/utils/walk-ancestors'
+import { format_workspace_display_path } from '../../../helpers/format-workspace-display-path'
 
-export class TokenCalculator implements vscode.Disposable {
+const format_binary_wrapper = (display_path: string) =>
+  `### File: \`${display_path}\`\n\nBinary file\n\n`
+
+const format_text_wrapper = (display_path: string, text = '') =>
+  `### File: \`${display_path}\`\n\n\`\`\`\n${text}\n\`\`\`\n\n`
+
+export class TokenCalculator {
   private _file_token_counts: Map<string, number> = new Map()
   private _directory_token_counts: Map<string, number> = new Map()
   private _directory_file_counts: Map<string, number> = new Map()
@@ -15,23 +21,16 @@ export class TokenCalculator implements vscode.Disposable {
   constructor(private _provider: IWorkspaceProvider) {}
 
   invalidate_token_counts_for_file(changed_file_path: string) {
+    this._file_token_counts.delete(changed_file_path)
+
     const workspace_root =
       this._provider.get_workspace_root_for_file(changed_file_path)
     if (!workspace_root) {
-      this._file_token_counts.delete(changed_file_path)
       return
     }
 
-    this._file_token_counts.delete(changed_file_path)
-
-    let dir_path = path.dirname(changed_file_path)
-    while (dir_path.startsWith(workspace_root)) {
-      this._directory_token_counts.delete(dir_path)
-      this._directory_file_counts.delete(dir_path)
-      this._directory_selected_token_counts.delete(dir_path)
-      const next_dir_path = path.dirname(dir_path)
-      if (next_dir_path === dir_path) break
-      dir_path = next_dir_path
+    for (const dir_path of walk_ancestors(changed_file_path, workspace_root)) {
+      this.invalidate_directory_counts(dir_path)
     }
   }
 
@@ -64,48 +63,35 @@ export class TokenCalculator implements vscode.Disposable {
   }
 
   async calculate_file_tokens(file_path: string): Promise<number> {
-    const workspace_root = this._provider.get_workspace_root_for_file(file_path)
-    const range = this._provider.get_range(file_path)
-
     if (this._file_token_counts.has(file_path)) {
       return this._file_token_counts.get(file_path)!
     }
 
-    let file_size = 0
-    try {
-      const stats = await fs.promises.stat(file_path)
-      file_size = stats.size
-    } catch {
-      // Ignore
-    }
+    const range = this._provider.get_range(file_path)
+    const display_path = format_workspace_display_path(
+      file_path,
+      this._provider
+    )
 
     if (!range) {
-      let display_path = normalize_path(file_path)
-      if (workspace_root) {
-        const relative_path = normalize_path(
-          path.relative(workspace_root, file_path)
-        )
-        if (this._provider.get_workspace_roots().length > 1) {
-          const workspace_name =
-            this._provider.get_workspace_name(workspace_root)
-          display_path = `${workspace_name}/${relative_path}`
-        } else {
-          display_path = relative_path
-        }
-      }
-
       let estimated_tokens = 0
       if (is_binary_file(file_path)) {
-        const wrapper = `### File: \`${display_path}\`\n\nBinary file\n\n`
-        estimated_tokens = Math.floor(wrapper.length / 4)
+        estimated_tokens = Math.floor(
+          format_binary_wrapper(display_path).length / 4
+        )
       } else {
-        const wrapper_len =
-          `### File: \`${display_path}\`\n\n\`\`\`\n\n\`\`\`\n\n`.length
+        let file_size = 0
+        try {
+          const stats = await fs.promises.stat(file_path)
+          file_size = stats.size
+        } catch {
+          // Ignore
+        }
+        const wrapper_len = format_text_wrapper(display_path).length
         estimated_tokens = Math.floor((file_size + wrapper_len) / 4)
       }
 
       this._file_token_counts.set(file_path, estimated_tokens)
-
       return estimated_tokens
     }
 
@@ -113,38 +99,18 @@ export class TokenCalculator implements vscode.Disposable {
       const buffer = await fs.promises.readFile(file_path)
       const is_binary = is_binary_file(file_path, new Uint8Array(buffer))
 
-      let content = is_binary ? 'Binary file' : buffer.toString('utf8')
-
-      if (range && !is_binary) {
-        content = this._provider.apply_range_to_content(content, range)
-      }
-
-      const wrap_content = (text: string) => {
-        let display_path = normalize_path(file_path)
-        if (workspace_root) {
-          const relative_path = normalize_path(
-            path.relative(workspace_root, file_path)
+      const wrapped = is_binary
+        ? format_binary_wrapper(display_path)
+        : format_text_wrapper(
+            display_path,
+            this._provider.apply_range_to_content(
+              buffer.toString('utf8'),
+              range
+            )
           )
-          if (this._provider.get_workspace_roots().length > 1) {
-            const workspace_name =
-              this._provider.get_workspace_name(workspace_root)
-            display_path = `${workspace_name}/${relative_path}`
-          } else {
-            display_path = relative_path
-          }
-        }
 
-        if (is_binary) {
-          return `### File: \`${display_path}\`\n\nBinary file\n\n`
-        } else {
-          return `### File: \`${display_path}\`\n\n\`\`\`\n${text}\n\`\`\`\n\n`
-        }
-      }
-
-      const token_count = Math.floor(wrap_content(content).length / 4)
-
+      const token_count = Math.floor(wrapped.length / 4)
       this._file_token_counts.set(file_path, token_count)
-
       return token_count
     } catch (error) {
       Logger.error({
@@ -176,59 +142,24 @@ export class TokenCalculator implements vscode.Disposable {
         return { total: 0, file_count: 0 }
       }
 
-      const relative_dir_path = path.relative(workspace_root, dir_path)
-      if (
-        this._provider.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
-          workspace_root
-        ) ||
-        this._provider.is_ignored_by_patterns(dir_path, true)
-      ) {
+      if (this._provider.is_path_ignored(dir_path, true)) {
         this._directory_token_counts.set(dir_path, 0)
         this._directory_file_counts.set(dir_path, 0)
         return { total: 0, file_count: 0 }
       }
 
-      const entries = await fs.promises.readdir(dir_path, {
-        withFileTypes: true
-      })
+      const entries =
+        await this._provider.get_filtered_directory_entries(dir_path)
       let total_tokens = 0
       let file_count = 0
 
       for (const entry of entries) {
-        if (entry.isSymbolicLink()) continue
-
-        const full_path = path.join(dir_path, entry.name)
-
-        const file_workspace_root =
-          this._provider.get_workspace_root_for_file(full_path)
-        if (file_workspace_root && file_workspace_root !== workspace_root) {
-          continue
-        }
-
-        const relative_path = path.relative(workspace_root, full_path)
-
-        if (
-          this._provider.is_excluded(
-            entry.isDirectory() ? relative_path + '/' : relative_path,
-            workspace_root
-          )
-        ) {
-          continue
-        }
-
-        if (
-          this._provider.is_ignored_by_patterns(full_path, entry.isDirectory())
-        ) {
-          continue
-        }
-
-        if (entry.isDirectory()) {
-          const counts = await this.calculate_directory_tokens(full_path)
+        if (entry.is_directory) {
+          const counts = await this.calculate_directory_tokens(entry.full_path)
           total_tokens += counts.total
           file_count += counts.file_count
-        } else if (entry.isFile()) {
-          const count = await this.calculate_file_tokens(full_path)
+        } else if (entry.is_file) {
+          const count = await this.calculate_file_tokens(entry.full_path)
           total_tokens += count
           file_count += 1
         }
@@ -261,7 +192,7 @@ export class TokenCalculator implements vscode.Disposable {
     try {
       const workspace_root =
         this._provider.get_workspace_root_for_file(dir_path)
-      if (!workspace_root || workspace_root === '') {
+      if (!workspace_root) {
         Logger.warn({
           function_name: 'calculate_directory_selected_tokens',
           message: `No workspace root found for directory ${dir_path}`
@@ -269,58 +200,33 @@ export class TokenCalculator implements vscode.Disposable {
         return 0
       }
 
-      const relative_dir_path = path.relative(workspace_root, dir_path)
-      if (
-        this._provider.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
-          workspace_root
-        ) ||
-        this._provider.is_ignored_by_patterns(dir_path, true)
-      ) {
+      if (this._provider.is_path_ignored(dir_path, true)) {
         this._directory_selected_token_counts.set(dir_path, 0)
         return 0
       }
 
-      const entries = await fs.promises.readdir(dir_path, {
-        withFileTypes: true
-      })
+      const entries =
+        await this._provider.get_filtered_directory_entries(dir_path)
       for (const entry of entries) {
-        if (entry.isSymbolicLink()) continue
+        const checkbox_state = this._provider.get_checkbox_state(
+          entry.full_path
+        )
 
-        const full_path = path.join(dir_path, entry.name)
-
-        const file_workspace_root =
-          this._provider.get_workspace_root_for_file(full_path)
-        if (file_workspace_root && file_workspace_root !== workspace_root) {
-          continue
-        }
-
-        const relative_path = path.relative(workspace_root, full_path)
-
-        if (
-          this._provider.is_excluded(
-            entry.isDirectory() ? relative_path + '/' : relative_path,
-            workspace_root
-          ) ||
-          this._provider.is_ignored_by_patterns(full_path, entry.isDirectory())
-        ) {
-          continue
-        }
-
-        const checkbox_state = this._provider.get_checkbox_state(full_path)
-
-        if (entry.isDirectory()) {
+        if (entry.is_directory) {
           if (checkbox_state === vscode.TreeItemCheckboxState.Checked) {
-            const counts = await this.calculate_directory_tokens(full_path)
+            const counts = await this.calculate_directory_tokens(
+              entry.full_path
+            )
             selected_tokens += counts.total
-          } else if (this._provider.is_partially_selected(full_path)) {
-            const count =
-              await this.calculate_directory_selected_tokens(full_path)
+          } else if (this._provider.is_partially_selected(entry.full_path)) {
+            const count = await this.calculate_directory_selected_tokens(
+              entry.full_path
+            )
             selected_tokens += count
           }
-        } else if (entry.isFile()) {
+        } else if (entry.is_file) {
           if (checkbox_state === vscode.TreeItemCheckboxState.Checked) {
-            const count = await this.calculate_file_tokens(full_path)
+            const count = await this.calculate_file_tokens(entry.full_path)
             selected_tokens += count
           }
         }
@@ -369,6 +275,4 @@ export class TokenCalculator implements vscode.Disposable {
     }
     return total
   }
-
-  dispose() {}
 }
