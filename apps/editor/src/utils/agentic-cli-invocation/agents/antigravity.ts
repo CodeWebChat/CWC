@@ -20,7 +20,7 @@ export const antigravity_agent: CodingAgent = {
     'stream-json',
     '--dangerously-skip-permissions'
   ],
-  get_integrated_terminal_edit_args: () => ['--mode', 'accept-edits'],
+  get_integrated_terminal_edit_args: () => ['--mode', 'auto'],
   get_integrated_terminal_ask_args: () => [],
   get_integrated_terminal_prompt_args: (temp_prompt_path: string) => {
     if (os.platform() === 'win32') {
