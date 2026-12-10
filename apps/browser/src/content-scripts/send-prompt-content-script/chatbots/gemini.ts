@@ -19,6 +19,7 @@ export const gemini: Chatbot = {
       check_for_element()
     })
     await new Promise((resolve) => setTimeout(resolve, 500))
+    alert('test')
   },
   set_model: async (chat) => {
     const model = chat.model
