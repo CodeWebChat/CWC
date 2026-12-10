@@ -13,8 +13,8 @@ export type OriginalFileState = {
   ai_content?: string
   proposed_content?: string
   current_content?: string
-  apply_failed?: boolean
-  applied_with_patch_repair?: boolean
-  added_in_code_review?: boolean
+  is_apply_failed?: boolean
+  is_applied_with_patch_repair?: boolean
+  is_added_in_code_review?: boolean
   is_pure_rename?: boolean
 }

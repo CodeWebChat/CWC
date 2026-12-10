@@ -44,12 +44,12 @@ const get_file_message = (file: FileInCodeReview): FileMessage | null => {
       type: 'loading',
       text
     }
-  } else if (file.applied_with_patch_repair) {
+  } else if (file.is_applied_with_patch_repair) {
     return {
       type: 'success',
       text: 'Applied with Patch Repair'
     }
-  } else if (file.apply_failed) {
+  } else if (file.is_apply_failed) {
     return {
       type: 'error',
       text: 'Failed to apply changes'
@@ -140,7 +140,7 @@ export const FileItem: FC<Props> = (props) => {
   const can_patch_repair =
     props.file.file_state !== 'new' &&
     props.file.file_state !== 'deleted' &&
-    !props.file.added_in_code_review &&
+    !props.file.is_added_in_code_review &&
     !props.is_from_agentic_cli &&
     !props.is_from_uncommitted_changes
   const can_go_to_file = props.file.file_state !== 'deleted'
@@ -243,7 +243,7 @@ export const FileItem: FC<Props> = (props) => {
                     on_click={(e) => {
                       e.stopPropagation()
                       props.on_patch_repair(
-                        !!props.file.applied_with_patch_repair
+                        !!props.file.is_applied_with_patch_repair
                       )
                     }}
                   />
@@ -288,18 +288,18 @@ export const FileItem: FC<Props> = (props) => {
           const message_actions = []
           if (
             !props.file.is_applying &&
-            !props.file.added_in_code_review &&
+            !props.file.is_added_in_code_review &&
             !props.is_from_agentic_cli &&
             !props.is_from_uncommitted_changes
           ) {
             message_actions.push({
               id: 'fix',
               icon: 'codicon-sparkle',
-              label: props.file.applied_with_patch_repair ? 'Retry' : 'Fix',
+              label: props.file.is_applied_with_patch_repair ? 'Retry' : 'Fix',
               title: 'Edit with Patch Repair',
               on_click: (e: React.MouseEvent) => {
                 e.stopPropagation()
-                props.on_patch_repair(!!props.file.applied_with_patch_repair)
+                props.on_patch_repair(!!props.file.is_applied_with_patch_repair)
               }
             })
           }

@@ -43,7 +43,7 @@ import { CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY } from '@/constants/state-ke
 import { update_undo_button_state } from './utils/state-manager'
 import { Logger } from '@shared/utils/logger'
 
-let in_progress = false
+let is_in_progress = false
 let initialization_mutex = Promise.resolve()
 export type { ApplyResponseArgs }
 
@@ -61,6 +61,17 @@ let apply_from_clipboard_instance:
   | null = null
 let command_lifecycle_promise: Promise<void> | null = null
 let resolve_command_lifecycle: (() => void) | null = null
+const sandbox_sessions_by_created_at = new Map<
+  number,
+  {
+    sandbox_dir?: string
+    on_code_review_started?: () => void
+    on_code_review_finished?: (result: {
+      is_kept: boolean
+      is_dropped?: boolean
+    }) => void
+  }
+>()
 
 export const setup_apply_response = (params: {
   extension_context: vscode.ExtensionContext
@@ -144,14 +155,14 @@ export const setup_apply_response = (params: {
         states: null
       })
 
-      let history_changed = false
+      let is_history_changed = false
       for (const item of params.prompt_view_provider.response_history) {
         if (item.is_not_looked_at) {
           item.is_not_looked_at = false
-          history_changed = true
+          is_history_changed = true
         }
       }
-      if (history_changed) {
+      if (is_history_changed) {
         params.prompt_view_provider.update_response_history()
       }
     } catch (err) {
@@ -176,7 +187,7 @@ export const setup_apply_response = (params: {
     let response_items: ReturnType<typeof parse_response> = []
     let is_intelligent_file_search_results = false
     let is_code_at_cursor = false
-    let changes_accepted_result = true
+    let are_changes_accepted = true
 
     try {
       if (!vscode.workspace.workspaceFolders?.length) {
@@ -198,7 +209,7 @@ export const setup_apply_response = (params: {
         await params.agentic_search_state.cancel()
       }
 
-      while (in_progress && !get_code_review_promise_resolve()) {
+      while (is_in_progress && !get_code_review_promise_resolve()) {
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
 
@@ -349,6 +360,18 @@ export const setup_apply_response = (params: {
           created_at_for_switch = args.created_at
         }
 
+        if (
+          args?.sandbox_dir ||
+          args?.on_code_review_started ||
+          args?.on_code_review_finished
+        ) {
+          sandbox_sessions_by_created_at.set(created_at_for_switch, {
+            sandbox_dir: args.sandbox_dir,
+            on_code_review_started: args.on_code_review_started,
+            on_code_review_finished: args.on_code_review_finished
+          })
+        }
+
         if (params.prompt_view_provider.preview_switch_choice_resolver) {
           params.prompt_view_provider.send_message({
             command: 'HIDE_PROGRESS'
@@ -388,7 +411,7 @@ export const setup_apply_response = (params: {
       output_channel.clear()
       output_channel.append(response)
 
-      in_progress = true
+      is_in_progress = true
     } catch (err) {
       params.prompt_view_provider.send_message({ command: 'HIDE_PROGRESS' })
       throw err
@@ -504,6 +527,24 @@ export const setup_apply_response = (params: {
           params.prompt_view_provider.update_response_history()
         }
 
+        if (
+          created_at_for_code_review !== undefined &&
+          (args?.sandbox_dir ||
+            args?.on_code_review_started ||
+            args?.on_code_review_finished)
+        ) {
+          sandbox_sessions_by_created_at.set(created_at_for_code_review, {
+            sandbox_dir: args.sandbox_dir,
+            on_code_review_started: args.on_code_review_started,
+            on_code_review_finished: args.on_code_review_finished
+          })
+        }
+
+        const sandbox_session =
+          created_at_for_code_review !== undefined
+            ? sandbox_sessions_by_created_at.get(created_at_for_code_review)
+            : undefined
+
         const history_for_checkpoint = [
           ...params.prompt_view_provider.response_history
         ]
@@ -523,11 +564,13 @@ export const setup_apply_response = (params: {
           is_code_at_cursor,
           is_from_agentic_cli: args?.is_from_agentic_cli,
           is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
-          sandbox_dir: args?.sandbox_dir,
-          on_code_review_started: args?.on_code_review_started
+          sandbox_dir: args?.sandbox_dir ?? sandbox_session?.sandbox_dir,
+          on_code_review_started:
+            args?.on_code_review_started ??
+            sandbox_session?.on_code_review_started
         })
 
-        if (code_review_result.accepted) {
+        if (code_review_result.is_kept) {
           params.prompt_view_api_calls_manager.cancel_all_requests()
           if (args?.tab_id !== undefined) {
             params.websocket_manager.send_code_review_accepted(args.tab_id)
@@ -559,7 +602,36 @@ export const setup_apply_response = (params: {
           await restore_tab_groups(saved_tab_groups)
         }
 
-        changes_accepted_result = code_review_result.accepted
+        const on_code_review_finished =
+          args?.on_code_review_finished ??
+          sandbox_session?.on_code_review_finished
+
+        on_code_review_finished?.({
+          is_kept: code_review_result.is_kept,
+          is_dropped: code_review_result.is_dropped
+        })
+
+        if (code_review_result.is_kept) {
+          for (const [
+            created_at,
+            session
+          ] of sandbox_sessions_by_created_at.entries()) {
+            if (created_at !== created_at_for_code_review) {
+              session.on_code_review_finished?.({
+                is_kept: false,
+                is_dropped: true
+              })
+            }
+          }
+          sandbox_sessions_by_created_at.clear()
+        } else if (
+          created_at_for_code_review !== undefined &&
+          code_review_result.is_dropped
+        ) {
+          sandbox_sessions_by_created_at.delete(created_at_for_code_review)
+        }
+
+        are_changes_accepted = code_review_result.is_kept
       }
     } catch (err: any) {
       params.prompt_view_provider.send_message({
@@ -572,7 +644,7 @@ export const setup_apply_response = (params: {
       )
       return false
     } finally {
-      in_progress = false
+      is_in_progress = false
       if (before_checkpoint) {
         delete_checkpoint({
           extension_context: params.extension_context,
@@ -587,7 +659,7 @@ export const setup_apply_response = (params: {
       }
     }
 
-    return changes_accepted_result
+    return are_changes_accepted
   }
 
   apply_from_clipboard_instance = async (args?: ApplyFromClipboardArgs) => {

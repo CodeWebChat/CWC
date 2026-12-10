@@ -20,14 +20,14 @@ type TaskGroupProps = {
   className?: string
   on_add?: () => void
   get_on_add_subtask?: (parent: Task) => () => void
-  parent_checked?: boolean
+  is_parent_checked?: boolean
   depth?: number
   add_text?: string
 }
 
 export const TaskGroup: React.FC<TaskGroupProps> = (props) => {
   const depth = props.depth ?? 0
-  const parent_checked = props.parent_checked ?? false
+  const is_parent_checked = props.is_parent_checked ?? false
 
   return (
     <>
@@ -48,7 +48,7 @@ export const TaskGroup: React.FC<TaskGroupProps> = (props) => {
         preventOnFilter={false}
       >
         {props.items.map((item) => {
-          const is_visually_checked = parent_checked || item.is_checked
+          const is_visually_checked = is_parent_checked || item.is_checked
           return (
             <div key={item.id}>
               {props.render_item({ task: item, is_visually_checked, depth })}
@@ -71,7 +71,7 @@ export const TaskGroup: React.FC<TaskGroupProps> = (props) => {
                         : undefined
                     }
                     get_on_add_subtask={props.get_on_add_subtask}
-                    parent_checked={is_visually_checked}
+                    is_parent_checked={is_visually_checked}
                     depth={depth + 1}
                     add_text={props.add_text}
                   />

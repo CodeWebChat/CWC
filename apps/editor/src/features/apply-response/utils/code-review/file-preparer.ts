@@ -101,14 +101,14 @@ export const prepare_files_from_original_states = async (params: {
       lines_added: diff_stats.lines_added,
       lines_removed: diff_stats.lines_removed,
       diff_application_method: state.diff_application_method,
-      proposed_content: state.apply_failed
+      proposed_content: state.is_apply_failed
         ? state.content
         : (state.proposed_content ?? state.ai_content ?? current_content),
       is_checked: state.is_checked ?? true,
-      apply_failed: state.apply_failed,
+      is_apply_failed: state.is_apply_failed,
       ai_content: state.ai_content,
-      applied_with_patch_repair: state.applied_with_patch_repair,
-      added_in_code_review: state.added_in_code_review,
+      is_applied_with_patch_repair: state.is_applied_with_patch_repair,
+      is_added_in_code_review: state.is_added_in_code_review,
       is_pure_rename: state.is_pure_rename,
       renamed_from: state.file_path_to_restore,
       renamed_from_workspace: state.restore_workspace_name

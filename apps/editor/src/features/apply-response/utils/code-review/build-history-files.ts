@@ -89,10 +89,10 @@ export const build_history_files = async (params: {
       proposed_content:
         state.proposed_content ?? state.ai_content ?? current_content,
       is_checked: true,
-      apply_failed: state.apply_failed,
+      is_apply_failed: state.is_apply_failed,
       ai_content: state.ai_content,
-      applied_with_patch_repair: state.applied_with_patch_repair,
-      added_in_code_review: state.added_in_code_review,
+      is_applied_with_patch_repair: state.is_applied_with_patch_repair,
+      is_added_in_code_review: state.is_added_in_code_review,
       is_pure_rename: state.is_pure_rename,
       renamed_from: is_rename ? state.file_path_to_restore : undefined,
       renamed_from_workspace: is_rename

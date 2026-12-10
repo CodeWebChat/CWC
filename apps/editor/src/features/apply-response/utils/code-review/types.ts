@@ -7,6 +7,7 @@ export type PreviewDecision =
       accepted_files: FileInCodeReview[]
       created_at?: number
       instructions?: string
+      is_dropped?: boolean
     }
 
 export type PreviewResult = {

@@ -738,7 +738,7 @@ export const invoke_agentic_cli = async (params: {
           let is_syncing = false
           let needs_resync = false
           let is_opening_review = false
-          let closed_by_empty_sandbox = false
+          let is_closed_by_empty_sandbox = false
 
           const schedule_sync = () => {
             if (is_terminal_closed) return
@@ -777,12 +777,12 @@ export const invoke_agentic_cli = async (params: {
                   get_active_code_review_sandbox_dir() === sandbox_dir &&
                   update_code_review_from_sandbox
                 ) {
-                  const closed = await update_code_review_from_sandbox({
+                  const is_closed = await update_code_review_from_sandbox({
                     changes,
                     response: diff_markdown
                   })
-                  if (closed) {
-                    closed_by_empty_sandbox = true
+                  if (is_closed) {
+                    is_closed_by_empty_sandbox = true
                   }
                 }
               } else if (is_opening_review) {
@@ -797,8 +797,8 @@ export const invoke_agentic_cli = async (params: {
                 }
 
                 is_opening_review = true
-                closed_by_empty_sandbox = false
-                let review_started = false
+                is_closed_by_empty_sandbox = false
+                let is_review_started = false
                 apply_response({
                   response: diff_markdown,
                   instructions: params.instructions,
@@ -811,24 +811,24 @@ export const invoke_agentic_cli = async (params: {
                     : undefined,
                   sandbox_dir,
                   on_code_review_started: () => {
-                    review_started = true
+                    is_review_started = true
                     is_opening_review = false
                     if (needs_resync && !is_terminal_closed) {
                       needs_resync = false
                       schedule_sync()
                     }
-                  }
-                })
-                  .then(() => {
+                  },
+                  on_code_review_finished: ({ is_kept, is_dropped }) => {
                     if (
-                      review_started &&
-                      !closed_by_empty_sandbox &&
+                      (is_kept || is_dropped) &&
+                      !is_closed_by_empty_sandbox &&
                       !is_terminal_closed
                     ) {
                       is_terminal_closed = true
                       terminal.dispose()
                     }
-                  })
+                  }
+                })
                   .catch((error) => {
                     Logger.error({
                       function_name: 'invoke_agentic_cli',
@@ -838,7 +838,7 @@ export const invoke_agentic_cli = async (params: {
                   })
                   .finally(() => {
                     is_opening_review = false
-                    if (!review_started) {
+                    if (!is_review_started) {
                       needs_resync = false
                     }
                   })

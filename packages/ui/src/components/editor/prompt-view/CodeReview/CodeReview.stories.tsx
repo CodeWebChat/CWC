@@ -168,7 +168,7 @@ export const WithText = () => (
       {
         type: 'file',
         file_path: 'src/components/ErrorComponent.tsx',
-        apply_failed: true,
+        is_apply_failed: true,
         lines_added: 5,
         lines_removed: 2,
         ai_content: 'export const ErrorComponent = () => <div>Error</div>'

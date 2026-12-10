@@ -44,6 +44,7 @@ export const preview = async (params: {
   rejected_states: OriginalFileState[]
   created_at?: number
   instructions?: string
+  is_dropped?: boolean
   active_editor_state?: {
     file_path: string
     position: vscode.Position
@@ -274,6 +275,7 @@ export const preview = async (params: {
           rejected_states,
           created_at: decision.created_at,
           instructions: decision.instructions,
+          is_dropped: decision.is_dropped,
           active_editor_state
         }
       }

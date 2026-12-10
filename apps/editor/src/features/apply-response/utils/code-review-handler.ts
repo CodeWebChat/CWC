@@ -43,7 +43,11 @@ export const code_review_handler = async (params: {
   is_from_uncommitted_changes?: boolean
   sandbox_dir?: string
   on_code_review_started?: () => void
-}): Promise<{ accepted: boolean; instructions?: string }> => {
+}): Promise<{
+  is_kept: boolean
+  is_dropped?: boolean
+  instructions?: string
+}> => {
   let resolve_cleanup_promise: () => void
   ongoing_preview_cleanup_promise = new Promise((resolve) => {
     resolve_cleanup_promise = resolve
@@ -131,7 +135,10 @@ export const code_review_handler = async (params: {
         prompt_view_provider: params.prompt_view_provider,
         states: null
       })
-      return { accepted: false }
+      return {
+        is_kept: false,
+        is_dropped: code_review_result?.is_dropped
+      }
     }
 
     if (code_review_result.rejected_states.length > 0) {
@@ -285,14 +292,14 @@ export const code_review_handler = async (params: {
         }
       }
 
-      return { accepted: true, instructions: effective_instructions }
+      return { is_kept: true, instructions: effective_instructions }
     } else {
       update_undo_button_state({
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
         states: null
       })
-      return { accepted: false }
+      return { is_kept: false }
     }
   } finally {
     resolve_cleanup_promise!()

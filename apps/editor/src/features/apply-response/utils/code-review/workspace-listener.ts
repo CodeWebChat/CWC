@@ -152,7 +152,7 @@ export const setup_workspace_listeners = (params: {
     if (!pf) return false
 
     if (
-      pf.reviewable_file.added_in_code_review &&
+      pf.reviewable_file.is_added_in_code_review &&
       pf.reviewable_file.lines_added === 0 &&
       pf.reviewable_file.lines_removed === 0
     ) {
@@ -285,7 +285,7 @@ export const setup_workspace_listeners = (params: {
           content: original_content,
           file_state: is_new ? 'new' : undefined,
           workspace_name: workspace_folder.name,
-          added_in_code_review: true
+          is_added_in_code_review: true
         }
 
         const diff_stats = get_diff_stats({
@@ -313,7 +313,7 @@ export const setup_workspace_listeners = (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          added_in_code_review: true
+          is_added_in_code_review: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -417,7 +417,7 @@ export const setup_workspace_listeners = (params: {
           file_path: relative_path,
           content: original_content_for_undo,
           workspace_name: workspace_folder.name,
-          added_in_code_review: true
+          is_added_in_code_review: true
         }
 
         const diff_stats = get_diff_stats({
@@ -443,7 +443,7 @@ export const setup_workspace_listeners = (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          added_in_code_review: true
+          is_added_in_code_review: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -555,7 +555,7 @@ export const setup_workspace_listeners = (params: {
           content: original_content,
           file_state: is_new ? 'new' : undefined,
           workspace_name: workspace_folder.name,
-          added_in_code_review: true
+          is_added_in_code_review: true
         }
 
         const diff_stats = get_diff_stats({
@@ -581,7 +581,7 @@ export const setup_workspace_listeners = (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          added_in_code_review: true
+          is_added_in_code_review: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -733,7 +733,8 @@ export const setup_workspace_listeners = (params: {
             workspace_name: new_workspace_folder.name,
             file_path_to_restore: old_relative,
             restore_workspace_name: old_workspace_folder?.name,
-            added_in_code_review: existing.reviewable_file.added_in_code_review
+            is_added_in_code_review:
+              existing.reviewable_file.is_added_in_code_review
           })
 
           if (
@@ -810,7 +811,7 @@ export const setup_workspace_listeners = (params: {
             lines_added: create_diff_stats.lines_added,
             lines_removed: create_diff_stats.lines_removed,
             is_checked: true,
-            added_in_code_review: true
+            is_added_in_code_review: true
           }
 
           const created_prepared: PreparedFile = {
@@ -845,7 +846,7 @@ export const setup_workspace_listeners = (params: {
             lines_added: deleted_diff_stats.lines_added,
             lines_removed: deleted_diff_stats.lines_removed,
             is_checked: true,
-            added_in_code_review: true
+            is_added_in_code_review: true
           }
 
           const deleted_prepared: PreparedFile = {
@@ -863,7 +864,7 @@ export const setup_workspace_listeners = (params: {
             workspace_name: new_workspace_folder.name,
             file_path_to_restore: old_relative,
             restore_workspace_name: old_workspace_folder?.name,
-            added_in_code_review: true
+            is_added_in_code_review: true
           })
           params.prepared_files.push(created_prepared, deleted_prepared)
 
@@ -924,8 +925,8 @@ export const setup_workspace_listeners = (params: {
 
     if (file_to_discard.reviewable_file.is_pure_rename) return
 
-    if (file_to_discard.reviewable_file.applied_with_patch_repair) {
-      file_to_discard.reviewable_file.applied_with_patch_repair = false
+    if (file_to_discard.reviewable_file.is_applied_with_patch_repair) {
+      file_to_discard.reviewable_file.is_applied_with_patch_repair = false
     }
 
     const proposed = file_to_discard.reviewable_file.proposed_content
@@ -987,7 +988,7 @@ export const setup_workspace_listeners = (params: {
 
     if (
       !is_checked &&
-      file_to_toggle.reviewable_file.added_in_code_review &&
+      file_to_toggle.reviewable_file.is_added_in_code_review &&
       file_to_toggle.reviewable_file.file_state === 'deleted'
     ) {
       params.workspace_provider.pause_file_watcher()
@@ -1133,7 +1134,7 @@ export const setup_workspace_listeners = (params: {
         f.reviewable_file.workspace_name === workspace_name
     )
     if (file) {
-      file.reviewable_file.applied_with_patch_repair = true
+      file.reviewable_file.is_applied_with_patch_repair = true
 
       if (new_content !== undefined) {
         file.reviewable_file.content = new_content
@@ -1168,7 +1169,7 @@ export const setup_workspace_listeners = (params: {
       )
 
       for (const pf of [...params.prepared_files]) {
-        if (pf.reviewable_file.added_in_code_review) continue
+        if (pf.reviewable_file.is_added_in_code_review) continue
         const key = `${pf.reviewable_file.workspace_name || ''}:${pf.reviewable_file.file_path}`
         if (!incoming_keys.has(key)) {
           const workspace_root = resolve_workspace_root({

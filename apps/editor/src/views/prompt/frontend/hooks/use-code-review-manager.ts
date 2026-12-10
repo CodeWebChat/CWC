@@ -111,10 +111,10 @@ export const use_code_review_manager = (vscode: any) => {
                 apply_status: message.apply_status,
                 apply_progress: message.apply_progress,
                 apply_tokens_per_second: message.apply_tokens_per_second,
-                applied_with_patch_repair:
+                is_applied_with_patch_repair:
                   message.apply_status === 'done'
                     ? true
-                    : existing_item.applied_with_patch_repair
+                    : existing_item.is_applied_with_patch_repair
               }
             }
             return new_items

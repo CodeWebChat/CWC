@@ -365,6 +365,7 @@ export interface CodeReviewMessage extends BaseMessage {
   files: FileInCodeReview[]
   created_at?: number
   instructions?: string
+  is_dropped?: boolean
 }
 
 export interface UpdateCodeReviewInstructionsMessage extends BaseMessage {

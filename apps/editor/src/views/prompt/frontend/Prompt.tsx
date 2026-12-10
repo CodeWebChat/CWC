@@ -647,7 +647,8 @@ export const Prompt = () => {
                     post_message(vscode, {
                       command: 'CODE_REVIEW',
                       files: [],
-                      created_at: preview_item_created_at
+                      created_at: preview_item_created_at,
+                      is_dropped: true
                     })
                   }}
                   on_accept={() => {

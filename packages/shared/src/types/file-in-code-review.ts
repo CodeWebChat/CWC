@@ -9,14 +9,14 @@ export type FileInCodeReview = {
   diff_application_method?: 'recount' | 'search_and_replace'
   content?: string
   proposed_content?: string
-  apply_failed?: boolean
+  is_apply_failed?: boolean
   ai_content?: string
   is_applying?: boolean
   apply_status?: 'waiting' | 'thinking' | 'receiving' | 'done'
   apply_progress?: number
   apply_tokens_per_second?: number
-  applied_with_patch_repair?: boolean
-  added_in_code_review?: boolean
+  is_applied_with_patch_repair?: boolean
+  is_added_in_code_review?: boolean
   is_pure_rename?: boolean
   renamed_from?: string
   renamed_from_workspace?: string

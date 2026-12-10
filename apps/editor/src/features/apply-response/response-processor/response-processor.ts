@@ -71,6 +71,10 @@ export type ApplyResponseArgs = {
   tab_id?: number
   sandbox_dir?: string
   on_code_review_started?: () => void
+  on_code_review_finished?: (result: {
+    is_kept: boolean
+    is_dropped?: boolean
+  }) => void
 }
 
 export const process_response = async (params: {
@@ -118,10 +122,11 @@ export const process_response = async (params: {
               file_in_code_review?.content,
             current_content: file_in_code_review?.content,
             is_checked: file_in_code_review?.is_checked,
-            apply_failed: file_in_code_review?.apply_failed,
-            applied_with_patch_repair:
-              file_in_code_review?.applied_with_patch_repair,
-            added_in_code_review: file_in_code_review?.added_in_code_review
+            is_apply_failed: file_in_code_review?.is_apply_failed,
+            is_applied_with_patch_repair:
+              file_in_code_review?.is_applied_with_patch_repair,
+            is_added_in_code_review:
+              file_in_code_review?.is_added_in_code_review
           }
         })
         update_undo_button_state({
@@ -364,7 +369,7 @@ export const process_response = async (params: {
         } else {
           if (result.original_states) {
             for (const state of result.original_states) {
-              state.apply_failed = true
+              state.is_apply_failed = true
               state.ai_content = sanitized_patch_content
             }
             all_original_states = all_original_states.concat(
@@ -439,7 +444,7 @@ export const process_response = async (params: {
     }
 
     let final_original_states: OriginalFileState[] | null = null
-    let operation_success = false
+    let is_operation_successful = false
 
     params.workspace_provider.pause_file_watcher()
     try {
@@ -447,7 +452,7 @@ export const process_response = async (params: {
         const result = await handle_fast_replace({ files, on_progress })
         if (result.success && result.original_states) {
           final_original_states = result.original_states
-          operation_success = true
+          is_operation_successful = true
         }
         Logger.info({
           function_name: 'process_response',
@@ -476,7 +481,7 @@ export const process_response = async (params: {
 
         if (successful_states.length > 0) {
           final_original_states = successful_states
-          operation_success = true
+          is_operation_successful = true
         }
         Logger.info({
           function_name: 'process_response',
@@ -506,7 +511,7 @@ export const process_response = async (params: {
 
         if (successful_states.length > 0) {
           final_original_states = successful_states
-          operation_success = true
+          is_operation_successful = true
         }
         Logger.info({
           function_name: 'process_response',
@@ -524,7 +529,7 @@ export const process_response = async (params: {
       params.workspace_provider.resume_file_watcher()
     }
 
-    if (operation_success && final_original_states) {
+    if (is_operation_successful && final_original_states) {
       update_undo_button_state({
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
@@ -555,7 +560,7 @@ export const process_response = async (params: {
       message: 'end',
       data: {
         mode: selected_mode_label,
-        success: operation_success
+        success: is_operation_successful
       }
     })
     return null
@@ -592,7 +597,7 @@ const create_failed_file_state = (params: {
     file_path: params.file.file_path,
     workspace_name: params.file.workspace_name,
     content,
-    apply_failed: true,
+    is_apply_failed: true,
     ai_content: params.file.content
   }
 
