@@ -1,8 +1,23 @@
 import * as vscode from 'vscode'
 import * as os from 'os'
 import { close_browser } from './close-browser'
+import { REOPEN_BROWSER_AFTER_UPDATE_STATE_KEY } from '../constants/state-keys'
+import { WebSocketManager } from '../services/websocket-manager'
 
-export const update_extension = async (params: { tag_name: string }) => {
+export const update_extension = async (params: {
+  tag_name: string
+  extension_context: vscode.ExtensionContext
+}) => {
+  const is_connected_with_browser =
+    WebSocketManager.get_instance()?.is_connected_with_browser() ?? false
+
+  if (is_connected_with_browser) {
+    await params.extension_context.workspaceState.update(
+      REOPEN_BROWSER_AFTER_UPDATE_STATE_KEY,
+      true
+    )
+  }
+
   const terminal = vscode.window.createTerminal('CWC Updater')
   terminal.show()
 

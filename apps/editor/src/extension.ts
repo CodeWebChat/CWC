@@ -54,6 +54,8 @@ import {
 import { setup_git_discard_file_watcher } from './services/git-discard-file-watcher'
 import { SettingsViewProvider } from './views/settings/backend/settings-view-provider'
 import { get_current_preview_url } from './views/prompt/backend/message-handlers/handle-open-website'
+import { reopen_browser } from './views/prompt/backend/message-handlers/handle-run-browser'
+import { REOPEN_BROWSER_AFTER_UPDATE_STATE_KEY } from './constants/state-keys'
 import { AgenticSearchState } from './features/agentic-search'
 import { checkpoints_cleanup } from './features/checkpoints/utils'
 import { setup_apply_response } from './features/apply-response/apply-response'
@@ -91,6 +93,17 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
   }
 
   await migrations()
+
+  const should_reopen_browser = extension_context.workspaceState.get<boolean>(
+    REOPEN_BROWSER_AFTER_UPDATE_STATE_KEY
+  )
+  if (should_reopen_browser) {
+    await extension_context.workspaceState.update(
+      REOPEN_BROWSER_AFTER_UPDATE_STATE_KEY,
+      undefined
+    )
+    reopen_browser(extension_context)
+  }
 
   checkpoints_cleanup(extension_context).catch(() => {})
   PersistentPromptStorage.cleanup(extension_context).catch(() => {})

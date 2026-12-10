@@ -57,7 +57,8 @@ export const handle_update_extension = async (
         }
       })
       update_extension({
-        tag_name: update_info.latest_version_tag
+        tag_name: update_info.latest_version_tag,
+        extension_context: prompt_view_provider.extension_context
       })
     } else {
       prompt_view_provider.is_updating = false

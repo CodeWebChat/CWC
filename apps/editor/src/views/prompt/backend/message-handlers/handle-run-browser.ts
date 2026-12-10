@@ -37,6 +37,91 @@ const launch_browser = (params: {
   child.unref()
 }
 
+const get_browser_profiles = (): string[] => {
+  return Array.from(
+    new Set(
+      vscode.workspace
+        .getConfiguration('codeWebChat')
+        .get<string[]>('browserProfiles', [])
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0 && p !== 'Default')
+    )
+  )
+}
+
+const get_browser_paths = (profile: string) => {
+  const cwc_dir = path.join(os.homedir(), '.cwc')
+  const browser_dir = path.join(cwc_dir, 'browser')
+  const scheme = vscode.env.uriScheme
+  const extension_path = path.join(
+    cwc_dir,
+    `repository-${scheme}`,
+    'apps',
+    'browser',
+    'out'
+  )
+  const user_data_dir = path.join(browser_dir, 'profiles', profile)
+  const cached_path_file = path.join(browser_dir, '.browser-path')
+
+  return {
+    browser_dir,
+    extension_path,
+    user_data_dir,
+    cached_path_file
+  }
+}
+
+const try_launch_cached_browser = (params: {
+  cached_path_file: string
+  user_data_dir: string
+  extension_path: string
+}): boolean => {
+  if (fs.existsSync(params.cached_path_file)) {
+    try {
+      const cached = JSON.parse(
+        fs.readFileSync(params.cached_path_file, 'utf-8')
+      )
+      if (typeof cached.path === 'string' && fs.existsSync(cached.path)) {
+        launch_browser({
+          executable_path: cached.path,
+          user_data_dir: params.user_data_dir,
+          extension_path: params.extension_path
+        })
+        return true
+      }
+    } catch {
+      // Ignore
+    }
+  }
+  return false
+}
+
+export const reopen_browser = (extension_context: vscode.ExtensionContext) => {
+  if (vscode.env.remoteName) {
+    return
+  }
+
+  const browser_profiles = get_browser_profiles()
+
+  const last_selected_profile = extension_context.workspaceState.get<string>(
+    LAST_SELECTED_BROWSER_PROFILE_STATE_KEY
+  )
+  const selected_profile =
+    last_selected_profile &&
+    ['Default', ...browser_profiles].includes(last_selected_profile)
+      ? last_selected_profile
+      : 'Default'
+
+  const { cached_path_file, user_data_dir, extension_path } =
+    get_browser_paths(selected_profile)
+
+  try_launch_cached_browser({
+    cached_path_file,
+    user_data_dir,
+    extension_path
+  })
+}
+
 export const handle_run_browser = async (
   prompt_view_provider: PromptViewProvider
 ) => {
@@ -59,15 +144,7 @@ export const handle_run_browser = async (
     return
   }
 
-  const browser_profiles = Array.from(
-    new Set(
-      vscode.workspace
-        .getConfiguration('codeWebChat')
-        .get<string[]>('browserProfiles', [])
-        .map((p) => p.trim())
-        .filter((p) => p.length > 0 && p !== 'Default')
-    )
-  )
+  const browser_profiles = get_browser_profiles()
 
   let selected_profile: string | undefined = 'Default'
 
@@ -76,7 +153,7 @@ export const handle_run_browser = async (
       label: profile
     }))
     const last_selected_profile =
-      prompt_view_provider.extension_context.globalState.get<string>(
+      prompt_view_provider.extension_context.workspaceState.get<string>(
         LAST_SELECTED_BROWSER_PROFILE_STATE_KEY
       )
 
@@ -116,7 +193,7 @@ export const handle_run_browser = async (
           is_accepted = true
           const selected = quick_pick.selectedItems[0]
           if (selected) {
-            prompt_view_provider.extension_context.globalState.update(
+            prompt_view_provider.extension_context.workspaceState.update(
               LAST_SELECTED_BROWSER_PROFILE_STATE_KEY,
               selected.label
             )
@@ -145,36 +222,21 @@ export const handle_run_browser = async (
     }
   }
 
-  const cwc_dir = path.join(os.homedir(), '.cwc')
-  const browser_dir = path.join(cwc_dir, 'browser')
+  const { browser_dir, extension_path, user_data_dir, cached_path_file } =
+    get_browser_paths(selected_profile)
 
   if (!fs.existsSync(browser_dir)) {
     fs.mkdirSync(browser_dir, { recursive: true })
   }
 
-  const scheme = vscode.env.uriScheme
-  const extension_path = path.join(
-    cwc_dir,
-    `repository-${scheme}`,
-    'apps',
-    'browser',
-    'out'
-  )
-  const user_data_dir = path.join(browser_dir, 'profiles', selected_profile)
-  const cached_path_file = path.join(browser_dir, '.browser-path')
-
-  if (fs.existsSync(cached_path_file)) {
-    try {
-      const cached = JSON.parse(fs.readFileSync(cached_path_file, 'utf-8'))
-      if (typeof cached.path === 'string' && fs.existsSync(cached.path)) {
-        launch_browser({
-          executable_path: cached.path,
-          user_data_dir,
-          extension_path
-        })
-        return
-      }
-    } catch {}
+  if (
+    try_launch_cached_browser({
+      cached_path_file,
+      user_data_dir,
+      extension_path
+    })
+  ) {
+    return
   }
 
   const download_action = t(

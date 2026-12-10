@@ -22,6 +22,7 @@ import { t } from '@/i18n'
  * that runs in a separate process.
  */
 export class WebSocketManager {
+  private static instance: WebSocketManager | null = null
   private extension_context: vscode.ExtensionContext
   private port: number = DEFAULT_PORT
   private client: WebSocket.WebSocket | null = null
@@ -63,7 +64,12 @@ export class WebSocketManager {
 
   constructor(extension_context: vscode.ExtensionContext) {
     this.extension_context = extension_context
+    WebSocketManager.instance = this
     this._initialize_server()
+  }
+
+  public static get_instance(): WebSocketManager | null {
+    return WebSocketManager.instance
   }
 
   private async _is_port_in_use(port: number): Promise<boolean> {

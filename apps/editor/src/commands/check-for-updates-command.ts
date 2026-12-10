@@ -75,7 +75,8 @@ export const check_for_updates_command = (
               }
             })
             update_extension({
-              tag_name: prompt_view_provider.update_info.latest_version_tag
+              tag_name: prompt_view_provider.update_info.latest_version_tag,
+              extension_context: prompt_view_provider.extension_context
             })
           }
         }

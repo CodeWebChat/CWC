@@ -171,7 +171,10 @@ export const install_specific_version_command = (
         const selected = quick_pick.selectedItems[0]
         if (selected && selected.tag) {
           quick_pick.hide()
-          update_extension({ tag_name: selected.tag })
+          update_extension({
+            tag_name: selected.tag,
+            extension_context
+          })
         }
       })
 
