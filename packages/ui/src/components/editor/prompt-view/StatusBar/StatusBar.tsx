@@ -28,7 +28,10 @@ export type Props = {
 
 export const StatusBar: React.FC<Props> = (props) => {
   const theme = props.theme ?? 'default'
-  const [hovered_action, set_hovered_action] = useState<string | null>(null)
+  const [hovered_action, set_hovered_action] = useState<{
+    id: string
+    width: number
+  } | null>(null)
 
   return (
     <div
@@ -61,6 +64,17 @@ export const StatusBar: React.FC<Props> = (props) => {
           {props.actions.map((action, index) => {
             const is_last = index === props.actions!.length - 1
             const has_label = !!action.label
+            const tooltip_align = action.tooltip_align || 'center'
+            const tooltip_translate_x =
+              is_last && tooltip_align === 'right' ? 8 : undefined
+            const tooltip_offset =
+              has_label && hovered_action?.id === action.id
+                ? Math.round(hovered_action.width / 2) -
+                  8 +
+                  (tooltip_translate_x ?? 0)
+                : is_last
+                  ? 15
+                  : 6
 
             const content = (
               <div
@@ -71,16 +85,21 @@ export const StatusBar: React.FC<Props> = (props) => {
                 })}
                 onClick={action.on_click}
                 title={action.title}
-                onMouseEnter={() => set_hovered_action(action.id)}
+                onMouseEnter={(e) =>
+                  set_hovered_action({
+                    id: action.id,
+                    width: e.currentTarget.offsetWidth
+                  })
+                }
                 onMouseLeave={() => set_hovered_action(null)}
               >
-                {hovered_action === action.id && action.tooltip && (
+                {hovered_action?.id === action.id && action.tooltip && (
                   <Tooltip
                     message={action.tooltip}
                     position="top"
-                    align={action.tooltip_align || 'center'}
-                    offset={is_last ? 15 : 6}
-                    translate={{ y: -7, x: is_last ? 8 : undefined }}
+                    align={tooltip_align}
+                    offset={tooltip_offset}
+                    translate={{ y: -7, x: tooltip_translate_x }}
                   />
                 )}
                 <span className={cn('codicon', action.icon)} />

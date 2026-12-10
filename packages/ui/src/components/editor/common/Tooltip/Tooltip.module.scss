@@ -106,13 +106,13 @@
     &.tooltip--align-left {
       left: 2px;
       &::after {
-        left: var(--tooltip-offset);
+        left: clamp(6px, var(--tooltip-offset, 6px), calc(100% - 16px));
       }
     }
     &.tooltip--align-right {
       right: 2px;
       &::after {
-        right: var(--tooltip-offset);
+        right: clamp(6px, var(--tooltip-offset, 6px), calc(100% - 16px));
       }
     }
     &.tooltip--align-center {
