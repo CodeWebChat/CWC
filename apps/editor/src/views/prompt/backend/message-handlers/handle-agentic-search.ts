@@ -76,7 +76,6 @@ export const handle_agentic_search = async (
       skip_additional_instructions_prompt:
         !auto_context_additional_instructions,
       skip_results_confirmation: !auto_context_confirmation,
-      hide_finished_notification: !auto_context_confirmation,
       abort_signal: prompt_view_provider.agentic_search_state.abort_signal
     })
 
@@ -109,31 +108,23 @@ export const handle_agentic_search = async (
       const newly_selected_count = result.selected_paths.filter(
         (p) => !currently_selected.includes(p)
       ).length
-      const seconds =
-        result.duration_ms !== undefined
-          ? Math.round(result.duration_ms / 1000)
-          : undefined
 
       prompt_view_provider.send_message({
         command: 'SHOW_MODAL',
         title: t('views.prompt.handlers.handle-agentic-search.context-updated'),
         description:
-          seconds !== undefined
-            ? newly_selected_count === 0
+          newly_selected_count === 0
+            ? t(
+                'views.prompt.handlers.handle-agentic-search.all-already-selected'
+              )
+            : newly_selected_count === 1
               ? t(
-                  'views.prompt.handlers.handle-agentic-search.finished-all-already-selected',
-                  { seconds }
+                  'views.prompt.handlers.handle-agentic-search.with-new-selection'
                 )
-              : newly_selected_count === 1
-                ? t(
-                    'views.prompt.handlers.handle-agentic-search.finished-with-new-selection',
-                    { seconds }
-                  )
-                : t(
-                    'views.prompt.handlers.handle-agentic-search.finished-with-new-selections',
-                    { count: newly_selected_count, seconds }
-                  )
-            : undefined
+              : t(
+                  'views.prompt.handlers.handle-agentic-search.with-new-selections',
+                  { count: newly_selected_count }
+                )
       })
     } else {
       vscode.window.showInformationMessage(t('common.success.context-updated'))

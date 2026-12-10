@@ -43,7 +43,6 @@ export const agentic_search = async (params: {
   skip_prompt_if_not_empty?: boolean
   skip_additional_instructions_prompt?: boolean
   skip_results_confirmation?: boolean
-  hide_finished_notification?: boolean
   folder_path?: string
   abort_signal?: AbortSignal
   show_back_button?: boolean
@@ -52,7 +51,6 @@ export const agentic_search = async (params: {
       selected_paths: string[]
       matched_paths: string[]
       title: string
-      duration_ms?: number
     }
   | undefined
   | 'back'
@@ -246,7 +244,6 @@ export const agentic_search = async (params: {
         allow_adding_invocations: true,
         target_folder: selected_root,
         abort_signal: params.abort_signal,
-        hide_finished_notification: params.hide_finished_notification,
         build_prompt: async () => {
           if (params.abort_signal?.aborted) {
             return undefined
@@ -429,8 +426,7 @@ export const agentic_search = async (params: {
       return {
         selected_paths: absolute_paths,
         matched_paths: absolute_paths,
-        title: t('views.prompt.handlers.handle-agentic-search.results'),
-        duration_ms: result.duration_ms
+        title: t('views.prompt.handlers.handle-agentic-search.results')
       }
     }
 
