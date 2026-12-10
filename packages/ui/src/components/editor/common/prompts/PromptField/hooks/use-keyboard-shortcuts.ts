@@ -330,7 +330,11 @@ export const use_keyboard_shortcuts = (props: PromptField.Props) => {
       !e.metaKey &&
       !e.shiftKey
     ) {
-      if (props.on_clear_context) {
+      if (
+        props.on_clear_context &&
+        props.selected_files &&
+        props.selected_files.length > 0
+      ) {
         e.stopPropagation()
         e.preventDefault()
         props.on_clear_context()

@@ -35,6 +35,24 @@ export const selected_files = {
     hu: '{count} fájl csatolása',
     bg: 'Прикачване на {count} файла'
   },
+  'selected-files.context-is-empty': {
+    en: 'Context is empty',
+    pl: 'Kontekst jest pusty',
+    'zh-cn': '上下文为空',
+    ja: 'コンテキストが空です',
+    'zh-tw': '上下文為空',
+    de: 'Kontext ist leer',
+    es: 'El contexto está vacío',
+    fr: 'Le contexte est vide',
+    'pt-br': 'O contexto está vazio',
+    ru: 'Контекст пуст',
+    ko: '컨텍스트가 비어 있습니다',
+    it: 'Il contesto è vuoto',
+    tr: 'Bağlam boş',
+    cs: 'Kontext je prázdný',
+    hu: 'A kontextus üres',
+    bg: 'Контекстът е празен'
+  },
   'selected-files.disabled-attaching-selected-files': {
     en: 'Disabled attaching selected files!',
     pl: 'Wyłączono dołączanie wybranych plików!',

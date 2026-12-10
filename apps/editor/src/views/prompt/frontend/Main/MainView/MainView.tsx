@@ -394,6 +394,7 @@ export const MainView: React.FC<Props> = (props) => {
       translations={{
         attaching_file: t('selected-files.attaching-file'),
         attaching_files: t('selected-files.attaching-files'),
+        context_is_empty: t('selected-files.context-is-empty'),
         auto_context: t('selected-files.auto-context'),
         clear_context: t('selected-files.clear-context'),
         discover_codebase: t('selected-files.discover-codebase')
