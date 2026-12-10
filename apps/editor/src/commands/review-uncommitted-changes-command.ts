@@ -18,6 +18,7 @@ const MAX_BATCH_ARG_BYTES = 16 * 1024
 interface FolderRevertPlan {
   folder: vscode.WorkspaceFolder
   tracked_rel_paths: string[]
+  deleted_rel_paths: string[]
   staged_new_rel_paths: string[]
   untracked_abs_paths: string[]
 }
@@ -231,6 +232,7 @@ const collect_folder_diffs = async (params: {
   const revert_plan: FolderRevertPlan = {
     folder: params.folder,
     tracked_rel_paths: [],
+    deleted_rel_paths: [],
     staged_new_rel_paths: [],
     untracked_abs_paths: []
   }
@@ -431,6 +433,7 @@ const collect_folder_diffs = async (params: {
         continue
       }
       revert_plan.tracked_rel_paths.push(rel_path)
+      revert_plan.deleted_rel_paths.push(rel_path)
     }
   }
 
@@ -503,6 +506,15 @@ const execute_revert_plans = async (
             cwd
           )
         }
+      }
+
+      // Deleted files must exist on disk so the code review can process them
+      for (const rel_path of plan.deleted_rel_paths) {
+        if (fs.existsSync(path.join(cwd, rel_path))) continue
+        await exec_git(
+          ['--literal-pathspecs', 'checkout', 'HEAD', '--', rel_path],
+          cwd
+        )
       }
     }
 

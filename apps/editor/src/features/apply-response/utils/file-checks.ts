@@ -53,7 +53,8 @@ export const get_invalid_file_path = (response_items: any[]): string | null => {
       }
     } else if (item.type === 'diff') {
       const is_new_file = item.content.includes('--- /dev/null')
-      if (!is_new_file) {
+      const is_deleted_file = /^\+\+\+ \/dev\/null$/m.test(item.content)
+      if (!is_new_file && !is_deleted_file) {
         const root = resolve_workspace_root({
           workspace_name: item.workspace_name,
           workspace_map,
