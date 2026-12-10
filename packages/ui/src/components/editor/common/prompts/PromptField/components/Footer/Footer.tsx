@@ -8,7 +8,7 @@ import { KeycapWrapper } from '../../../../../prompt-view/KeycapWrapper'
 import type { PromptField, EditFormat } from '../../PromptField'
 
 type Props = {
-  props: PromptField.Props
+  prompt_field_props: PromptField.Props
   input_ref: RefObject<HTMLDivElement>
   is_mac: boolean
   is_alt_pressed: boolean
@@ -38,42 +38,54 @@ export const Footer: React.FC<Props> = (props) => {
 
   useEffect(() => {
     const has_submit_button =
-      !props.props.is_copy_only &&
-      (!props.props.is_web_target ||
-        (props.props.is_web_target && props.props.is_connected)) &&
-      !props.props.is_recording &&
-      !!props.props.value
+      !props.prompt_field_props.is_copy_only &&
+      (!props.prompt_field_props.is_web_target ||
+        (props.prompt_field_props.is_web_target &&
+          props.prompt_field_props.is_connected)) &&
+      !props.prompt_field_props.is_recording &&
+      !!props.prompt_field_props.value
 
     if (!has_submit_button) {
       set_show_submit_tooltip(false)
     }
   }, [
-    props.props.value,
-    props.props.is_recording,
-    props.props.is_web_target,
-    props.props.is_connected,
-    props.props.is_copy_only
+    props.prompt_field_props.value,
+    props.prompt_field_props.is_recording,
+    props.prompt_field_props.is_web_target,
+    props.prompt_field_props.is_connected,
+    props.prompt_field_props.is_copy_only
   ])
 
   useEffect(() => {
-    const has_mic_button = props.props.is_recording || !props.props.value
+    const has_mic_button =
+      props.prompt_field_props.is_recording || !props.prompt_field_props.value
 
     if (!has_mic_button) {
       set_is_recording_hovered(false)
     }
   }, [
-    props.props.value,
-    props.props.is_recording,
-    props.props.is_web_target,
-    props.props.is_connected
+    props.prompt_field_props.value,
+    props.prompt_field_props.is_recording,
+    props.prompt_field_props.is_web_target,
+    props.prompt_field_props.is_connected
   ])
 
+  const has_context = (props.prompt_field_props.selected_files?.length ?? 0) > 0
+
   const primary_dropdown_items = [
-    ...(!props.props.value && props.props.target === 'WEB'
+    ...(!props.prompt_field_props.value &&
+    props.prompt_field_props.target === 'WEB' &&
+    has_context
       ? [
           {
-            label: props.props.translations.send,
-            shortcut: props.is_mac ? '↩' : 'Enter',
+            label: props.prompt_field_props.translations.send,
+            shortcut: props.is_mac
+              ? props.prompt_field_props.send_with_shift_enter
+                ? '⇧↩'
+                : '↩'
+              : props.prompt_field_props.send_with_shift_enter
+                ? 'Shift+Enter'
+                : 'Enter',
             on_click: () => {
               props.handle_submit({
                 stopPropagation: () => {}
@@ -83,32 +95,40 @@ export const Footer: React.FC<Props> = (props) => {
           }
         ]
       : []),
-    ...(props.props.value || props.props.target === 'WEB'
+    ...(props.prompt_field_props.value ||
+    (props.prompt_field_props.target === 'WEB' && has_context)
       ? [
           {
-            label: props.props.translations.send_with_ellipsis,
-            shortcut: props.is_mac ? '⌘↩' : 'Ctrl+Enter',
+            label: props.prompt_field_props.translations.send_with_ellipsis,
+            shortcut: props.is_mac
+              ? props.prompt_field_props.send_with_shift_enter
+                ? '⇧⌘↩'
+                : '⌘↩'
+              : props.prompt_field_props.send_with_shift_enter
+                ? 'Ctrl+Shift+Enter'
+                : 'Ctrl+Enter',
             on_click: props.handle_select_click
           }
         ]
       : []),
-    ...(props.props.target === 'WEB'
+    ...(props.prompt_field_props.target === 'WEB' &&
+    (props.prompt_field_props.value || has_context)
       ? [
           {
-            label: props.props.translations.copy_prompt,
+            label: props.prompt_field_props.translations.copy_prompt,
             shortcut: props.is_mac ? '⌘C' : 'Ctrl+C',
             on_click: props.handle_copy_click
           }
         ]
       : []),
 
-    ...(props.props.value
+    ...(props.prompt_field_props.value
       ? [
           {
-            label: props.props.translations.voice_input,
+            label: props.prompt_field_props.translations.voice_input,
             shortcut: props.is_mac ? '⇧⌘Space' : 'Ctrl+Shift+Space',
             on_click: () => {
-              props.props.on_recording_started()
+              props.prompt_field_props.on_recording_started()
               props.close_dropdown()
             }
           }
@@ -116,41 +136,41 @@ export const Footer: React.FC<Props> = (props) => {
       : []),
 
     {
-      label: props.props.translations.preview_prompt,
+      label: props.prompt_field_props.translations.preview_prompt,
       on_click: () => {
-        props.props.on_preview_prompt?.()
+        props.prompt_field_props.on_preview_prompt?.()
         props.close_dropdown()
       }
     }
   ]
 
   const disconnected_dropdown_items = [
-    ...(!props.props.value
+    ...(!props.prompt_field_props.value && has_context
       ? [
           {
-            label: props.props.translations.copy_prompt,
+            label: props.prompt_field_props.translations.copy_prompt,
             shortcut: props.is_mac ? '⌘C' : 'Ctrl+C',
             on_click: props.handle_copy_click
           }
         ]
       : []),
 
-    ...(props.props.value
+    ...(props.prompt_field_props.value
       ? [
           {
-            label: props.props.translations.voice_input,
+            label: props.prompt_field_props.translations.voice_input,
             shortcut: props.is_mac ? '⇧⌘Space' : 'Ctrl+Shift+Space',
             on_click: () => {
-              props.props.on_recording_started()
+              props.prompt_field_props.on_recording_started()
               props.close_dropdown()
             }
           }
         ]
       : []),
     {
-      label: props.props.translations.preview_prompt,
+      label: props.prompt_field_props.translations.preview_prompt,
       on_click: () => {
-        props.props.on_preview_prompt?.()
+        props.prompt_field_props.on_preview_prompt?.()
         props.close_dropdown()
       }
     }
@@ -166,7 +186,7 @@ export const Footer: React.FC<Props> = (props) => {
           if (selection) {
             const range = document.createRange()
             range.selectNodeContents(props.input_ref.current)
-            if (!props.props.value) {
+            if (!props.prompt_field_props.value) {
               range.collapse(true)
             }
             selection.removeAllRanges()
@@ -177,21 +197,21 @@ export const Footer: React.FC<Props> = (props) => {
     >
       {hovered_left_action === 'at' && (
         <Tooltip
-          message={props.props.translations.reference_file}
+          message={props.prompt_field_props.translations.reference_file}
           align="left"
           offset={9}
         />
       )}
       {hovered_left_action === 'hash' && (
         <Tooltip
-          message={props.props.translations.insert_symbol}
+          message={props.prompt_field_props.translations.insert_symbol}
           align="left"
           offset={28}
         />
       )}
       {hovered_left_action === 'slash' && (
         <Tooltip
-          message={props.props.translations.use_template}
+          message={props.prompt_field_props.translations.use_template}
           align="left"
           offset={48}
         />
@@ -199,11 +219,11 @@ export const Footer: React.FC<Props> = (props) => {
       {show_submit_tooltip && (
         <Tooltip
           message={
-            props.props.last_choice_tooltip
-              ? `${props.props.translations.send_with} ${props.props.last_choice_tooltip.name}`
-              : props.props.translations.send_with_ellipsis
+            props.prompt_field_props.last_choice_tooltip
+              ? `${props.prompt_field_props.translations.send_with} ${props.prompt_field_props.last_choice_tooltip.name}`
+              : props.prompt_field_props.translations.send_with_ellipsis
           }
-          details={props.props.last_choice_tooltip?.details}
+          details={props.prompt_field_props.last_choice_tooltip?.details}
           offset={28}
           align="right"
         />
@@ -211,9 +231,16 @@ export const Footer: React.FC<Props> = (props) => {
       {is_recording_hovered && (
         <Tooltip
           message={
-            props.props.is_recording
-              ? props.props.translations.stop_recording
-              : props.props.translations.voice_input
+            props.prompt_field_props.is_recording
+              ? props.prompt_field_props.translations.stop_recording
+              : props.prompt_field_props.translations.voice_input
+          }
+          details={
+            !props.prompt_field_props.is_recording
+              ? props.is_mac
+                ? '⇧⌘Space'
+                : 'Ctrl+Shift+Space'
+              : undefined
           }
           offset={28}
           align="right"
@@ -227,7 +254,7 @@ export const Footer: React.FC<Props> = (props) => {
       >
         <button
           onClick={() => {
-            props.props.on_at_sign_click()
+            props.prompt_field_props.on_at_sign_click()
           }}
           className={cn(styles['footer__left__button'])}
           onMouseEnter={() => set_hovered_left_action('at')}
@@ -236,7 +263,7 @@ export const Footer: React.FC<Props> = (props) => {
           <Icon variant="AT_SIGN" />
         </button>
         <button
-          onClick={props.props.on_hash_sign_click}
+          onClick={props.prompt_field_props.on_hash_sign_click}
           className={cn(styles['footer__left__button'])}
           onMouseEnter={() => set_hovered_left_action('hash')}
           onMouseLeave={() => set_hovered_left_action(null)}
@@ -244,7 +271,7 @@ export const Footer: React.FC<Props> = (props) => {
           <Icon variant="HASH_SIGN" />
         </button>
         <button
-          onClick={props.props.on_slash_click}
+          onClick={props.prompt_field_props.on_slash_click}
           className={cn(styles['footer__left__button'])}
           onMouseEnter={() => set_hovered_left_action('slash')}
           onMouseLeave={() => set_hovered_left_action(null)}
@@ -259,129 +286,166 @@ export const Footer: React.FC<Props> = (props) => {
           e.stopPropagation()
         }}
       >
-        {props.props.show_edit_format_selector && props.props.edit_format && (
-          <div className={styles['footer__right__setting']}>
-            {is_edit_format_hovered && (
-              <Tooltip
-                message={props.props.translations.edit_format}
-                align="center"
-                translate={{ y: -6 }}
-              />
-            )}
-
-            <button
-              className={cn(styles['footer__right__setting__button'], {
-                [styles['footer__right__setting__button--alt-pressed']]:
-                  props.is_alt_pressed
-              })}
-              onClick={() => props.props.on_edit_format_change?.()}
-              onMouseEnter={() => set_is_edit_format_hovered(true)}
-              onMouseLeave={() => set_is_edit_format_hovered(false)}
-            >
-              {props.is_alt_pressed ? (
-                <span className={styles['footer__right__setting__keycaps']}>
-                  <KeycapWrapper
-                    char={props.props.edit_format !== 'whole' ? 'W' : undefined}
-                  >
-                    <span
-                      className={cn(styles['footer__right__setting__keycap'], {
-                        [styles['footer__right__setting__keycap--active']]:
-                          props.props.edit_format === 'whole'
-                      })}
-                      style={{
-                        visibility:
-                          props.props.edit_format !== 'whole'
-                            ? 'hidden'
-                            : undefined
-                      }}
-                    >
-                      W
-                    </span>
-                  </KeycapWrapper>
-                  <KeycapWrapper
-                    char={
-                      props.props.edit_format !== 'search-replace'
-                        ? 'S'
-                        : undefined
-                    }
-                  >
-                    <span
-                      className={cn(styles['footer__right__setting__keycap'], {
-                        [styles['footer__right__setting__keycap--active']]:
-                          props.props.edit_format === 'search-replace'
-                      })}
-                      style={{
-                        visibility:
-                          props.props.edit_format !== 'search-replace'
-                            ? 'hidden'
-                            : undefined
-                      }}
-                    >
-                      S
-                    </span>
-                  </KeycapWrapper>
-                  <KeycapWrapper
-                    char={props.props.edit_format !== 'diff' ? 'D' : undefined}
-                  >
-                    <span
-                      className={cn(styles['footer__right__setting__keycap'], {
-                        [styles['footer__right__setting__keycap--active']]:
-                          props.props.edit_format === 'diff'
-                      })}
-                      style={{
-                        visibility:
-                          props.props.edit_format !== 'diff'
-                            ? 'hidden'
-                            : undefined
-                      }}
-                    >
-                      D
-                    </span>
-                  </KeycapWrapper>
-                  <KeycapWrapper
-                    char={
-                      props.props.edit_format !== 'truncated' ? 'T' : undefined
-                    }
-                  >
-                    <span
-                      className={cn(styles['footer__right__setting__keycap'], {
-                        [styles['footer__right__setting__keycap--active']]:
-                          props.props.edit_format === 'truncated'
-                      })}
-                      style={{
-                        visibility:
-                          props.props.edit_format !== 'truncated'
-                            ? 'hidden'
-                            : undefined
-                      }}
-                    >
-                      T
-                    </span>
-                  </KeycapWrapper>
-                </span>
-              ) : (
-                <span className={styles['footer__right__setting__text']}>
-                  {
-                    {
-                      whole: props.props.translations.edit_format_whole,
-                      'search-replace':
-                        props.props.translations.edit_format_search_replace,
-                      diff: props.props.translations.edit_format_diff,
-                      truncated: props.props.translations.edit_format_truncated
-                    }[props.props.edit_format as EditFormat]
-                  }
-                </span>
+        {props.prompt_field_props.show_edit_format_selector &&
+          props.prompt_field_props.edit_format && (
+            <div className={styles['footer__right__setting']}>
+              {is_edit_format_hovered && (
+                <Tooltip
+                  message={props.prompt_field_props.translations.edit_format}
+                  align="center"
+                  translate={{ y: -6 }}
+                />
               )}
-            </button>
-          </div>
-        )}
 
-        {props.props.show_terminal_interactivity_selector &&
-          props.props.terminal_interactivity && (
+              <button
+                className={cn(styles['footer__right__setting__button'], {
+                  [styles['footer__right__setting__button--alt-pressed']]:
+                    props.is_alt_pressed
+                })}
+                onClick={() =>
+                  props.prompt_field_props.on_edit_format_change?.()
+                }
+                onMouseEnter={() => set_is_edit_format_hovered(true)}
+                onMouseLeave={() => set_is_edit_format_hovered(false)}
+              >
+                {props.is_alt_pressed ? (
+                  <span className={styles['footer__right__setting__keycaps']}>
+                    <KeycapWrapper
+                      char={
+                        props.prompt_field_props.edit_format !== 'whole'
+                          ? 'W'
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={cn(
+                          styles['footer__right__setting__keycap'],
+                          {
+                            [styles['footer__right__setting__keycap--active']]:
+                              props.prompt_field_props.edit_format === 'whole'
+                          }
+                        )}
+                        style={{
+                          visibility:
+                            props.prompt_field_props.edit_format !== 'whole'
+                              ? 'hidden'
+                              : undefined
+                        }}
+                      >
+                        W
+                      </span>
+                    </KeycapWrapper>
+                    <KeycapWrapper
+                      char={
+                        props.prompt_field_props.edit_format !==
+                        'search-replace'
+                          ? 'S'
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={cn(
+                          styles['footer__right__setting__keycap'],
+                          {
+                            [styles['footer__right__setting__keycap--active']]:
+                              props.prompt_field_props.edit_format ===
+                              'search-replace'
+                          }
+                        )}
+                        style={{
+                          visibility:
+                            props.prompt_field_props.edit_format !==
+                            'search-replace'
+                              ? 'hidden'
+                              : undefined
+                        }}
+                      >
+                        S
+                      </span>
+                    </KeycapWrapper>
+                    <KeycapWrapper
+                      char={
+                        props.prompt_field_props.edit_format !== 'diff'
+                          ? 'D'
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={cn(
+                          styles['footer__right__setting__keycap'],
+                          {
+                            [styles['footer__right__setting__keycap--active']]:
+                              props.prompt_field_props.edit_format === 'diff'
+                          }
+                        )}
+                        style={{
+                          visibility:
+                            props.prompt_field_props.edit_format !== 'diff'
+                              ? 'hidden'
+                              : undefined
+                        }}
+                      >
+                        D
+                      </span>
+                    </KeycapWrapper>
+                    <KeycapWrapper
+                      char={
+                        props.prompt_field_props.edit_format !== 'truncated'
+                          ? 'T'
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={cn(
+                          styles['footer__right__setting__keycap'],
+                          {
+                            [styles['footer__right__setting__keycap--active']]:
+                              props.prompt_field_props.edit_format ===
+                              'truncated'
+                          }
+                        )}
+                        style={{
+                          visibility:
+                            props.prompt_field_props.edit_format !== 'truncated'
+                              ? 'hidden'
+                              : undefined
+                        }}
+                      >
+                        T
+                      </span>
+                    </KeycapWrapper>
+                  </span>
+                ) : (
+                  <span className={styles['footer__right__setting__text']}>
+                    {
+                      {
+                        whole:
+                          props.prompt_field_props.translations
+                            .edit_format_whole,
+                        'search-replace':
+                          props.prompt_field_props.translations
+                            .edit_format_search_replace,
+                        diff: props.prompt_field_props.translations
+                          .edit_format_diff,
+                        truncated:
+                          props.prompt_field_props.translations
+                            .edit_format_truncated
+                      }[props.prompt_field_props.edit_format as EditFormat]
+                    }
+                  </span>
+                )}
+              </button>
+            </div>
+          )}
+
+        {props.prompt_field_props.show_terminal_interactivity_selector &&
+          props.prompt_field_props.terminal_interactivity && (
             <div className={styles['footer__right__setting']}>
               {is_terminal_interactivity_hovered && (
                 <Tooltip
-                  message={props.props.translations.terminal_interactivity}
+                  message={
+                    props.prompt_field_props.translations.terminal_interactivity
+                  }
                   align="center"
                   translate={{ y: -6 }}
                 />
@@ -390,25 +454,30 @@ export const Footer: React.FC<Props> = (props) => {
                 className={cn(styles['footer__right__setting__button'], {
                   [styles['footer__right__setting__button--alt-pressed']]:
                     props.is_alt_pressed &&
-                    !props.props.is_terminal_interactivity_disabled
+                    !props.prompt_field_props.is_terminal_interactivity_disabled
                 })}
                 onClick={() => {
-                  if (!props.props.is_terminal_interactivity_disabled) {
-                    props.props.on_terminal_interactivity_change?.()
+                  if (
+                    !props.prompt_field_props.is_terminal_interactivity_disabled
+                  ) {
+                    props.prompt_field_props.on_terminal_interactivity_change?.()
                   }
                 }}
                 onMouseEnter={() => set_is_terminal_interactivity_hovered(true)}
                 onMouseLeave={() =>
                   set_is_terminal_interactivity_hovered(false)
                 }
-                disabled={props.props.is_terminal_interactivity_disabled}
+                disabled={
+                  props.prompt_field_props.is_terminal_interactivity_disabled
+                }
               >
                 {props.is_alt_pressed &&
-                !props.props.is_terminal_interactivity_disabled ? (
+                !props.prompt_field_props.is_terminal_interactivity_disabled ? (
                   <span className={styles['footer__right__setting__keycaps']}>
                     <KeycapWrapper
                       char={
-                        props.props.terminal_interactivity !== 'interactive'
+                        props.prompt_field_props.terminal_interactivity !==
+                        'interactive'
                           ? 'I'
                           : undefined
                       }
@@ -418,13 +487,14 @@ export const Footer: React.FC<Props> = (props) => {
                           styles['footer__right__setting__keycap'],
                           {
                             [styles['footer__right__setting__keycap--active']]:
-                              props.props.terminal_interactivity ===
-                              'interactive'
+                              props.prompt_field_props
+                                .terminal_interactivity === 'interactive'
                           }
                         )}
                         style={{
                           visibility:
-                            props.props.terminal_interactivity !== 'interactive'
+                            props.prompt_field_props.terminal_interactivity !==
+                            'interactive'
                               ? 'hidden'
                               : undefined
                         }}
@@ -434,7 +504,8 @@ export const Footer: React.FC<Props> = (props) => {
                     </KeycapWrapper>
                     <KeycapWrapper
                       char={
-                        props.props.terminal_interactivity !== 'non-interactive'
+                        props.prompt_field_props.terminal_interactivity !==
+                        'non-interactive'
                           ? 'N'
                           : undefined
                       }
@@ -444,13 +515,13 @@ export const Footer: React.FC<Props> = (props) => {
                           styles['footer__right__setting__keycap'],
                           {
                             [styles['footer__right__setting__keycap--active']]:
-                              props.props.terminal_interactivity ===
-                              'non-interactive'
+                              props.prompt_field_props
+                                .terminal_interactivity === 'non-interactive'
                           }
                         )}
                         style={{
                           visibility:
-                            props.props.terminal_interactivity !==
+                            props.prompt_field_props.terminal_interactivity !==
                             'non-interactive'
                               ? 'hidden'
                               : undefined
@@ -462,10 +533,11 @@ export const Footer: React.FC<Props> = (props) => {
                   </span>
                 ) : (
                   <span className={styles['footer__right__setting__text']}>
-                    {props.props.terminal_interactivity === 'interactive'
-                      ? props.props.translations
+                    {props.prompt_field_props.terminal_interactivity ===
+                    'interactive'
+                      ? props.prompt_field_props.translations
                           .terminal_interactivity_interactive
-                      : props.props.translations
+                      : props.prompt_field_props.translations
                           .terminal_interactivity_non_interactive}
                   </span>
                 )}
@@ -477,11 +549,12 @@ export const Footer: React.FC<Props> = (props) => {
           className={styles['footer__right__submit']}
           ref={props.dropdown_ref}
         >
-          {!props.props.is_copy_only &&
-            (!props.props.is_web_target ||
-              (props.props.is_web_target && props.props.is_connected)) && (
+          {!props.prompt_field_props.is_copy_only &&
+            (!props.prompt_field_props.is_web_target ||
+              (props.prompt_field_props.is_web_target &&
+                props.prompt_field_props.is_connected)) && (
               <>
-                {props.props.is_recording ? (
+                {props.prompt_field_props.is_recording ? (
                   <button
                     className={cn(
                       styles['footer__right__submit__button'],
@@ -494,12 +567,12 @@ export const Footer: React.FC<Props> = (props) => {
                     )}
                     onClick={(e) => {
                       e.stopPropagation()
-                      props.props.on_recording_finished()
+                      props.prompt_field_props.on_recording_finished()
                     }}
                     onMouseEnter={() => set_is_recording_hovered(true)}
                     onMouseLeave={() => set_is_recording_hovered(false)}
                   />
-                ) : !props.props.value ? (
+                ) : !props.prompt_field_props.value ? (
                   <button
                     className={cn(
                       styles['footer__right__submit__button'],
@@ -509,7 +582,7 @@ export const Footer: React.FC<Props> = (props) => {
                     )}
                     onClick={(e) => {
                       e.stopPropagation()
-                      props.props.on_recording_started()
+                      props.prompt_field_props.on_recording_started()
                     }}
                     onMouseEnter={() => set_is_recording_hovered(true)}
                     onMouseLeave={() => set_is_recording_hovered(false)}
@@ -558,10 +631,11 @@ export const Footer: React.FC<Props> = (props) => {
                 )}
               </>
             )}
-          {(props.props.is_copy_only ||
-            (props.props.is_web_target && !props.props.is_connected)) && (
+          {(props.prompt_field_props.is_copy_only ||
+            (props.prompt_field_props.is_web_target &&
+              !props.prompt_field_props.is_connected)) && (
             <>
-              {props.props.is_recording ? (
+              {props.prompt_field_props.is_recording ? (
                 <button
                   className={cn(
                     styles['footer__right__submit__button'],
@@ -574,12 +648,12 @@ export const Footer: React.FC<Props> = (props) => {
                   )}
                   onClick={(e) => {
                     e.stopPropagation()
-                    props.props.on_recording_finished()
+                    props.prompt_field_props.on_recording_finished()
                   }}
                   onMouseEnter={() => set_is_recording_hovered(true)}
                   onMouseLeave={() => set_is_recording_hovered(false)}
                 />
-              ) : !props.props.value ? (
+              ) : !props.prompt_field_props.value ? (
                 <button
                   className={cn(
                     styles['footer__right__submit__button'],
@@ -589,7 +663,7 @@ export const Footer: React.FC<Props> = (props) => {
                   )}
                   onClick={(e) => {
                     e.stopPropagation()
-                    props.props.on_recording_started()
+                    props.prompt_field_props.on_recording_started()
                   }}
                   onMouseEnter={() => set_is_recording_hovered(true)}
                   onMouseLeave={() => set_is_recording_hovered(false)}
@@ -604,9 +678,9 @@ export const Footer: React.FC<Props> = (props) => {
                   )}
                   onClick={(e) => {
                     e.stopPropagation()
-                    props.props.on_copy()
+                    props.prompt_field_props.on_copy()
                   }}
-                  title={props.props.translations.copy_prompt}
+                  title={props.prompt_field_props.translations.copy_prompt}
                 />
               )}
               {disconnected_dropdown_items.length > 0 && (

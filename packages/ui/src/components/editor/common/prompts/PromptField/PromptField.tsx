@@ -521,7 +521,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
         </div>
 
         <Footer
-          props={props}
+          prompt_field_props={props}
           input_ref={input_ref}
           is_mac={is_mac}
           is_alt_pressed={is_alt_pressed}
