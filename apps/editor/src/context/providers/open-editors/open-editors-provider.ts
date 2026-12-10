@@ -4,7 +4,8 @@ import * as vscode from 'vscode'
 import { FileItem } from '../workspace/workspace-provider'
 import { WorkspaceProvider } from '../workspace/workspace-provider'
 import { SharedContextState } from '@/context/shared-context-state'
-import { get_open_editor_uris } from '@/utils/get-open-editor-uris'
+import { get_open_editor_uris } from '@/context/helpers/get-open-editor-uris'
+import { is_existing_file } from '@/context/helpers/fs-path-checks'
 import { display_token_count } from '@shared/utils/display-token-count'
 
 export class OpenEditorsProvider
@@ -333,8 +334,7 @@ export class OpenEditorsProvider
       .filter(
         ([file_path, state]) =>
           state === vscode.TreeItemCheckboxState.Checked &&
-          fs.existsSync(file_path) &&
-          fs.lstatSync(file_path).isFile() &&
+          is_existing_file(file_path) &&
           !this._is_file_ignored(file_path)
       )
       .map(([path, _]) => path)

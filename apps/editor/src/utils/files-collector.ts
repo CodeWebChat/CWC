@@ -6,6 +6,7 @@ import { OpenEditorsProvider } from '@/context/providers/open-editors/open-edito
 import { is_binary_file } from './is-binary'
 import { normalize_path } from './normalize-path'
 import { get_markdown_backticks } from './get-markdown-backticks'
+import { apply_range_to_content } from '@/context/helpers/apply-range-to-content'
 
 export namespace FilesCollector {
   export const collect_files = async (params: {
@@ -61,10 +62,7 @@ export namespace FilesCollector {
           if (!is_binary) {
             const range = params.workspace_provider.get_range(file_path)
             if (range) {
-              content = params.workspace_provider.apply_range_to_content(
-                content,
-                range
-              )
+              content = apply_range_to_content(content, range)
             }
           }
 

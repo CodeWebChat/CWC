@@ -34,7 +34,7 @@ import { ResponseHistoryItem } from '@shared/types/response-history-item'
 import { ProvidersManager } from '@/services/providers-manager'
 import { SharedContextState } from '@/context/shared-context-state'
 import { webview_html } from '@/views/shared/utils/webview-html'
-import { get_selected_files } from '@/context/helpers/get-selected-files'
+import { format_workspace_display_path } from '@/context/helpers/format-workspace-display-path'
 import { open_settings } from '@/views/settings/helpers/open-settings'
 import { replace_symbols } from './utils/symbols/replace-symbols'
 import { SymbolCacheManager } from './utils/symbols/symbol-cache'
@@ -640,10 +640,11 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       symbols_cache: this.symbols_cache
     })
 
-    const selected_files = get_selected_files({
-      workspace_provider: this.workspace_provider,
-      shared_context_state: this.shared_context_state
-    })
+    const selected_files = this.shared_context_state
+      .get_selected_files()
+      .map((file_path) =>
+        format_workspace_display_path(file_path, this.workspace_provider)
+      )
 
     this.send_message({
       command: 'TOKEN_COUNT_UPDATED',

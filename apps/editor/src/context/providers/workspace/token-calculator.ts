@@ -1,10 +1,11 @@
 import * as fs from 'fs'
 import * as vscode from 'vscode'
 import { Logger } from '@shared/utils/logger'
-import type { IWorkspaceProvider } from '../workspace-provider'
+import type { IWorkspaceProvider } from './workspace-provider'
 import { is_binary_file } from '@/utils/is-binary'
-import { walk_ancestors } from '@/utils/walk-ancestors'
-import { format_workspace_display_path } from '../../../helpers/format-workspace-display-path'
+import { walk_ancestors } from '@/context/helpers/walk-ancestors'
+import { apply_range_to_content } from '@/context/helpers/apply-range-to-content'
+import { format_workspace_display_path } from '../../helpers/format-workspace-display-path'
 
 const format_binary_wrapper = (display_path: string) =>
   `### File: \`${display_path}\`\n\nBinary file\n\n`
@@ -103,10 +104,7 @@ export class TokenCalculator {
         ? format_binary_wrapper(display_path)
         : format_text_wrapper(
             display_path,
-            this._provider.apply_range_to_content(
-              buffer.toString('utf8'),
-              range
-            )
+            apply_range_to_content(buffer.toString('utf8'), range)
           )
 
       const token_count = Math.floor(wrapped.length / 4)

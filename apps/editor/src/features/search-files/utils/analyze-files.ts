@@ -6,6 +6,7 @@ import { shrink_file } from './shrink-file'
 import { t } from '@/i18n'
 import { normalize_path } from '@/utils/normalize-path'
 import { get_markdown_backticks } from '@/utils/get-markdown-backticks'
+import { apply_range_to_content } from '@/context/helpers/apply-range-to-content'
 
 export interface FileData {
   file_path: string
@@ -61,10 +62,7 @@ export const analyze_files = async (params: {
 
           const range = params.workspace_provider.get_range(file_path)
           if (range) {
-            content = params.workspace_provider.apply_range_to_content(
-              content,
-              range
-            )
+            content = apply_range_to_content(content, range)
           }
 
           const shrunk_content = shrink_file(content, path.extname(file_path))

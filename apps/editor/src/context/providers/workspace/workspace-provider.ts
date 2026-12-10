@@ -3,14 +3,31 @@ import * as path from 'path'
 import * as vscode from 'vscode'
 import { CONTEXT_SELECTED_PATHS_STATE_KEY } from '@/constants/state-keys'
 import { IGNORED_LOCK_FILES } from '@/constants/ignored-lock-files'
+import {
+  IGNORE_FILE_NAMES,
+  is_ignore_file
+} from '@/constants/ignore-file-names'
 import { natural_sort } from '@/utils/natural-sort'
 import { Logger } from '@shared/utils/logger'
 import { display_token_count } from '@shared/utils/display-token-count'
-import { TokenCalculator } from './modules'
-import { normalize_path } from '@/utils/normalize-path'
-import { walk_ancestors } from '@/utils/walk-ancestors'
+import { TokenCalculator } from './token-calculator'
+import { walk_ancestors } from '@/context/helpers/walk-ancestors'
+import {
+  is_directory_path,
+  is_existing_file
+} from '@/context/helpers/fs-path-checks'
 import { RangesStorage } from '@/utils/global-workspace-storage'
-import { Ignore } from '@/utils/ignore'
+import { Ignore, prefix_gitignore_rules } from '@/context/utils/ignore'
+
+const to_ignore_target = (
+  target_path: string,
+  is_directory: boolean
+): string => {
+  if (!is_directory || !target_path || target_path.endsWith('/')) {
+    return target_path
+  }
+  return `${target_path}/`
+}
 
 export type FilteredDirectoryEntry = {
   name: string
@@ -25,7 +42,6 @@ export interface IWorkspaceProvider {
   get_workspace_root_for_file(file_path: string): string | undefined
   get_workspace_name(root_path: string): string
   get_range(filePath: string): string | undefined
-  apply_range_to_content(content: string, range_string: string): string
   is_excluded(relative_path: string, workspace_root?: string): boolean
   is_ignored_by_patterns(file_path: string, is_directory?: boolean): boolean
   is_path_ignored(file_path: string, is_directory?: boolean): boolean
@@ -121,7 +137,7 @@ export class WorkspaceProvider
     this._watcher.onDidDelete((uri) => this._on_file_system_changed(uri.fsPath))
 
     this._gitignore_watcher = vscode.workspace.createFileSystemWatcher(
-      '**/{.gitignore,.cursorignore,.codeiumignore}'
+      `**/{${IGNORE_FILE_NAMES.join(',')}}`
     )
     this._gitignore_watcher.onDidCreate(() => this._load_all_gitignore_files())
     this._gitignore_watcher.onDidChange(() => this._load_all_gitignore_files())
@@ -253,12 +269,7 @@ export class WorkspaceProvider
 
     for (const selected_path of selected_paths) {
       const workspace_root = this.get_workspace_root_for_file(selected_path)
-      let is_directory = false
-      try {
-        is_directory = fs.lstatSync(selected_path).isDirectory()
-      } catch {
-        // Ignore
-      }
+      const is_directory = is_directory_path(selected_path)
 
       const is_now_hidden = this.is_path_ignored(selected_path, is_directory)
 
@@ -373,20 +384,11 @@ export class WorkspaceProvider
     const workspace_root = this.get_workspace_root_for_file(changed_file_path)
     if (!workspace_root) return
 
-    if (
-      ['.gitignore', '.cursorignore', '.codeiumignore'].includes(
-        path.basename(changed_file_path)
-      )
-    ) {
+    if (is_ignore_file(changed_file_path)) {
       return
     }
 
-    let is_directory = false
-    try {
-      is_directory = fs.lstatSync(changed_file_path).isDirectory()
-    } catch {
-      // Ignore
-    }
+    const is_directory = is_directory_path(changed_file_path)
 
     if (
       this.is_path_ignored(changed_file_path, is_directory) ||
@@ -423,17 +425,11 @@ export class WorkspaceProvider
     const workspace_root = this.get_workspace_root_for_file(created_file_path)
     if (!workspace_root) return
 
-    const basename = path.basename(created_file_path)
-    if (['.gitignore', '.cursorignore', '.codeiumignore'].includes(basename)) {
+    if (is_ignore_file(created_file_path)) {
       return
     }
 
-    let is_directory = false
-    try {
-      is_directory = fs.statSync(created_file_path).isDirectory()
-    } catch {
-      // Ignore
-    }
+    const is_directory = is_directory_path(created_file_path)
 
     if (this.is_path_ignored(created_file_path, is_directory)) {
       return
@@ -500,12 +496,7 @@ export class WorkspaceProvider
       if (!workspace_root) continue
 
       if (fs.existsSync(file_path)) {
-        let is_directory = false
-        try {
-          is_directory = fs.lstatSync(file_path).isDirectory()
-        } catch {
-          // Ignore
-        }
+        const is_directory = is_directory_path(file_path)
         if (this.is_path_ignored(file_path, is_directory)) continue
 
         this._file_workspace_map.set(file_path, workspace_root)
@@ -739,36 +730,6 @@ export class WorkspaceProvider
     return this._file_ranges.get(filePath)
   }
 
-  apply_range_to_content(content: string, range_string: string): string {
-    const lines = content.split(/\r?\n/)
-    const total_lines = lines.length
-    const included_lines = new Set<number>()
-
-    const parts = range_string.trim().split(/\s+/)
-    for (const part of parts) {
-      const match = part.match(/^(\d+)?-(\d+)?$/)
-      if (!match) continue
-
-      const [, start_str, end_str] = match
-      let start = start_str ? parseInt(start_str, 10) : 1
-      let end = end_str ? parseInt(end_str, 10) : total_lines
-
-      if (start < 1) start = 1
-      if (end > total_lines) end = total_lines
-
-      for (let i = start; i <= end; i++) {
-        included_lines.add(i)
-      }
-    }
-
-    if (included_lines.size === 0) {
-      return ''
-    }
-
-    const sorted_indices = Array.from(included_lines).sort((a, b) => a - b)
-    return sorted_indices.map((i) => lines[i - 1]).join('\n')
-  }
-
   get_cached_token_count(file_path: string): number | undefined {
     return this._token_calculator.get_cached_token_count(file_path)
   }
@@ -835,7 +796,7 @@ export class WorkspaceProvider
       if (
         dir_path !== workspace_root &&
         this.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          to_ignore_target(relative_dir_path, true),
           workspace_root
         )
       ) {
@@ -968,7 +929,7 @@ export class WorkspaceProvider
       const relative_dir_path = path.relative(workspace_root, dir_path)
       if (
         this.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          to_ignore_target(relative_dir_path, true),
           workspace_root
         )
       ) {
@@ -1068,7 +1029,7 @@ export class WorkspaceProvider
       const relative_dir_path = path.relative(workspace_root, dir_path)
       if (
         this.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          to_ignore_target(relative_dir_path, true),
           workspace_root
         )
       ) {
@@ -1108,8 +1069,7 @@ export class WorkspaceProvider
       .filter(
         ([file_path, state]) =>
           state === vscode.TreeItemCheckboxState.Checked &&
-          fs.existsSync(file_path) &&
-          fs.lstatSync(file_path).isFile() &&
+          is_existing_file(file_path) &&
           !!this.get_workspace_root_for_file(file_path) &&
           !this.is_path_ignored(file_path, false)
       )
@@ -1210,11 +1170,7 @@ export class WorkspaceProvider
 
           if (entry.isDirectory()) {
             await walk(full_path)
-          } else if (
-            ['.gitignore', '.cursorignore', '.codeiumignore'].includes(
-              entry.name
-            )
-          ) {
+          } else if (is_ignore_file(entry.name)) {
             gitignore_files.push(full_path)
           }
         }
@@ -1235,38 +1191,17 @@ export class WorkspaceProvider
       const workspace_root = this.get_workspace_root_for_file(gitignore_path)
       if (!workspace_root) continue
 
-      const relative_gitignore_path = normalize_path(
-        path.relative(workspace_root, path.dirname(gitignore_path))
+      const relative_gitignore_path = path.relative(
+        workspace_root,
+        path.dirname(gitignore_path)
       )
 
       try {
         const gitignore_content = fs.readFileSync(gitignore_path, 'utf-8')
-        const rules_with_prefix = gitignore_content
-          .split('\n')
-          .map((rule) => rule.trim())
-          .filter((rule) => rule && !rule.startsWith('#'))
-          .map((rule) => {
-            if (relative_gitignore_path === '') {
-              return rule
-            }
-
-            const is_negated = rule.startsWith('!')
-            let actual_rule = is_negated ? rule.substring(1) : rule
-
-            const is_anchored =
-              actual_rule.indexOf('/') !== -1 &&
-              actual_rule.indexOf('/') !== actual_rule.length - 1
-
-            if (!is_anchored && !actual_rule.startsWith('**')) {
-              actual_rule = `**/${actual_rule}`
-            }
-
-            if (actual_rule.startsWith('/')) {
-              actual_rule = actual_rule.substring(1)
-            }
-
-            return `${is_negated ? '!' : ''}${relative_gitignore_path}/${actual_rule}`
-          })
+        const rules_with_prefix = prefix_gitignore_rules(
+          gitignore_content,
+          relative_gitignore_path
+        )
 
         this._combined_gitignore.add(rules_with_prefix)
       } catch (error) {
@@ -1327,9 +1262,7 @@ export class WorkspaceProvider
     relative_path: string,
     workspace_root: string
   ): boolean {
-    const dir_rel = relative_path.endsWith('/')
-      ? relative_path
-      : `${relative_path}/`
+    const dir_rel = to_ignore_target(relative_path, true)
     const allow_patterns = this._get_allow_patterns(workspace_root)
     if (allow_patterns.matches(dir_rel)) {
       return false
@@ -1369,7 +1302,7 @@ export class WorkspaceProvider
     if (!workspace_root) {
       const basename = path.basename(file_path)
       if (!basename || basename.trim() === '') return false
-      const target = is_directory ? `${basename}/` : basename
+      const target = to_ignore_target(basename, is_directory)
       if (this._is_allowed(this._user_allow_patterns, target, is_directory)) {
         return false
       }
@@ -1383,7 +1316,7 @@ export class WorkspaceProvider
       return true
     }
 
-    const target = is_directory ? `${relative_path}/` : relative_path
+    const target = to_ignore_target(relative_path, is_directory)
     const allow_patterns = this._get_allow_patterns(workspace_root)
     if (this._is_allowed(allow_patterns, target, is_directory)) {
       return false
@@ -1444,7 +1377,7 @@ export class WorkspaceProvider
     if (!workspace_root) {
       const basename = path.basename(file_path)
       if (!basename || basename.trim() === '') return false
-      const target = is_directory ? `${basename}/` : basename
+      const target = to_ignore_target(basename, is_directory)
       if (this._is_allowed(this._user_allow_patterns, target, is_directory)) {
         return false
       }
@@ -1452,7 +1385,7 @@ export class WorkspaceProvider
     }
     const relative_path = path.relative(workspace_root, file_path)
     if (!relative_path || relative_path.trim() === '') return false
-    const target = is_directory ? `${relative_path}/` : relative_path
+    const target = to_ignore_target(relative_path, is_directory)
     const allow_patterns = this._get_allow_patterns(workspace_root)
     if (this._is_allowed(allow_patterns, target, is_directory)) {
       return false
@@ -1468,6 +1401,15 @@ export class WorkspaceProvider
     exclude_file_path?: string
   }): Promise<number> {
     return this._token_calculator.get_selected_files_token_count(options)
+  }
+
+  async find_all_workspace_files(): Promise<string[]> {
+    const all_files: string[] = []
+    for (const root of this._workspace_roots) {
+      const files = await this.find_all_files(root)
+      all_files.push(...files)
+    }
+    return all_files
   }
 
   async find_all_files(root_path: string): Promise<string[]> {
@@ -1489,7 +1431,7 @@ export class WorkspaceProvider
       if (
         dir_path !== workspace_root &&
         this.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          to_ignore_target(relative_dir_path, true),
           workspace_root
         )
       ) {

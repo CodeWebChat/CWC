@@ -261,11 +261,7 @@ export const context_initialization = async (
       open_editors_provider!.clear_selected_files()
     }),
     vscode.commands.registerCommand('codeWebChat.selectAllFiles', async () => {
-      const all_files: string[] = []
-      for (const root of workspace_provider.get_workspace_roots()) {
-        const files = await workspace_provider.find_all_files(root)
-        all_files.push(...files)
-      }
+      const all_files = await workspace_provider.find_all_workspace_files()
       await workspace_provider.set_selected_files(all_files)
     }),
     vscode.commands.registerCommand(

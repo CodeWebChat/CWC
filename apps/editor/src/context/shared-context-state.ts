@@ -2,12 +2,9 @@ import * as fs from 'fs'
 import * as vscode from 'vscode'
 import { WorkspaceProvider } from './providers/workspace/workspace-provider'
 import { OpenEditorsProvider } from './providers/open-editors/open-editors-provider'
-import { get_open_editor_uris } from '@/utils/get-open-editor-uris'
-import { walk_ancestors } from '@/utils/walk-ancestors'
-
-type ContextState = {
-  files: string[]
-}
+import { get_open_editor_uris } from '@/context/helpers/get-open-editor-uris'
+import { walk_ancestors } from '@/context/helpers/walk-ancestors'
+import { is_existing_file } from '@/context/helpers/fs-path-checks'
 
 export class SharedContextState {
   private _on_did_change_selected_files = new vscode.EventEmitter<void>()
@@ -18,8 +15,8 @@ export class SharedContextState {
   private _provider_disposables: vscode.Disposable[] = []
 
   private _selected_files = new Set<string>()
-  private _undo_stack: ContextState[] = []
-  private _redo_stack: ContextState[] = []
+  private _undo_stack: string[][] = []
+  private _redo_stack: string[][] = []
 
   private _synchronizing_provider: 'workspace' | 'openEditors' | null = null
   private _is_synchronizing: boolean = false
@@ -63,7 +60,7 @@ export class SharedContextState {
 
   private push_state(files: string[]) {
     if (!this._is_initialized) return
-    this._undo_stack.push({ files })
+    this._undo_stack.push(files)
     if (this._undo_stack.length > 50) this._undo_stack.shift()
     this._redo_stack = []
   }
@@ -71,15 +68,13 @@ export class SharedContextState {
   async undo() {
     if (this._undo_stack.length === 0) return
 
-    const current_state = {
-      files: Array.from(this._selected_files).sort()
-    }
-    this._redo_stack.push(current_state)
+    const current_files = Array.from(this._selected_files).sort()
+    this._redo_stack.push(current_files)
 
-    const previous_state = this._undo_stack.pop()
-    if (previous_state) {
+    const previous_files = this._undo_stack.pop()
+    if (previous_files) {
       this._is_undoing_redoing = true
-      await this.apply_state(previous_state)
+      await this.apply_state(previous_files)
       this._is_undoing_redoing = false
     }
   }
@@ -87,25 +82,23 @@ export class SharedContextState {
   async redo() {
     if (this._redo_stack.length === 0) return
 
-    const current_state = {
-      files: Array.from(this._selected_files).sort()
-    }
-    this._undo_stack.push(current_state)
+    const current_files = Array.from(this._selected_files).sort()
+    this._undo_stack.push(current_files)
 
-    const next_state = this._redo_stack.pop()
-    if (next_state) {
+    const next_files = this._redo_stack.pop()
+    if (next_files) {
       this._is_undoing_redoing = true
-      await this.apply_state(next_state)
+      await this.apply_state(next_files)
       this._is_undoing_redoing = false
     }
   }
 
-  async apply_state(state: ContextState) {
+  async apply_state(files: string[]) {
     if (this._workspace_provider) {
-      await this._workspace_provider.set_selected_files(state.files)
+      await this._workspace_provider.set_selected_files(files)
     }
     if (this._open_editors_provider) {
-      await this._open_editors_provider.set_selected_files(state.files)
+      await this._open_editors_provider.set_selected_files(files)
     }
 
     this.update_selected_files_set()
@@ -207,6 +200,13 @@ export class SharedContextState {
       return true
     }
 
+    if (
+      !is_existing_file(file_path) ||
+      this._workspace_provider.is_path_ignored(file_path, false)
+    ) {
+      return false
+    }
+
     const workspace_root =
       this._workspace_provider.get_workspace_root_for_file(file_path)
     if (!workspace_root) {
@@ -214,7 +214,10 @@ export class SharedContextState {
     }
 
     for (const current_dir of walk_ancestors(file_path, workspace_root)) {
-      if (workspace_selected_files.includes(current_dir)) {
+      if (
+        this._workspace_provider.get_checkbox_state(current_dir) ===
+        vscode.TreeItemCheckboxState.Checked
+      ) {
         return true
       }
     }

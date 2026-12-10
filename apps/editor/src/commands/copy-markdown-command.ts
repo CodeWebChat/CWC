@@ -8,6 +8,7 @@ import { OpenEditorsProvider } from '../context/providers/open-editors/open-edit
 import { t } from '../i18n'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
+import { apply_range_to_content } from '@/context/helpers/apply-range-to-content'
 
 export const copy_markdown_commands = (
   workspace_provider: WorkspaceProvider,
@@ -102,10 +103,7 @@ export const copy_markdown_commands = (
 
             const range = workspace_provider.get_range(file_path)
             if (range) {
-              content = workspace_provider.apply_range_to_content(
-                content,
-                range
-              )
+              content = apply_range_to_content(content, range)
             }
 
             context_text += PromptBuilder.build_file_context({
