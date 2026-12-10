@@ -5,9 +5,9 @@ import { Target } from '@shared/types/target'
 export const use_keyboard_shortcuts = (params: {
   is_active: boolean
   targets_order: Target[]
-  on_chatbots_click: () => void
-  on_api_calls_click: () => void
-  on_cli_calls_click: () => void
+  on_web_click: () => void
+  on_api_click: () => void
+  on_cli_click: () => void
 }) => {
   const { is_alt_pressed, pressed_keys_ref } = use_alt_pressed({
     is_active: params.is_active
@@ -26,9 +26,9 @@ export const use_keyboard_shortcuts = (params: {
       ) {
         const get_click_handler = (index: number) => {
           const target = params.targets_order[index]
-          if (target === 'WEB') return params.on_chatbots_click
-          if (target === 'API') return params.on_api_calls_click
-          if (target === 'CLI') return params.on_cli_calls_click
+          if (target === 'WEB') return params.on_web_click
+          if (target === 'API') return params.on_api_click
+          if (target === 'CLI') return params.on_cli_click
         }
 
         const handle_shortcut = (index: number) => {
@@ -56,9 +56,9 @@ export const use_keyboard_shortcuts = (params: {
   }, [
     params.is_active,
     params.targets_order,
-    params.on_chatbots_click,
-    params.on_api_calls_click,
-    params.on_cli_calls_click
+    params.on_web_click,
+    params.on_api_click,
+    params.on_cli_click
   ])
 
   const clear_keys = () => {

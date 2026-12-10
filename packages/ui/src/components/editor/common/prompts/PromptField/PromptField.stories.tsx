@@ -18,7 +18,6 @@ export const Empty = () => (
     on_caret_position_change={(pos) => console.log('Caret position:', pos)}
     is_web_target={false}
     target="API"
-    on_target_change={(target) => console.log('Target changed:', target)}
     on_at_sign_click={() => console.log('@ clicked')}
     on_hash_sign_click={() => console.log('# clicked')}
     on_submit_with_control={() => console.log('Submitted with control')}
@@ -74,8 +73,7 @@ export const Empty = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive',
-      prompt_target: 'Prompt target'
+      terminal_interactivity_non_interactive: 'Non-interactive'
     }}
   />
 )
@@ -93,7 +91,6 @@ export const WithText = () => (
     on_caret_position_change={(pos) => console.log('Caret position:', pos)}
     is_web_target={false}
     target="API"
-    on_target_change={(target) => console.log('Target changed:', target)}
     on_at_sign_click={() => console.log('@ clicked')}
     on_hash_sign_click={() => console.log('# clicked')}
     on_submit_with_control={() => console.log('Submitted with control')}
@@ -149,8 +146,7 @@ export const WithText = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive',
-      prompt_target: 'Prompt target'
+      terminal_interactivity_non_interactive: 'Non-interactive'
     }}
   />
 )
@@ -169,7 +165,6 @@ export const LongText = () => (
     on_caret_position_change={(pos) => console.log('Caret position:', pos)}
     is_web_target={false}
     target="API"
-    on_target_change={(target) => console.log('Target changed:', target)}
     on_at_sign_click={() => console.log('@ clicked')}
     on_hash_sign_click={() => console.log('# clicked')}
     on_submit_with_control={() => console.log('Submitted with control')}
@@ -224,8 +219,7 @@ export const LongText = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive',
-      prompt_target: 'Prompt target'
+      terminal_interactivity_non_interactive: 'Non-interactive'
     }}
   />
 )
@@ -242,7 +236,6 @@ export const WithPlaceholderSavedContext = () => (
     currently_open_file_path="/path/to/file"
     on_caret_position_change={(pos) => console.log('Caret position:', pos)}
     target="API"
-    on_target_change={(target) => console.log('Target changed:', target)}
     on_at_sign_click={() => console.log('@ clicked')}
     on_hash_sign_click={() => console.log('# clicked')}
     is_web_target={false}
@@ -299,8 +292,7 @@ export const WithPlaceholderSavedContext = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive',
-      prompt_target: 'Prompt target'
+      terminal_interactivity_non_interactive: 'Non-interactive'
     }}
   />
 )
@@ -317,7 +309,6 @@ export const WithCommit = () => (
     currently_open_file_path="/path/to/file"
     on_caret_position_change={(pos) => console.log('Caret position:', pos)}
     target="API"
-    on_target_change={(target) => console.log('Target changed:', target)}
     on_at_sign_click={() => console.log('@ clicked')}
     on_hash_sign_click={() => console.log('# clicked')}
     is_web_target={false}
@@ -374,8 +365,7 @@ export const WithCommit = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive',
-      prompt_target: 'Prompt target'
+      terminal_interactivity_non_interactive: 'Non-interactive'
     }}
   />
 )
@@ -391,7 +381,6 @@ export const WithCommitWithQuotes = () => (
     currently_open_file_path="/path/to/file"
     on_caret_position_change={(pos) => console.log('Caret position:', pos)}
     target="API"
-    on_target_change={(target) => console.log('Target changed:', target)}
     on_at_sign_click={() => console.log('@ clicked')}
     on_hash_sign_click={() => console.log('# clicked')}
     is_web_target={false}
@@ -448,8 +437,7 @@ export const WithCommitWithQuotes = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive',
-      prompt_target: 'Prompt target'
+      terminal_interactivity_non_interactive: 'Non-interactive'
     }}
   />
 )
@@ -469,7 +457,6 @@ export const WithEditFormatSelector = () => {
       on_caret_position_change={(pos) => console.log('Caret position:', pos)}
       is_web_target={false}
       target="API"
-      on_target_change={(target) => console.log('Target changed:', target)}
       on_at_sign_click={() => console.log('@ clicked')}
       on_hash_sign_click={() => console.log('# clicked')}
       on_submit_with_control={() => console.log('Submitted with control')}
@@ -530,8 +517,7 @@ export const WithEditFormatSelector = () => {
         close_tab: 'Close tab',
         terminal_interactivity: 'Terminal interactivity',
         terminal_interactivity_interactive: 'Interactive',
-        terminal_interactivity_non_interactive: 'Non-interactive',
-        prompt_target: 'Prompt target'
+        terminal_interactivity_non_interactive: 'Non-interactive'
       }}
     />
   )
@@ -550,7 +536,6 @@ export const WithWarning = () => (
     on_caret_position_change={(pos) => console.log('Caret position:', pos)}
     is_web_target={true}
     target="WEB"
-    on_target_change={(target) => console.log('Target changed:', target)}
     on_at_sign_click={() => console.log('@ clicked')}
     on_hash_sign_click={() => console.log('# clicked')}
     on_submit_with_control={() => console.log('Submitted with control')}
@@ -604,8 +589,7 @@ export const WithWarning = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive',
-      prompt_target: 'Prompt target'
+      terminal_interactivity_non_interactive: 'Non-interactive'
     }}
   />
 )
@@ -623,7 +607,6 @@ export const WithFilePaths = () => (
     on_caret_position_change={(pos) => console.log('Caret position:', pos)}
     is_web_target={false}
     target="API"
-    on_target_change={(target) => console.log('Target changed:', target)}
     on_at_sign_click={() => console.log('@ clicked')}
     on_hash_sign_click={() => console.log('# clicked')}
     on_submit_with_control={() => console.log('Submitted with control')}
@@ -679,8 +662,7 @@ export const WithFilePaths = () => (
       close_tab: 'Close tab',
       terminal_interactivity: 'Terminal interactivity',
       terminal_interactivity_interactive: 'Interactive',
-      terminal_interactivity_non_interactive: 'Non-interactive',
-      prompt_target: 'Prompt target'
+      terminal_interactivity_non_interactive: 'Non-interactive'
     }}
   />
 )
@@ -726,7 +708,6 @@ export const WithTabs = () => {
       on_caret_position_change={(pos) => console.log('Caret position:', pos)}
       is_web_target={false}
       target="API"
-      on_target_change={(target) => console.log('Target changed:', target)}
       on_at_sign_click={() => console.log('@ clicked')}
       on_hash_sign_click={() => console.log('# clicked')}
       on_submit_with_control={() => console.log('Submitted with control')}
@@ -782,8 +763,7 @@ export const WithTabs = () => {
         close_tab: 'Close tab',
         terminal_interactivity: 'Terminal interactivity',
         terminal_interactivity_interactive: 'Interactive',
-        terminal_interactivity_non_interactive: 'Non-interactive',
-        prompt_target: 'Prompt target'
+        terminal_interactivity_non_interactive: 'Non-interactive'
       }}
     />
   )

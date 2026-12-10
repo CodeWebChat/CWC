@@ -363,9 +363,6 @@ export const Prompt = () => {
                 web_prompt_type={web_prompt_type}
                 api_prompt_type={api_prompt_type}
                 cli_prompt_type={cli_prompt_type}
-                on_target_change={(new_target) =>
-                  handle_target_change(new_target, true)
-                }
                 currently_open_file_path={currently_open_file_path}
                 current_selection={current_selection}
                 on_web_prompt_type_change={handle_web_prompt_type_change}
@@ -419,7 +416,6 @@ export const Prompt = () => {
                 on_commit_click={handle_commit_click}
                 on_skill_click={handle_skill_click}
                 on_agentic_search={handle_agentic_search}
-                targets_order={targets_order}
                 on_run_browser={() => {
                   post_message(vscode, { command: 'RUN_BROWSER' })
                 }}
@@ -439,19 +435,19 @@ export const Prompt = () => {
                 web_prompt_type={web_prompt_type}
                 api_prompt_type={api_prompt_type}
                 cli_prompt_type={cli_prompt_type}
-                on_chatbots_click={() => {
+                on_web_click={() => {
                   set_active_view('main')
                   set_main_view_scroll_reset_key((k) => k + 1)
                   handle_target_change('WEB')
                   set_chat_input_focus_and_select_key((k) => k + 1)
                 }}
-                on_api_calls_click={() => {
+                on_api_click={() => {
                   set_active_view('main')
                   set_main_view_scroll_reset_key((k) => k + 1)
                   handle_target_change('API')
                   set_chat_input_focus_and_select_key((k) => k + 1)
                 }}
-                on_cli_calls_click={() => {
+                on_cli_click={() => {
                   set_active_view('main')
                   set_main_view_scroll_reset_key((k) => k + 1)
                   handle_target_change('CLI')

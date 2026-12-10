@@ -97,41 +97,6 @@
       }
     }
 
-    &__target-switch {
-      position: relative;
-      display: flex;
-      align-items: center;
-
-      &__button {
-        position: relative;
-        @include accent-font;
-        font-size: 15px;
-        padding: 0 4px;
-        opacity: var(--disabled-opacity);
-        margin-right: -3px;
-
-        &:last-child {
-          margin-right: 0;
-        }
-
-        &:hover,
-        &--alt-pressed {
-          opacity: 1;
-        }
-
-        &--active {
-          opacity: 1;
-          cursor: default;
-        }
-      }
-
-      &__label {
-        padding-top: 1px;
-        display: flex;
-        align-items: center;
-      }
-    }
-
     &__submit {
       display: flex;
       align-items: center;

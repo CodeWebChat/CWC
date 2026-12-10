@@ -89,24 +89,6 @@ export const prompt_field = {
     hu: 'Sablon használata',
     bg: 'Използване на шаблон'
   },
-  'prompt-field.prompt-target': {
-    en: 'Prompt target',
-    pl: 'Cel promptu',
-    'zh-cn': '提示目标',
-    ja: 'プロンプトターゲット',
-    'zh-tw': '提示目標',
-    de: 'Prompt-Ziel',
-    es: 'Destino del prompt',
-    fr: 'Cible du prompt',
-    'pt-br': 'Destino do prompt',
-    ru: 'Цель промпта',
-    ko: '프롬프트 대상',
-    it: 'Destinazione prompt',
-    tr: 'İstem hedefi',
-    cs: 'Cíl promptu',
-    hu: 'Prompt célja',
-    bg: 'Цел на промпта'
-  },
   'prompt-field.edit-format': {
     en: 'Edit format instructions',
     pl: 'Instrukcje formatu edycji',

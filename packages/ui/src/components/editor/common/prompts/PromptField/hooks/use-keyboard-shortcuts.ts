@@ -68,33 +68,6 @@ export const use_keyboard_shortcuts = (props: PromptField.Props) => {
         !e.ctrlKey &&
         !e.metaKey
       ) {
-        const targets_order = props.targets_order || ['WEB', 'API', 'CLI']
-
-        if (e.code === 'Digit1') {
-          e.preventDefault()
-          e.stopPropagation()
-          e.stopImmediatePropagation()
-          props.on_target_change?.(targets_order[0])
-          update_alt_pressed(false)
-          return
-        }
-        if (e.code === 'Digit2') {
-          e.preventDefault()
-          e.stopPropagation()
-          e.stopImmediatePropagation()
-          props.on_target_change?.(targets_order[1])
-          update_alt_pressed(false)
-          return
-        }
-        if (e.code === 'Digit3') {
-          e.preventDefault()
-          e.stopPropagation()
-          e.stopImmediatePropagation()
-          props.on_target_change?.(targets_order[2])
-          update_alt_pressed(false)
-          return
-        }
-
         if (props.show_edit_format_selector && props.on_edit_format_change) {
           switch (e.code) {
             case 'KeyW':
@@ -198,7 +171,6 @@ export const use_keyboard_shortcuts = (props: PromptField.Props) => {
     props.show_terminal_interactivity_selector,
     props.is_terminal_interactivity_disabled,
     props.terminal_interactivity,
-    props.targets_order,
     props.are_keyboard_shortcuts_disabled
   ])
 

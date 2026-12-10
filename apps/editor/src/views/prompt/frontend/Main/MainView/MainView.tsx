@@ -108,7 +108,6 @@ type Props = {
   set_instructions: (value: string) => void
   on_caret_position_change: (caret_position: number) => void
   target: Target
-  on_target_change: (value: Target) => void
   on_make_api_call: (use_quick_pick: boolean) => void
   on_invoke_agentic_cli: (use_quick_pick: boolean) => void
   caret_position_to_set?: number
@@ -162,7 +161,6 @@ type Props = {
   on_task_completed: () => void
   on_clear_completed_tasks: () => void
   has_update?: boolean
-  targets_order: Target[]
   clipboard_has_applicable_response: boolean
   on_run_browser: () => void
 }
@@ -577,7 +575,6 @@ export const MainView: React.FC<Props> = (props) => {
           on_pasted_lines_click={props.on_pasted_lines_click}
           on_open_website={props.on_open_website}
           target={props.target}
-          on_target_change={(target) => props.on_target_change(target)}
           active_border_color={
             props.target === 'WEB'
               ? props.web_prompt_type === 'edit'
@@ -618,7 +615,6 @@ export const MainView: React.FC<Props> = (props) => {
           are_keyboard_shortcuts_disabled={
             props.are_keyboard_shortcuts_disabled
           }
-          targets_order={props.targets_order}
           completed_tasks={is_edit_prompt_type ? props.completed_tasks : []}
           on_task_completed={
             is_edit_prompt_type ? props.on_task_completed : undefined
@@ -664,8 +660,7 @@ export const MainView: React.FC<Props> = (props) => {
             mark_as_complete: t('prompt-field.mark-as-complete'),
             new_tab: t('prompt-field.new-tab'),
             clear_tab: t('prompt-field.clear-tab'),
-            close_tab: t('prompt-field.close-tab'),
-            prompt_target: t('prompt-field.prompt-target')
+            close_tab: t('prompt-field.close-tab')
           }}
         />
       </div>

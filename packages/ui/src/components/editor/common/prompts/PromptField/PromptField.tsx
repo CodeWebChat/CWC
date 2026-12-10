@@ -103,8 +103,6 @@ export namespace PromptField {
     prompt_token_count: number
     is_copy_only?: boolean
     target: Target
-    on_target_change: (target: Target) => void
-    targets_order?: Target[]
     active_border_color?: 'blue' | 'purple' | 'yellow'
     are_keyboard_shortcuts_disabled?: boolean
     completed_tasks: string[]
@@ -142,7 +140,6 @@ export namespace PromptField {
       new_tab: string
       clear_tab: string
       close_tab: string
-      prompt_target: string
     }
   }
 }

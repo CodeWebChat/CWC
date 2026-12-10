@@ -45,7 +45,6 @@ type Props = {
   web_prompt_type: WebPromptType
   api_prompt_type: ApiPromptType
   cli_prompt_type: CliPromptType
-  on_target_change: (target: Target) => void
   on_web_prompt_type_change: (prompt_type: WebPromptType) => void
   on_api_prompt_type_change: (prompt_type: ApiPromptType) => void
   on_cli_prompt_type_change: (prompt_type: CliPromptType) => void
@@ -92,7 +91,6 @@ type Props = {
   on_skill_click?: (agent: string, repo: string, skill_name: string) => void
   on_agentic_search: () => void
   has_update?: boolean
-  targets_order: Target[]
   on_run_browser: () => void
 }
 
@@ -741,7 +739,6 @@ export const Main: React.FC<Props> = (props) => {
       set_instructions={set_instructions}
       on_caret_position_change={handle_caret_position_change}
       target={props.target}
-      on_target_change={props.on_target_change}
       on_make_api_call={handle_make_api_call}
       on_invoke_agentic_cli={handle_invoke_agentic_cli}
       caret_position_to_set={caret_position_to_set}
@@ -807,7 +804,6 @@ export const Main: React.FC<Props> = (props) => {
       on_task_completed={handle_task_completed}
       on_clear_completed_tasks={handle_clear_completed_tasks}
       has_update={props.has_update}
-      targets_order={props.targets_order}
       clipboard_has_applicable_response={clipboard_has_applicable_response}
       on_run_browser={props.on_run_browser}
     />

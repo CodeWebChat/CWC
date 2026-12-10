@@ -28,9 +28,9 @@ import { UpdateAvailable as UiUpdateAvailable } from '@ui/components/editor/prom
 type Props = {
   vscode: any
   is_active: boolean
-  on_chatbots_click: () => void
-  on_api_calls_click: () => void
-  on_cli_calls_click: () => void
+  on_web_click: () => void
+  on_api_click: () => void
+  on_cli_click: () => void
   version: string
   is_setup_complete: boolean
   is_connected: boolean
@@ -54,9 +54,9 @@ export const Home: React.FC<Props> = (props) => {
   const { is_alt_pressed, clear_keys } = use_keyboard_shortcuts({
     is_active: props.is_active,
     targets_order: props.targets_order,
-    on_chatbots_click: props.on_chatbots_click,
-    on_api_calls_click: props.on_api_calls_click,
-    on_cli_calls_click: props.on_cli_calls_click
+    on_web_click: props.on_web_click,
+    on_api_click: props.on_api_click,
+    on_cli_click: props.on_cli_click
   })
 
   const {
@@ -103,7 +103,7 @@ export const Home: React.FC<Props> = (props) => {
         : t('home.target.web.description'),
       on_click: () => {
         clear_keys()
-        props.on_chatbots_click()
+        props.on_web_click()
       },
       hover_color: props.web_prompt_type === 'edit' ? 'blue' : 'purple'
     },
@@ -113,7 +113,7 @@ export const Home: React.FC<Props> = (props) => {
       description: t('home.target.api.description'),
       on_click: () => {
         clear_keys()
-        props.on_api_calls_click()
+        props.on_api_click()
       },
       hover_color: props.api_prompt_type === 'edit' ? 'blue' : 'purple'
     },
@@ -123,7 +123,7 @@ export const Home: React.FC<Props> = (props) => {
       description: t('home.target.cli.description'),
       on_click: () => {
         clear_keys()
-        props.on_cli_calls_click()
+        props.on_cli_click()
       },
       hover_color: props.cli_prompt_type === 'edit' ? 'blue' : 'purple'
     }
