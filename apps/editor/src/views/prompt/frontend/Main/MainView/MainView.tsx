@@ -200,6 +200,9 @@ export const MainView: React.FC<Props> = (props) => {
         ? props.api_prompt_type
         : props.cli_prompt_type) === 'edit'
 
+  const is_context_missing =
+    is_edit_prompt_type && props.selected_files.length === 0
+
   const show_edit_format_selector =
     (props.target === 'WEB' && props.web_prompt_type === 'edit') ||
     (props.target === 'API' && props.api_prompt_type === 'edit')
@@ -383,17 +386,7 @@ export const MainView: React.FC<Props> = (props) => {
       token_count={props.selected_files_token_count}
       files_count={props.selected_files.length}
       theme={
-        props.target === 'WEB'
-          ? props.web_prompt_type === 'edit'
-            ? 'blue'
-            : 'purple'
-          : props.target === 'API'
-            ? props.api_prompt_type === 'edit'
-              ? 'blue'
-              : 'purple'
-            : props.cli_prompt_type === 'edit'
-              ? 'blue'
-              : 'purple'
+        is_context_missing ? 'warning' : is_edit_prompt_type ? 'blue' : 'purple'
       }
       is_alt_pressed={is_alt_pressed}
       on_agentic_search={props.on_agentic_search}
@@ -576,17 +569,11 @@ export const MainView: React.FC<Props> = (props) => {
           on_open_website={props.on_open_website}
           target={props.target}
           active_border_color={
-            props.target === 'WEB'
-              ? props.web_prompt_type === 'edit'
+            is_context_missing
+              ? 'yellow'
+              : is_edit_prompt_type
                 ? 'blue'
                 : 'purple'
-              : props.target === 'API'
-                ? props.api_prompt_type === 'edit'
-                  ? 'blue'
-                  : 'purple'
-                : props.cli_prompt_type === 'edit'
-                  ? 'blue'
-                  : 'purple'
           }
           on_paste_image={props.on_paste_image}
           on_open_image={props.on_open_image}

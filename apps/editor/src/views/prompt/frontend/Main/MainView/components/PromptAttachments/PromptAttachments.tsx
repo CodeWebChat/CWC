@@ -5,7 +5,7 @@ import { display_token_count } from '@shared/utils/display-token-count'
 type Props = {
   token_count?: number
   files_count?: number
-  theme: 'blue' | 'purple'
+  theme: 'blue' | 'purple' | 'warning'
   translations: {
     attaching_file: string
     attaching_files: string
