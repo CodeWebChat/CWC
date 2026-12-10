@@ -95,23 +95,26 @@ export class OpenEditorsProvider
   }
 
   private _is_file_ignored(file_path: string): boolean {
-    if (this._workspace_provider.is_ignored_by_patterns(file_path)) {
+    if (this._workspace_provider.is_ignored_by_patterns(file_path, false)) {
       return true
     }
     const workspace_root = this._get_containing_workspace_root(file_path)
     if (workspace_root) {
       return this._workspace_provider.is_excluded(
-        path.relative(workspace_root, file_path)
+        path.relative(workspace_root, file_path),
+        workspace_root
       )
     }
     return false
   }
 
   private _unselect_ignored_files() {
-    const selected_files = this.get_selected_files()
+    const selected_files = Array.from(this._checked_items.entries())
+      .filter(([, state]) => state === vscode.TreeItemCheckboxState.Checked)
+      .map(([file_path]) => file_path)
 
     const files_to_uncheck = selected_files.filter((file_path) =>
-      this._workspace_provider.is_ignored_by_patterns(file_path)
+      this._is_file_ignored(file_path)
     )
 
     for (const file_path of files_to_uncheck) {
@@ -410,7 +413,8 @@ export class OpenEditorsProvider
         ([file_path, state]) =>
           state === vscode.TreeItemCheckboxState.Checked &&
           fs.existsSync(file_path) &&
-          fs.lstatSync(file_path).isFile()
+          fs.lstatSync(file_path).isFile() &&
+          !this._is_file_ignored(file_path)
       )
       .map(([path, _]) => path)
   }

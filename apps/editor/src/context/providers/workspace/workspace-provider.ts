@@ -17,8 +17,8 @@ export interface IWorkspaceProvider {
   get_workspace_name(root_path: string): string
   get_range(filePath: string): string | undefined
   apply_range_to_content(content: string, range_string: string): string
-  is_excluded(relative_path: string): boolean
-  is_ignored_by_patterns(file_path: string): boolean
+  is_excluded(relative_path: string, workspace_root?: string): boolean
+  is_ignored_by_patterns(file_path: string, is_directory?: boolean): boolean
   get_checkbox_state(path: string): vscode.TreeItemCheckboxState
   is_partially_selected(path: string): boolean
   get_selected_files(): string[]
@@ -53,6 +53,8 @@ export class WorkspaceProvider
   private _combined_gitignore = new Ignore()
   private _user_ignore_patterns = new Ignore()
   private _user_allow_patterns = new Ignore()
+  private _workspace_ignore_patterns = new Map<string, Ignore>()
+  private _workspace_allow_patterns = new Map<string, Ignore>()
   private _watcher: vscode.FileSystemWatcher
   private _ranges_watcher: vscode.FileSystemWatcher
   private _global_ranges_watcher: vscode.FileSystemWatcher
@@ -122,8 +124,7 @@ export class WorkspaceProvider
           event.affectsConfiguration('codeWebChat.allowPatterns')
         ) {
           this._load_ignore_patterns()
-          this._uncheck_ignored_files()
-          this.refresh()
+          void this._reconcile_selection_after_pattern_change()
         }
       }
     )
@@ -227,28 +228,87 @@ export class WorkspaceProvider
     this.refresh()
   }
 
-  private _uncheck_ignored_files() {
-    const selected_files = this.get_all_selected_paths()
+  private async _reconcile_selection_after_pattern_change(): Promise<void> {
+    const selected_paths = this.get_all_selected_paths()
+    const dirs_to_update = new Set<string>()
+    let selection_changed = false
 
-    const files_to_uncheck = selected_files.filter((file_path) =>
-      this.is_ignored_by_patterns(file_path)
-    )
-
-    for (const file_path of files_to_uncheck) {
-      this._checked_items.set(file_path, vscode.TreeItemCheckboxState.Unchecked)
-
-      let dir_path = path.dirname(file_path)
-      const workspace_root = this.get_workspace_root_for_file(file_path)
-      while (workspace_root && dir_path.startsWith(workspace_root)) {
-        this._update_parent_state(dir_path)
+    const add_ancestors = (target_path: string, workspace_root: string) => {
+      let dir_path = path.dirname(target_path)
+      while (dir_path.startsWith(workspace_root)) {
+        dirs_to_update.add(dir_path)
         const next_dir_path = path.dirname(dir_path)
         if (next_dir_path === dir_path) break
         dir_path = next_dir_path
       }
     }
 
-    if (files_to_uncheck.length > 0) {
+    for (const dir_path of this._partially_selected_dirs) {
+      dirs_to_update.add(dir_path)
+      const workspace_root = this.get_workspace_root_for_file(dir_path)
+      if (workspace_root) {
+        add_ancestors(dir_path, workspace_root)
+      }
+    }
+
+    for (const selected_path of selected_paths) {
+      const workspace_root = this.get_workspace_root_for_file(selected_path)
+      let is_directory = false
+      try {
+        is_directory = fs.lstatSync(selected_path).isDirectory()
+      } catch {
+        // Ignore
+      }
+
+      const relative_path = workspace_root
+        ? path.relative(workspace_root, selected_path)
+        : ''
+      const is_now_hidden =
+        this.is_ignored_by_patterns(selected_path, is_directory) ||
+        (!!workspace_root &&
+          this.is_excluded(
+            is_directory && relative_path ? `${relative_path}/` : relative_path,
+            workspace_root
+          ))
+
+      if (is_now_hidden) {
+        this._checked_items.set(
+          selected_path,
+          vscode.TreeItemCheckboxState.Unchecked
+        )
+        this._partially_selected_dirs.delete(selected_path)
+        selection_changed = true
+        if (workspace_root) {
+          add_ancestors(selected_path, workspace_root)
+        }
+      } else if (is_directory) {
+        dirs_to_update.add(selected_path)
+        if (workspace_root) {
+          add_ancestors(selected_path, workspace_root)
+        }
+      }
+    }
+
+    const sorted_dirs = Array.from(dirs_to_update).sort(
+      (a, b) => b.length - a.length
+    )
+
+    for (const dir_path of sorted_dirs) {
+      const prev_state = this._checked_items.get(dir_path)
+      const prev_partial = this._partially_selected_dirs.has(dir_path)
+      await this._update_parent_state(dir_path)
+      if (
+        this._checked_items.get(dir_path) !== prev_state ||
+        this._partially_selected_dirs.has(dir_path) !== prev_partial
+      ) {
+        selection_changed = true
+      }
+    }
+
+    if (selection_changed) {
       this._dispatch_change_events()
+    } else {
+      this.refresh()
     }
   }
 
@@ -312,9 +372,9 @@ export class WorkspaceProvider
     if (!workspace_root) return
 
     const relative_path = path.relative(workspace_root, file_path)
-    if (this.is_excluded(relative_path)) return
+    if (this.is_excluded(relative_path, workspace_root)) return
 
-    if (this.is_ignored_by_patterns(file_path)) return
+    if (this.is_ignored_by_patterns(file_path, false)) return
 
     if (
       this._checked_items.get(file_path) ===
@@ -403,7 +463,14 @@ export class WorkspaceProvider
     const workspace_root = this.get_workspace_root_for_file(changed_file_path)
     if (!workspace_root) return
 
-    if (this.is_ignored_by_patterns(changed_file_path)) {
+    let is_directory = false
+    try {
+      is_directory = fs.lstatSync(changed_file_path).isDirectory()
+    } catch {
+      // Ignore
+    }
+
+    if (this.is_ignored_by_patterns(changed_file_path, is_directory)) {
       return
     }
 
@@ -417,8 +484,8 @@ export class WorkspaceProvider
 
     const relative_path = path.relative(workspace_root, changed_file_path)
     if (
-      this.is_excluded(relative_path) ||
-      this.is_excluded(relative_path + '/')
+      this.is_excluded(relative_path, workspace_root) ||
+      this.is_excluded(relative_path + '/', workspace_root)
     ) {
       return
     }
@@ -457,14 +524,23 @@ export class WorkspaceProvider
       return
     }
 
-    if (this.is_ignored_by_patterns(created_file_path)) {
+    let is_directory = false
+    try {
+      is_directory = fs.statSync(created_file_path).isDirectory()
+    } catch {
+      // Ignore
+    }
+
+    if (this.is_ignored_by_patterns(created_file_path, is_directory)) {
       return
     }
 
     const relative_path = path.relative(workspace_root, created_file_path)
     if (
-      this.is_excluded(relative_path) ||
-      this.is_excluded(relative_path + '/')
+      this.is_excluded(
+        is_directory ? relative_path + '/' : relative_path,
+        workspace_root
+      )
     ) {
       return
     }
@@ -480,13 +556,6 @@ export class WorkspaceProvider
 
     this._file_workspace_map.set(created_file_path, workspace_root)
     const parent_dir = path.dirname(created_file_path)
-
-    let is_directory = false
-    try {
-      is_directory = fs.statSync(created_file_path).isDirectory()
-    } catch {
-      // Ignore
-    }
 
     if (is_directory) {
       await this._load_all_gitignore_files()
@@ -553,9 +622,22 @@ export class WorkspaceProvider
       if (!workspace_root) continue
 
       if (fs.existsSync(file_path)) {
-        if (this.is_ignored_by_patterns(file_path)) continue
+        let is_directory = false
+        try {
+          is_directory = fs.lstatSync(file_path).isDirectory()
+        } catch {
+          // Ignore
+        }
+        if (this.is_ignored_by_patterns(file_path, is_directory)) continue
         const relative_path = path.relative(workspace_root, file_path)
-        if (this.is_excluded(relative_path)) continue
+        if (
+          this.is_excluded(
+            is_directory ? relative_path + '/' : relative_path,
+            workspace_root
+          )
+        ) {
+          continue
+        }
 
         this._file_workspace_map.set(file_path, workspace_root)
         if (!this._checked_items.has(file_path)) {
@@ -672,7 +754,8 @@ export class WorkspaceProvider
           const relative_path = path.relative(workspace_root, dir_path)
           if (
             this.is_excluded(
-              relative_path ? relative_path + '/' : relative_path
+              relative_path ? relative_path + '/' : relative_path,
+              workspace_root
             )
           ) {
             return []
@@ -709,7 +792,8 @@ export class WorkspaceProvider
           const relative_path = path.relative(workspace_root, dir_path)
           if (
             this.is_excluded(
-              relative_path ? relative_path + '/' : relative_path
+              relative_path ? relative_path + '/' : relative_path,
+              workspace_root
             )
           ) {
             return []
@@ -889,7 +973,8 @@ export class WorkspaceProvider
       if (
         dir_path !== workspace_root &&
         this.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path
+          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          workspace_root
         )
       ) {
         return []
@@ -934,20 +1019,22 @@ export class WorkspaceProvider
           }
         }
 
+        const is_directory = entry.isDirectory()
+
         const is_excluded = this.is_excluded(
-          entry.isDirectory() ? relative_path + '/' : relative_path
+          is_directory ? relative_path + '/' : relative_path,
+          workspace_root
         )
         if (is_excluded) {
           continue
         }
 
-        const is_ignored = this.is_ignored_by_patterns(full_path)
+        const is_ignored = this.is_ignored_by_patterns(full_path, is_directory)
         if (is_ignored) {
           continue
         }
 
         const uri = vscode.Uri.file(full_path)
-        const is_directory = entry.isDirectory()
         const key = full_path
 
         let checkbox_state = this._checked_items.get(key)
@@ -958,6 +1045,14 @@ export class WorkspaceProvider
         const tokens = is_directory
           ? await this._token_calculator.calculate_directory_tokens(full_path)
           : await this._token_calculator.calculate_file_tokens(full_path)
+
+        if (
+          is_directory &&
+          (tokens as any).file_count === 0 &&
+          this._is_directory_excluded_when_empty(relative_path, workspace_root)
+        ) {
+          continue
+        }
 
         const selected_tokens = is_directory
           ? await this._token_calculator.calculate_directory_selected_tokens(
@@ -1050,7 +1145,8 @@ export class WorkspaceProvider
       const relative_dir_path = path.relative(workspace_root, dir_path)
       if (
         this.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path
+          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          workspace_root
         )
       ) {
         this._checked_items.set(
@@ -1086,9 +1182,10 @@ export class WorkspaceProvider
 
         if (
           this.is_excluded(
-            entry.isDirectory() ? relative_path + '/' : relative_path
+            entry.isDirectory() ? relative_path + '/' : relative_path,
+            workspace_root
           ) ||
-          this.is_ignored_by_patterns(sibling_path)
+          this.is_ignored_by_patterns(sibling_path, entry.isDirectory())
         ) {
           continue
         }
@@ -1173,7 +1270,8 @@ export class WorkspaceProvider
       const relative_dir_path = path.relative(workspace_root, dir_path)
       if (
         this.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path
+          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          workspace_root
         ) ||
         parent_is_excluded
       ) {
@@ -1204,9 +1302,10 @@ export class WorkspaceProvider
 
         if (
           this.is_excluded(
-            entry.isDirectory() ? relative_path + '/' : relative_path
+            entry.isDirectory() ? relative_path + '/' : relative_path,
+            workspace_root
           ) ||
-          this.is_ignored_by_patterns(full_path)
+          this.is_ignored_by_patterns(full_path, entry.isDirectory())
         ) {
           continue
         }
@@ -1239,10 +1338,14 @@ export class WorkspaceProvider
           state === vscode.TreeItemCheckboxState.Checked &&
           fs.existsSync(file_path) &&
           fs.lstatSync(file_path).isFile() &&
+          !this.is_ignored_by_patterns(file_path, false) &&
           (() => {
             const workspace_root = this.get_workspace_root_for_file(file_path)
             return workspace_root
-              ? !this.is_excluded(path.relative(workspace_root, file_path))
+              ? !this.is_excluded(
+                  path.relative(workspace_root, file_path),
+                  workspace_root
+                )
               : false
           })()
       )
@@ -1277,7 +1380,11 @@ export class WorkspaceProvider
 
         const relative_path = path.relative(workspace_root, file_path)
         if (
-          this.is_excluded(is_directory ? relative_path + '/' : relative_path)
+          this.is_excluded(
+            is_directory ? relative_path + '/' : relative_path,
+            workspace_root
+          ) ||
+          this.is_ignored_by_patterns(file_path, is_directory)
         ) {
           continue
         }
@@ -1293,9 +1400,7 @@ export class WorkspaceProvider
             false
           )
         } else {
-          if (!this.is_ignored_by_patterns(file_path)) {
-            all_files_to_check.push(file_path)
-          }
+          all_files_to_check.push(file_path)
         }
       } catch {
         // Ignore
@@ -1417,16 +1522,74 @@ export class WorkspaceProvider
     this._dispatch_change_events()
   }
 
-  is_excluded(relative_path: string): boolean {
+  private _get_allow_patterns(workspace_root?: string): Ignore {
+    if (workspace_root) {
+      return (
+        this._workspace_allow_patterns.get(workspace_root) ??
+        this._user_allow_patterns
+      )
+    }
+    if (this._workspace_roots.length === 1) {
+      return (
+        this._workspace_allow_patterns.get(this._workspace_roots[0]) ??
+        this._user_allow_patterns
+      )
+    }
+    return this._user_allow_patterns
+  }
+
+  private _get_ignore_patterns(workspace_root?: string): Ignore {
+    if (workspace_root) {
+      return (
+        this._workspace_ignore_patterns.get(workspace_root) ??
+        this._user_ignore_patterns
+      )
+    }
+    if (this._workspace_roots.length === 1) {
+      return (
+        this._workspace_ignore_patterns.get(this._workspace_roots[0]) ??
+        this._user_ignore_patterns
+      )
+    }
+    return this._user_ignore_patterns
+  }
+
+  private _is_directory_excluded_when_empty(
+    relative_path: string,
+    workspace_root: string
+  ): boolean {
+    const dir_rel = relative_path.endsWith('/')
+      ? relative_path
+      : `${relative_path}/`
+    const allow_patterns = this._get_allow_patterns(workspace_root)
+    if (allow_patterns.matches(dir_rel)) {
+      return false
+    }
+    const ignore_patterns = this._get_ignore_patterns(workspace_root)
+    return (
+      this._combined_gitignore.ignores(dir_rel) ||
+      ignore_patterns.ignores(dir_rel)
+    )
+  }
+
+  is_excluded(relative_path: string, workspace_root?: string): boolean {
     if (!relative_path || relative_path.trim() === '') {
       return false
     }
 
-    if (relative_path.split(path.sep).some((part) => part === '.git')) {
+    if (relative_path.split(/[/\\]/).some((part) => part === '.git')) {
       return true
     }
 
-    if (this._user_allow_patterns.ignores(relative_path)) {
+    const allow_patterns = this._get_allow_patterns(workspace_root)
+    if (allow_patterns.matches(relative_path)) {
+      return false
+    }
+
+    if (
+      relative_path.endsWith('/') &&
+      allow_patterns.could_match_in_dir(relative_path)
+    ) {
       return false
     }
 
@@ -1434,50 +1597,81 @@ export class WorkspaceProvider
   }
 
   private _load_ignore_patterns() {
-    const config = vscode.workspace.getConfiguration('codeWebChat')
-    const default_ignore_patterns =
-      config.inspect<string[]>('ignorePatterns')!.defaultValue!
-    const patterns =
-      config.get<string[]>('ignorePatterns') ?? default_ignore_patterns
-    this._user_ignore_patterns = new Ignore()
-    if (patterns) {
-      this._user_ignore_patterns.add(patterns)
+    const build_patterns = (config: vscode.WorkspaceConfiguration) => {
+      const default_ignore_patterns =
+        config.inspect<string[]>('ignorePatterns')?.defaultValue ?? []
+      const patterns =
+        config.get<string[]>('ignorePatterns') ?? default_ignore_patterns
+      const ignore_matcher = new Ignore()
+      if (patterns) {
+        ignore_matcher.add(patterns)
+      }
+
+      ignore_matcher.add(['node_modules', '.DS_Store', ...IGNORED_LOCK_FILES])
+
+      const default_allow_patterns =
+        config.inspect<string[]>('allowPatterns')?.defaultValue ?? []
+      const allow_patterns =
+        config.get<string[]>('allowPatterns') ?? default_allow_patterns
+      const allow_matcher = new Ignore()
+      if (allow_patterns) {
+        allow_matcher.add(allow_patterns)
+      }
+
+      return { ignore_matcher, allow_matcher }
     }
 
-    this._user_ignore_patterns.add([
-      'node_modules',
-      '.DS_Store',
-      ...IGNORED_LOCK_FILES
-    ])
+    const global_patterns = build_patterns(
+      vscode.workspace.getConfiguration('codeWebChat')
+    )
+    this._user_ignore_patterns = global_patterns.ignore_matcher
+    this._user_allow_patterns = global_patterns.allow_matcher
 
-    const default_allow_patterns =
-      config.inspect<string[]>('allowPatterns')!.defaultValue!
-    const allow_patterns =
-      config.get<string[]>('allowPatterns') ?? default_allow_patterns
-    this._user_allow_patterns = new Ignore()
-    if (allow_patterns) {
-      this._user_allow_patterns.add(allow_patterns)
+    this._workspace_ignore_patterns.clear()
+    this._workspace_allow_patterns.clear()
+    for (const root of this._workspace_roots) {
+      const folder_patterns = build_patterns(
+        vscode.workspace.getConfiguration('codeWebChat', vscode.Uri.file(root))
+      )
+      this._workspace_ignore_patterns.set(root, folder_patterns.ignore_matcher)
+      this._workspace_allow_patterns.set(root, folder_patterns.allow_matcher)
     }
 
     this._token_calculator.clear_caches()
   }
 
-  is_ignored_by_patterns(file_path: string): boolean {
+  is_ignored_by_patterns(file_path: string, is_directory = false): boolean {
+    if (path.basename(file_path).toLowerCase() === '.ds_store') {
+      return true
+    }
+
     const workspace_root = this.get_workspace_root_for_file(file_path)
     if (!workspace_root) {
       const basename = path.basename(file_path)
       if (!basename || basename.trim() === '') return false
-      if (this._user_allow_patterns.ignores(basename)) {
+      const target = is_directory ? `${basename}/` : basename
+      if (this._user_allow_patterns.matches(target)) {
         return false
       }
-      return this._user_ignore_patterns.ignores(basename)
+      if (
+        is_directory &&
+        this._user_allow_patterns.could_match_in_dir(target)
+      ) {
+        return false
+      }
+      return this._user_ignore_patterns.ignores(target)
     }
     const relative_path = path.relative(workspace_root, file_path)
     if (!relative_path || relative_path.trim() === '') return false
-    if (this._user_allow_patterns.ignores(relative_path)) {
+    const target = is_directory ? `${relative_path}/` : relative_path
+    const allow_patterns = this._get_allow_patterns(workspace_root)
+    if (allow_patterns.matches(target)) {
       return false
     }
-    return this._user_ignore_patterns.ignores(relative_path)
+    if (is_directory && allow_patterns.could_match_in_dir(target)) {
+      return false
+    }
+    return this._get_ignore_patterns(workspace_root).ignores(target)
   }
 
   is_partially_selected(path: string): boolean {
@@ -1509,7 +1703,8 @@ export class WorkspaceProvider
       if (
         dir_path !== workspace_root &&
         this.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path
+          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          workspace_root
         )
       ) {
         return
@@ -1535,17 +1730,20 @@ export class WorkspaceProvider
 
           const relative_path = path.relative(workspace_root, full_path)
 
+          const is_directory = entry.isDirectory()
           if (
             this.is_excluded(
-              entry.isDirectory() ? relative_path + '/' : relative_path
-            )
+              is_directory ? relative_path + '/' : relative_path,
+              workspace_root
+            ) ||
+            this.is_ignored_by_patterns(full_path, is_directory)
           ) {
             continue
           }
 
-          if (entry.isDirectory()) {
+          if (is_directory) {
             await walk(full_path)
-          } else if (!this.is_ignored_by_patterns(full_path)) {
+          } else {
             files.push(full_path)
           }
         }
@@ -1581,12 +1779,11 @@ export class WorkspaceProvider
 
             if (
               this.is_excluded(
-                is_directory ? relative_path + '/' : relative_path
-              )
+                is_directory ? relative_path + '/' : relative_path,
+                workspace_root
+              ) ||
+              this.is_ignored_by_patterns(file_path, is_directory)
             ) {
-              continue
-            }
-            if (!is_directory && this.is_ignored_by_patterns(file_path)) {
               continue
             }
           }
@@ -1619,7 +1816,7 @@ export class WorkspaceProvider
     this._workspace_names = valid_folders.map((folder) => folder.name)
 
     this._file_workspace_map.clear()
-    this._token_calculator.clear_caches()
+    this._load_ignore_patterns()
 
     await this._load_all_gitignore_files()
 

@@ -22,14 +22,25 @@ const count_sync_operations = async (params: {
   )
   const source_map = new Map(source_entries)
 
-  for (const [name] of dest_entries) {
+  for (const [name, type] of dest_entries) {
     if (!source_map.has(name)) {
       const dest_uri = vscode.Uri.joinPath(params.dest_dir, name)
-      const relative_path = path.relative(params.root_path, dest_uri.fsPath)
+      const workspace_root =
+        params.workspace_provider.get_workspace_root_for_file(
+          dest_uri.fsPath
+        ) || params.root_path
+      const relative_path = path.relative(workspace_root, dest_uri.fsPath)
+      const is_directory = (type & vscode.FileType.Directory) !== 0
 
       if (
-        params.workspace_provider.is_excluded(relative_path) ||
-        params.workspace_provider.is_ignored_by_patterns(dest_uri.fsPath)
+        params.workspace_provider.is_excluded(
+          is_directory ? `${relative_path}/` : relative_path,
+          workspace_root
+        ) ||
+        params.workspace_provider.is_ignored_by_patterns(
+          dest_uri.fsPath,
+          is_directory
+        )
       ) {
         continue
       }
@@ -101,14 +112,25 @@ export const sync_directory = async (params: {
     }
   }
 
-  for (const [name] of dest_entries) {
+  for (const [name, type] of dest_entries) {
     if (!source_map.has(name)) {
       const dest_uri = vscode.Uri.joinPath(params.dest_dir, name)
-      const relative_path = path.relative(params.root_path, dest_uri.fsPath)
+      const workspace_root =
+        params.workspace_provider.get_workspace_root_for_file(
+          dest_uri.fsPath
+        ) || params.root_path
+      const relative_path = path.relative(workspace_root, dest_uri.fsPath)
+      const is_directory = (type & vscode.FileType.Directory) !== 0
 
       if (
-        params.workspace_provider.is_excluded(relative_path) ||
-        params.workspace_provider.is_ignored_by_patterns(dest_uri.fsPath)
+        params.workspace_provider.is_excluded(
+          is_directory ? `${relative_path}/` : relative_path,
+          workspace_root
+        ) ||
+        params.workspace_provider.is_ignored_by_patterns(
+          dest_uri.fsPath,
+          is_directory
+        )
       ) {
         continue
       }

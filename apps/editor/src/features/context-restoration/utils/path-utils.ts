@@ -73,6 +73,7 @@ export const condense_paths = (params: {
       for (const entry of all_entries) {
         const entry_path = path.join(local_params.dir_path, entry)
         const abs_entry_path = path.join(params.workspace_root, entry_path)
+        const is_directory = fs.lstatSync(abs_entry_path).isDirectory()
 
         const current_workspace_root =
           params.workspace_provider.get_workspace_root_for_file(
@@ -82,15 +83,25 @@ export const condense_paths = (params: {
           current_workspace_root,
           abs_entry_path
         )
-        if (params.workspace_provider.is_excluded(relative_entry_path)) {
+        if (
+          params.workspace_provider.is_excluded(
+            is_directory ? `${relative_entry_path}/` : relative_entry_path,
+            current_workspace_root
+          )
+        ) {
           continue
         }
 
-        if (params.workspace_provider.is_ignored_by_patterns(abs_entry_path)) {
+        if (
+          params.workspace_provider.is_ignored_by_patterns(
+            abs_entry_path,
+            is_directory
+          )
+        ) {
           continue
         }
 
-        if (fs.lstatSync(abs_entry_path).isDirectory()) {
+        if (is_directory) {
           if (
             !local_params.condensed_paths_set.has(entry_path) &&
             !are_all_files_selected({

@@ -1,7 +1,11 @@
+type SegmentMatcher = RegExp | 'GLOBSTAR'
+
 type Rule = {
   regex: RegExp
   negative: boolean
   dir_only: boolean
+  anchored: boolean
+  segment_matchers?: SegmentMatcher[]
 }
 
 const IS_WINDOWS = process.platform === 'win32'
@@ -133,6 +137,31 @@ const glob_to_source = (glob: string): string | undefined => {
   return source
 }
 
+const split_segments = (glob: string): string[] => {
+  const segments: string[] = []
+  let start = 0
+  let i = 0
+
+  while (i < glob.length) {
+    const char = glob[i]
+    if (char === '\\') {
+      i += 2
+    } else if (char === '[') {
+      const bracket = parse_bracket(glob, i)
+      i = bracket ? bracket.end + 1 : i + 1
+    } else if (char === '/') {
+      segments.push(glob.slice(start, i))
+      i++
+      start = i
+    } else {
+      i++
+    }
+  }
+
+  segments.push(glob.slice(start))
+  return segments
+}
+
 const parse_rule = (raw: string, ignore_case: boolean): Rule | undefined => {
   let body = trim_trailing_spaces(raw)
   if (!body || body.startsWith('#')) return undefined
@@ -154,18 +183,40 @@ const parse_rule = (raw: string, ignore_case: boolean): Rule | undefined => {
   const source = glob_to_source(body)
   if (source === undefined) return undefined
 
+  const flags = ignore_case ? 'i' : ''
   const prefix = anchored ? '' : `(?:${ANY}*/)?`
 
+  let segment_matchers: SegmentMatcher[] | undefined
+  if (anchored) {
+    segment_matchers = []
+    for (const segment of split_segments(body)) {
+      if (/^\*{2,}$/.test(segment)) {
+        segment_matchers.push('GLOBSTAR')
+      } else {
+        const seg_source = glob_to_source(segment)
+        if (seg_source === undefined) {
+          segment_matchers = undefined
+          break
+        }
+        segment_matchers.push(new RegExp(`^${seg_source}$`, flags))
+      }
+    }
+  }
+
   return {
-    regex: new RegExp(`^${prefix}${source}$`, ignore_case ? 'i' : ''),
+    regex: new RegExp(`^${prefix}${source}$`, flags),
     negative,
-    dir_only
+    dir_only,
+    anchored,
+    segment_matchers
   }
 }
 
 export class Ignore {
   private _rules: Rule[] = []
   private _cache = new Map<string, boolean>()
+  private _matches_cache = new Map<string, boolean>()
+  private _dir_cache = new Map<string, boolean>()
   private _ignore_case: boolean
 
   constructor(options?: { ignore_case?: boolean }) {
@@ -183,6 +234,8 @@ export class Ignore {
     }
 
     this._cache.clear()
+    this._matches_cache.clear()
+    this._dir_cache.clear()
     return this
   }
 
@@ -199,6 +252,119 @@ export class Ignore {
     }
 
     return false
+  }
+
+  matches(pathname: string): boolean {
+    if (this._rules.length === 0) return false
+
+    const normalized = IS_WINDOWS ? pathname.replace(/\\/g, '/') : pathname
+    const is_dir = normalized.endsWith('/')
+    const segments = normalized.split('/').filter(Boolean)
+    if (segments.length === 0) return false
+
+    const key = is_dir ? `${segments.join('/')}/` : segments.join('/')
+    const cached = this._matches_cache.get(key)
+    if (cached !== undefined) return cached
+
+    const prefixes = this._build_prefixes(segments, is_dir)
+
+    let result = false
+    for (let i = this._rules.length - 1; i >= 0; i--) {
+      const rule = this._rules[i]
+      if (this._rule_matches_prefixes(rule, prefixes)) {
+        result = !rule.negative
+        break
+      }
+    }
+
+    this._matches_cache.set(key, result)
+    return result
+  }
+
+  could_match_in_dir(dir_path: string): boolean {
+    if (this._rules.length === 0) return false
+
+    const normalized = IS_WINDOWS ? dir_path.replace(/\\/g, '/') : dir_path
+    const segments = normalized.split('/').filter(Boolean)
+    if (segments.length === 0) return false
+
+    const key = segments.join('/')
+    const cached = this._dir_cache.get(key)
+    if (cached !== undefined) return cached
+
+    const prefixes = this._build_prefixes(segments, true)
+
+    let result = false
+    for (let i = this._rules.length - 1; i >= 0; i--) {
+      const rule = this._rules[i]
+      if (rule.negative) {
+        if (this._rule_matches_prefixes(rule, prefixes)) {
+          result = false
+          break
+        }
+        continue
+      }
+
+      if (this._rule_matches_prefixes(rule, prefixes)) {
+        result = true
+        break
+      }
+
+      if (!rule.anchored || !rule.segment_matchers) {
+        result = true
+        break
+      }
+
+      if (this._segments_match_prefix(rule.segment_matchers, segments)) {
+        result = true
+        break
+      }
+    }
+
+    this._dir_cache.set(key, result)
+    return result
+  }
+
+  private _build_prefixes(
+    segments: string[],
+    is_dir: boolean
+  ): { path: string; is_dir: boolean }[] {
+    const prefixes: { path: string; is_dir: boolean }[] = []
+    let current = ''
+    for (let i = 0; i < segments.length; i++) {
+      current = current ? `${current}/${segments[i]}` : segments[i]
+      prefixes.push({
+        path: current,
+        is_dir: is_dir || i < segments.length - 1
+      })
+    }
+    return prefixes
+  }
+
+  private _rule_matches_prefixes(
+    rule: Rule,
+    prefixes: { path: string; is_dir: boolean }[]
+  ): boolean {
+    for (const prefix of prefixes) {
+      if (rule.dir_only && !prefix.is_dir) continue
+      if (rule.regex.test(prefix.path)) {
+        return true
+      }
+    }
+    return false
+  }
+
+  private _segments_match_prefix(
+    matchers: SegmentMatcher[],
+    dir_segments: string[]
+  ): boolean {
+    for (let i = 0; i < dir_segments.length; i++) {
+      if (i >= matchers.length) return false
+      const matcher = matchers[i]
+      if (matcher === 'GLOBSTAR') return true
+      if (!matcher.test(dir_segments[i])) return false
+    }
+    return true
   }
 
   private _test(path: string, is_dir: boolean): boolean {

@@ -155,4 +155,103 @@ describe('Ignore', () => {
     ig.add('!a')
     expect(ig.ignores('a')).toBe(false)
   })
+
+  describe('matches', () => {
+    it('should allow negations inside an allowed directory', () => {
+      const allow = make('dist/', '!dist/secret.js')
+      expect(allow.matches('dist/')).toBe(true)
+      expect(allow.matches('dist/index.js')).toBe(true)
+      expect(allow.matches('dist/secret.js')).toBe(false)
+    })
+
+    it('should let later positive rules re-include files inside a negated subdirectory', () => {
+      const allow = make('dist/', '!dist/secret/', 'dist/secret/keep.js')
+      expect(allow.matches('dist/secret/')).toBe(false)
+      expect(allow.matches('dist/secret/other.js')).toBe(false)
+      expect(allow.matches('dist/secret/keep.js')).toBe(true)
+    })
+
+    it('should let the last matching rule win across levels', () => {
+      const allow = make('!dist/secret.js', 'dist/')
+      expect(allow.matches('dist/secret.js')).toBe(true)
+    })
+
+    it('should respect trailing-slash directory-only rules', () => {
+      const allow = make('node_modules/')
+      expect(allow.matches('node_modules')).toBe(false)
+      expect(allow.matches('node_modules/')).toBe(true)
+      expect(allow.matches('node_modules/pkg/index.js')).toBe(true)
+    })
+
+    it('should invalidate matches cache when rules are added', () => {
+      const allow = new Ignore().add('dist/')
+      expect(allow.matches('dist/a.js')).toBe(true)
+      allow.add('!dist/a.js')
+      expect(allow.matches('dist/a.js')).toBe(false)
+    })
+  })
+
+  describe('could_match_in_dir', () => {
+    it('should return false when no rules are configured', () => {
+      expect(new Ignore().could_match_in_dir('dist')).toBe(false)
+    })
+
+    it('should match ancestor directories of specific allowed files', () => {
+      const allow = make('dist/types.d.ts')
+      expect(allow.could_match_in_dir('dist')).toBe(true)
+      expect(allow.could_match_in_dir('dist/')).toBe(true)
+      expect(allow.could_match_in_dir('src')).toBe(false)
+      expect(allow.could_match_in_dir('dist/sub')).toBe(false)
+    })
+
+    it('should handle globstar and wildcard patterns inside ignored dirs', () => {
+      const globstar = make('dist/**')
+      expect(globstar.could_match_in_dir('dist')).toBe(true)
+      expect(globstar.could_match_in_dir('dist/nested/sub')).toBe(true)
+      expect(globstar.could_match_in_dir('other')).toBe(false)
+
+      const leading_globstar = make('**/*.d.ts')
+      expect(leading_globstar.could_match_in_dir('dist')).toBe(true)
+      expect(leading_globstar.could_match_in_dir('a/b')).toBe(true)
+
+      const middle_globstar = make('a/**/b.ts')
+      expect(middle_globstar.could_match_in_dir('a')).toBe(true)
+      expect(middle_globstar.could_match_in_dir('a/x/y')).toBe(true)
+      expect(middle_globstar.could_match_in_dir('other')).toBe(false)
+
+      const single_wildcard = make('src/*/types.d.ts')
+      expect(single_wildcard.could_match_in_dir('src')).toBe(true)
+      expect(single_wildcard.could_match_in_dir('src/pkg')).toBe(true)
+      expect(single_wildcard.could_match_in_dir('src/pkg/deep')).toBe(false)
+    })
+
+    it('should match any directory for unanchored patterns', () => {
+      const allow = make('*.d.ts')
+      expect(allow.could_match_in_dir('dist')).toBe(true)
+      expect(allow.could_match_in_dir('a/b/c')).toBe(true)
+    })
+
+    it('should match ancestor directories for nested directory rules', () => {
+      const allow = make('out/dist/')
+      expect(allow.could_match_in_dir('out')).toBe(true)
+      expect(allow.could_match_in_dir('out/dist')).toBe(true)
+      expect(allow.could_match_in_dir('out/other')).toBe(false)
+    })
+
+    it('should stop descent for negated directories unless a later rule matches inside', () => {
+      const negated = make('dist/', '!dist/secret/')
+      expect(negated.could_match_in_dir('dist')).toBe(true)
+      expect(negated.could_match_in_dir('dist/secret')).toBe(false)
+      expect(negated.could_match_in_dir('dist/secret/deep')).toBe(false)
+
+      const reincluded = make('dist/', '!dist/secret/', 'dist/secret/keep.js')
+      expect(reincluded.could_match_in_dir('dist/secret')).toBe(true)
+    })
+
+    it('should handle bracket expressions containing a slash', () => {
+      const allow = make('a[/x]b/c.ts')
+      expect(allow.could_match_in_dir('axb')).toBe(true)
+      expect(allow.could_match_in_dir('ayb')).toBe(false)
+    })
+  })
 })

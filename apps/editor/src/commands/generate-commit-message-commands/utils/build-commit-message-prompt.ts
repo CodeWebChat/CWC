@@ -1,3 +1,4 @@
+import * as path from 'path'
 import * as vscode from 'vscode'
 import {
   commit_message_format,
@@ -105,9 +106,17 @@ export const build_commit_message_prompt = async (params: {
             params.repository.rootUri,
             file_path
           ).fsPath
+          const workspace_root =
+            params.workspace_provider.get_workspace_root_for_file(absolute_path)
+          const relative_path = workspace_root
+            ? path.relative(workspace_root, absolute_path)
+            : file_path
           if (
-            params.workspace_provider.is_ignored_by_patterns(absolute_path) ||
-            params.workspace_provider.is_excluded(file_path)
+            params.workspace_provider.is_ignored_by_patterns(
+              absolute_path,
+              false
+            ) ||
+            params.workspace_provider.is_excluded(relative_path, workspace_root)
           ) {
             is_ignored = true
           }
@@ -200,9 +209,17 @@ export const build_commit_message_prompt = async (params: {
           params.repository.rootUri,
           file_path
         ).fsPath
+        const workspace_root =
+          params.workspace_provider.get_workspace_root_for_file(absolute_path)
+        const relative_path = workspace_root
+          ? path.relative(workspace_root, absolute_path)
+          : file_path
         if (
-          params.workspace_provider.is_ignored_by_patterns(absolute_path) ||
-          params.workspace_provider.is_excluded(file_path)
+          params.workspace_provider.is_ignored_by_patterns(
+            absolute_path,
+            false
+          ) ||
+          params.workspace_provider.is_excluded(relative_path, workspace_root)
         ) {
           return ''
         }

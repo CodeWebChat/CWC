@@ -252,8 +252,11 @@ export const setup_workspace_listeners = (params: {
         )
 
         if (
-          params.workspace_provider.is_ignored_by_patterns(file_path) ||
-          params.workspace_provider.is_excluded(relative_path)
+          params.workspace_provider.is_ignored_by_patterns(file_path, false) ||
+          params.workspace_provider.is_excluded(
+            relative_path,
+            workspace_folder.uri.fsPath
+          )
         ) {
           return
         }
@@ -395,8 +398,11 @@ export const setup_workspace_listeners = (params: {
         )
 
         if (
-          params.workspace_provider.is_ignored_by_patterns(file_path) ||
-          params.workspace_provider.is_excluded(relative_path)
+          params.workspace_provider.is_ignored_by_patterns(file_path, false) ||
+          params.workspace_provider.is_excluded(
+            relative_path,
+            workspace_folder.uri.fsPath
+          )
         ) {
           continue
         }
@@ -525,8 +531,11 @@ export const setup_workspace_listeners = (params: {
         )
 
         if (
-          params.workspace_provider.is_ignored_by_patterns(file_path) ||
-          params.workspace_provider.is_excluded(relative_path)
+          params.workspace_provider.is_ignored_by_patterns(file_path, false) ||
+          params.workspace_provider.is_excluded(
+            relative_path,
+            workspace_folder.uri.fsPath
+          )
         ) {
           continue
         }
@@ -771,10 +780,22 @@ export const setup_workspace_listeners = (params: {
         } else {
           // Not previously tracked: treat rename as delete (old) + create (new)
           if (
-            params.workspace_provider.is_ignored_by_patterns(newUri.fsPath) ||
-            params.workspace_provider.is_excluded(new_relative) ||
-            params.workspace_provider.is_ignored_by_patterns(oldUri.fsPath) ||
-            params.workspace_provider.is_excluded(old_relative)
+            params.workspace_provider.is_ignored_by_patterns(
+              newUri.fsPath,
+              false
+            ) ||
+            params.workspace_provider.is_excluded(
+              new_relative,
+              new_workspace_folder.uri.fsPath
+            ) ||
+            params.workspace_provider.is_ignored_by_patterns(
+              oldUri.fsPath,
+              false
+            ) ||
+            params.workspace_provider.is_excluded(
+              old_relative,
+              old_workspace_folder?.uri.fsPath
+            )
           ) {
             continue
           }

@@ -13,7 +13,7 @@ export const is_valid_uri = (
   if (!workspace_root) return false
   const relative_path = path.relative(workspace_root, file_path)
   return (
-    !workspace_provider.is_ignored_by_patterns(file_path) &&
-    !workspace_provider.is_excluded(relative_path)
+    !workspace_provider.is_ignored_by_patterns(file_path, false) &&
+    !workspace_provider.is_excluded(relative_path, workspace_root)
   )
 }

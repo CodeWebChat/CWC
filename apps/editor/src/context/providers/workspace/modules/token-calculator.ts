@@ -179,8 +179,10 @@ export class TokenCalculator implements vscode.Disposable {
       const relative_dir_path = path.relative(workspace_root, dir_path)
       if (
         this._provider.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path
-        )
+          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          workspace_root
+        ) ||
+        this._provider.is_ignored_by_patterns(dir_path, true)
       ) {
         this._directory_token_counts.set(dir_path, 0)
         this._directory_file_counts.set(dir_path, 0)
@@ -208,13 +210,16 @@ export class TokenCalculator implements vscode.Disposable {
 
         if (
           this._provider.is_excluded(
-            entry.isDirectory() ? relative_path + '/' : relative_path
+            entry.isDirectory() ? relative_path + '/' : relative_path,
+            workspace_root
           )
         ) {
           continue
         }
 
-        if (this._provider.is_ignored_by_patterns(full_path)) {
+        if (
+          this._provider.is_ignored_by_patterns(full_path, entry.isDirectory())
+        ) {
           continue
         }
 
@@ -267,8 +272,10 @@ export class TokenCalculator implements vscode.Disposable {
       const relative_dir_path = path.relative(workspace_root, dir_path)
       if (
         this._provider.is_excluded(
-          relative_dir_path ? relative_dir_path + '/' : relative_dir_path
-        )
+          relative_dir_path ? relative_dir_path + '/' : relative_dir_path,
+          workspace_root
+        ) ||
+        this._provider.is_ignored_by_patterns(dir_path, true)
       ) {
         this._directory_selected_token_counts.set(dir_path, 0)
         return 0
@@ -292,9 +299,10 @@ export class TokenCalculator implements vscode.Disposable {
 
         if (
           this._provider.is_excluded(
-            entry.isDirectory() ? relative_path + '/' : relative_path
+            entry.isDirectory() ? relative_path + '/' : relative_path,
+            workspace_root
           ) ||
-          this._provider.is_ignored_by_patterns(full_path)
+          this._provider.is_ignored_by_patterns(full_path, entry.isDirectory())
         ) {
           continue
         }
