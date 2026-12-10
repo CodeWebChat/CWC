@@ -10,8 +10,8 @@ type Props = {
   is_accept_disabled: boolean
   translations: {
     put_back: string
-    reject: string
-    accept: string
+    drop: string
+    keep: string
   }
 }
 
@@ -44,19 +44,19 @@ export const CodeReviewFooter: React.FC<Props> = (props) => {
       <Button
         on_click={props.on_reject}
         is_danger
-        title={props.translations.reject}
+        title={props.translations.drop}
         codicon={compact_step >= 2 ? 'close-small' : undefined}
       >
-        {compact_step < 2 && <span>{props.translations.reject}</span>}
+        {compact_step < 2 && <span>{props.translations.drop}</span>}
       </Button>
       <Button
         on_click={props.on_accept}
         disabled={props.is_accept_disabled}
-        title={props.translations.accept}
+        title={props.translations.keep}
         is_focused={is_accept_focused}
         codicon={compact_step >= 3 ? 'check' : undefined}
       >
-        {compact_step < 3 && <span>{props.translations.accept}</span>}
+        {compact_step < 3 && <span>{props.translations.keep}</span>}
       </Button>
     </div>
   )

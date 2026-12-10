@@ -677,8 +677,8 @@ export const Prompt = () => {
                   }
                   translations={{
                     put_back: t('code-review.put-back'),
-                    reject: t('code-review.reject'),
-                    accept: t('code-review.accept')
+                    drop: t('code-review.drop'),
+                    keep: t('code-review.keep')
                   }}
                 />
               }
