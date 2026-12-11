@@ -38,7 +38,7 @@
   "codeWebChat.createNewCheckpoint.title": "Yeni Kontrol Noktası Oluştur",
   "codeWebChat.settings.title": "Ayarlar",
   "codeWebChat.generateCommitMessage.title": "CWC: İşleme (Commit) Mesajı Oluştur",
-  "codeWebChat.generateCommitMessageAndCommit.title": "Değişiklikleri İşle (Commit)",
+  "codeWebChat.generateCommitMessageAndCommit.title": "Değişiklikleri İşle (Commit)...",
   "codeWebChat.setRanges.title": "Aralıkları Ayarla...",
   "codeWebChat.searchFiles.title": "Dosyaları ara...",
   "codeWebChat.searchFilesWorkspaceAction.title": "Dosyaları ara...",
@@ -60,6 +60,6 @@
   "codeWebChat.checkForUpdates.title": "Güncellemeleri Kontrol Et",
   "codeWebChat.installSpecificVersion.title": "Belirli Bir Sürümü Yükle...",
   "codeWebChat.uninstallBrowser.title": "Tarayıcıyı Kaldır",
-  "codeWebChat.runAgentInTerminal.title": "Aracıyı Terminalde Çalıştır",
+  "codeWebChat.runAgentInTerminal.title": "Aracıyı Terminalde Çalıştır...",
   "codeWebChat.category": "CWC"
 }

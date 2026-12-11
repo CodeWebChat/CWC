@@ -38,7 +38,7 @@
   "codeWebChat.createNewCheckpoint.title": "Създай нова контролна точка",
   "codeWebChat.settings.title": "Настройки",
   "codeWebChat.generateCommitMessage.title": "CWC: Генерирай commit съобщение",
-  "codeWebChat.generateCommitMessageAndCommit.title": "Потвърди промените",
+  "codeWebChat.generateCommitMessageAndCommit.title": "Потвърди промените...",
   "codeWebChat.setRanges.title": "Задай диапазони...",
   "codeWebChat.searchFiles.title": "Търсене на файлове...",
   "codeWebChat.searchFilesWorkspaceAction.title": "Търсене на файлове...",
@@ -60,6 +60,6 @@
   "codeWebChat.checkForUpdates.title": "Проверка за актуализации",
   "codeWebChat.installSpecificVersion.title": "Инсталирай специфична версия...",
   "codeWebChat.uninstallBrowser.title": "Деинсталирай браузъра",
-  "codeWebChat.runAgentInTerminal.title": "Стартиране на агент в терминал",
+  "codeWebChat.runAgentInTerminal.title": "Стартиране на агент в терминал...",
   "codeWebChat.category": "CWC"
 }

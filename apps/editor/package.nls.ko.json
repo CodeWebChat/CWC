@@ -38,7 +38,7 @@
   "codeWebChat.createNewCheckpoint.title": "새 체크포인트 만들기",
   "codeWebChat.settings.title": "설정",
   "codeWebChat.generateCommitMessage.title": "CWC: 커밋 메시지 생성",
-  "codeWebChat.generateCommitMessageAndCommit.title": "변경 사항 커밋",
+  "codeWebChat.generateCommitMessageAndCommit.title": "변경 사항 커밋...",
   "codeWebChat.setRanges.title": "범위 설정...",
   "codeWebChat.searchFiles.title": "파일 검색...",
   "codeWebChat.searchFilesWorkspaceAction.title": "파일 검색...",
@@ -60,6 +60,6 @@
   "codeWebChat.checkForUpdates.title": "업데이트 확인",
   "codeWebChat.installSpecificVersion.title": "특정 버전 설치...",
   "codeWebChat.uninstallBrowser.title": "브라우저 제거",
-  "codeWebChat.runAgentInTerminal.title": "터미널에서 에이전트 실행",
+  "codeWebChat.runAgentInTerminal.title": "터미널에서 에이전트 실행...",
   "codeWebChat.category": "CWC"
 }

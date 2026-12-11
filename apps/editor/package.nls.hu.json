@@ -38,7 +38,7 @@
   "codeWebChat.createNewCheckpoint.title": "Új ellenőrzőpont létrehozása",
   "codeWebChat.settings.title": "Beállítások",
   "codeWebChat.generateCommitMessage.title": "CWC: Commit üzenet generálása",
-  "codeWebChat.generateCommitMessageAndCommit.title": "Változások commitálása",
+  "codeWebChat.generateCommitMessageAndCommit.title": "Változások commitálása...",
   "codeWebChat.setRanges.title": "Tartományok beállítása...",
   "codeWebChat.searchFiles.title": "Fájlok keresése...",
   "codeWebChat.searchFilesWorkspaceAction.title": "Fájlok keresése...",
@@ -60,6 +60,6 @@
   "codeWebChat.checkForUpdates.title": "Frissítések keresése",
   "codeWebChat.installSpecificVersion.title": "Konkrét verzió telepítése...",
   "codeWebChat.uninstallBrowser.title": "Böngésző eltávolítása",
-  "codeWebChat.runAgentInTerminal.title": "Ügynök futtatása terminálban",
+  "codeWebChat.runAgentInTerminal.title": "Ügynök futtatása terminálban...",
   "codeWebChat.category": "CWC"
 }

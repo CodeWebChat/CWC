@@ -38,7 +38,7 @@
   "codeWebChat.createNewCheckpoint.title": "创建新检查点",
   "codeWebChat.settings.title": "设置",
   "codeWebChat.generateCommitMessage.title": "CWC: 生成提交信息",
-  "codeWebChat.generateCommitMessageAndCommit.title": "提交更改",
+  "codeWebChat.generateCommitMessageAndCommit.title": "提交更改...",
   "codeWebChat.setRanges.title": "设置范围...",
   "codeWebChat.searchFiles.title": "搜索文件...",
   "codeWebChat.searchFilesWorkspaceAction.title": "搜索文件...",
@@ -60,6 +60,6 @@
   "codeWebChat.checkForUpdates.title": "检查更新",
   "codeWebChat.installSpecificVersion.title": "安装指定版本...",
   "codeWebChat.uninstallBrowser.title": "卸载浏览器",
-  "codeWebChat.runAgentInTerminal.title": "在终端中运行智能体",
+  "codeWebChat.runAgentInTerminal.title": "在终端中运行智能体...",
   "codeWebChat.category": "CWC"
 }

@@ -38,7 +38,7 @@
   "codeWebChat.createNewCheckpoint.title": "Neuen Checkpoint erstellen",
   "codeWebChat.settings.title": "Einstellungen",
   "codeWebChat.generateCommitMessage.title": "CWC: Commit-Nachricht generieren",
-  "codeWebChat.generateCommitMessageAndCommit.title": "Änderungen committen",
+  "codeWebChat.generateCommitMessageAndCommit.title": "Änderungen committen...",
   "codeWebChat.setRanges.title": "Bereiche festlegen...",
   "codeWebChat.searchFiles.title": "Dateien suchen...",
   "codeWebChat.searchFilesWorkspaceAction.title": "Dateien suchen...",
@@ -60,6 +60,6 @@
   "codeWebChat.checkForUpdates.title": "Nach Updates suchen",
   "codeWebChat.installSpecificVersion.title": "Bestimmte Version installieren...",
   "codeWebChat.uninstallBrowser.title": "Browser deinstallieren",
-  "codeWebChat.runAgentInTerminal.title": "Agent im Terminal ausführen",
+  "codeWebChat.runAgentInTerminal.title": "Agent im Terminal ausführen...",
   "codeWebChat.category": "CWC"
 }

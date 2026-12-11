@@ -38,7 +38,7 @@
   "codeWebChat.createNewCheckpoint.title": "新しいチェックポイントを作成",
   "codeWebChat.settings.title": "設定",
   "codeWebChat.generateCommitMessage.title": "CWC: コミットメッセージを生成",
-  "codeWebChat.generateCommitMessageAndCommit.title": "変更をコミット",
+  "codeWebChat.generateCommitMessageAndCommit.title": "変更をコミット...",
   "codeWebChat.setRanges.title": "範囲を設定...",
   "codeWebChat.searchFiles.title": "ファイルを検索...",
   "codeWebChat.searchFilesWorkspaceAction.title": "ファイルを検索...",
@@ -60,6 +60,6 @@
   "codeWebChat.checkForUpdates.title": "更新を確認",
   "codeWebChat.installSpecificVersion.title": "特定のバージョンをインストール...",
   "codeWebChat.uninstallBrowser.title": "ブラウザをアンインストール",
-  "codeWebChat.runAgentInTerminal.title": "ターミナルでエージェントを実行",
+  "codeWebChat.runAgentInTerminal.title": "ターミナルでエージェントを実行...",
   "codeWebChat.category": "CWC"
 }
