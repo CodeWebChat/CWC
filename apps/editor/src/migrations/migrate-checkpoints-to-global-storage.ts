@@ -61,7 +61,7 @@ export async function migrate_checkpoints_to_global_storage(
             if (any_checkpoint.response_history) {
               const history_file_path = vscode.Uri.joinPath(
                 vscode.Uri.file(new_checkpoint_path),
-                'response-history.json'
+                'stashed-changes.json'
               )
               await vscode.workspace.fs.writeFile(
                 history_file_path,

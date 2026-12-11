@@ -51,11 +51,11 @@ export class WebSocketManager {
     }
   }
 
-  send_code_review_accepted(tab_id: number) {
+  send_review_changes_accepted(tab_id: number) {
     if (this.client?.readyState === WebSocket.WebSocket.OPEN) {
       this.client.send(
         JSON.stringify({
-          action: 'code-review-accepted',
+          action: 'review-changes-accepted',
           tab_id
         })
       )

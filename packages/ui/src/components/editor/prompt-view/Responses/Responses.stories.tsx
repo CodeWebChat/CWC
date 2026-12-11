@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Responses } from './Responses'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 
 export default {
   component: Responses
 }
 
-const response_history: ResponseHistoryItem[] = [
+const stashed_changes: StashedChangesItem[] = [
   {
     response: 'response 1',
     instructions: 'instruction 1',
@@ -35,16 +35,16 @@ export const Primary = () => {
   const [selected, set_selected] = useState<number>()
   return (
     <Responses
-      response_history={response_history}
+      stashed_changes={stashed_changes}
       selected_history_item_created_at={selected}
-      on_response_history_item_click={(item) =>
+      on_stashed_changes_item_click={(item) =>
         console.log('item clicked', item)
       }
       on_selected_history_item_change={(created_at) => {
         console.log('selection changed', created_at)
         set_selected(created_at)
       }}
-      on_response_history_item_remove={(created_at) => {
+      on_stashed_changes_item_remove={(created_at) => {
         console.log('remove item', created_at)
       }}
       translations={{

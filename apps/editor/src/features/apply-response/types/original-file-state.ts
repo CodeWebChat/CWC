@@ -15,6 +15,6 @@ export type OriginalFileState = {
   current_content?: string
   is_apply_failed?: boolean
   is_applied_with_patch_repair?: boolean
-  is_added_in_code_review?: boolean
+  is_added_in_review_changes?: boolean
   is_pure_rename?: boolean
 }

@@ -1,7 +1,7 @@
 import cn from '@shared/utils/classnames'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { use_periodic_re_render } from '../../../../hooks/use-periodic-re-render'
 import { use_dayjs_locale } from '../../../../hooks/use-dayjs-locale'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
@@ -10,9 +10,9 @@ import styles from './Responses.module.scss'
 dayjs.extend(relativeTime)
 
 type Props = {
-  response_history: ResponseHistoryItem[]
-  on_response_history_item_click: (item: ResponseHistoryItem) => void
-  on_response_history_item_remove: (created_at: number) => void
+  stashed_changes: StashedChangesItem[]
+  on_stashed_changes_item_click: (item: StashedChangesItem) => void
+  on_stashed_changes_item_remove: (created_at: number) => void
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
   translations: {
@@ -26,18 +26,18 @@ export const Responses: React.FC<Props> = (props) => {
   use_periodic_re_render(60 * 1000)
   use_dayjs_locale()
 
-  if (props.response_history.length === 0) {
+  if (props.stashed_changes.length === 0) {
     return null
   }
 
   return (
     <div className={styles.responses}>
-      {props.response_history.map((item) => (
+      {props.stashed_changes.map((item) => (
         <div
           key={item.created_at}
           className={cn(styles['responses__item'], {
             [styles['responses__item--selected']]:
-              props.response_history.length > 1 &&
+              props.stashed_changes.length > 1 &&
               props.selected_history_item_created_at === item.created_at
           })}
           title={item.instructions}
@@ -47,13 +47,13 @@ export const Responses: React.FC<Props> = (props) => {
             tabIndex={0}
             className={styles.responses__item__content}
             onClick={() => {
-              props.on_response_history_item_click(item)
+              props.on_stashed_changes_item_click(item)
               props.on_selected_history_item_change(item.created_at)
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault()
-                props.on_response_history_item_click(item)
+                props.on_stashed_changes_item_click(item)
                 props.on_selected_history_item_change(item.created_at)
               }
             }}
@@ -114,7 +114,7 @@ export const Responses: React.FC<Props> = (props) => {
             <button
               className={styles['responses__item__remove__button']}
               onClick={() => {
-                props.on_response_history_item_remove(item.created_at)
+                props.on_stashed_changes_item_remove(item.created_at)
               }}
               title={props.translations.reject}
             >

@@ -108,7 +108,7 @@ export const prepare_files_from_original_states = async (params: {
       is_apply_failed: state.is_apply_failed,
       ai_content: state.ai_content,
       is_applied_with_patch_repair: state.is_applied_with_patch_repair,
-      is_added_in_code_review: state.is_added_in_code_review,
+      is_added_in_review_changes: state.is_added_in_review_changes,
       is_pure_rename: state.is_pure_rename,
       renamed_from: state.file_path_to_restore,
       renamed_from_workspace: state.restore_workspace_name

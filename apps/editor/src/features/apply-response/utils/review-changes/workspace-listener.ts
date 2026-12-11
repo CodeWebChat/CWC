@@ -7,14 +7,14 @@ import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { PreparedFile, PreviewableFile } from './types'
 import { get_diff_stats } from './diff-utils'
 import { remove_directory_if_empty } from '../file-operations'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { create_temp_files_with_original_content } from './temp-file-manager'
 import { normalize_path } from '@/utils/normalize-path'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { resolve_workspace_root } from '../workspace'
 import { create_safe_path } from '@/utils/path-sanitizer'
 import { preview_document_provider } from './virtual-document-provider'
-import { get_code_review_promise_resolve } from './vscode-ui'
+import { get_review_changes_promise_resolve } from './vscode-ui'
 
 export type SandboxFileChange = {
   file_path: string
@@ -23,7 +23,7 @@ export type SandboxFileChange = {
   file_state?: 'new' | 'deleted'
 }
 
-export let update_code_review_from_sandbox:
+export let update_review_changes_from_sandbox:
   | ((params: {
       changes: SandboxFileChange[]
       response?: string
@@ -50,7 +50,7 @@ export let set_file_applied_with_patch_repair:
     }) => void)
   | undefined
 
-const recalculate_history_item_totals = (item: ResponseHistoryItem) => {
+const recalculate_history_item_totals = (item: StashedChangesItem) => {
   if (!item.files) {
     item.lines_added = 0
     item.lines_removed = 0
@@ -63,14 +63,14 @@ const recalculate_history_item_totals = (item: ResponseHistoryItem) => {
     .filter((f) => f.is_checked)
     .reduce((sum, f) => sum + f.lines_removed, 0)
 }
-const update_response_history = (params: {
+const update_stashed_changes = (params: {
   prompt_view_provider: PromptViewProvider
   created_at: number | undefined
   updated_file: PreviewableFile
 }) => {
   if (!params.created_at) return
 
-  const history = params.prompt_view_provider.response_history
+  const history = params.prompt_view_provider.stashed_changes
   const item_to_update = history.find((i) => i.created_at === params.created_at)
   if (item_to_update) {
     if (!item_to_update.files) {
@@ -89,7 +89,7 @@ const update_response_history = (params: {
     }
 
     recalculate_history_item_totals(item_to_update)
-    params.prompt_view_provider.update_response_history()
+    params.prompt_view_provider.update_stashed_changes()
   }
 }
 
@@ -125,7 +125,7 @@ export const setup_workspace_listeners = (params: {
     })
 
     if (params.created_at) {
-      const history = params.prompt_view_provider.response_history
+      const history = params.prompt_view_provider.stashed_changes
       const item_to_update = history.find(
         (i) => i.created_at === params.created_at
       )
@@ -135,7 +135,7 @@ export const setup_workspace_listeners = (params: {
             f.file_path !== file_path || f.workspace_name !== workspace_name
         )
         recalculate_history_item_totals(item_to_update)
-        params.prompt_view_provider.update_response_history()
+        params.prompt_view_provider.update_stashed_changes()
       }
     }
   }
@@ -152,7 +152,7 @@ export const setup_workspace_listeners = (params: {
     if (!pf) return false
 
     if (
-      pf.reviewable_file.is_added_in_code_review &&
+      pf.reviewable_file.is_added_in_review_changes &&
       pf.reviewable_file.lines_added === 0 &&
       pf.reviewable_file.lines_removed === 0
     ) {
@@ -202,44 +202,44 @@ export const setup_workspace_listeners = (params: {
         return
 
       const changed_doc_path = event.document.uri.fsPath
-      const changed_file_in_code_review = params.prepared_files.find(
+      const changed_file_in_review_changes = params.prepared_files.find(
         (pf) => pf.sanitized_path === changed_doc_path
       )
 
-      if (changed_file_in_code_review) {
+      if (changed_file_in_review_changes) {
         const new_content = event.document.getText()
-        const original_content = changed_file_in_code_review.original_content
+        const original_content = changed_file_in_review_changes.original_content
         const diff_stats = get_diff_stats({
           original_content,
           new_content
         })
 
-        changed_file_in_code_review.reviewable_file.lines_added =
+        changed_file_in_review_changes.reviewable_file.lines_added =
           diff_stats.lines_added
-        changed_file_in_code_review.reviewable_file.lines_removed =
+        changed_file_in_review_changes.reviewable_file.lines_removed =
           diff_stats.lines_removed
-        if (changed_file_in_code_review.reviewable_file.is_checked) {
-          changed_file_in_code_review.reviewable_file.content = new_content
+        if (changed_file_in_review_changes.reviewable_file.is_checked) {
+          changed_file_in_review_changes.reviewable_file.content = new_content
         }
 
         if (
           check_and_remove_if_unmodified(
-            changed_file_in_code_review.reviewable_file.file_path,
-            changed_file_in_code_review.reviewable_file.workspace_name
+            changed_file_in_review_changes.reviewable_file.file_path,
+            changed_file_in_review_changes.reviewable_file.workspace_name
           )
         ) {
           return
         }
 
-        update_response_history({
+        update_stashed_changes({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
-          updated_file: changed_file_in_code_review.reviewable_file
+          updated_file: changed_file_in_review_changes.reviewable_file
         })
 
         params.prompt_view_provider.send_message({
           command: 'UPDATE_FILE_IN_PREVIEW',
-          file: changed_file_in_code_review.reviewable_file
+          file: changed_file_in_review_changes.reviewable_file
         })
       } else {
         const doc = event.document
@@ -288,7 +288,7 @@ export const setup_workspace_listeners = (params: {
           content: original_content,
           file_state: is_new ? 'new' : undefined,
           workspace_name: workspace_folder.name,
-          is_added_in_code_review: true
+          is_added_in_review_changes: true
         }
 
         const diff_stats = get_diff_stats({
@@ -316,7 +316,7 @@ export const setup_workspace_listeners = (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          is_added_in_code_review: true
+          is_added_in_review_changes: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -340,7 +340,7 @@ export const setup_workspace_listeners = (params: {
           return
         }
 
-        update_response_history({
+        update_stashed_changes({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
           updated_file: new_prepared_file.reviewable_file
@@ -384,11 +384,11 @@ export const setup_workspace_listeners = (params: {
 
     for (const uri of unique_uris) {
       const deleted_file_path = uri.fsPath
-      const deleted_file_in_code_review = params.prepared_files.find(
+      const deleted_file_in_review_changes = params.prepared_files.find(
         (pf) => pf.sanitized_path === deleted_file_path
       )
 
-      if (!deleted_file_in_code_review) {
+      if (!deleted_file_in_review_changes) {
         const workspace_folder = vscode.workspace.getWorkspaceFolder(uri)
         if (!workspace_folder) continue
 
@@ -423,7 +423,7 @@ export const setup_workspace_listeners = (params: {
           file_path: relative_path,
           content: original_content_for_undo,
           workspace_name: workspace_folder.name,
-          is_added_in_code_review: true
+          is_added_in_review_changes: true
         }
 
         const diff_stats = get_diff_stats({
@@ -449,7 +449,7 @@ export const setup_workspace_listeners = (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          is_added_in_code_review: true
+          is_added_in_review_changes: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -473,7 +473,7 @@ export const setup_workspace_listeners = (params: {
           continue
         }
 
-        update_response_history({
+        update_stashed_changes({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
           updated_file: new_prepared_file.reviewable_file
@@ -483,34 +483,34 @@ export const setup_workspace_listeners = (params: {
           file: new_prepared_file.reviewable_file
         })
       } else {
-        deleted_file_in_code_review.reviewable_file.file_state = 'deleted'
-        deleted_file_in_code_review.reviewable_file.content = ''
+        deleted_file_in_review_changes.reviewable_file.file_state = 'deleted'
+        deleted_file_in_review_changes.reviewable_file.content = ''
         const diff_stats = get_diff_stats({
-          original_content: deleted_file_in_code_review.original_content,
+          original_content: deleted_file_in_review_changes.original_content,
           new_content: ''
         })
-        deleted_file_in_code_review.reviewable_file.lines_added =
+        deleted_file_in_review_changes.reviewable_file.lines_added =
           diff_stats.lines_added
-        deleted_file_in_code_review.reviewable_file.lines_removed =
+        deleted_file_in_review_changes.reviewable_file.lines_removed =
           diff_stats.lines_removed
 
         if (
           check_and_remove_if_unmodified(
-            deleted_file_in_code_review.reviewable_file.file_path,
-            deleted_file_in_code_review.reviewable_file.workspace_name
+            deleted_file_in_review_changes.reviewable_file.file_path,
+            deleted_file_in_review_changes.reviewable_file.workspace_name
           )
         ) {
           continue
         }
 
-        update_response_history({
+        update_stashed_changes({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
-          updated_file: deleted_file_in_code_review.reviewable_file
+          updated_file: deleted_file_in_review_changes.reviewable_file
         })
         params.prompt_view_provider.send_message({
           command: 'UPDATE_FILE_IN_PREVIEW',
-          file: deleted_file_in_code_review.reviewable_file
+          file: deleted_file_in_review_changes.reviewable_file
         })
       }
     }
@@ -564,7 +564,7 @@ export const setup_workspace_listeners = (params: {
           content: original_content,
           file_state: is_new ? 'new' : undefined,
           workspace_name: workspace_folder.name,
-          is_added_in_code_review: true
+          is_added_in_review_changes: true
         }
 
         const diff_stats = get_diff_stats({
@@ -590,7 +590,7 @@ export const setup_workspace_listeners = (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          is_added_in_code_review: true
+          is_added_in_review_changes: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -616,7 +616,7 @@ export const setup_workspace_listeners = (params: {
           continue
         }
 
-        update_response_history({
+        update_stashed_changes({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
           updated_file: new_prepared_file.reviewable_file
@@ -742,8 +742,8 @@ export const setup_workspace_listeners = (params: {
             workspace_name: new_workspace_folder.name,
             file_path_to_restore: old_relative,
             restore_workspace_name: old_workspace_folder?.name,
-            is_added_in_code_review:
-              existing.reviewable_file.is_added_in_code_review
+            is_added_in_review_changes:
+              existing.reviewable_file.is_added_in_review_changes
           })
 
           if (
@@ -758,7 +758,7 @@ export const setup_workspace_listeners = (params: {
             )
           } else {
             // Notify UI
-            update_response_history({
+            update_stashed_changes({
               prompt_view_provider: params.prompt_view_provider,
               created_at: params.created_at,
               updated_file: existing.reviewable_file
@@ -767,7 +767,7 @@ export const setup_workspace_listeners = (params: {
               command: 'UPDATE_FILE_IN_PREVIEW',
               file: existing.reviewable_file
             })
-            update_response_history({
+            update_stashed_changes({
               prompt_view_provider: params.prompt_view_provider,
               created_at: params.created_at,
               updated_file: deleted_prepared.reviewable_file
@@ -832,7 +832,7 @@ export const setup_workspace_listeners = (params: {
             lines_added: create_diff_stats.lines_added,
             lines_removed: create_diff_stats.lines_removed,
             is_checked: true,
-            is_added_in_code_review: true
+            is_added_in_review_changes: true
           }
 
           const created_prepared: PreparedFile = {
@@ -867,7 +867,7 @@ export const setup_workspace_listeners = (params: {
             lines_added: deleted_diff_stats.lines_added,
             lines_removed: deleted_diff_stats.lines_removed,
             is_checked: true,
-            is_added_in_code_review: true
+            is_added_in_review_changes: true
           }
 
           const deleted_prepared: PreparedFile = {
@@ -885,7 +885,7 @@ export const setup_workspace_listeners = (params: {
             workspace_name: new_workspace_folder.name,
             file_path_to_restore: old_relative,
             restore_workspace_name: old_workspace_folder?.name,
-            is_added_in_code_review: true
+            is_added_in_review_changes: true
           })
           params.prepared_files.push(created_prepared, deleted_prepared)
 
@@ -906,7 +906,7 @@ export const setup_workspace_listeners = (params: {
             )
           } else {
             // Notify UI
-            update_response_history({
+            update_stashed_changes({
               prompt_view_provider: params.prompt_view_provider,
               created_at: params.created_at,
               updated_file: created_previewable
@@ -915,7 +915,7 @@ export const setup_workspace_listeners = (params: {
               command: 'UPDATE_FILE_IN_PREVIEW',
               file: created_previewable
             })
-            update_response_history({
+            update_stashed_changes({
               prompt_view_provider: params.prompt_view_provider,
               created_at: params.created_at,
               updated_file: deleted_previewable
@@ -982,7 +982,7 @@ export const setup_workspace_listeners = (params: {
     file_to_discard.reviewable_file.lines_added = diff_stats.lines_added
     file_to_discard.reviewable_file.lines_removed = diff_stats.lines_removed
 
-    update_response_history({
+    update_stashed_changes({
       prompt_view_provider: params.prompt_view_provider,
       created_at: params.created_at,
       updated_file: file_to_discard.reviewable_file
@@ -1009,7 +1009,7 @@ export const setup_workspace_listeners = (params: {
 
     if (
       !is_checked &&
-      file_to_toggle.reviewable_file.is_added_in_code_review &&
+      file_to_toggle.reviewable_file.is_added_in_review_changes &&
       file_to_toggle.reviewable_file.file_state === 'deleted'
     ) {
       params.workspace_provider.pause_file_watcher()
@@ -1036,7 +1036,7 @@ export const setup_workspace_listeners = (params: {
 
     if (file_to_toggle.reviewable_file.is_pure_rename) {
       if (params.created_at) {
-        const history = params.prompt_view_provider.response_history
+        const history = params.prompt_view_provider.stashed_changes
         const item_to_update = history.find(
           (i) => i.created_at === params.created_at
         )
@@ -1048,7 +1048,7 @@ export const setup_workspace_listeners = (params: {
           if (file_in_history) {
             file_in_history.is_checked = is_checked
             recalculate_history_item_totals(item_to_update)
-            params.prompt_view_provider.update_response_history()
+            params.prompt_view_provider.update_stashed_changes()
           }
         }
       }
@@ -1056,7 +1056,7 @@ export const setup_workspace_listeners = (params: {
     }
 
     if (params.created_at) {
-      const history = params.prompt_view_provider.response_history
+      const history = params.prompt_view_provider.stashed_changes
       const item_to_update = history.find(
         (i) => i.created_at === params.created_at
       )
@@ -1068,7 +1068,7 @@ export const setup_workspace_listeners = (params: {
         if (file_in_history) {
           file_in_history.is_checked = is_checked
           recalculate_history_item_totals(item_to_update)
-          params.prompt_view_provider.update_response_history()
+          params.prompt_view_provider.update_stashed_changes()
         }
       }
     }
@@ -1168,7 +1168,7 @@ export const setup_workspace_listeners = (params: {
         file.reviewable_file.lines_removed = diff_stats.lines_removed
       }
 
-      update_response_history({
+      update_stashed_changes({
         prompt_view_provider: params.prompt_view_provider,
         created_at: params.created_at,
         updated_file: file.reviewable_file
@@ -1181,7 +1181,7 @@ export const setup_workspace_listeners = (params: {
     }
   }
 
-  update_code_review_from_sandbox = async ({ changes, response }) => {
+  update_review_changes_from_sandbox = async ({ changes, response }) => {
     is_syncing_from_sandbox = true
     params.workspace_provider.pause_file_watcher()
     try {
@@ -1190,7 +1190,7 @@ export const setup_workspace_listeners = (params: {
       )
 
       for (const pf of [...params.prepared_files]) {
-        if (pf.reviewable_file.is_added_in_code_review) continue
+        if (pf.reviewable_file.is_added_in_review_changes) continue
         const key = `${pf.reviewable_file.workspace_name || ''}:${pf.reviewable_file.file_path}`
         if (!incoming_keys.has(key)) {
           const workspace_root = resolve_workspace_root({
@@ -1285,7 +1285,7 @@ export const setup_workspace_listeners = (params: {
                 }
               }
 
-              update_response_history({
+              update_stashed_changes({
                 prompt_view_provider: params.prompt_view_provider,
                 created_at: params.created_at,
                 updated_file: existing.reviewable_file
@@ -1323,7 +1323,7 @@ export const setup_workspace_listeners = (params: {
                 )
               }
 
-              update_response_history({
+              update_stashed_changes({
                 prompt_view_provider: params.prompt_view_provider,
                 created_at: params.created_at,
                 updated_file: existing.reviewable_file
@@ -1431,7 +1431,7 @@ export const setup_workspace_listeners = (params: {
             )
           }
 
-          update_response_history({
+          update_stashed_changes({
             prompt_view_provider: params.prompt_view_provider,
             created_at: params.created_at,
             updated_file: reviewable_file
@@ -1444,18 +1444,17 @@ export const setup_workspace_listeners = (params: {
       }
 
       if (params.created_at && response !== undefined) {
-        const item_to_update =
-          params.prompt_view_provider.response_history.find(
-            (i) => i.created_at === params.created_at
-          )
+        const item_to_update = params.prompt_view_provider.stashed_changes.find(
+          (i) => i.created_at === params.created_at
+        )
         if (item_to_update) {
           item_to_update.response = response
-          params.prompt_view_provider.update_response_history()
+          params.prompt_view_provider.update_stashed_changes()
         }
       }
 
       if (params.prepared_files.length === 0) {
-        const resolve_fn = get_code_review_promise_resolve()
+        const resolve_fn = get_review_changes_promise_resolve()
         if (resolve_fn) {
           resolve_fn({ accepted_files: [] })
           return true
@@ -1478,7 +1477,7 @@ export const setup_workspace_listeners = (params: {
     toggle_file_preview_state = undefined
     discard_user_changes_in_preview = undefined
     set_file_applied_with_patch_repair = undefined
-    update_code_review_from_sandbox = undefined
+    update_review_changes_from_sandbox = undefined
   }
 
   return { dispose }

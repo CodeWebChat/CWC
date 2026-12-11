@@ -21,17 +21,17 @@ import {
 import { ApiConfiguration } from '@/views/prompt/types/messages'
 import { post_message } from '../utils/post-message'
 import { Configurations as UiConfigurations } from '@ui/components/editor/prompt-view/Configurations'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 
 type Props = {
   api_configurations?: ApiConfiguration[]
   set_api_configurations: (configs: ApiConfiguration[]) => void
   scroll_reset_key: number
-  response_history: ResponseHistoryItem[]
+  stashed_changes: StashedChangesItem[]
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
-  on_response_history_item_click: (item: ResponseHistoryItem) => void
-  on_response_history_item_remove: (created_at: number) => void
+  on_stashed_changes_item_click: (item: StashedChangesItem) => void
+  on_stashed_changes_item_remove: (created_at: number) => void
   vscode: any
   on_web_configuration_edit: (web_configuration: WebConfiguration) => void
   on_api_configuration_edit: (api_configuration: ApiConfiguration) => void
@@ -745,11 +745,11 @@ export const Main: React.FC<Props> = (props) => {
       on_caret_position_set={() => set_caret_position_to_set(undefined)}
       chat_input_focus_and_select_key={props.chat_input_focus_and_select_key}
       chat_input_focus_key={props.chat_input_focus_key}
-      response_history={props.response_history}
-      on_response_history_item_click={props.on_response_history_item_click}
+      stashed_changes={props.stashed_changes}
+      on_stashed_changes_item_click={props.on_stashed_changes_item_click}
       selected_history_item_created_at={props.selected_history_item_created_at}
       on_selected_history_item_change={props.on_selected_history_item_change}
-      on_response_history_item_remove={props.on_response_history_item_remove}
+      on_stashed_changes_item_remove={props.on_stashed_changes_item_remove}
       selected_files={props.selected_files}
       send_with_shift_enter={props.send_with_shift_enter}
       on_go_to_file={handle_go_to_file}

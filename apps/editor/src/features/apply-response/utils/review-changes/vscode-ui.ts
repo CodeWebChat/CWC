@@ -2,27 +2,28 @@ import * as path from 'path'
 import * as vscode from 'vscode'
 import { PreviewDecision, PreviewResult, PreparedFile } from './types'
 
-export let code_review_promise_resolve:
+export let review_changes_promise_resolve:
   | ((decision: PreviewDecision) => void)
   | undefined
 
-export const get_code_review_promise_resolve = () => code_review_promise_resolve
+export const get_review_changes_promise_resolve = () =>
+  review_changes_promise_resolve
 
-export const set_code_review_promise_resolve = (
+export const set_review_changes_promise_resolve = (
   resolve: ((decision: PreviewDecision) => void) | undefined
 ) => {
-  code_review_promise_resolve = resolve
+  review_changes_promise_resolve = resolve
 }
 
-let active_code_review_sandbox_dir: string | undefined
+let active_review_changes_sandbox_dir: string | undefined
 
-export const get_active_code_review_sandbox_dir = () =>
-  active_code_review_sandbox_dir
+export const get_active_review_changes_sandbox_dir = () =>
+  active_review_changes_sandbox_dir
 
-export const set_active_code_review_sandbox_dir = (
+export const set_active_review_changes_sandbox_dir = (
   sandbox_dir: string | undefined
 ) => {
-  active_code_review_sandbox_dir = sandbox_dir
+  active_review_changes_sandbox_dir = sandbox_dir
 }
 
 export const close_preview_diff_editors = async (
@@ -117,7 +118,7 @@ export const show_diff_with_actions = async (
   }
 
   return new Promise<PreviewResult>((resolve) => {
-    code_review_promise_resolve = async (decision) => {
+    review_changes_promise_resolve = async (decision) => {
       let final_content = ''
       try {
         const right_doc = await vscode.workspace.openTextDocument(right_doc_uri)
@@ -144,6 +145,6 @@ export const show_diff_with_actions = async (
       })
     }
   }).finally(() => {
-    code_review_promise_resolve = undefined
+    review_changes_promise_resolve = undefined
   })
 }

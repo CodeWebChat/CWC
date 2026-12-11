@@ -30,7 +30,7 @@ import {
 } from '@shared/types/prompt-types'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { ProvidersManager } from '@/services/providers-manager'
 import { SharedContextState } from '@/context/shared-context-state'
 import { webview_html } from '@/views/shared/utils/webview-html'
@@ -87,18 +87,18 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   public api_call_abort_controller: AbortController | null = null
   public current_selected_files_token_count: number = 0
   public prompt_view_api_calls_manager!: PromptViewApiCallsManager
-  public response_history: ResponseHistoryItem[] = []
+  public stashed_changes: StashedChangesItem[] = []
   public message_listeners: ((message: BackendMessage) => void)[] = []
   public clipboard_has_applicable_response = false
 
-  public update_response_history() {
+  public update_stashed_changes() {
     this.extension_context.workspaceState.update(
-      state_keys.CHATS_VIEW_RESPONSE_HISTORY_STATE_KEY,
-      this.response_history
+      state_keys.CHATS_VIEW_STASHED_CHANGES_STATE_KEY,
+      this.stashed_changes
     )
     this.send_message({
-      command: 'RESPONSE_HISTORY',
-      history: this.response_history
+      command: 'STASHED_CHANGES',
+      history: this.stashed_changes
     })
   }
   public symbols_cache = new SymbolCacheManager()
@@ -280,10 +280,10 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       []
     )
 
-    this.response_history = this.extension_context.workspaceState
+    this.stashed_changes = this.extension_context.workspaceState
       .get<
-        ResponseHistoryItem[]
-      >(state_keys.CHATS_VIEW_RESPONSE_HISTORY_STATE_KEY, [])
+        StashedChangesItem[]
+      >(state_keys.CHATS_VIEW_STASHED_CHANGES_STATE_KEY, [])
       .map((item: any) => ({
         ...item,
         instructions: item.instructions ?? item.raw_instructions
@@ -680,7 +680,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   }
 
   show_preview_ongoing_modal() {
-    const items_without_files_count = this.response_history.filter(
+    const items_without_files_count = this.stashed_changes.filter(
       (item) => item.files === undefined
     ).length
 
@@ -714,10 +714,10 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         try {
           if (message.command === 'GET_HISTORY') {
             handlers.handle_get_history(this)
-          } else if (message.command === 'GET_RESPONSE_HISTORY') {
+          } else if (message.command === 'GET_STASHED_CHANGES') {
             this.send_message({
-              command: 'RESPONSE_HISTORY',
-              history: this.response_history
+              command: 'STASHED_CHANGES',
+              history: this.stashed_changes
             })
           } else if (message.command === 'SAVE_HISTORY') {
             await handlers.handle_save_history(this, message)
@@ -879,20 +879,20 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             message.command === 'CANCEL_PATCH_REPAIR_FILE_IN_PREVIEW'
           ) {
             handlers.handle_cancel_patch_repair_file_in_preview(this, message)
-          } else if (message.command === 'CODE_REVIEW') {
-            await handlers.handle_code_review(message)
-          } else if (message.command === 'UPDATE_CODE_REVIEW_INSTRUCTIONS') {
-            this.response_history = this.response_history.map((item) =>
+          } else if (message.command === 'REVIEW_CHANGES') {
+            await handlers.handle_review_changes(message)
+          } else if (message.command === 'UPDATE_REVIEW_CHANGES_INSTRUCTIONS') {
+            this.stashed_changes = this.stashed_changes.map((item) =>
               item.created_at === message.created_at
                 ? { ...item, instructions: message.instructions }
                 : item
             )
-            this.update_response_history()
-          } else if (message.command === 'REMOVE_RESPONSE_HISTORY_ITEM') {
-            this.response_history = this.response_history.filter(
+            this.update_stashed_changes()
+          } else if (message.command === 'REMOVE_STASHED_CHANGES_ITEM') {
+            this.stashed_changes = this.stashed_changes.filter(
               (item) => item.created_at !== message.created_at
             )
-            this.update_response_history()
+            this.update_stashed_changes()
           } else if (message.command === 'GET_WORKSPACE_STATE') {
             handlers.handle_get_workspace_state(this)
           } else if (message.command === 'PICK_MODEL') {

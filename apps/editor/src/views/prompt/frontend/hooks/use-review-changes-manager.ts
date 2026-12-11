@@ -5,12 +5,12 @@ import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/response-history-item'
-import { ItemInCodeReview } from '@shared/types/file-in-code-review'
+} from '@shared/types/stashed-changes-item'
+import { ItemInReviewChanges } from '@shared/types/file-in-review-changes'
 
-export const use_code_review_manager = (vscode: any) => {
+export const use_review_changes_manager = (vscode: any) => {
   const [items_in_preview, set_items_in_preview] =
-    useState<ItemInCodeReview[]>()
+    useState<ItemInReviewChanges[]>()
   const [instructions, set_instructions] = useState<string>()
   const [preview_item_created_at, set_preview_item_created_at] =
     useState<number>()
@@ -39,7 +39,7 @@ export const use_code_review_manager = (vscode: any) => {
   useEffect(() => {
     const handle_message = (event: MessageEvent<BackendMessage>) => {
       const message = event.data
-      if (message.command === 'CODE_REVIEW_STARTED') {
+      if (message.command === 'REVIEW_CHANGES_STARTED') {
         set_items_in_preview(message.items)
         set_instructions(message.instructions)
         set_preview_item_created_at(message.created_at)
@@ -121,7 +121,7 @@ export const use_code_review_manager = (vscode: any) => {
           }
           return items
         })
-      } else if (message.command === 'CODE_REVIEW_FINISHED') {
+      } else if (message.command === 'REVIEW_CHANGES_FINISHED') {
         set_items_in_preview(undefined)
         set_instructions(undefined)
         set_preview_item_created_at(undefined)

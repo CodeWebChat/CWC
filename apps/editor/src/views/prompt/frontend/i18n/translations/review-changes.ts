@@ -1,19 +1,19 @@
-export const code_review = {
-  'code-review.title': {
-    en: 'Code Review',
-    pl: 'Przegląd kodu',
-    zh: '代码审查',
-    es: 'Revisión de código',
-    de: 'Code-Überprüfung',
-    fr: 'Revue de code',
-    ja: 'コードレビュー',
-    ko: '코드 리뷰',
-    pt: 'Revisão de código',
-    ru: 'Обзор кода',
-    it: 'Revisione del codice',
-    tr: 'Kod İncelemesi'
+export const review_changes = {
+  'review-changes.title': {
+    en: 'Review Changes',
+    pl: 'Przejrzyj zmiany',
+    zh: '审查更改',
+    es: 'Revisar cambios',
+    de: 'Änderungen überprüfen',
+    fr: 'Examiner les modifications',
+    ja: '変更を確認',
+    ko: '변경 사항 검토',
+    pt: 'Revisar alterações',
+    ru: 'Проверить изменения',
+    it: 'Esamina le modifiche',
+    tr: 'Değişiklikleri İncele'
   },
-  'code-review.failed-to-apply-changes-to-file': {
+  'review-changes.failed-to-apply-changes-to-file': {
     en: 'Failed to apply changes to the file',
     pl: 'Nie udało się zastosować zmian w pliku',
     zh: '无法将更改应用到文件',
@@ -27,7 +27,7 @@ export const code_review = {
     it: 'Impossibile applicare le modifiche al file',
     tr: 'Değişiklikler dosyaya uygulanamadı'
   },
-  'code-review.files-failed-to-apply-changes': {
+  'review-changes.files-failed-to-apply-changes': {
     en: '{error_count} of {total_count} files failed to apply changes',
     pl: 'Nie udało się zastosować zmian w {error_count} z {total_count} plików',
     zh: '{total_count} 个文件中有 {error_count} 个无法应用更改',
@@ -41,7 +41,7 @@ export const code_review = {
     it: 'Impossibile applicare le modifiche a {error_count} di {total_count} file',
     tr: '{total_count} dosyadan {error_count} tanesine değişiklikler uygulanamadı'
   },
-  'code-review.files-applied-with-fallback': {
+  'review-changes.files-applied-with-fallback': {
     en: '{count} of {total_count} files applied with fallback method',
     pl: 'Zastosowano metodą awaryjną w {count} z {total_count} plików',
     zh: '{total_count} 个文件中有 {count} 个使用了备用方法应用',
@@ -55,7 +55,7 @@ export const code_review = {
     it: '{count} di {total_count} file applicati con metodo alternativo',
     tr: '{total_count} dosyadan {count} tanesi yedek yöntemle uygulandı'
   },
-  'code-review.fix': {
+  'review-changes.fix': {
     en: 'Fix',
     pl: 'Napraw',
     zh: '修复',
@@ -69,7 +69,7 @@ export const code_review = {
     it: 'Correggi',
     tr: 'Düzelt'
   },
-  'code-review.fix-all': {
+  'review-changes.fix-all': {
     en: 'Fix all',
     pl: 'Napraw wszystkie',
     zh: '全部修复',
@@ -83,7 +83,7 @@ export const code_review = {
     it: 'Correggi tutto',
     tr: 'Tümünü düzelt'
   },
-  'code-review.stash': {
+  'review-changes.stash': {
     en: 'Stash',
     pl: 'Odłóź',
     zh: '暂存',
@@ -97,7 +97,7 @@ export const code_review = {
     it: 'Accantona',
     tr: 'Sakla'
   },
-  'code-review.drop': {
+  'review-changes.drop': {
     en: 'Drop',
     pl: 'Porzuć',
     zh: '丢弃',
@@ -111,7 +111,7 @@ export const code_review = {
     it: 'Scarta',
     tr: 'At'
   },
-  'code-review.keep': {
+  'review-changes.keep': {
     en: 'Keep',
     pl: 'Zachowaj',
     zh: '保留',
@@ -125,7 +125,7 @@ export const code_review = {
     it: 'Mantieni',
     tr: 'Tut'
   },
-  'code-review.type-something': {
+  'review-changes.type-something': {
     en: 'Type something',
     pl: 'Wpisz coś',
     zh: '输入内容',

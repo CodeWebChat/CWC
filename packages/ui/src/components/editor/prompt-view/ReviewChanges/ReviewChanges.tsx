@@ -1,23 +1,23 @@
 import { FC, useRef, useState, useMemo, useEffect } from 'react'
 import {
-  FileInCodeReview,
-  ItemInCodeReview
-} from '@shared/types/file-in-code-review'
+  FileInReviewChanges,
+  ItemInReviewChanges
+} from '@shared/types/file-in-review-changes'
 import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/response-history-item'
+} from '@shared/types/stashed-changes-item'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 import cn from '@shared/utils/classnames'
-import styles from './CodeReview.module.scss'
+import styles from './ReviewChanges.module.scss'
 import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
 import { Textarea } from '../../common/Textarea'
 import { StatusBar } from '../StatusBar'
 
 type Props = {
-  items: ItemInCodeReview[]
+  items: ItemInReviewChanges[]
   has_multiple_workspaces: boolean
   on_focus_file: (file: { file_path: string; workspace_name?: string }) => void
   on_go_to_file: (file: { file_path: string; workspace_name?: string }) => void
@@ -66,7 +66,7 @@ type Props = {
   }
 }
 
-export const CodeReview: FC<Props> = (props) => {
+export const ReviewChanges: FC<Props> = (props) => {
   const [last_clicked_file_index, set_last_clicked_file_index] = useState(
     () => {
       const first_non_deleted = props.items.findIndex(
@@ -122,17 +122,17 @@ export const CodeReview: FC<Props> = (props) => {
     })
   }
 
-  const files_in_code_review = useMemo(
-    () => props.items.filter((i) => i.type === 'file') as FileInCodeReview[],
+  const files_in_review_changes = useMemo(
+    () => props.items.filter((i) => i.type === 'file') as FileInReviewChanges[],
     [props.items]
   )
 
   const applying_files = useMemo(
     () =>
-      files_in_code_review.filter(
+      files_in_review_changes.filter(
         (f) => f.type === 'file' && f.is_applying
-      ) as FileInCodeReview[],
-    [files_in_code_review]
+      ) as FileInReviewChanges[],
+    [files_in_review_changes]
   )
 
   const prev_applying_count = useRef(0)
@@ -145,7 +145,7 @@ export const CodeReview: FC<Props> = (props) => {
 
   const aggressive_fallback_count = useMemo(
     () =>
-      files_in_code_review.filter(
+      files_in_review_changes.filter(
         (f) =>
           f.type === 'file' &&
           f.file_state !== 'deleted' &&
@@ -153,12 +153,12 @@ export const CodeReview: FC<Props> = (props) => {
           !f.is_applied_with_patch_repair &&
           !f.is_applying
       ).length,
-    [files_in_code_review]
+    [files_in_review_changes]
   )
 
   const error_count = useMemo(
     () =>
-      files_in_code_review.filter(
+      files_in_review_changes.filter(
         (f) =>
           f.type === 'file' &&
           f.file_state !== 'deleted' &&
@@ -166,7 +166,7 @@ export const CodeReview: FC<Props> = (props) => {
           !f.is_applied_with_patch_repair &&
           !f.is_applying
       ).length,
-    [files_in_code_review]
+    [files_in_review_changes]
   )
 
   useEffect(() => {
@@ -179,7 +179,7 @@ export const CodeReview: FC<Props> = (props) => {
     ) {
       set_is_fixing_all(true)
       set_has_attempted_auto_fix(true)
-      const files_to_fix = files_in_code_review
+      const files_to_fix = files_in_review_changes
         .filter(
           (f) =>
             f.type === 'file' &&
@@ -197,12 +197,12 @@ export const CodeReview: FC<Props> = (props) => {
     error_count,
     is_fixing_all,
     has_attempted_auto_fix,
-    files_in_code_review,
+    files_in_review_changes,
     props.is_from_agentic_cli,
     props.is_from_uncommitted_changes
   ])
 
-  const get_status_text = (file: FileInCodeReview) => {
+  const get_status_text = (file: FileInReviewChanges) => {
     if (file.apply_status === 'waiting') return 'Waiting for server...'
     if (file.apply_status === 'thinking') return 'Thinking...'
     if (file.apply_status === 'receiving') return 'Receiving...'
@@ -337,12 +337,12 @@ export const CodeReview: FC<Props> = (props) => {
             theme="error"
             icon="codicon-error"
             label={
-              files_in_code_review.length > 1
+              files_in_review_changes.length > 1
                 ? props.translations.files_failed_to_apply_changes
                     .replace('{error_count}', String(error_count))
                     .replace(
                       '{total_count}',
-                      String(files_in_code_review.length)
+                      String(files_in_review_changes.length)
                     )
                 : props.translations.failed_to_apply_changes_to_file
             }
@@ -358,7 +358,7 @@ export const CodeReview: FC<Props> = (props) => {
                           : props.translations.fix,
                       on_click: () => {
                         set_is_fixing_all(true)
-                        const files_to_fix = files_in_code_review
+                        const files_to_fix = files_in_review_changes
                           .filter(
                             (f) =>
                               f.type === 'file' &&
@@ -387,7 +387,10 @@ export const CodeReview: FC<Props> = (props) => {
               icon="codicon-warning"
               label={props.translations.files_applied_with_fallback
                 .replace('{count}', String(aggressive_fallback_count))
-                .replace('{total_count}', String(files_in_code_review.length))}
+                .replace(
+                  '{total_count}',
+                  String(files_in_review_changes.length)
+                )}
             />
           </div>
         )}
@@ -402,7 +405,7 @@ export const CodeReview: FC<Props> = (props) => {
                   file={file}
                   is_selected={index === last_clicked_file_index}
                   has_multiple_workspaces={props.has_multiple_workspaces}
-                  total_files_count={files_in_code_review.length}
+                  total_files_count={files_in_review_changes.length}
                   is_from_agentic_cli={props.is_from_agentic_cli}
                   is_from_uncommitted_changes={
                     props.is_from_uncommitted_changes

@@ -1,14 +1,14 @@
 import { EditFormat } from '@shared/types/edit-format'
 import {
-  FileInCodeReview,
-  ItemInCodeReview
-} from '@shared/types/file-in-code-review'
+  FileInReviewChanges,
+  ItemInReviewChanges
+} from '@shared/types/file-in-review-changes'
 import {
-  ResponseHistoryItem,
+  StashedChangesItem,
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/response-history-item'
+} from '@shared/types/stashed-changes-item'
 import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
 import { Task } from '@shared/types/task'
@@ -159,8 +159,8 @@ export interface GetHistoryMessage extends BaseMessage {
   command: 'GET_HISTORY'
 }
 
-export interface GetResponseHistoryMessage extends BaseMessage {
-  command: 'GET_RESPONSE_HISTORY'
+export interface GetStashedChangesMessage extends BaseMessage {
+  command: 'GET_STASHED_CHANGES'
 }
 
 export interface SaveHistoryMessage extends BaseMessage {
@@ -360,16 +360,16 @@ export interface RequestCurrentlyOpenFileTextMessage extends BaseMessage {
   command: 'REQUEST_CURRENTLY_OPEN_FILE_TEXT'
 }
 
-export interface CodeReviewMessage extends BaseMessage {
-  command: 'CODE_REVIEW'
-  files: FileInCodeReview[]
+export interface ReviewChangesMessage extends BaseMessage {
+  command: 'REVIEW_CHANGES'
+  files: FileInReviewChanges[]
   created_at?: number
   instructions?: string
   is_dropped?: boolean
 }
 
-export interface UpdateCodeReviewInstructionsMessage extends BaseMessage {
-  command: 'UPDATE_CODE_REVIEW_INSTRUCTIONS'
+export interface UpdateReviewChangesInstructionsMessage extends BaseMessage {
+  command: 'UPDATE_REVIEW_CHANGES_INSTRUCTIONS'
   created_at: number
   instructions?: string
 }
@@ -472,7 +472,7 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   command: 'APPLY_RESPONSE_FROM_HISTORY'
   response: string
   instructions?: string
-  files?: FileInCodeReview[]
+  files?: FileInReviewChanges[]
   created_at: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
@@ -481,8 +481,8 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   is_from_uncommitted_changes?: boolean
 }
 
-export interface RemoveResponseHistoryItemMessage extends BaseMessage {
-  command: 'REMOVE_RESPONSE_HISTORY_ITEM'
+export interface RemoveStashedChangesItemMessage extends BaseMessage {
+  command: 'REMOVE_STASHED_CHANGES_ITEM'
   created_at: number
 }
 
@@ -763,7 +763,7 @@ export type FrontendMessage =
   | RequestEditorStateMessage
   | RequestEditorSelectionStateMessage
   | GetHistoryMessage
-  | GetResponseHistoryMessage
+  | GetStashedChangesMessage
   | SaveHistoryMessage
   | CreateWebConfigurationMessage
   | UpdateWebConfigurationMessage
@@ -795,8 +795,8 @@ export type FrontendMessage =
   | TogglePinnedApiConfigurationMessage
   | GetVersionMessage
   | RequestCurrentlyOpenFileTextMessage
-  | CodeReviewMessage
-  | UpdateCodeReviewInstructionsMessage
+  | ReviewChangesMessage
+  | UpdateReviewChangesInstructionsMessage
   | GetSendWithShiftEnterMessage
   | ToggleFileInPreviewMessage
   | RemoveFileFromPreviewMessage
@@ -816,7 +816,7 @@ export type FrontendMessage =
   | ManageAgentsMessage
   | UndoMessage
   | ApplyResponseFromHistoryMessage
-  | RemoveResponseHistoryItemMessage
+  | RemoveStashedChangesItemMessage
   | RequestCanUndoMessage
   | PreviewSwitchChoiceMessage
   | GetTasksMessage
@@ -957,9 +957,9 @@ export interface ChatHistoryMessage extends BaseMessage {
   edit_files: string[]
 }
 
-export interface ResponseHistoryMessage extends BaseMessage {
-  command: 'RESPONSE_HISTORY'
-  history: ResponseHistoryItem[]
+export interface StashedChangesMessage extends BaseMessage {
+  command: 'STASHED_CHANGES'
+  history: StashedChangesItem[]
 }
 
 export interface TokenCountMessage extends BaseMessage {
@@ -1024,9 +1024,9 @@ export interface SendWithShiftEnterMessage extends BaseMessage {
   enabled: boolean
 }
 
-export interface CodeReviewStartedMessage extends BaseMessage {
-  command: 'CODE_REVIEW_STARTED'
-  items: ItemInCodeReview[]
+export interface ReviewChangesStartedMessage extends BaseMessage {
+  command: 'REVIEW_CHANGES_STARTED'
+  items: ItemInReviewChanges[]
   instructions?: string
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
@@ -1036,8 +1036,8 @@ export interface CodeReviewStartedMessage extends BaseMessage {
   is_from_uncommitted_changes?: boolean
 }
 
-export interface CodeReviewFinishedMessage extends BaseMessage {
-  command: 'CODE_REVIEW_FINISHED'
+export interface ReviewChangesFinishedMessage extends BaseMessage {
+  command: 'REVIEW_CHANGES_FINISHED'
 }
 
 export interface WorkspaceStateMessage extends BaseMessage {
@@ -1096,7 +1096,7 @@ export interface ShowNeverClosingModalMessage extends BaseMessage {
 
 export interface UpdateFileInPreviewMessage extends BaseMessage {
   command: 'UPDATE_FILE_IN_PREVIEW'
-  file: FileInCodeReview
+  file: FileInReviewChanges
 }
 
 export interface CurrentlyOpenFileTextMessage extends BaseMessage {
@@ -1181,7 +1181,7 @@ export type BackendMessage =
   | EditorStateChangedMessage
   | EditorSelectionChangedMessage
   | ChatHistoryMessage
-  | ResponseHistoryMessage
+  | StashedChangesMessage
   | TokenCountMessage
   | WebConfigurationUpdatedMessage
   | NewlyPickedModelMessage
@@ -1194,8 +1194,8 @@ export type BackendMessage =
   | VersionMessage
   | SendWithShiftEnterMessage
   | CanUndoChangedMessage
-  | CodeReviewStartedMessage
-  | CodeReviewFinishedMessage
+  | ReviewChangesStartedMessage
+  | ReviewChangesFinishedMessage
   | WorkspaceStateMessage
   | SelectedWebConfigurationChangedMessage
   | SelectedApiConfigurationChangedMessage

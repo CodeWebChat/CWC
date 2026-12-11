@@ -18,7 +18,7 @@ import { use_translation } from '@/views/prompt/frontend/i18n/use-translation'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
 import { Spacer as UiSpacer } from '@ui/components/editor/prompt-view/Spacer'
 import { Responses as UiResponses } from '@ui/components/editor/prompt-view/Responses'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 
 type Props = {
   target: Target
@@ -36,7 +36,7 @@ type Props = {
   is_web_warning_visible: boolean
   is_api_warning_visible: boolean
   is_cli_warning_visible: boolean
-  response_history: ResponseHistoryItem[]
+  stashed_changes: StashedChangesItem[]
   has_update: boolean
 }
 
@@ -69,7 +69,7 @@ export const Header: React.FC<Props> = (props) => {
             props.target === 'WEB' &&
             (!props.is_browser_connection_status_bar_closed ||
               props.is_web_warning_visible ||
-              (props.response_history.length > 0 &&
+              (props.stashed_changes.length > 0 &&
                 props.web_prompt_type === 'edit')) &&
             !props.is_content_scrollable && (
               <>
@@ -116,13 +116,13 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.response_history.length > 0 &&
+                  {props.stashed_changes.length > 0 &&
                     props.web_prompt_type === 'edit' && (
                       <UiResponses
-                        response_history={props.response_history}
-                        on_response_history_item_click={() => {}}
+                        stashed_changes={props.stashed_changes}
+                        on_stashed_changes_item_click={() => {}}
                         on_selected_history_item_change={() => {}}
-                        on_response_history_item_remove={() => {}}
+                        on_stashed_changes_item_remove={() => {}}
                         translations={{
                           no_instructions: t('main.no-instructions'),
                           reject: t('action.reject')
@@ -135,7 +135,7 @@ export const Header: React.FC<Props> = (props) => {
           {props.is_landscape &&
             props.target === 'CLI' &&
             (props.is_cli_warning_visible ||
-              (props.response_history.length > 0 &&
+              (props.stashed_changes.length > 0 &&
                 props.cli_prompt_type === 'edit')) &&
             !props.is_content_scrollable && (
               <>
@@ -164,13 +164,13 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.response_history.length > 0 &&
+                  {props.stashed_changes.length > 0 &&
                     props.cli_prompt_type === 'edit' && (
                       <UiResponses
-                        response_history={props.response_history}
-                        on_response_history_item_click={() => {}}
+                        stashed_changes={props.stashed_changes}
+                        on_stashed_changes_item_click={() => {}}
                         on_selected_history_item_change={() => {}}
-                        on_response_history_item_remove={() => {}}
+                        on_stashed_changes_item_remove={() => {}}
                         translations={{
                           no_instructions: t('main.no-instructions'),
                           reject: t('action.reject')
@@ -183,7 +183,7 @@ export const Header: React.FC<Props> = (props) => {
           {props.is_landscape &&
             props.target === 'API' &&
             (props.is_api_warning_visible ||
-              (props.response_history.length > 0 &&
+              (props.stashed_changes.length > 0 &&
                 props.api_prompt_type === 'edit')) &&
             !props.is_content_scrollable && (
               <>
@@ -212,13 +212,13 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.response_history.length > 0 &&
+                  {props.stashed_changes.length > 0 &&
                     props.api_prompt_type === 'edit' && (
                       <UiResponses
-                        response_history={props.response_history}
-                        on_response_history_item_click={() => {}}
+                        stashed_changes={props.stashed_changes}
+                        on_stashed_changes_item_click={() => {}}
                         on_selected_history_item_change={() => {}}
-                        on_response_history_item_remove={() => {}}
+                        on_stashed_changes_item_remove={() => {}}
                         translations={{
                           no_instructions: t('main.no-instructions'),
                           reject: t('action.reject')

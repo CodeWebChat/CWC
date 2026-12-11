@@ -11,7 +11,7 @@ import { create_workspace_snapshot } from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
 import { Logger } from '@shared/utils/logger'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { code_review_promise_resolve } from '@/features/apply-response/utils/code-review'
+import { review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
 import { t } from '@/i18n'
 import { get_error_message } from '@/utils/get-error-message'
 import { save_checkpoints_metadata } from '../utils/checkpoints-metadata'
@@ -168,22 +168,22 @@ export const create_checkpoint = async (params: {
         })
       }
 
-      if (trigger === 'manual' && !code_review_promise_resolve) {
+      if (trigger === 'manual' && !review_changes_promise_resolve) {
         try {
           const history_file_path = vscode.Uri.joinPath(
             vscode.Uri.file(checkpoint_dir_path),
-            'response-history.json'
+            'stashed-changes.json'
           )
           await vscode.workspace.fs.writeFile(
             history_file_path,
             new TextEncoder().encode(
-              JSON.stringify(params.prompt_view_provider.response_history)
+              JSON.stringify(params.prompt_view_provider.stashed_changes)
             )
           )
         } catch (err) {
           Logger.warn({
             function_name: 'create_checkpoint',
-            message: 'Could not write response-history.json',
+            message: 'Could not write stashed-changes.json',
             data: err
           })
         }

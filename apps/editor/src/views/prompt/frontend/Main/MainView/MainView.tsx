@@ -8,7 +8,7 @@ import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
 import { Responses as UiResponses } from '@ui/components/editor/prompt-view/Responses'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { EditFormat } from '@shared/types/edit-format'
 import { Target } from '@shared/types/target'
 import { TerminalInteractivity } from '@shared/types/terminal-interactivity'
@@ -114,11 +114,11 @@ type Props = {
   on_caret_position_set?: () => void
   chat_input_focus_and_select_key: number
   chat_input_focus_key: number
-  response_history: ResponseHistoryItem[]
-  on_response_history_item_click: (item: ResponseHistoryItem) => void
+  stashed_changes: StashedChangesItem[]
+  on_stashed_changes_item_click: (item: StashedChangesItem) => void
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
-  on_response_history_item_remove: (created_at: number) => void
+  on_stashed_changes_item_remove: (created_at: number) => void
   selected_files: string[]
   send_with_shift_enter: boolean
   currently_open_file_text?: string
@@ -376,7 +376,7 @@ export const MainView: React.FC<Props> = (props) => {
       is_web_warning_visible={is_web_warning_visible}
       is_api_warning_visible={is_api_warning_visible}
       is_cli_warning_visible={is_cli_warning_visible}
-      response_history={props.response_history}
+      stashed_changes={props.stashed_changes}
       has_update={props.has_update || false}
     />
   )
@@ -500,19 +500,17 @@ export const MainView: React.FC<Props> = (props) => {
         </>
       )}
 
-      {props.response_history.length > 0 && is_edit_prompt_type && (
+      {props.stashed_changes.length > 0 && is_edit_prompt_type && (
         <UiResponses
-          response_history={props.response_history}
-          on_response_history_item_click={props.on_response_history_item_click}
+          stashed_changes={props.stashed_changes}
+          on_stashed_changes_item_click={props.on_stashed_changes_item_click}
           selected_history_item_created_at={
             props.selected_history_item_created_at
           }
           on_selected_history_item_change={
             props.on_selected_history_item_change
           }
-          on_response_history_item_remove={
-            props.on_response_history_item_remove
-          }
+          on_stashed_changes_item_remove={props.on_stashed_changes_item_remove}
           translations={{
             no_instructions: t('main.no-instructions'),
             reject: t('action.reject')
@@ -693,13 +691,13 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.response_history.length > 0 &&
+          {props.stashed_changes.length > 0 &&
             props.web_prompt_type === 'edit' && (
               <UiResponses
-                response_history={props.response_history}
-                on_response_history_item_click={() => {}}
+                stashed_changes={props.stashed_changes}
+                on_stashed_changes_item_click={() => {}}
                 on_selected_history_item_change={() => {}}
-                on_response_history_item_remove={() => {}}
+                on_stashed_changes_item_remove={() => {}}
                 translations={{
                   no_instructions: t('main.no-instructions'),
                   reject: t('action.reject')
@@ -728,13 +726,13 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.response_history.length > 0 &&
+          {props.stashed_changes.length > 0 &&
             props.api_prompt_type === 'edit' && (
               <UiResponses
-                response_history={props.response_history}
-                on_response_history_item_click={() => {}}
+                stashed_changes={props.stashed_changes}
+                on_stashed_changes_item_click={() => {}}
                 on_selected_history_item_change={() => {}}
-                on_response_history_item_remove={() => {}}
+                on_stashed_changes_item_remove={() => {}}
                 translations={{
                   no_instructions: t('main.no-instructions'),
                   reject: t('action.reject')
@@ -763,13 +761,13 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.response_history.length > 0 &&
+          {props.stashed_changes.length > 0 &&
             props.cli_prompt_type === 'edit' && (
               <UiResponses
-                response_history={props.response_history}
-                on_response_history_item_click={() => {}}
+                stashed_changes={props.stashed_changes}
+                on_stashed_changes_item_click={() => {}}
                 on_selected_history_item_change={() => {}}
-                on_response_history_item_remove={() => {}}
+                on_stashed_changes_item_remove={() => {}}
                 translations={{
                   no_instructions: t('main.no-instructions'),
                   reject: t('action.reject')

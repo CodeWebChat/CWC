@@ -5,7 +5,7 @@ import { agentic_search, AgenticSearchState } from '@/features/agentic-search'
 import { t } from '@/i18n'
 import { Logger } from '@shared/utils/logger'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review/vscode-ui'
+import { get_review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes/vscode-ui'
 
 export const agentic_search_command = (params: {
   workspace_provider: WorkspaceProvider
@@ -17,9 +17,9 @@ export const agentic_search_command = (params: {
   return vscode.commands.registerCommand(
     'codeWebChat.agenticSearch',
     async () => {
-      if (get_code_review_promise_resolve()) {
+      if (get_review_changes_promise_resolve()) {
         vscode.window.showInformationMessage(
-          t('feature.agentic-search.info.disabled-during-code-review')
+          t('feature.agentic-search.info.disabled-during-review-changes')
         )
         return
       }

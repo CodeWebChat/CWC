@@ -12,9 +12,9 @@ export interface CheckpointTab {
 
 export type VisibleCheckpointTrigger =
   | 'manual'
-  | 'response-accepted'
-  | 'before-code-reviewed'
-  | 'before-checkpoint-restored'
+  | 'changes-reviewed'
+  | 'before-review-changes'
+  | 'before-restore-checkpoint'
   | 'commit'
 
 export type HiddenCheckpointTrigger = 'temporary' | 'before-agentic-search'
@@ -30,7 +30,7 @@ export interface Checkpoint {
   is_pinned?: boolean
   git_data?: Record<string, GitCheckpointData>
   uses_git: boolean
-  code_review_item_created_at?: number
+  review_changes_item_created_at?: number
   selected_files: string[]
   active_tabs: CheckpointTab[]
 }

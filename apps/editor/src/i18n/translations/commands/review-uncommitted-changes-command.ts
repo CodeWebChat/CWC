@@ -1,22 +1,22 @@
 export const translations = {
   'command.review-uncommitted-changes-command.disabled-during-preview': {
-    en: 'Reviewing uncommitted changes is disabled during an active code review.',
-    pl: 'Przeglądanie niezatwierdzonych zmian jest niedostępne podczas aktywnego przeglądu kodu.',
-    'zh-cn': '在活动代码审查期间禁用审查未提交的更改。',
-    ja: 'アクティブなコードレビュー中は未コミットの変更のレビューが無効になります。',
-    'zh-tw': '在活動程式碼審查期間，已停用檢視未提交的變更。',
-    de: 'Das Überprüfen nicht committeter Änderungen ist während eines aktiven Code-Reviews deaktiviert.',
-    es: 'La revisión de cambios sin confirmar está deshabilitada durante una revisión de código activa.',
-    fr: 'La revue des modifications non validées est désactivée pendant une revue de code active.',
+    en: 'Reviewing uncommitted changes is disabled while already reviewing changes.',
+    pl: 'Przeglądanie niezatwierdzonych zmian jest niedostępne podczas aktywnego przeglądania zmian.',
+    'zh-cn': '在审查更改期间禁用审查未提交的更改。',
+    ja: '変更の確認中は未コミットの変更の確認が無効になります。',
+    'zh-tw': '在審查變更期間，已停用檢視未提交的變更。',
+    de: 'Das Überprüfen nicht committeter Änderungen ist während einer aktiven Änderungsprüfung deaktiviert.',
+    es: 'La revisión de cambios sin confirmar está deshabilitada mientras ya se están revisando cambios.',
+    fr: "L'examen des modifications non validées est désactivé pendant un examen des modifications actif.",
     'pt-br':
-      'A revisão de alterações não confirmadas está desativada durante uma revisão de código ativa.',
-    ru: 'Проверка незафиксированных изменений отключена во время активной проверки кода.',
-    ko: '활성 코드 리뷰 중에는 커밋되지 않은 변경 사항을 검토할 수 없습니다.',
-    it: 'La revisione delle modifiche non confermate è disabilitata durante una revisione del codice attiva.',
-    tr: 'Aktif kod incelemesi sırasında işlenmemiş değişiklikleri inceleme devre dışıdır.',
-    cs: 'Kontrola nepotvrzených změn je během aktivní revize kódu zakázána.',
-    hu: 'A nem véglegesített változások ellenőrzése letiltva van aktív kódellenőrzés közben.',
-    bg: 'Прегледът на непотвърдени промени е деактивиран по време на активен преглед на код.'
+      'A revisão de alterações não confirmadas está desativada enquanto já estiver revisando alterações.',
+    ru: 'Проверка незафиксированных изменений отключена во время активной проверки изменений.',
+    ko: '변경 사항을 검토하는 중에는 커밋되지 않은 변경 사항을 검토할 수 없습니다.',
+    it: 'La revisione delle modifiche non confermate è disabilitata durante una revisione delle modifiche attiva.',
+    tr: 'Değişiklikler incelenirken işlenmemiş değişiklikleri inceleme devre dışıdır.',
+    cs: 'Kontrola nepotvrzených změn je během aktivní kontroly změn zakázána.',
+    hu: 'A nem véglegesített változások ellenőrzése letiltva van aktív változás-áttekintés közben.',
+    bg: 'Прегледът на непотвърдени промени е деактивиран по време на активен преглед на промените.'
   },
   'command.review-uncommitted-changes-command.info.no-changes': {
     en: 'No staged or unstaged changes found to review.',

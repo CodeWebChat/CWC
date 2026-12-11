@@ -18,7 +18,7 @@ import {
 import { create_safe_path } from '@/utils/path-sanitizer'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
-import { set_file_applied_with_patch_repair } from '@/features/apply-response/utils/code-review'
+import { set_file_applied_with_patch_repair } from '@/features/apply-response/utils/review-changes'
 import {
   apply_response,
   apply_from_clipboard

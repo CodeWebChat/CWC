@@ -5,7 +5,7 @@ import { Logger } from '@shared/utils/logger'
 import { create_safe_path } from '@/utils/path-sanitizer'
 import { t } from '@/i18n'
 import { OriginalFileState } from '../../types/original-file-state'
-import { FileInCodeReview } from '@shared/types/file-in-code-review'
+import { FileInReviewChanges } from '@shared/types/file-in-review-changes'
 import {
   get_workspace_map_and_default,
   resolve_workspace_root
@@ -19,11 +19,11 @@ import {
   close_file_tabs
 } from '../../utils/file-operations'
 
-export const handle_restore_code_review = async (
-  files: FileInCodeReview[]
+export const handle_restore_review_changes = async (
+  files: FileInReviewChanges[]
 ): Promise<{ success: boolean; original_states?: OriginalFileState[] }> => {
   Logger.info({
-    function_name: 'handle_restore_code_review',
+    function_name: 'handle_restore_review_changes',
     message: 'start',
     data: { file_count: files.length }
   })
@@ -36,7 +36,7 @@ export const handle_restore_code_review = async (
       t('command.apply-response-command.error.no-workspace-folder')
     )
     Logger.warn({
-      function_name: 'handle_restore_code_review',
+      function_name: 'handle_restore_review_changes',
       message: 'No workspace folder open.'
     })
     return { success: false }
@@ -66,14 +66,14 @@ export const handle_restore_code_review = async (
       workspace_map,
       default_workspace,
       file_path: file.file_path,
-      function_name: 'handle_restore_code_review'
+      function_name: 'handle_restore_review_changes'
     })
 
     const safe_path = create_safe_path(workspace_root, file.file_path)
 
     if (!safe_path) {
       Logger.warn({
-        function_name: 'handle_restore_code_review',
+        function_name: 'handle_restore_review_changes',
         message: 'Unsafe file path detected and skipped',
         data: file.file_path
       })
@@ -89,7 +89,7 @@ export const handle_restore_code_review = async (
           original_content = document.getText()
         } catch (e) {
           Logger.warn({
-            function_name: 'handle_restore_code_review',
+            function_name: 'handle_restore_review_changes',
             message: 'Could not read original content of file',
             data: { file_path: safe_path, error: e }
           })
@@ -161,7 +161,7 @@ export const handle_restore_code_review = async (
             new Uint8Array(Buffer.from(final_content, 'utf8'))
           )
           Logger.info({
-            function_name: 'handle_restore_code_review',
+            function_name: 'handle_restore_review_changes',
             message: 'Existing file replaced and saved after relocation',
             data: safe_path
           })
@@ -173,7 +173,7 @@ export const handle_restore_code_review = async (
 
             fs.unlinkSync(safe_path)
             Logger.info({
-              function_name: 'handle_restore_code_review',
+              function_name: 'handle_restore_review_changes',
               message: 'File deleted',
               data: safe_path
             })
@@ -183,7 +183,7 @@ export const handle_restore_code_review = async (
             })
           } catch (error) {
             Logger.error({
-              function_name: 'handle_restore_code_review',
+              function_name: 'handle_restore_review_changes',
               message: 'Error deleting file',
               data: { safe_path, error }
             })
@@ -204,13 +204,13 @@ export const handle_restore_code_review = async (
             await replace_document_content(document, final_content)
 
             Logger.info({
-              function_name: 'handle_restore_code_review',
+              function_name: 'handle_restore_review_changes',
               message: 'Existing file replaced and saved',
               data: safe_path
             })
           } catch (error) {
             Logger.error({
-              function_name: 'handle_restore_code_review',
+              function_name: 'handle_restore_review_changes',
               message: 'Error updating file',
               data: { safe_path, error }
             })
@@ -223,7 +223,7 @@ export const handle_restore_code_review = async (
             await ensure_directory_exists(safe_path)
           } catch (error) {
             Logger.error({
-              function_name: 'handle_restore_code_review',
+              function_name: 'handle_restore_review_changes',
               message: 'Failed to create directory',
               data: { error, file_path: file.file_path }
             })
@@ -241,13 +241,13 @@ export const handle_restore_code_review = async (
           try {
             fs.writeFileSync(safe_path, file.content)
             Logger.info({
-              function_name: 'handle_restore_code_review',
+              function_name: 'handle_restore_review_changes',
               message: 'New file created',
               data: safe_path
             })
           } catch (error) {
             Logger.error({
-              function_name: 'handle_restore_code_review',
+              function_name: 'handle_restore_review_changes',
               message: 'Failed to write new file',
               data: { safe_path, error, file_path: file.file_path }
             })

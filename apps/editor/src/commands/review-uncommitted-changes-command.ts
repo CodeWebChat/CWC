@@ -3,7 +3,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { execFile } from 'child_process'
 import { apply_response } from '@/features/apply-response/apply-response'
-import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review'
+import { get_review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { is_git_repository } from '@/utils/git-utils'
 import { is_binary_file } from '@/utils/is-binary'
@@ -508,7 +508,7 @@ const execute_revert_plans = async (
         }
       }
 
-      // Deleted files must exist on disk so the code review can process them
+      // Deleted files must exist on disk so review changes can process them
       for (const rel_path of plan.deleted_rel_paths) {
         if (fs.existsSync(path.join(cwd, rel_path))) continue
         await exec_git(
@@ -551,7 +551,7 @@ export const review_uncommitted_changes_command = (params: {
   return vscode.commands.registerCommand(
     'codeWebChat.reviewUncommittedChanges',
     async () => {
-      if (get_code_review_promise_resolve()) {
+      if (get_review_changes_promise_resolve()) {
         vscode.window.showInformationMessage(
           t(
             'command.review-uncommitted-changes-command.disabled-during-preview'

@@ -1,7 +1,7 @@
 import * as vscode from 'vscode'
 import type { Checkpoint } from '../types'
 import { get_checkpoint_path, get_incremented_description } from '../utils'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import {
   load_checkpoints_metadata,
   save_checkpoints_metadata
@@ -10,8 +10,8 @@ import {
 export const accept_checkpoint = async (params: {
   extension_context: vscode.ExtensionContext
   checkpoint: Checkpoint
-  history_for_checkpoint: ResponseHistoryItem[]
-  created_at_for_code_review?: number
+  history_for_checkpoint: StashedChangesItem[]
+  created_at_for_review_changes?: number
   description?: string
 }) => {
   const checkpoints = await load_checkpoints_metadata(params.extension_context)
@@ -44,15 +44,15 @@ export const accept_checkpoint = async (params: {
       )
       return
     }
-    checkpoint_to_update.trigger = 'response-accepted'
-    checkpoint_to_update.code_review_item_created_at =
-      params.created_at_for_code_review
+    checkpoint_to_update.trigger = 'changes-reviewed'
+    checkpoint_to_update.review_changes_item_created_at =
+      params.created_at_for_review_changes
     if ('description' in params) {
       const other_checkpoints = checkpoints
         .filter((_, i) => i !== checkpoint_index)
         .sort((a, b) => b.timestamp - a.timestamp)
       checkpoint_to_update.description = get_incremented_description(
-        'response-accepted',
+        'changes-reviewed',
         params.description,
         other_checkpoints
       )
@@ -61,14 +61,14 @@ export const accept_checkpoint = async (params: {
     try {
       const history_file_path = vscode.Uri.joinPath(
         vscode.Uri.file(new_path),
-        'response-history.json'
+        'stashed-changes.json'
       )
       await vscode.workspace.fs.writeFile(
         history_file_path,
         new TextEncoder().encode(JSON.stringify(params.history_for_checkpoint))
       )
     } catch (err) {
-      console.error(`Failed to write response-history.json:`, err)
+      console.error(`Failed to write stashed-changes.json:`, err)
     }
 
     checkpoints.sort((a, b) => b.timestamp - a.timestamp)

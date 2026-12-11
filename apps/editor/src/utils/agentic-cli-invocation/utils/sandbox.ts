@@ -1,7 +1,7 @@
 import * as vscode from 'vscode'
 import * as fs from 'fs'
 import * as path from 'path'
-import { SandboxFileChange } from '@/features/apply-response/utils/code-review/workspace-listener'
+import { SandboxFileChange } from '@/features/apply-response/utils/review-changes/workspace-listener'
 import { get_all_files } from './generate-diff-markdown'
 
 const split_sandbox_rel_path = (

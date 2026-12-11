@@ -37,8 +37,8 @@ export type ApplyResponseMessage = {
   tab_id?: number
 }
 
-export type CodeReviewAcceptedMessage = {
-  action: 'code-review-accepted'
+export type ReviewChangesAcceptedMessage = {
+  action: 'review-changes-accepted'
   tab_id: number
 }
 
@@ -65,7 +65,7 @@ export type WebSocketMessage =
   | BrowserConnectionStatusMessage
   | ClientIdAssignmentMessage
   | ApplyResponseMessage
-  | CodeReviewAcceptedMessage
+  | ReviewChangesAcceptedMessage
   | PingMessage
   | PongMessage
   | ForwardedPortsMessage

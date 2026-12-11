@@ -18,13 +18,13 @@ import { restore_workspace_snapshot } from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
 import { Logger } from '@shared/utils/logger'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { code_review_promise_resolve } from '@/features/apply-response/utils/code-review'
-import { ongoing_preview_cleanup_promise } from '@/features/apply-response/utils/code-review-handler'
+import { review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
+import { ongoing_preview_cleanup_promise } from '@/features/apply-response/utils/review-changes-handler'
 import { apply_response } from '@/features/apply-response/apply-response'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
 import { t } from '@/i18n'
 import { get_error_message } from '@/utils/get-error-message'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 
 export const restore_checkpoint = async (params: {
   checkpoint: Checkpoint
@@ -58,7 +58,7 @@ export const restore_checkpoint = async (params: {
     params.workspace_provider.pause_file_watcher()
     try {
       if (
-        params.checkpoint.trigger === 'response-accepted' &&
+        params.checkpoint.trigger === 'changes-reviewed' &&
         params.checkpoint.description
       ) {
         CommitMessageDetails.remove({
@@ -75,8 +75,8 @@ export const restore_checkpoint = async (params: {
 
       let temp_checkpoint: Checkpoint | undefined
       try {
-        if (code_review_promise_resolve) {
-          code_review_promise_resolve({ accepted_files: [] })
+        if (review_changes_promise_resolve) {
+          review_changes_promise_resolve({ accepted_files: [] })
           if (ongoing_preview_cleanup_promise) {
             await ongoing_preview_cleanup_promise
           }
@@ -86,13 +86,13 @@ export const restore_checkpoint = async (params: {
           const checkpoints = await get_checkpoints(params.extension_context)
           if (
             checkpoints.length > 0 &&
-            checkpoints[0].trigger !== 'before-checkpoint-restored'
+            checkpoints[0].trigger !== 'before-restore-checkpoint'
           ) {
             await create_checkpoint({
               workspace_provider: params.workspace_provider,
               extension_context: params.extension_context,
               prompt_view_provider: params.prompt_view_provider,
-              trigger: 'before-checkpoint-restored'
+              trigger: 'before-restore-checkpoint'
             })
           }
 
@@ -164,11 +164,11 @@ export const restore_checkpoint = async (params: {
           progress
         )
 
-        let loaded_history: ResponseHistoryItem[] = []
+        let loaded_history: StashedChangesItem[] = []
         try {
           const history_file_path = vscode.Uri.joinPath(
             vscode.Uri.file(checkpoint_dir_path),
-            'response-history.json'
+            'stashed-changes.json'
           )
           const history_data =
             await vscode.workspace.fs.readFile(history_file_path)
@@ -183,14 +183,14 @@ export const restore_checkpoint = async (params: {
         }
 
         if (loaded_history.length > 0) {
-          params.prompt_view_provider.response_history = loaded_history
-          params.prompt_view_provider.update_response_history()
+          params.prompt_view_provider.stashed_changes = loaded_history
+          params.prompt_view_provider.update_stashed_changes()
         } else if (
-          params.checkpoint.trigger !== 'before-code-reviewed' &&
+          params.checkpoint.trigger !== 'before-review-changes' &&
           params.checkpoint.trigger !== 'before-agentic-search'
         ) {
-          params.prompt_view_provider.response_history = []
-          params.prompt_view_provider.update_response_history()
+          params.prompt_view_provider.stashed_changes = []
+          params.prompt_view_provider.update_stashed_changes()
         }
 
         if (params.checkpoint.trigger !== 'before-agentic-search') {
@@ -286,13 +286,14 @@ export const restore_checkpoint = async (params: {
         )
 
         if (
-          params.checkpoint.trigger === 'response-accepted' &&
-          params.checkpoint.code_review_item_created_at &&
+          params.checkpoint.trigger === 'changes-reviewed' &&
+          params.checkpoint.review_changes_item_created_at &&
           loaded_history.length > 0
         ) {
           const item_to_review = loaded_history.find(
             (item) =>
-              item.created_at == params.checkpoint.code_review_item_created_at
+              item.created_at ==
+              params.checkpoint.review_changes_item_created_at
           )
           if (item_to_review) {
             apply_response({

@@ -6,7 +6,7 @@ import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/response-history-item'
+} from '@shared/types/stashed-changes-item'
 import { setup_workspace_listeners } from './workspace-listener'
 import { prepare_files_from_original_states } from './file-preparer'
 import { parse_response } from '../response-parser/response-parser'
@@ -16,11 +16,11 @@ import {
 } from './temp-file-manager'
 import {
   close_preview_diff_editors,
-  set_active_code_review_sandbox_dir,
+  set_active_review_changes_sandbox_dir,
   show_diff_with_actions
 } from './vscode-ui'
 import { PreparedFile, PreviewableFile } from './types'
-import { ItemInCodeReview } from '@shared/types/file-in-code-review'
+import { ItemInReviewChanges } from '@shared/types/file-in-review-changes'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { get_workspace_map_and_default } from '../workspace'
 
@@ -38,7 +38,7 @@ export const preview = async (params: {
   is_from_agentic_cli?: boolean
   is_from_uncommitted_changes?: boolean
   sandbox_dir?: string
-  on_code_review_started?: () => void
+  on_review_changes_started?: () => void
 }): Promise<{
   accepted_files: PreviewableFile[]
   rejected_states: OriginalFileState[]
@@ -81,7 +81,7 @@ export const preview = async (params: {
       is_single_root_folder_workspace
     })
 
-    const items_for_preview: ItemInCodeReview[] = []
+    const items_for_preview: ItemInReviewChanges[] = []
 
     if (response_items.length > 0) {
       const prepared_files_map = new Map<string, PreparedFile>()
@@ -140,7 +140,7 @@ export const preview = async (params: {
         command: 'HIDE_PROGRESS'
       })
       params.prompt_view_provider.send_message({
-        command: 'CODE_REVIEW_STARTED',
+        command: 'REVIEW_CHANGES_STARTED',
         items: items_for_preview,
         instructions: params.instructions,
         created_at: params.created_at,
@@ -166,8 +166,8 @@ export const preview = async (params: {
       workspace_provider: params.workspace_provider
     })
 
-    set_active_code_review_sandbox_dir(params.sandbox_dir)
-    params.on_code_review_started?.()
+    set_active_review_changes_sandbox_dir(params.sandbox_dir)
+    params.on_review_changes_started?.()
 
     create_temp_files_with_original_content(prepared_files)
 
@@ -320,7 +320,7 @@ export const preview = async (params: {
 
     return { accepted_files, rejected_states }
   } finally {
-    set_active_code_review_sandbox_dir(undefined)
+    set_active_review_changes_sandbox_dir(undefined)
     listener_disposer?.dispose()
     await close_preview_diff_editors(prepared_files)
     cleanup_temp_files(prepared_files)
@@ -328,7 +328,7 @@ export const preview = async (params: {
     if (params.prompt_view_provider) {
       params.prompt_view_provider.cancel_all_patch_repairs()
       params.prompt_view_provider.send_message({
-        command: 'CODE_REVIEW_FINISHED'
+        command: 'REVIEW_CHANGES_FINISHED'
       })
     }
   }

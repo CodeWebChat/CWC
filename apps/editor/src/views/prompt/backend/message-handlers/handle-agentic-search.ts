@@ -4,14 +4,14 @@ import { Logger } from '@shared/utils/logger'
 import { t } from '@/i18n'
 import { agentic_search } from '@/features/agentic-search'
 import { LAST_AGENTIC_SEARCH_QUERY_STATE_KEY } from '@/constants/state-keys'
-import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review/vscode-ui'
+import { get_review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes/vscode-ui'
 
 export const handle_agentic_search = async (
   prompt_view_provider: PromptViewProvider
 ) => {
-  if (get_code_review_promise_resolve()) {
+  if (get_review_changes_promise_resolve()) {
     vscode.window.showInformationMessage(
-      t('feature.agentic-search.info.disabled-during-code-review')
+      t('feature.agentic-search.info.disabled-during-review-changes')
     )
     return
   }

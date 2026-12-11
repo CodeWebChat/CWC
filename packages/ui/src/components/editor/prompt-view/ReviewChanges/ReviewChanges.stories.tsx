@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { CodeReview } from './CodeReview'
+import { ReviewChanges } from './ReviewChanges'
 
 export default {
-  component: CodeReview
+  component: ReviewChanges
 }
 
 const base_files = [
@@ -65,7 +65,7 @@ const log_action =
     console.log(action, ...args)
   }
 
-const InteractiveCodeReview = (props: any) => {
+const InteractiveReviewChanges = (props: any) => {
   const [items, set_items] = useState(
     props.items.map((f: any) =>
       f.type === 'file' ? { ...f, is_checked: true } : f
@@ -97,7 +97,7 @@ const InteractiveCodeReview = (props: any) => {
   }
 
   return (
-    <CodeReview
+    <ReviewChanges
       {...props}
       items={items}
       raw_instructions={raw_instructions}
@@ -125,18 +125,18 @@ const InteractiveCodeReview = (props: any) => {
   )
 }
 
-export const Default = () => <InteractiveCodeReview items={base_files} />
+export const Default = () => <InteractiveReviewChanges items={base_files} />
 
 export const WithSingleFile = () => (
-  <InteractiveCodeReview items={[base_files[0]]} />
+  <InteractiveReviewChanges items={[base_files[0]]} />
 )
 
 export const WithFallbacks = () => (
-  <InteractiveCodeReview items={[...base_files, ...files_using_fallbacks]} />
+  <InteractiveReviewChanges items={[...base_files, ...files_using_fallbacks]} />
 )
 
 export const WithMultipleWorkspaces = () => (
-  <InteractiveCodeReview
+  <InteractiveReviewChanges
     items={[
       {
         ...base_files[0],
@@ -156,7 +156,7 @@ export const WithMultipleWorkspaces = () => (
 )
 
 export const WithText = () => (
-  <InteractiveCodeReview
+  <InteractiveReviewChanges
     items={[
       { type: 'text', content: 'This is a text item.' },
       ...base_files,
@@ -179,21 +179,21 @@ export const WithText = () => (
 )
 
 export const WithShortInstructions = () => (
-  <InteractiveCodeReview
+  <InteractiveReviewChanges
     items={base_files}
     raw_instructions="This is a short instruction."
   />
 )
 
 export const WithMediumInstructions = () => (
-  <InteractiveCodeReview
+  <InteractiveReviewChanges
     items={base_files}
     raw_instructions="This is a medium length instruction, it should have the default font size and it's here to demonstrate the behavior."
   />
 )
 
 export const WithLongInstructions = () => (
-  <InteractiveCodeReview
+  <InteractiveReviewChanges
     items={base_files}
     raw_instructions="This is a very long instruction, it is designed to be very long to test the small font size. It should wrap and clamp to three lines. We need to make sure this text is long enough to trigger the smaller font size. This should be more than 160 characters for sure."
   />

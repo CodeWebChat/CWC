@@ -8,22 +8,22 @@ import { Home } from './Home'
 import styles from './Prompt.module.scss'
 import cn from '@shared/utils/classnames'
 import { post_message } from './utils/post-message'
-import { CodeReview as UiCodeReview } from '@ui/components/editor/prompt-view/CodeReview'
+import { ReviewChanges as UiReviewChanges } from '@ui/components/editor/prompt-view/ReviewChanges'
 import { Modal as UiModal } from '@ui/components/editor/prompt-view/modals/Modal'
 import { ProgressModal as UiProgressModal } from '@ui/components/editor/prompt-view/modals/ProgressModal'
 import { QRCodeModal as UiQRCodeModal } from '@ui/components/editor/prompt-view/modals/QRCodeModal'
 import { AutoClosingModal as UiAutoClosingModal } from '@ui/components/editor/prompt-view/modals/AutoClosingModal'
 import { use_panel } from './hooks/use-prompt'
 import { LayoutContext } from './contexts/LayoutContext'
-import { ResponseHistoryItem } from '@shared/types/response-history-item'
+import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { Layout } from './components/Layout/Layout'
-import { CodeReviewFooter as UiCodeReviewFooter } from '@ui/components/editor/prompt-view/CodeReviewFooter'
+import { ReviewChangesFooter as UiReviewChangesFooter } from '@ui/components/editor/prompt-view/ReviewChangesFooter'
 import { RecentDonations as UiRecentDonations } from '@ui/components/editor/prompt-view/RecentDonations/RecentDonations'
 import { use_recent_donations } from './hooks/use-recent-donations'
 import { RecentDonationsFooter } from './components/recent-donations/RecentDonationsFooter'
 import { use_modal_manager } from './hooks/use-modal-manager'
-import { use_response_history } from './hooks/use-response-history'
-import { use_code_review_manager } from './hooks/use-code-review-manager'
+import { use_stashed_changes } from './hooks/use-stashed-changes'
+import { use_review_changes_manager } from './hooks/use-review-changes-manager'
 import { use_editor_sync } from './hooks/use-editor-sync'
 import { use_web_configuration_editing } from './hooks/use-web-configuration-editing'
 import { use_api_configuration_editing } from './hooks/use-api-configuration-editing'
@@ -112,15 +112,15 @@ export const Prompt = () => {
     web_configuration_details,
     is_from_agentic_cli,
     is_from_uncommitted_changes
-  } = use_code_review_manager(vscode)
+  } = use_review_changes_manager(vscode)
 
   const {
-    response_history,
-    set_response_history,
+    stashed_changes,
+    set_stashed_changes,
     selected_history_item_created_at,
     set_selected_history_item_created_at,
-    handle_remove_response_history_item
-  } = use_response_history(vscode)
+    handle_remove_stashed_changes_item
+  } = use_stashed_changes(vscode)
 
   const {
     updating_web_configuration,
@@ -224,7 +224,7 @@ export const Prompt = () => {
     })
   }
 
-  const handle_response_history_item_click = (item: ResponseHistoryItem) => {
+  const handle_stashed_changes_item_click = (item: StashedChangesItem) => {
     post_message(vscode, {
       command: 'APPLY_RESPONSE_FROM_HISTORY',
       response: item.response,
@@ -368,9 +368,9 @@ export const Prompt = () => {
                 on_web_prompt_type_change={handle_web_prompt_type_change}
                 on_api_prompt_type_change={handle_api_prompt_type_change}
                 on_cli_prompt_type_change={handle_cli_prompt_type_change}
-                response_history={response_history}
-                on_response_history_item_click={
-                  handle_response_history_item_click
+                stashed_changes={stashed_changes}
+                on_stashed_changes_item_click={
+                  handle_stashed_changes_item_click
                 }
                 selected_history_item_created_at={
                   selected_history_item_created_at
@@ -378,8 +378,8 @@ export const Prompt = () => {
                 on_selected_history_item_change={
                   set_selected_history_item_created_at
                 }
-                on_response_history_item_remove={
-                  handle_remove_response_history_item
+                on_stashed_changes_item_remove={
+                  handle_remove_stashed_changes_item
                 }
                 chat_input_focus_and_select_key={
                   chat_input_focus_and_select_key
@@ -623,21 +623,21 @@ export const Prompt = () => {
         {items_in_preview && (
           <div className={styles.slot}>
             <UiPage
-              title={t('code-review.title')}
+              title={t('review-changes.title')}
               on_back_click={() => {
-                post_message(vscode, { command: 'CODE_REVIEW', files: [] })
+                post_message(vscode, { command: 'REVIEW_CHANGES', files: [] })
               }}
               footer_slot={
-                <UiCodeReviewFooter
+                <UiReviewChangesFooter
                   on_back={() => {
                     post_message(vscode, {
-                      command: 'CODE_REVIEW',
+                      command: 'REVIEW_CHANGES',
                       files: []
                     })
                   }}
                   on_reject={() => {
                     if (preview_item_created_at) {
-                      set_response_history((prev) =>
+                      set_stashed_changes((prev) =>
                         prev.filter(
                           (i) => i.created_at !== preview_item_created_at
                         )
@@ -645,7 +645,7 @@ export const Prompt = () => {
                     }
                     set_selected_history_item_created_at(undefined)
                     post_message(vscode, {
-                      command: 'CODE_REVIEW',
+                      command: 'REVIEW_CHANGES',
                       files: [],
                       created_at: preview_item_created_at,
                       is_dropped: true
@@ -655,10 +655,10 @@ export const Prompt = () => {
                     const accepted_files = items_in_preview.filter(
                       (f) => f.type === 'file' && f.is_checked
                     ) as any
-                    set_response_history([])
+                    set_stashed_changes([])
                     set_selected_history_item_created_at(undefined)
                     post_message(vscode, {
-                      command: 'CODE_REVIEW',
+                      command: 'REVIEW_CHANGES',
                       files: accepted_files,
                       created_at: preview_item_created_at,
                       instructions
@@ -673,20 +673,20 @@ export const Prompt = () => {
                     )
                   }
                   translations={{
-                    stash: t('code-review.stash'),
-                    drop: t('code-review.drop'),
-                    keep: t('code-review.keep')
+                    stash: t('review-changes.stash'),
+                    drop: t('review-changes.drop'),
+                    keep: t('review-changes.keep')
                   }}
                 />
               }
             >
-              <UiCodeReview
+              <UiReviewChanges
                 items={items_in_preview}
                 instructions={instructions}
                 on_instructions_change={(new_instructions) => {
                   set_instructions(new_instructions)
                   if (preview_item_created_at) {
-                    set_response_history((prev) =>
+                    set_stashed_changes((prev) =>
                       prev.map((item) =>
                         item.created_at === preview_item_created_at
                           ? { ...item, instructions: new_instructions }
@@ -694,7 +694,7 @@ export const Prompt = () => {
                       )
                     )
                     post_message(vscode, {
-                      command: 'UPDATE_CODE_REVIEW_INSTRUCTIONS',
+                      command: 'UPDATE_REVIEW_CHANGES_INSTRUCTIONS',
                       created_at: preview_item_created_at,
                       instructions: new_instructions
                     })
@@ -702,18 +702,18 @@ export const Prompt = () => {
                 }}
                 translations={{
                   failed_to_apply_changes_to_file: t(
-                    'code-review.failed-to-apply-changes-to-file'
+                    'review-changes.failed-to-apply-changes-to-file'
                   ),
                   files_failed_to_apply_changes: t(
-                    'code-review.files-failed-to-apply-changes'
+                    'review-changes.files-failed-to-apply-changes'
                   ),
                   files_applied_with_fallback: t(
-                    'code-review.files-applied-with-fallback'
+                    'review-changes.files-applied-with-fallback'
                   ),
-                  fix: t('code-review.fix'),
-                  fix_all: t('code-review.fix-all'),
+                  fix: t('review-changes.fix'),
+                  fix_all: t('review-changes.fix-all'),
                   no_instructions: t('main.no-instructions'),
-                  type_something: t('code-review.type-something')
+                  type_something: t('review-changes.type-something')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}

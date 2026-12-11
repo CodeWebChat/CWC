@@ -1,4 +1,4 @@
-export type FileInCodeReview = {
+export type FileInReviewChanges = {
   type: 'file'
   file_path: string
   is_checked: boolean
@@ -16,24 +16,24 @@ export type FileInCodeReview = {
   apply_progress?: number
   apply_tokens_per_second?: number
   is_applied_with_patch_repair?: boolean
-  is_added_in_code_review?: boolean
+  is_added_in_review_changes?: boolean
   is_pure_rename?: boolean
   renamed_from?: string
   renamed_from_workspace?: string
 }
 
-export type TextContentInCodeReview = {
+export type TextContentInReviewChanges = {
   type: 'text'
   content: string
 }
 
-export type InlineFileInCodeReview = {
+export type InlineFileInReviewChanges = {
   type: 'inline-file'
   content: string
   language?: string
 }
 
-export type ItemInCodeReview =
-  | FileInCodeReview
-  | TextContentInCodeReview
-  | InlineFileInCodeReview
+export type ItemInReviewChanges =
+  | FileInReviewChanges
+  | TextContentInReviewChanges
+  | InlineFileInReviewChanges

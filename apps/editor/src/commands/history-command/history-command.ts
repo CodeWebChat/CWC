@@ -23,7 +23,7 @@ import {
 } from './actions/delete-checkpoint-with-undo'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { get_checkpoint_path } from '@/features/checkpoints/utils'
-import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review'
+import { get_review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 import { has_git_repository } from '@/utils/git-utils'
 
@@ -41,7 +41,7 @@ export const history_command = (params: {
   const create_new_checkpoint_command = vscode.commands.registerCommand(
     'codeWebChat.createNewCheckpoint',
     async () => {
-      if (get_code_review_promise_resolve()) {
+      if (get_review_changes_promise_resolve()) {
         vscode.window.showInformationMessage(
           t('command.history-command.disabled-during-preview')
         )
@@ -81,7 +81,7 @@ export const history_command = (params: {
   const history_cmd = vscode.commands.registerCommand(
     'codeWebChat.history',
     async (args?: { highlight_checkpoint?: Checkpoint }) => {
-      if (get_code_review_promise_resolve()) {
+      if (get_review_changes_promise_resolve()) {
         vscode.window.showWarningMessage(
           t('command.history-command.disabled-during-preview')
         )

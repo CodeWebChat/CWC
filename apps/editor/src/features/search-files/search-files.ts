@@ -15,7 +15,7 @@ import { WebSocketManager } from '@/services/websocket-manager'
 import { get_error_message } from '@/utils/get-error-message'
 import { agentic_search, AgenticSearchState } from '@/features/agentic-search'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review/vscode-ui'
+import { get_review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes/vscode-ui'
 
 export const search_files = async (params: {
   get_files: () => Promise<string[]>
@@ -184,9 +184,9 @@ export const search_files = async (params: {
             abort_signal: params.abort_signal
           })
         } else if (search_mode === 'agentic') {
-          if (get_code_review_promise_resolve()) {
+          if (get_review_changes_promise_resolve()) {
             vscode.window.showInformationMessage(
-              t('feature.agentic-search.info.disabled-during-code-review')
+              t('feature.agentic-search.info.disabled-during-review-changes')
             )
             continue
           }
