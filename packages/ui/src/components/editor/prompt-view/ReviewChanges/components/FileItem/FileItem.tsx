@@ -10,7 +10,6 @@ type Props = {
   file: FileInReviewChanges
   is_selected: boolean
   has_multiple_workspaces: boolean
-  total_files_count: number
   on_click: () => void
   on_toggle: (checked: boolean) => void
   on_discard_user_changes: () => void
@@ -166,12 +165,10 @@ export const FileItem: FC<Props> = (props) => {
         title={props.file.file_path}
       >
         <div className={styles['file__left']}>
-          {props.total_files_count > 1 && (
-            <Checkbox
-              checked={props.file.is_checked}
-              on_change={props.on_toggle}
-            />
-          )}
+          <Checkbox
+            checked={props.file.is_checked}
+            on_change={props.on_toggle}
+          />
           <div
             className={cn(styles['file__left__label'], {
               [styles['file__left__label--new']]:

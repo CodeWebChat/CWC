@@ -407,7 +407,6 @@ export const ReviewChanges: FC<Props> = (props) => {
                     file={file}
                     is_selected={index === last_clicked_file_index}
                     has_multiple_workspaces={props.has_multiple_workspaces}
-                    total_files_count={files_in_review_changes.length}
                     is_from_agentic_cli={props.is_from_agentic_cli}
                     is_from_uncommitted_changes={
                       props.is_from_uncommitted_changes
