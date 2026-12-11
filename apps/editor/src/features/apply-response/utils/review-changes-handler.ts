@@ -219,18 +219,20 @@ export const review_changes_handler = async (params: {
       }
 
       const selected_files_by_workspace = new Map<string, string[]>()
-      const selected_files = params.workspace_provider.get_selected_files()
-      for (const file of selected_files) {
-        const workspace_root =
-          params.workspace_provider.get_workspace_root_for_file(file)
-        if (workspace_root) {
-          const relative_path = path.isAbsolute(file)
-            ? normalize_path(path.relative(workspace_root, file))
-            : normalize_path(file)
-          const current_selected =
-            selected_files_by_workspace.get(workspace_root) || []
-          current_selected.push(relative_path)
-          selected_files_by_workspace.set(workspace_root, current_selected)
+      if (!params.is_from_uncommitted_changes) {
+        const selected_files = params.workspace_provider.get_selected_files()
+        for (const file of selected_files) {
+          const workspace_root =
+            params.workspace_provider.get_workspace_root_for_file(file)
+          if (workspace_root) {
+            const relative_path = path.isAbsolute(file)
+              ? normalize_path(path.relative(workspace_root, file))
+              : normalize_path(file)
+            const current_selected =
+              selected_files_by_workspace.get(workspace_root) || []
+            current_selected.push(relative_path)
+            selected_files_by_workspace.set(workspace_root, current_selected)
+          }
         }
       }
 
