@@ -83,19 +83,19 @@ export const code_review = {
     it: 'Correggi tutto',
     tr: 'Tümünü düzelt'
   },
-  'code-review.put-back': {
-    en: 'Put Back',
-    pl: 'Odłóż',
-    zh: '放回',
-    es: 'Devolver',
-    de: 'Zurücklegen',
-    fr: 'Remettre',
-    ja: '戻す',
-    ko: '되돌려 놓기',
-    pt: 'Devolver',
+  'code-review.stash': {
+    en: 'Stash',
+    pl: 'Odłóź',
+    zh: '暂存',
+    es: 'Guardar',
+    de: 'Zurückstellen',
+    fr: 'Mettre de côté',
+    ja: '一時保存',
+    ko: '임시 저장',
+    pt: 'Guardar',
     ru: 'Отложить',
-    it: 'Riponi',
-    tr: 'Geri koy'
+    it: 'Accantona',
+    tr: 'Sakla'
   },
   'code-review.drop': {
     en: 'Drop',

@@ -9,7 +9,7 @@ type Props = {
   on_accept: () => void
   is_accept_disabled: boolean
   translations: {
-    put_back: string
+    stash: string
     drop: string
     keep: string
   }
@@ -36,10 +36,10 @@ export const CodeReviewFooter: React.FC<Props> = (props) => {
       <Button
         on_click={props.on_back}
         is_secondary
-        title={props.translations.put_back}
+        title={props.translations.stash}
         codicon={compact_step >= 1 ? 'chevron-left' : undefined}
       >
-        {compact_step < 1 && <span>{props.translations.put_back}</span>}
+        {compact_step < 1 && <span>{props.translations.stash}</span>}
       </Button>
       <Button
         on_click={props.on_reject}

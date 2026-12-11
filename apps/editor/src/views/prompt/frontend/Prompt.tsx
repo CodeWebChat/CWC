@@ -673,7 +673,7 @@ export const Prompt = () => {
                     )
                   }
                   translations={{
-                    put_back: t('code-review.put-back'),
+                    stash: t('code-review.stash'),
                     drop: t('code-review.drop'),
                     keep: t('code-review.keep')
                   }}
