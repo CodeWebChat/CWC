@@ -365,7 +365,8 @@ export const setup_apply_response = (params: {
             web_configuration_details: args?.web_configuration_details,
             is_not_looked_at: true,
             is_from_agentic_cli: args?.is_from_agentic_cli,
-            is_from_uncommitted_changes: args?.is_from_uncommitted_changes
+            is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
+            tab_id: args?.tab_id
           }
 
           created_at_for_switch = new_item.created_at
@@ -430,7 +431,8 @@ export const setup_apply_response = (params: {
               web_configuration_details: args?.web_configuration_details,
               is_not_looked_at: true,
               is_from_agentic_cli: args?.is_from_agentic_cli,
-              is_from_uncommitted_changes: args?.is_from_uncommitted_changes
+              is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
+              tab_id: args?.tab_id
             }
             created_at_for_switch = new_item.created_at
             params.prompt_view_provider.stashed_changes.push(new_item)
@@ -562,6 +564,9 @@ export const setup_apply_response = (params: {
             item_to_update.files = files_for_history
             item_to_update.lines_added = total_lines_added
             item_to_update.lines_removed = total_lines_removed
+            if (args?.tab_id !== undefined) {
+              item_to_update.tab_id = args.tab_id
+            }
           } else {
             created_at_for_review_changes = Date.now()
             const new_item: StashedChangesItem = {
@@ -575,7 +580,8 @@ export const setup_apply_response = (params: {
               cli_configuration_details: args?.cli_configuration_details,
               web_configuration_details: args?.web_configuration_details,
               is_from_agentic_cli: args?.is_from_agentic_cli,
-              is_from_uncommitted_changes: args?.is_from_uncommitted_changes
+              is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
+              tab_id: args?.tab_id
             }
 
             history.push(new_item)
@@ -689,10 +695,18 @@ export const setup_apply_response = (params: {
           }
         })
 
+        const tab_id =
+          args?.tab_id ??
+          (created_at_for_review_changes !== undefined
+            ? history_for_checkpoint.find(
+                (item) => item.created_at === created_at_for_review_changes
+              )?.tab_id
+            : undefined)
+
         if (review_changes_result.is_kept) {
           params.prompt_view_api_calls_manager.cancel_all_requests()
-          if (args?.tab_id !== undefined) {
-            params.websocket_manager.send_review_changes_accepted(args.tab_id)
+          if (tab_id !== undefined) {
+            params.websocket_manager.send_review_changes_accepted(tab_id)
           }
 
           if (before_checkpoint) {

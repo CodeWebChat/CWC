@@ -236,7 +236,8 @@ export const Prompt = () => {
       cli_configuration_details: item.cli_configuration_details,
       web_configuration_details: item.web_configuration_details,
       is_from_agentic_cli: item.is_from_agentic_cli,
-      is_from_uncommitted_changes: item.is_from_uncommitted_changes
+      is_from_uncommitted_changes: item.is_from_uncommitted_changes,
+      tab_id: item.tab_id
     })
   }
 

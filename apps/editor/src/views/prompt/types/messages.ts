@@ -474,6 +474,7 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
   is_from_uncommitted_changes?: boolean
+  tab_id?: number
 }
 
 export interface RemoveStashedChangesItemMessage extends BaseMessage {
