@@ -500,7 +500,7 @@ export const MainView: React.FC<Props> = (props) => {
         </>
       )}
 
-      {props.stashed_changes.length > 0 && is_edit_prompt_type && (
+      {props.stashed_changes.length > 0 && (
         <UiResponses
           stashed_changes={props.stashed_changes}
           on_stashed_changes_item_click={props.on_stashed_changes_item_click}
@@ -691,19 +691,18 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.stashed_changes.length > 0 &&
-            props.web_prompt_type === 'edit' && (
-              <UiResponses
-                stashed_changes={props.stashed_changes}
-                on_stashed_changes_item_click={() => {}}
-                on_selected_history_item_change={() => {}}
-                on_stashed_changes_item_remove={() => {}}
-                translations={{
-                  no_instructions: t('main.no-instructions'),
-                  reject: t('action.reject')
-                }}
-              />
-            )}
+          {props.stashed_changes.length > 0 && (
+            <UiResponses
+              stashed_changes={props.stashed_changes}
+              on_stashed_changes_item_click={() => {}}
+              on_selected_history_item_change={() => {}}
+              on_stashed_changes_item_remove={() => {}}
+              translations={{
+                no_instructions: t('main.no-instructions'),
+                reject: t('action.reject')
+              }}
+            />
+          )}
         </>
       )}
       {props.target === 'API' && (
@@ -726,19 +725,18 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.stashed_changes.length > 0 &&
-            props.api_prompt_type === 'edit' && (
-              <UiResponses
-                stashed_changes={props.stashed_changes}
-                on_stashed_changes_item_click={() => {}}
-                on_selected_history_item_change={() => {}}
-                on_stashed_changes_item_remove={() => {}}
-                translations={{
-                  no_instructions: t('main.no-instructions'),
-                  reject: t('action.reject')
-                }}
-              />
-            )}
+          {props.stashed_changes.length > 0 && (
+            <UiResponses
+              stashed_changes={props.stashed_changes}
+              on_stashed_changes_item_click={() => {}}
+              on_selected_history_item_change={() => {}}
+              on_stashed_changes_item_remove={() => {}}
+              translations={{
+                no_instructions: t('main.no-instructions'),
+                reject: t('action.reject')
+              }}
+            />
+          )}
         </>
       )}
       {props.target === 'CLI' && (
@@ -761,19 +759,18 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.stashed_changes.length > 0 &&
-            props.cli_prompt_type === 'edit' && (
-              <UiResponses
-                stashed_changes={props.stashed_changes}
-                on_stashed_changes_item_click={() => {}}
-                on_selected_history_item_change={() => {}}
-                on_stashed_changes_item_remove={() => {}}
-                translations={{
-                  no_instructions: t('main.no-instructions'),
-                  reject: t('action.reject')
-                }}
-              />
-            )}
+          {props.stashed_changes.length > 0 && (
+            <UiResponses
+              stashed_changes={props.stashed_changes}
+              on_stashed_changes_item_click={() => {}}
+              on_selected_history_item_change={() => {}}
+              on_stashed_changes_item_remove={() => {}}
+              translations={{
+                no_instructions: t('main.no-instructions'),
+                reject: t('action.reject')
+              }}
+            />
+          )}
         </>
       )}
     </>
