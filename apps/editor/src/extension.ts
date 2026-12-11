@@ -177,7 +177,7 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     }),
     check_for_updates_command(prompt_view_provider),
     install_specific_version_command(extension_context),
-    review_uncommitted_changes_command({ workspace_provider }),
+    review_uncommitted_changes_command(),
     uninstall_browser_command()
   )
 

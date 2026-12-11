@@ -61,6 +61,7 @@ export type ApplyResponseArgs = {
     position: { line: number; character: number }
   }
   files_with_content?: FileInReviewChanges[]
+  original_states?: OriginalFileState[]
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
@@ -93,6 +94,23 @@ export const process_response = async (params: {
       subtitle: t('command.apply-response-command.progress.applying-edits'),
       progress
     })
+  }
+
+  if (params.args?.original_states !== undefined) {
+    if (params.args.original_states.length > 0) {
+      update_undo_button_state({
+        extension_context: params.extension_context,
+        prompt_view_provider: params.prompt_view_provider,
+        states: params.args.original_states,
+        applied_content: params.response,
+        original_editor_state: params.args?.original_editor_state,
+        instructions: params.args?.instructions
+      })
+    }
+    return {
+      original_states: params.args.original_states,
+      response: params.response
+    }
   }
 
   if (params.args?.files_with_content) {

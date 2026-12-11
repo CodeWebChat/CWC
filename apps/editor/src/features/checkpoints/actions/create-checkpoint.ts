@@ -23,6 +23,8 @@ export const create_checkpoint = async (params: {
   trigger?: CheckpointTrigger
   description?: string
   hide_notification?: boolean
+  exclude_paths?: Set<string>
+  override_contents?: Map<string, string | null>
 }): Promise<Checkpoint | undefined> => {
   try {
     const workspace_folders = vscode.workspace.workspaceFolders
@@ -88,7 +90,11 @@ export const create_checkpoint = async (params: {
       const checkpoint_dir_uri = vscode.Uri.file(checkpoint_dir_path)
       await vscode.workspace.fs.createDirectory(checkpoint_dir_uri)
 
-      const snapshot_data = await create_workspace_snapshot(checkpoint_dir_path)
+      const snapshot_data = await create_workspace_snapshot(
+        checkpoint_dir_path,
+        params.exclude_paths,
+        params.override_contents
+      )
 
       if (
         trigger === 'manual' &&

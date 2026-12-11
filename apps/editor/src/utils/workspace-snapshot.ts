@@ -19,7 +19,9 @@ export interface WorkspaceSnapshotData {
 }
 
 export const create_workspace_snapshot = async (
-  dest_dir_path: string
+  dest_dir_path: string,
+  exclude_paths?: Set<string>,
+  override_contents?: Map<string, string | null>
 ): Promise<WorkspaceSnapshotData> => {
   await vscode.workspace.saveAll()
 
@@ -44,7 +46,12 @@ export const create_workspace_snapshot = async (
       const git_info = await get_git_info(folder)
       const diff_file_path = path.join(dest_dir_path, `${folder_key}.diff`)
       const diff_written = git_info
-        ? await write_git_diff_to_file(folder, diff_file_path)
+        ? await write_git_diff_to_file(
+            folder,
+            diff_file_path,
+            exclude_paths,
+            override_contents
+          )
         : false
 
       if (git_info && diff_written) {

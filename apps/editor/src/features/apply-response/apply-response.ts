@@ -20,6 +20,7 @@ import {
   get_apply_response_output_channel
 } from './response-processor'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { FileInReviewChanges } from '@shared/types/file-in-review-changes'
 import { PromptViewApiCallsManager } from '@/services/prompt-view-api-calls-manager'
 import { t } from '@/i18n'
 import {
@@ -42,6 +43,11 @@ import { AgenticSearchState } from '@/features/agentic-search'
 import { CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY } from '@/constants/state-keys'
 import { update_undo_button_state } from './utils/state-manager'
 import { Logger } from '@shared/utils/logger'
+import {
+  get_workspace_map_and_default,
+  resolve_workspace_root
+} from './utils/workspace'
+import { create_safe_path } from '@/utils/path-sanitizer'
 
 let is_in_progress = false
 let initialization_mutex = Promise.resolve()
@@ -201,7 +207,8 @@ export const setup_apply_response = (params: {
       if (
         !response &&
         !args.is_from_uncommitted_changes &&
-        !args.files_with_content?.length
+        !args.files_with_content?.length &&
+        args.original_states === undefined
       ) {
         vscode.window.showErrorMessage(
           t('command.apply-response-command.error.response-missing')
@@ -228,18 +235,20 @@ export const setup_apply_response = (params: {
         })
       }
 
-      const is_single_root_folder_workspace =
-        (vscode.workspace.workspaceFolders?.length ?? 0) <= 1
+      if (args.original_states === undefined) {
+        const is_single_root_folder_workspace =
+          (vscode.workspace.workspaceFolders?.length ?? 0) <= 1
 
-      const workspace_files = await get_all_workspace_files({
-        workspace_provider: params.workspace_provider
-      })
+        const workspace_files = await get_all_workspace_files({
+          workspace_provider: params.workspace_provider
+        })
 
-      response_items = parse_response({
-        response,
-        is_single_root_folder_workspace,
-        workspace_files
-      })
+        response_items = parse_response({
+          response,
+          is_single_root_folder_workspace,
+          workspace_files
+        })
+      }
 
       const invalid_file_path = get_invalid_file_path(response_items)
 
@@ -322,6 +331,7 @@ export const setup_apply_response = (params: {
 
       const has_valid_blocks =
         (args?.files_with_content && args.files_with_content.length > 0) ||
+        (args?.original_states && args.original_states.length > 0) ||
         response_items.some(
           (item) => item.type === 'file' || item.type === 'diff'
         )
@@ -342,9 +352,10 @@ export const setup_apply_response = (params: {
       }
 
       if (resolve_fn && !is_intelligent_file_search_results) {
-        let created_at_for_switch: number
+        let created_at_for_switch: number | undefined
+        let did_push_stashed_item = false
 
-        if (!args?.created_at) {
+        if (!args?.created_at && args?.original_states === undefined) {
           const new_item: StashedChangesItem = {
             response,
             instructions: args?.instructions,
@@ -358,16 +369,18 @@ export const setup_apply_response = (params: {
           }
 
           created_at_for_switch = new_item.created_at
+          did_push_stashed_item = true
           params.prompt_view_provider.stashed_changes.push(new_item)
           params.prompt_view_provider.update_stashed_changes()
         } else {
-          created_at_for_switch = args.created_at
+          created_at_for_switch = args?.created_at
         }
 
         if (
-          args?.sandbox_dir ||
-          args?.on_review_changes_started ||
-          args?.on_review_changes_finished
+          created_at_for_switch !== undefined &&
+          (args?.sandbox_dir ||
+            args?.on_review_changes_started ||
+            args?.on_review_changes_finished)
         ) {
           sandbox_sessions_by_created_at.set(created_at_for_switch, {
             sandbox_dir: args.sandbox_dir,
@@ -393,6 +406,36 @@ export const setup_apply_response = (params: {
         params.prompt_view_provider.preview_switch_choice_resolver = undefined
 
         if (choice === 'Switch') {
+          if (!did_push_stashed_item && !created_at_for_switch) {
+            let files_for_history: FileInReviewChanges[] | undefined
+            let total_lines_added: number | undefined
+            let total_lines_removed: number | undefined
+            if (args?.original_states?.length) {
+              const history_data = await build_history_files({
+                original_states: args.original_states
+              })
+              files_for_history = history_data.files_for_history
+              total_lines_added = history_data.total_lines_added
+              total_lines_removed = history_data.total_lines_removed
+            }
+            const new_item: StashedChangesItem = {
+              response,
+              instructions: args?.instructions,
+              created_at: Date.now(),
+              lines_added: total_lines_added,
+              lines_removed: total_lines_removed,
+              files: files_for_history,
+              api_configuration_details: args?.api_configuration_details,
+              cli_configuration_details: args?.cli_configuration_details,
+              web_configuration_details: args?.web_configuration_details,
+              is_not_looked_at: true,
+              is_from_agentic_cli: args?.is_from_agentic_cli,
+              is_from_uncommitted_changes: args?.is_from_uncommitted_changes
+            }
+            created_at_for_switch = new_item.created_at
+            params.prompt_view_provider.stashed_changes.push(new_item)
+            params.prompt_view_provider.update_stashed_changes()
+          }
           params.prompt_view_provider.send_message({
             command: 'SHOW_PROGRESS',
             title: t('common.progress.review-changes'),
@@ -450,13 +493,15 @@ export const setup_apply_response = (params: {
 
         const has_valid_blocks =
           (args?.files_with_content && args.files_with_content.length > 0) ||
+          (args?.original_states && args.original_states.length > 0) ||
           response_items.some(
             (item) => item.type === 'file' || item.type === 'diff'
           )
 
         if (
           (has_valid_blocks || args?.is_from_uncommitted_changes) &&
-          !is_code_at_cursor
+          !is_code_at_cursor &&
+          args?.original_states === undefined
         ) {
           params.prompt_view_provider.send_message({
             command: 'SHOW_PROGRESS',
@@ -581,7 +626,67 @@ export const setup_apply_response = (params: {
           sandbox_dir: args?.sandbox_dir ?? sandbox_session?.sandbox_dir,
           on_review_changes_started:
             args?.on_review_changes_started ??
-            sandbox_session?.on_review_changes_started
+            sandbox_session?.on_review_changes_started,
+          on_kept: async ({ accepted_states, instructions }) => {
+            if (!before_checkpoint && args?.original_states !== undefined) {
+              const { workspace_map, default_workspace } =
+                get_workspace_map_and_default()
+              const exclude_paths = new Set<string>()
+              const override_contents = new Map<string, string | null>()
+              for (const state of accepted_states) {
+                const workspace_root = resolve_workspace_root({
+                  workspace_name: state.workspace_name,
+                  workspace_map,
+                  default_workspace
+                })
+                const safe_path = create_safe_path(
+                  workspace_root,
+                  state.file_path
+                )
+                if (safe_path) {
+                  exclude_paths.add(safe_path)
+                  if (
+                    state.is_added_in_review_changes &&
+                    !state.file_path_to_restore
+                  ) {
+                    override_contents.set(
+                      safe_path,
+                      state.file_state === 'new' ? null : state.content
+                    )
+                  }
+                }
+                if (state.file_path_to_restore) {
+                  const restore_workspace_root = resolve_workspace_root({
+                    workspace_name:
+                      state.restore_workspace_name ?? state.workspace_name,
+                    workspace_map,
+                    default_workspace
+                  })
+                  const restore_safe_path = create_safe_path(
+                    restore_workspace_root,
+                    state.file_path_to_restore
+                  )
+                  if (restore_safe_path) {
+                    exclude_paths.add(restore_safe_path)
+                    if (state.is_added_in_review_changes) {
+                      override_contents.set(restore_safe_path, state.content)
+                    }
+                  }
+                }
+              }
+              before_checkpoint = await create_checkpoint({
+                workspace_provider: params.workspace_provider,
+                extension_context: params.extension_context,
+                prompt_view_provider: params.prompt_view_provider,
+                trigger: 'before-review-changes',
+                description: instructions,
+                hide_notification: true,
+                exclude_paths,
+                override_contents:
+                  override_contents.size > 0 ? override_contents : undefined
+              })
+            }
+          }
         })
 
         if (review_changes_result.is_kept) {
@@ -589,6 +694,7 @@ export const setup_apply_response = (params: {
           if (args?.tab_id !== undefined) {
             params.websocket_manager.send_review_changes_accepted(args.tab_id)
           }
+
           if (before_checkpoint) {
             const updated_history_for_checkpoint =
               created_at_for_review_changes !== undefined

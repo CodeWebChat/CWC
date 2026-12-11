@@ -40,6 +40,7 @@ export const preview = async (params: {
   is_from_uncommitted_changes?: boolean
   sandbox_dir?: string
   on_review_changes_started?: () => void
+  skip_finish_message?: boolean
 }): Promise<{
   accepted_files: PreviewableFile[]
   rejected_states: OriginalFileState[]
@@ -351,9 +352,11 @@ export const preview = async (params: {
 
     if (params.prompt_view_provider) {
       params.prompt_view_provider.cancel_all_patch_repairs()
-      params.prompt_view_provider.send_message({
-        command: 'REVIEW_CHANGES_FINISHED'
-      })
+      if (!params.skip_finish_message) {
+        params.prompt_view_provider.send_message({
+          command: 'REVIEW_CHANGES_FINISHED'
+        })
+      }
     }
   }
 }

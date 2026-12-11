@@ -43,10 +43,15 @@ export const review_changes_handler = async (params: {
   is_from_uncommitted_changes?: boolean
   sandbox_dir?: string
   on_review_changes_started?: () => void
+  on_kept?: (params: {
+    accepted_states: OriginalFileState[]
+    instructions?: string
+  }) => Promise<void>
 }): Promise<{
   is_kept: boolean
   is_dropped?: boolean
   instructions?: string
+  accepted_states?: OriginalFileState[]
 }> => {
   let resolve_cleanup_promise: () => void
   ongoing_preview_cleanup_promise = new Promise((resolve) => {
@@ -73,7 +78,8 @@ export const review_changes_handler = async (params: {
       is_from_agentic_cli: params.is_from_agentic_cli,
       is_from_uncommitted_changes: params.is_from_uncommitted_changes,
       sandbox_dir: params.sandbox_dir,
-      on_review_changes_started: params.on_review_changes_started
+      on_review_changes_started: params.on_review_changes_started,
+      skip_finish_message: true
     })
 
     if (
@@ -297,7 +303,18 @@ export const review_changes_handler = async (params: {
         }
       }
 
-      return { is_kept: true, instructions: effective_instructions }
+      if (params.on_kept) {
+        await params.on_kept({
+          accepted_states,
+          instructions: effective_instructions
+        })
+      }
+
+      return {
+        is_kept: true,
+        instructions: effective_instructions,
+        accepted_states
+      }
     } else {
       update_undo_button_state({
         extension_context: params.extension_context,
@@ -307,6 +324,9 @@ export const review_changes_handler = async (params: {
       return { is_kept: false }
     }
   } finally {
+    params.prompt_view_provider.send_message({
+      command: 'REVIEW_CHANGES_FINISHED'
+    })
     resolve_cleanup_promise!()
     ongoing_preview_cleanup_promise = null
   }

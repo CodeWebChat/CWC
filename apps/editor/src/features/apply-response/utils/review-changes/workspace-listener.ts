@@ -1127,7 +1127,8 @@ export const setup_workspace_listeners = async (params: {
                 restore_workspace_name:
                   previous_original_state?.restore_workspace_name,
                 is_added_in_review_changes:
-                  existing.reviewable_file.is_added_in_review_changes
+                  existing.reviewable_file.is_added_in_review_changes,
+                unstage_on_undo: previous_original_state?.unstage_on_undo
               })
 
               if (
@@ -1199,7 +1200,8 @@ export const setup_workspace_listeners = async (params: {
                 file_path_to_restore: old_relative,
                 restore_workspace_name: old_workspace_folder?.name,
                 is_added_in_review_changes:
-                  existing.reviewable_file.is_added_in_review_changes
+                  existing.reviewable_file.is_added_in_review_changes,
+                unstage_on_undo: previous_original_state?.unstage_on_undo
               })
 
               if (

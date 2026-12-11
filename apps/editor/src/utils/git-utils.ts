@@ -340,31 +340,56 @@ const create_temp_index_with_untracked = async (
 
 const build_batched_diff_tasks = (
   files: string[],
-  env?: NodeJS.ProcessEnv
+  env?: NodeJS.ProcessEnv,
+  use_pathspecs = false
 ): GitDiffTask[] => {
   if (files.length === 0) return []
 
-  if (files.length <= PARALLEL_DIFF_THRESHOLD) {
+  if (!use_pathspecs && files.length <= PARALLEL_DIFF_THRESHOLD) {
     return [{ args: [...DIFF_BASE_ARGS, 'HEAD'], env }]
   }
 
   const workers = Math.min(Math.max(2, os.cpus().length || 4), MAX_DIFF_WORKERS)
-  const max_files = Math.min(
-    MAX_FILES_PER_BATCH,
-    Math.max(1, Math.ceil(files.length / (workers * 2)))
-  )
+  const max_files =
+    files.length <= PARALLEL_DIFF_THRESHOLD
+      ? MAX_FILES_PER_BATCH
+      : Math.min(
+          MAX_FILES_PER_BATCH,
+          Math.max(1, Math.ceil(files.length / (workers * 2)))
+        )
   return batch_paths(files, max_files, MAX_BATCH_ARG_BYTES).map((batch) => ({
     args: ['--literal-pathspecs', ...DIFF_BASE_ARGS, 'HEAD', '--', ...batch],
     env
   }))
 }
 
+const resolve_real_path = (p: string): string => {
+  const resolved = path.resolve(p)
+  try {
+    return fs.realpathSync(resolved)
+  } catch {
+    const parent = path.dirname(resolved)
+    if (parent === resolved) {
+      return resolved
+    }
+    return path.join(resolve_real_path(parent), path.basename(resolved))
+  }
+}
+
+const normalize_path_key = (p: string): string => {
+  const resolved = resolve_real_path(p)
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved
+}
+
 export const write_git_diff_to_file = async (
   workspace_folder: vscode.WorkspaceFolder,
-  dest_file_path: string
+  dest_file_path: string,
+  exclude_paths?: Set<string>,
+  override_contents?: Map<string, string | null>
 ): Promise<boolean> => {
   let cwd = workspace_folder.uri.fsPath
   let temp_index_path: string | null = null
+  let temp_worktree_dir: string | null = null
 
   try {
     cwd = (
@@ -374,48 +399,184 @@ export const write_git_diff_to_file = async (
       })
     ).trim()
 
-    const [tracked_files, untracked_files] = await Promise.all([
+    let [tracked_files, untracked_files] = await Promise.all([
       list_changed_tracked_files(cwd),
       list_untracked_files(cwd)
     ])
 
-    if (tracked_files.length === 0 && untracked_files.length === 0) {
+    const resolved_cwd = resolve_real_path(cwd)
+    const resolved_excludes = new Set<string>()
+    if (exclude_paths && exclude_paths.size > 0) {
+      for (const p of exclude_paths) {
+        resolved_excludes.add(normalize_path_key(p))
+      }
+    }
+
+    const repo_overrides: Array<{ rel_path: string; content: string | null }> =
+      []
+    if (override_contents && override_contents.size > 0) {
+      for (const [abs_path, content] of override_contents.entries()) {
+        const resolved_path = resolve_real_path(abs_path)
+        resolved_excludes.add(normalize_path_key(resolved_path))
+        const rel_path = path.relative(resolved_cwd, resolved_path)
+        if (
+          rel_path &&
+          !rel_path.startsWith('..') &&
+          !path.isAbsolute(rel_path)
+        ) {
+          repo_overrides.push({ rel_path, content })
+        }
+      }
+    }
+
+    if (resolved_excludes.size > 0) {
+      const is_excluded = (rel_file: string) =>
+        resolved_excludes.has(
+          normalize_path_key(path.resolve(resolved_cwd, rel_file))
+        )
+      tracked_files = tracked_files.filter((f) => !is_excluded(f))
+      untracked_files = untracked_files.filter((f) => !is_excluded(f))
+    }
+
+    if (
+      tracked_files.length === 0 &&
+      untracked_files.length === 0 &&
+      repo_overrides.length === 0
+    ) {
       await fs.promises.writeFile(dest_file_path, '')
       return true
     }
 
-    if (untracked_files.length > 0) {
-      temp_index_path = await create_temp_index_with_untracked(
+    if (tracked_files.length > 0 || untracked_files.length > 0) {
+      if (untracked_files.length > 0) {
+        temp_index_path = await create_temp_index_with_untracked(
+          cwd,
+          untracked_files
+        )
+      }
+
+      const use_pathspecs = resolved_excludes.size > 0
+      let tasks: GitDiffTask[]
+      if (untracked_files.length === 0 || temp_index_path) {
+        const env = temp_index_path
+          ? { ...process.env, GIT_INDEX_FILE: temp_index_path }
+          : undefined
+        const all_files = Array.from(
+          new Set([...tracked_files, ...untracked_files])
+        )
+        tasks = build_batched_diff_tasks(all_files, env, use_pathspecs)
+      } else {
+        tasks = [
+          ...build_batched_diff_tasks(tracked_files, undefined, use_pathspecs),
+          ...untracked_files.map((file) => ({
+            args: [...DIFF_BASE_ARGS, '--no-index', '--', '/dev/null', file],
+            allow_failure: true,
+            file_for_log: file
+          }))
+        ]
+      }
+
+      await run_parallel_git_to_file({
+        tasks,
         cwd,
-        untracked_files
-      )
-    }
-
-    let tasks: GitDiffTask[]
-    if (untracked_files.length === 0 || temp_index_path) {
-      const env = temp_index_path
-        ? { ...process.env, GIT_INDEX_FILE: temp_index_path }
-        : undefined
-      const all_files = Array.from(
-        new Set([...tracked_files, ...untracked_files])
-      )
-      tasks = build_batched_diff_tasks(all_files, env)
+        dest_file_path
+      })
     } else {
-      tasks = [
-        ...build_batched_diff_tasks(tracked_files),
-        ...untracked_files.map((file) => ({
-          args: [...DIFF_BASE_ARGS, '--no-index', '--', '/dev/null', file],
-          allow_failure: true,
-          file_for_log: file
-        }))
-      ]
+      await fs.promises.writeFile(dest_file_path, '')
     }
 
-    await run_parallel_git_to_file({
-      tasks,
-      cwd,
-      dest_file_path
-    })
+    if (repo_overrides.length > 0) {
+      const git_dir = path.resolve(
+        cwd,
+        (
+          await exec_async('git', ['rev-parse', '--git-dir'], {
+            cwd,
+            encoding: 'utf8'
+          })
+        ).trim()
+      )
+      temp_worktree_dir = await fs.promises.mkdtemp(
+        path.join(os.tmpdir(), 'cwc-diff-override-')
+      )
+
+      for (const { rel_path, content } of repo_overrides) {
+        const unix_rel_path = rel_path.replace(/\\/g, '/')
+        if (content !== null) {
+          const temp_file_path = path.join(temp_worktree_dir, rel_path)
+          await fs.promises.mkdir(path.dirname(temp_file_path), {
+            recursive: true
+          })
+          await fs.promises.writeFile(temp_file_path, content, 'utf8')
+        }
+
+        let exists_in_head = false
+        try {
+          await exec_async(
+            'git',
+            ['cat-file', '-e', `HEAD:./${unix_rel_path}`],
+            { cwd, encoding: 'utf8' }
+          )
+          exists_in_head = true
+        } catch {
+          exists_in_head = false
+        }
+
+        let override_diff = ''
+        if (exists_in_head) {
+          override_diff = await exec_async(
+            'git',
+            [
+              '-c',
+              'core.fileMode=false',
+              '--git-dir',
+              git_dir,
+              '--work-tree',
+              temp_worktree_dir,
+              '--literal-pathspecs',
+              ...DIFF_BASE_ARGS,
+              'HEAD',
+              '--',
+              unix_rel_path
+            ],
+            {
+              cwd: temp_worktree_dir,
+              encoding: 'utf8',
+              maxBuffer: 50 * 1024 * 1024
+            }
+          )
+        } else if (content !== null) {
+          try {
+            override_diff = await exec_async(
+              'git',
+              [
+                '--literal-pathspecs',
+                ...DIFF_BASE_ARGS,
+                '--no-index',
+                '--',
+                '/dev/null',
+                unix_rel_path
+              ],
+              {
+                cwd: temp_worktree_dir,
+                encoding: 'utf8',
+                maxBuffer: 50 * 1024 * 1024
+              }
+            )
+          } catch (err: any) {
+            if (err?.status === 1 && err.stdout) {
+              override_diff = err.stdout.toString()
+            } else {
+              throw err
+            }
+          }
+        }
+
+        if (override_diff) {
+          await fs.promises.appendFile(dest_file_path, override_diff, 'utf8')
+        }
+      }
+    }
+
     return true
   } catch (error) {
     try {
@@ -433,6 +594,16 @@ export const write_git_diff_to_file = async (
     if (temp_index_path) {
       try {
         await fs.promises.unlink(temp_index_path)
+      } catch {
+        // Ignore
+      }
+    }
+    if (temp_worktree_dir) {
+      try {
+        await fs.promises.rm(temp_worktree_dir, {
+          recursive: true,
+          force: true
+        })
       } catch {
         // Ignore
       }

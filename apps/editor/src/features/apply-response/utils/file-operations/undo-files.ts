@@ -1,5 +1,6 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
+import { execFile } from 'child_process'
 import { Logger } from '@shared/utils/logger'
 import { t } from '@/i18n'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
@@ -14,6 +15,93 @@ import {
   get_workspace_map_and_default,
   resolve_workspace_root
 } from '../workspace'
+
+const MAX_FILES_PER_BATCH = 100
+const MAX_BATCH_ARG_BYTES = 16 * 1024
+
+const exec_git = (args: string[], cwd: string): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    execFile('git', args, { cwd }, (error) => {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+const batch_paths = (paths: string[]): string[][] => {
+  const batches: string[][] = []
+  let current: string[] = []
+  let current_bytes = 0
+
+  for (const p of paths) {
+    const bytes = Buffer.byteLength(p, 'utf8') + 1
+    if (
+      current.length > 0 &&
+      (current.length >= MAX_FILES_PER_BATCH ||
+        current_bytes + bytes > MAX_BATCH_ARG_BYTES)
+    ) {
+      batches.push(current)
+      current = []
+      current_bytes = 0
+    }
+    current.push(p)
+    current_bytes += bytes
+  }
+
+  if (current.length > 0) {
+    batches.push(current)
+  }
+
+  return batches
+}
+
+const has_head_commit = async (cwd: string): Promise<boolean> => {
+  try {
+    await exec_git(['rev-parse', '--verify', 'HEAD'], cwd)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const unstage_paths_by_workspace = async (
+  paths_by_workspace: Map<string, Set<string>>
+): Promise<void> => {
+  for (const [workspace_root, rel_paths_set] of paths_by_workspace.entries()) {
+    const has_head = await has_head_commit(workspace_root)
+    const batches = batch_paths(Array.from(rel_paths_set))
+    for (const batch of batches) {
+      if (has_head) {
+        await exec_git(
+          ['--literal-pathspecs', 'reset', '-q', 'HEAD', '--', ...batch],
+          workspace_root
+        ).catch((err) => {
+          Logger.warn({
+            function_name: 'unstage_paths_by_workspace',
+            message: 'Failed to unstage files',
+            data: { error: err, workspace_root }
+          })
+        })
+      } else {
+        await exec_git(
+          [
+            '--literal-pathspecs',
+            'rm',
+            '--cached',
+            '--force',
+            '--ignore-unmatch',
+            '--',
+            ...batch
+          ],
+          workspace_root
+        ).catch(() => {})
+      }
+    }
+  }
+}
 
 export const undo_files = async (params: {
   original_states: OriginalFileState[]
@@ -39,6 +127,7 @@ export const undo_files = async (params: {
     }
 
     const { workspace_map, default_workspace } = get_workspace_map_and_default()
+    const paths_to_unstage_by_workspace = new Map<string, Set<string>>()
 
     for (const state of params.original_states) {
       const workspace_root = resolve_workspace_root({
@@ -59,6 +148,38 @@ export const undo_files = async (params: {
         })
         console.error(`Cannot undo file with unsafe path: ${state.file_path}`)
         continue
+      }
+
+      if (state.unstage_on_undo) {
+        if (workspace_root) {
+          let paths_set = paths_to_unstage_by_workspace.get(workspace_root)
+          if (!paths_set) {
+            paths_set = new Set<string>()
+            paths_to_unstage_by_workspace.set(workspace_root, paths_set)
+          }
+          paths_set.add(state.file_path)
+        }
+        if (state.file_path_to_restore) {
+          const restore_workspace_root = resolve_workspace_root({
+            workspace_name:
+              state.restore_workspace_name ?? state.workspace_name,
+            workspace_map,
+            default_workspace
+          })
+          if (restore_workspace_root) {
+            let paths_set = paths_to_unstage_by_workspace.get(
+              restore_workspace_root
+            )
+            if (!paths_set) {
+              paths_set = new Set<string>()
+              paths_to_unstage_by_workspace.set(
+                restore_workspace_root,
+                paths_set
+              )
+            }
+            paths_set.add(state.file_path_to_restore)
+          }
+        }
       }
       let file_uri = vscode.Uri.file(safe_path)
 
@@ -202,6 +323,10 @@ export const undo_files = async (params: {
           }
         }
       }
+    }
+
+    if (paths_to_unstage_by_workspace.size > 0) {
+      await unstage_paths_by_workspace(paths_to_unstage_by_workspace)
     }
 
     Logger.info({

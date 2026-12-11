@@ -17,4 +17,5 @@ export type OriginalFileState = {
   is_applied_with_patch_repair?: boolean
   is_added_in_review_changes?: boolean
   is_pure_rename?: boolean
+  unstage_on_undo?: boolean
 }

@@ -3,8 +3,8 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { execFile } from 'child_process'
 import { apply_response } from '@/features/apply-response/apply-response'
+import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
 import { get_review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { is_git_repository } from '@/utils/git-utils'
 import { is_binary_file } from '@/utils/is-binary'
 import { Logger } from '@shared/utils/logger'
@@ -12,8 +12,28 @@ import { t } from '@/i18n'
 
 const REGULAR_FILE_MODES = new Set(['000000', '100644', '100755'])
 const MAX_BUFFER_BYTES = 50 * 1024 * 1024
-const MAX_FILES_PER_BATCH = 100
-const MAX_BATCH_ARG_BYTES = 16 * 1024
+const COLLECT_CONCURRENCY = 16
+
+const map_with_concurrency = async <T, R>(
+  items: T[],
+  limit: number,
+  mapper: (item: T) => Promise<R>
+): Promise<R[]> => {
+  const results = new Array<R>(items.length)
+  let next_index = 0
+  const worker_count = Math.min(limit, items.length)
+
+  await Promise.all(
+    Array.from({ length: worker_count }, async () => {
+      while (next_index < items.length) {
+        const current_index = next_index++
+        results[current_index] = await mapper(items[current_index])
+      }
+    })
+  )
+
+  return results
+}
 
 type UncommittedFileKind = 'modified' | 'deleted' | 'staged_new' | 'untracked'
 
@@ -23,15 +43,8 @@ interface UncommittedFileChange {
   abs_path: string
   diff_path: string
   kind: UncommittedFileKind
-  diff_markdown: string
-}
-
-interface FolderRevertPlan {
-  folder: vscode.WorkspaceFolder
-  tracked_rel_paths: string[]
-  deleted_rel_paths: string[]
-  staged_new_rel_paths: string[]
-  untracked_abs_paths: string[]
+  original_content: string
+  current_content: string
 }
 
 const exec_git = (
@@ -68,34 +81,42 @@ const exec_git = (
   })
 }
 
-const batch_paths = (
-  paths: string[],
-  max_files: number,
-  max_arg_bytes: number
-): string[][] => {
-  const batches: string[][] = []
-  let current: string[] = []
-  let current_bytes = 0
+const exec_git_buffer = (args: string[], cwd: string): Promise<Buffer> => {
+  return new Promise((resolve, reject) => {
+    execFile(
+      'git',
+      args,
+      {
+        cwd,
+        encoding: 'buffer',
+        maxBuffer: MAX_BUFFER_BYTES
+      },
+      (error, stdout) => {
+        if (error) {
+          reject(error)
+        } else {
+          resolve(stdout)
+        }
+      }
+    )
+  })
+}
 
-  for (const p of paths) {
-    const bytes = Buffer.byteLength(p, 'utf8') + 1
-    if (
-      current.length > 0 &&
-      (current.length >= max_files || current_bytes + bytes > max_arg_bytes)
-    ) {
-      batches.push(current)
-      current = []
-      current_bytes = 0
+const read_git_blob = async (
+  ref: string,
+  unix_rel_path: string,
+  cwd: string
+): Promise<Buffer | null> => {
+  const object_spec = `${ref}:./${unix_rel_path}`
+  try {
+    return await exec_git_buffer(['cat-file', '--filters', object_spec], cwd)
+  } catch {
+    try {
+      return await exec_git_buffer(['cat-file', 'blob', object_spec], cwd)
+    } catch {
+      return null
     }
-    current.push(p)
-    current_bytes += bytes
   }
-
-  if (current.length > 0) {
-    batches.push(current)
-  }
-
-  return batches
 }
 
 const get_base_ref = async (
@@ -110,65 +131,6 @@ const get_base_ref = async (
     ).trim()
     return { ref: empty_tree_hash, has_head: false }
   }
-}
-
-const extract_diff_body = (raw_diff: string): string | null => {
-  const diff_lines = raw_diff.split('\n')
-  const at_at_index = diff_lines.findIndex((l) => l.startsWith('@@'))
-  if (at_at_index === -1) {
-    return null
-  }
-
-  return diff_lines
-    .slice(at_at_index)
-    .map((line) => {
-      if (line.startsWith('@@')) {
-        const match = line.match(/^(@@ .+? @@)/)
-        if (match) {
-          return match[1]
-        }
-      }
-      return line
-    })
-    .join('\n')
-}
-
-const build_new_file_diff_block = (
-  diff_path: string,
-  buffer: Buffer
-): string => {
-  if (buffer.length === 0) {
-    return (
-      '\n### Created file: `' +
-      diff_path +
-      '`\n\n```diff\ndiff --git a/' +
-      diff_path +
-      ' b/' +
-      diff_path +
-      '\nnew file mode 100644\n--- /dev/null\n+++ b/' +
-      diff_path +
-      '\n```\n'
-    )
-  }
-
-  const content = buffer.toString('utf8')
-  const has_trailing_newline = content.endsWith('\n')
-  const normalized = has_trailing_newline ? content.slice(0, -1) : content
-  const lines = normalized.split('\n')
-  const diff_body =
-    `@@ -0,0 +1,${lines.length} @@\n` +
-    lines.map((line) => `+${line}`).join('\n') +
-    (has_trailing_newline ? '\n' : '\n\\ No newline at end of file\n')
-
-  return (
-    '\n### Created file: `' +
-    diff_path +
-    '`\n\n```diff\n--- /dev/null\n+++ b/' +
-    diff_path +
-    '\n' +
-    diff_body +
-    '```\n'
-  )
 }
 
 const parse_raw_diff_entries = (
@@ -213,29 +175,7 @@ const parse_raw_diff_entries = (
   return entries
 }
 
-const prune_empty_parent_dirs = async (
-  file_path: string,
-  root_path: string
-): Promise<void> => {
-  const normalized_root = path.resolve(root_path)
-  let current_dir = path.dirname(path.resolve(file_path))
-
-  while (
-    current_dir.startsWith(normalized_root + path.sep) &&
-    current_dir !== normalized_root
-  ) {
-    try {
-      const entries = await fs.promises.readdir(current_dir)
-      if (entries.length > 0) break
-      await fs.promises.rmdir(current_dir)
-      current_dir = path.dirname(current_dir)
-    } catch {
-      break
-    }
-  }
-}
-
-const collect_folder_diffs = async (params: {
+const collect_folder_changes = async (params: {
   folder: vscode.WorkspaceFolder
   is_multi_root: boolean
 }): Promise<UncommittedFileChange[]> => {
@@ -288,248 +228,189 @@ const collect_folder_diffs = async (params: {
     .split('\0')
     .filter((f) => f.length > 0)
 
-  const seen_rel_paths = new Set<string>()
+  const seen_rel_paths = new Set<string>(raw_entries.map((e) => e.rel_path))
 
-  const format_diff_path = (rel_path: string) => {
-    const unix_rel_path = rel_path.replace(/\\/g, '/')
-    return params.is_multi_root
+  const format_diff_path = (unix_rel_path: string) =>
+    params.is_multi_root
       ? `${params.folder.name}/${unix_rel_path}`
       : unix_rel_path
+
+  const raw_results = await map_with_concurrency(
+    raw_entries,
+    COLLECT_CONCURRENCY,
+    async (entry): Promise<UncommittedFileChange | null> => {
+      const { old_mode, new_mode, status, rel_path } = entry
+
+      if (
+        !REGULAR_FILE_MODES.has(old_mode) ||
+        !REGULAR_FILE_MODES.has(new_mode)
+      ) {
+        return null
+      }
+
+      if (status !== 'M' && status !== 'A' && status !== 'D') {
+        return null
+      }
+
+      if (is_binary_file(rel_path)) {
+        return null
+      }
+
+      const unix_rel_path = rel_path.replace(/\\/g, '/')
+      const abs_path = path.join(cwd, rel_path)
+      const diff_path = format_diff_path(unix_rel_path)
+
+      if (status === 'A') {
+        let stat: fs.Stats
+        try {
+          stat = await fs.promises.lstat(abs_path)
+        } catch {
+          return null
+        }
+        if (!stat.isFile()) {
+          return null
+        }
+
+        let buffer: Buffer
+        try {
+          buffer = await fs.promises.readFile(abs_path)
+        } catch {
+          return null
+        }
+        if (is_binary_file(abs_path, buffer)) {
+          return null
+        }
+
+        return {
+          folder: params.folder,
+          rel_path: unix_rel_path,
+          abs_path,
+          diff_path,
+          kind: 'staged_new',
+          original_content: '',
+          current_content: buffer.toString('utf8')
+        }
+      }
+
+      if (status === 'M') {
+        let stat: fs.Stats
+        try {
+          stat = await fs.promises.lstat(abs_path)
+        } catch {
+          return null
+        }
+        if (!stat.isFile()) {
+          return null
+        }
+
+        const [current_buffer, head_buffer] = await Promise.all([
+          fs.promises.readFile(abs_path).catch(() => null),
+          read_git_blob(base_ref, unix_rel_path, cwd)
+        ])
+        if (!current_buffer) {
+          return null
+        }
+        if (is_binary_file(abs_path, current_buffer)) {
+          return null
+        }
+        if (!head_buffer || is_binary_file(abs_path, head_buffer)) {
+          return null
+        }
+
+        const original_content = head_buffer.toString('utf8')
+        const current_content = current_buffer.toString('utf8')
+        if (original_content === current_content) {
+          return null
+        }
+
+        return {
+          folder: params.folder,
+          rel_path: unix_rel_path,
+          abs_path,
+          diff_path,
+          kind: 'modified',
+          original_content,
+          current_content
+        }
+      }
+
+      if (status === 'D') {
+        const head_buffer = await read_git_blob(base_ref, unix_rel_path, cwd)
+        if (!head_buffer || is_binary_file(abs_path, head_buffer)) {
+          return null
+        }
+
+        return {
+          folder: params.folder,
+          rel_path: unix_rel_path,
+          abs_path,
+          diff_path,
+          kind: 'deleted',
+          original_content: head_buffer.toString('utf8'),
+          current_content: ''
+        }
+      }
+
+      return null
+    }
+  )
+
+  for (const change of raw_results) {
+    if (change) {
+      file_changes.push(change)
+    }
   }
 
-  for (const entry of raw_entries) {
-    const { old_mode, new_mode, status, rel_path } = entry
-    seen_rel_paths.add(rel_path)
+  const filtered_untracked = untracked_rel_paths.filter(
+    (rel_path) => !seen_rel_paths.has(rel_path) && !is_binary_file(rel_path)
+  )
 
-    if (
-      !REGULAR_FILE_MODES.has(old_mode) ||
-      !REGULAR_FILE_MODES.has(new_mode)
-    ) {
-      continue
-    }
-
-    if (status !== 'M' && status !== 'A' && status !== 'D') {
-      continue
-    }
-
-    if (is_binary_file(rel_path)) {
-      continue
-    }
-
-    const abs_path = path.join(cwd, rel_path)
-    const diff_path = format_diff_path(rel_path)
-
-    if (status === 'A') {
+  const untracked_results = await map_with_concurrency(
+    filtered_untracked,
+    COLLECT_CONCURRENCY,
+    async (rel_path): Promise<UncommittedFileChange | null> => {
+      const abs_path = path.join(cwd, rel_path)
       let stat: fs.Stats
       try {
         stat = await fs.promises.lstat(abs_path)
       } catch {
-        continue
+        return null
       }
       if (!stat.isFile()) {
-        continue
+        return null
       }
 
-      const buffer = await fs.promises.readFile(abs_path)
-      if (is_binary_file(abs_path, buffer)) {
-        continue
-      }
-
-      file_changes.push({
-        folder: params.folder,
-        rel_path,
-        abs_path,
-        diff_path,
-        kind: 'staged_new',
-        diff_markdown: build_new_file_diff_block(diff_path, buffer)
-      })
-      continue
-    }
-
-    if (status === 'M') {
-      let stat: fs.Stats
+      let buffer: Buffer
       try {
-        stat = await fs.promises.lstat(abs_path)
+        buffer = await fs.promises.readFile(abs_path)
       } catch {
-        continue
+        return null
       }
-      if (!stat.isFile()) {
-        continue
-      }
-
-      const buffer = await fs.promises.readFile(abs_path)
       if (is_binary_file(abs_path, buffer)) {
-        continue
-      }
-    }
-
-    let file_diff = ''
-    try {
-      file_diff = await exec_git(
-        [
-          '-c',
-          'core.quotepath=false',
-          '--literal-pathspecs',
-          'diff',
-          '--no-renames',
-          '--no-ext-diff',
-          '--no-textconv',
-          '--no-color',
-          '--relative',
-          base_ref,
-          '--',
-          rel_path
-        ],
-        cwd
-      )
-    } catch (err: any) {
-      if (err.code === 1 && err.stdout) {
-        file_diff = err.stdout.toString()
-      } else {
-        throw err
-      }
-    }
-
-    if (
-      !file_diff ||
-      /^Binary files /m.test(file_diff) ||
-      /^GIT binary patch$/m.test(file_diff)
-    ) {
-      continue
-    }
-
-    const diff_body = extract_diff_body(file_diff)
-
-    if (status === 'M') {
-      if (!diff_body) {
-        continue
+        return null
       }
 
-      file_changes.push({
+      const unix_rel_path = rel_path.replace(/\\/g, '/')
+      const diff_path = format_diff_path(unix_rel_path)
+      return {
         folder: params.folder,
-        rel_path,
+        rel_path: unix_rel_path,
         abs_path,
         diff_path,
-        kind: 'modified',
-        diff_markdown:
-          '\n### Updated file: `' +
-          diff_path +
-          '`\n\n```diff\n--- a/' +
-          diff_path +
-          '\n+++ b/' +
-          diff_path +
-          '\n' +
-          diff_body +
-          (diff_body.endsWith('\n') ? '' : '\n') +
-          '```\n'
-      })
-    } else if (status === 'D') {
-      let deleted_diff_markdown = ''
-      if (diff_body) {
-        deleted_diff_markdown =
-          '\n### Deleted file: `' +
-          diff_path +
-          '`\n\n```diff\n--- a/' +
-          diff_path +
-          '\n+++ /dev/null\n' +
-          diff_body +
-          (diff_body.endsWith('\n') ? '' : '\n') +
-          '```\n'
-      } else if (file_diff.includes('deleted file mode ')) {
-        deleted_diff_markdown =
-          '\n### Deleted file: `' +
-          diff_path +
-          '`\n\n```diff\ndiff --git a/' +
-          diff_path +
-          ' b/' +
-          diff_path +
-          '\ndeleted file mode 100644\n--- a/' +
-          diff_path +
-          '\n+++ /dev/null\n```\n'
-      } else {
-        continue
+        kind: 'untracked',
+        original_content: '',
+        current_content: buffer.toString('utf8')
       }
-      file_changes.push({
-        folder: params.folder,
-        rel_path,
-        abs_path,
-        diff_path,
-        kind: 'deleted',
-        diff_markdown: deleted_diff_markdown
-      })
     }
-  }
+  )
 
-  for (const rel_path of untracked_rel_paths) {
-    if (seen_rel_paths.has(rel_path)) {
-      continue
+  for (const change of untracked_results) {
+    if (change) {
+      file_changes.push(change)
     }
-
-    if (is_binary_file(rel_path)) {
-      continue
-    }
-
-    const abs_path = path.join(cwd, rel_path)
-    let stat: fs.Stats
-    try {
-      stat = await fs.promises.lstat(abs_path)
-    } catch {
-      continue
-    }
-    if (!stat.isFile()) {
-      continue
-    }
-
-    const buffer = await fs.promises.readFile(abs_path)
-    if (is_binary_file(abs_path, buffer)) {
-      continue
-    }
-
-    const diff_path = format_diff_path(rel_path)
-    file_changes.push({
-      folder: params.folder,
-      rel_path,
-      abs_path,
-      diff_path,
-      kind: 'untracked',
-      diff_markdown: build_new_file_diff_block(diff_path, buffer)
-    })
   }
 
   return file_changes
-}
-
-const build_revert_plans = (
-  file_changes: UncommittedFileChange[]
-): FolderRevertPlan[] => {
-  const plans_by_folder = new Map<vscode.WorkspaceFolder, FolderRevertPlan>()
-
-  for (const file_change of file_changes) {
-    let plan = plans_by_folder.get(file_change.folder)
-    if (!plan) {
-      plan = {
-        folder: file_change.folder,
-        tracked_rel_paths: [],
-        deleted_rel_paths: [],
-        staged_new_rel_paths: [],
-        untracked_abs_paths: []
-      }
-      plans_by_folder.set(file_change.folder, plan)
-    }
-
-    if (file_change.kind === 'modified') {
-      plan.tracked_rel_paths.push(file_change.rel_path)
-    } else if (file_change.kind === 'deleted') {
-      plan.tracked_rel_paths.push(file_change.rel_path)
-      plan.deleted_rel_paths.push(file_change.rel_path)
-    } else if (file_change.kind === 'staged_new') {
-      plan.staged_new_rel_paths.push(file_change.rel_path)
-    } else if (file_change.kind === 'untracked') {
-      plan.untracked_abs_paths.push(file_change.abs_path)
-    }
-  }
-
-  return Array.from(plans_by_folder.values())
 }
 
 const show_files_quick_pick = async (
@@ -620,84 +501,7 @@ const show_files_quick_pick = async (
   })
 }
 
-const execute_revert_plans = async (
-  revert_plans: FolderRevertPlan[]
-): Promise<void> => {
-  for (const plan of revert_plans) {
-    const cwd = plan.folder.uri.fsPath
-
-    if (plan.tracked_rel_paths.length > 0) {
-      const batches = batch_paths(
-        plan.tracked_rel_paths,
-        MAX_FILES_PER_BATCH,
-        MAX_BATCH_ARG_BYTES
-      )
-      for (const batch of batches) {
-        try {
-          await exec_git(
-            [
-              '--literal-pathspecs',
-              'restore',
-              '--source=HEAD',
-              '--staged',
-              '--worktree',
-              '--',
-              ...batch
-            ],
-            cwd
-          )
-        } catch {
-          await exec_git(
-            ['--literal-pathspecs', 'reset', 'HEAD', '--', ...batch],
-            cwd
-          )
-          await exec_git(
-            ['--literal-pathspecs', 'checkout', 'HEAD', '--', ...batch],
-            cwd
-          )
-        }
-      }
-
-      // Deleted files must exist on disk so review changes can process them
-      for (const rel_path of plan.deleted_rel_paths) {
-        if (fs.existsSync(path.join(cwd, rel_path))) continue
-        await exec_git(
-          ['--literal-pathspecs', 'checkout', 'HEAD', '--', rel_path],
-          cwd
-        )
-      }
-    }
-
-    if (plan.staged_new_rel_paths.length > 0) {
-      const batches = batch_paths(
-        plan.staged_new_rel_paths,
-        MAX_FILES_PER_BATCH,
-        MAX_BATCH_ARG_BYTES
-      )
-      for (const batch of batches) {
-        await exec_git(
-          ['--literal-pathspecs', 'rm', '--cached', '--force', '--', ...batch],
-          cwd
-        )
-      }
-
-      for (const rel_path of plan.staged_new_rel_paths) {
-        const abs_path = path.join(cwd, rel_path)
-        await fs.promises.unlink(abs_path).catch(() => {})
-        await prune_empty_parent_dirs(abs_path, cwd)
-      }
-    }
-
-    for (const abs_path of plan.untracked_abs_paths) {
-      await fs.promises.unlink(abs_path).catch(() => {})
-      await prune_empty_parent_dirs(abs_path, cwd)
-    }
-  }
-}
-
-export const review_uncommitted_changes_command = (params: {
-  workspace_provider: WorkspaceProvider
-}): vscode.Disposable => {
+export const review_uncommitted_changes_command = (): vscode.Disposable => {
   return vscode.commands.registerCommand(
     'codeWebChat.reviewUncommittedChanges',
     async () => {
@@ -738,7 +542,7 @@ export const review_uncommitted_changes_command = (params: {
         for (let i = 0; i < workspace_folders.length; i++) {
           if (!git_statuses[i]) continue
 
-          const folder_changes = await collect_folder_diffs({
+          const folder_changes = await collect_folder_changes({
             folder: workspace_folders[i],
             is_multi_root
           })
@@ -752,26 +556,76 @@ export const review_uncommitted_changes_command = (params: {
           if (!picked) {
             return
           }
-          selected_changes = picked
-        }
-
-        const combined_diff_markdown = selected_changes
-          .map((change) => change.diff_markdown)
-          .join('')
-
-        if (selected_changes.length > 0) {
-          const revert_plans = build_revert_plans(selected_changes)
-
-          params.workspace_provider.pause_file_watcher()
-          try {
-            await execute_revert_plans(revert_plans)
-          } finally {
-            params.workspace_provider.resume_file_watcher()
+          if (get_review_changes_promise_resolve()) {
+            vscode.window.showInformationMessage(
+              t(
+                'command.review-uncommitted-changes-command.disabled-during-preview'
+              )
+            )
+            return
           }
+          selected_changes = picked
+          await vscode.workspace.saveAll()
         }
+
+        const original_states: OriginalFileState[] = (
+          await map_with_concurrency(
+            selected_changes,
+            COLLECT_CONCURRENCY,
+            async (change): Promise<OriginalFileState | null> => {
+              let current_content = change.current_content
+              let file_state: OriginalFileState['file_state'] =
+                change.kind === 'deleted'
+                  ? 'deleted'
+                  : change.kind === 'staged_new' || change.kind === 'untracked'
+                    ? 'new'
+                    : undefined
+
+              try {
+                current_content = await fs.promises.readFile(
+                  change.abs_path,
+                  'utf8'
+                )
+                if (
+                  change.kind !== 'staged_new' &&
+                  change.kind !== 'untracked'
+                ) {
+                  if (current_content === change.original_content) {
+                    return null
+                  }
+                  if (change.kind === 'deleted') {
+                    file_state = undefined
+                  }
+                }
+              } catch (err: any) {
+                if (err?.code === 'ENOENT') {
+                  if (
+                    change.kind === 'staged_new' ||
+                    change.kind === 'untracked'
+                  ) {
+                    return null
+                  }
+                  file_state = 'deleted'
+                  current_content = ''
+                }
+              }
+
+              return {
+                file_path: change.rel_path,
+                workspace_name: change.folder.name,
+                content: change.original_content,
+                file_state,
+                proposed_content: current_content,
+                current_content,
+                unstage_on_undo: change.kind !== 'untracked' ? true : undefined
+              }
+            }
+          )
+        ).filter((state): state is OriginalFileState => state !== null)
 
         await apply_response({
-          response: combined_diff_markdown,
+          response: '',
+          original_states,
           is_from_uncommitted_changes: true
         })
       } catch (error) {

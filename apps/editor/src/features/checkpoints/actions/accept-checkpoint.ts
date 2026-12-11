@@ -22,7 +22,7 @@ export const accept_checkpoint = async (params: {
   if (checkpoint_index !== -1) {
     const checkpoint_to_update = checkpoints[checkpoint_index]
     const old_timestamp = checkpoint_to_update.timestamp
-    const new_timestamp = Date.now()
+    const new_timestamp = Math.max(Date.now(), old_timestamp + 1)
     const old_path = get_checkpoint_path(
       old_timestamp,
       params.extension_context
