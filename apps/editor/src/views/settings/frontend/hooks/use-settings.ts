@@ -66,10 +66,6 @@ export const use_settings = (vscode: any) => {
   const [agentic_search_invocation_count, set_agentic_search_invocation_count] =
     useState<1 | 2 | 3 | undefined>(undefined)
   const [
-    agentic_search_run_automatically,
-    set_agentic_search_run_automatically
-  ] = useState<boolean | undefined>(undefined)
-  const [
     agentic_search_auto_context_confirmation,
     set_agentic_search_auto_context_confirmation
   ] = useState<boolean | undefined>(undefined)
@@ -127,7 +123,6 @@ export const use_settings = (vscode: any) => {
     post_message(vscode, { command: 'GET_VOICE_INPUT_INSTRUCTIONS' })
     post_message(vscode, { command: 'GET_AGENTIC_SEARCH_INSTRUCTIONS' })
     post_message(vscode, { command: 'GET_AGENTIC_SEARCH_INVOCATION_COUNT' })
-    post_message(vscode, { command: 'GET_AGENTIC_SEARCH_RUN_AUTOMATICALLY' })
     post_message(vscode, {
       command: 'GET_AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION'
     })
@@ -189,8 +184,6 @@ export const use_settings = (vscode: any) => {
         set_default_agentic_search_instructions(message.default_instructions)
       } else if (message.command === 'AGENTIC_SEARCH_INVOCATION_COUNT') {
         set_agentic_search_invocation_count(message.count)
-      } else if (message.command === 'AGENTIC_SEARCH_RUN_AUTOMATICALLY') {
-        set_agentic_search_run_automatically(message.enabled)
       } else if (
         message.command === 'AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION'
       ) {
@@ -423,14 +416,6 @@ export const use_settings = (vscode: any) => {
     })
   }
 
-  const handle_agentic_search_run_automatically_change = (enabled: boolean) => {
-    set_agentic_search_run_automatically(enabled)
-    post_message(vscode, {
-      command: 'UPDATE_AGENTIC_SEARCH_RUN_AUTOMATICALLY',
-      enabled
-    })
-  }
-
   const handle_agentic_search_auto_context_confirmation_change = (
     enabled: boolean
   ) => {
@@ -629,7 +614,6 @@ export const use_settings = (vscode: any) => {
     agentic_search_instructions,
     default_agentic_search_instructions,
     agentic_search_invocation_count,
-    agentic_search_run_automatically,
     agentic_search_auto_context_confirmation,
     agentic_search_auto_context_additional_instructions,
     attach_ascii_tree_of_context,
@@ -666,7 +650,6 @@ export const use_settings = (vscode: any) => {
     handle_voice_input_instructions_change,
     handle_agentic_search_instructions_change,
     handle_agentic_search_invocation_count_change,
-    handle_agentic_search_run_automatically_change,
     handle_agentic_search_auto_context_confirmation_change,
     handle_agentic_search_auto_context_additional_instructions_change,
     handle_attach_ascii_tree_of_context_change,

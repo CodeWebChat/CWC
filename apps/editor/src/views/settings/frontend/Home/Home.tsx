@@ -160,8 +160,6 @@ type Props = {
   on_agentic_search_instructions_change: (instructions: string) => void
   agentic_search_invocation_count: 1 | 2 | 3
   on_agentic_search_invocation_count_change: (count: 1 | 2 | 3) => void
-  agentic_search_run_automatically: boolean
-  on_agentic_search_run_automatically_change: (enabled: boolean) => void
   agentic_search_auto_context_confirmation: boolean
   on_agentic_search_auto_context_confirmation_change: (enabled: boolean) => void
   agentic_search_auto_context_additional_instructions: boolean
@@ -618,12 +616,6 @@ export const Home: React.FC<Props> = (props) => {
           }
           on_agentic_search_invocation_count_change={
             props.on_agentic_search_invocation_count_change
-          }
-          agentic_search_run_automatically={
-            props.agentic_search_run_automatically
-          }
-          on_agentic_search_run_automatically_change={
-            props.on_agentic_search_run_automatically_change
           }
           agentic_search_auto_context_confirmation={
             props.agentic_search_auto_context_confirmation

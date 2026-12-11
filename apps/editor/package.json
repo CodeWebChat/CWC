@@ -1056,11 +1056,6 @@
           ],
           "default": 1
         },
-        "codeWebChat.agenticSearchRunAutomatically": {
-          "type": "boolean",
-          "scope": "resource",
-          "default": false
-        },
         "codeWebChat.agenticSearchAutoContextConfirmation": {
           "type": "boolean",
           "scope": "resource",

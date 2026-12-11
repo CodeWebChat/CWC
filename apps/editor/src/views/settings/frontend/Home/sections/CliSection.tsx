@@ -38,8 +38,6 @@ type Props = {
   on_restore_agentic_search_instructions: () => void
   agentic_search_invocation_count: 1 | 2 | 3
   on_agentic_search_invocation_count_change: (count: 1 | 2 | 3) => void
-  agentic_search_run_automatically: boolean
-  on_agentic_search_run_automatically_change: (enabled: boolean) => void
   agentic_search_auto_context_confirmation: boolean
   on_agentic_search_auto_context_confirmation_change: (enabled: boolean) => void
   agentic_search_auto_context_additional_instructions: boolean
@@ -255,16 +253,6 @@ export const CliSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
                     parseInt(val, 10) as 1 | 2 | 3
                   )
                 }
-              />
-            }
-          />
-          <UiItem
-            title={t('cli.agentic-search.run-automatically.title')}
-            description={t('cli.agentic-search.run-automatically.description')}
-            slot_right={
-              <UiToggler
-                is_on={props.agentic_search_run_automatically}
-                on_toggle={props.on_agentic_search_run_automatically_change}
               />
             }
           />

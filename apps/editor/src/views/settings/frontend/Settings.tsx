@@ -96,7 +96,6 @@ export const Settings = () => {
       settings_hook.agentic_search_instructions !== undefined &&
       settings_hook.default_agentic_search_instructions !== undefined &&
       settings_hook.agentic_search_invocation_count !== undefined &&
-      settings_hook.agentic_search_run_automatically !== undefined &&
       settings_hook.agentic_search_auto_context_confirmation !== undefined &&
       settings_hook.agentic_search_auto_context_additional_instructions !==
         undefined &&
@@ -200,12 +199,6 @@ export const Settings = () => {
         }
         on_agentic_search_invocation_count_change={
           settings_hook.handle_agentic_search_invocation_count_change
-        }
-        agentic_search_run_automatically={
-          settings_hook.agentic_search_run_automatically!
-        }
-        on_agentic_search_run_automatically_change={
-          settings_hook.handle_agentic_search_run_automatically_change
         }
         agentic_search_auto_context_confirmation={
           settings_hook.agentic_search_auto_context_confirmation!

@@ -155,15 +155,6 @@ export interface UpdateAgenticSearchInvocationCountMessage {
   count: 1 | 2 | 3
 }
 
-export interface GetAgenticSearchRunAutomaticallyMessage {
-  command: 'GET_AGENTIC_SEARCH_RUN_AUTOMATICALLY'
-}
-
-export interface UpdateAgenticSearchRunAutomaticallyMessage {
-  command: 'UPDATE_AGENTIC_SEARCH_RUN_AUTOMATICALLY'
-  enabled: boolean
-}
-
 export interface GetAgenticSearchAutoContextConfirmationMessage {
   command: 'GET_AGENTIC_SEARCH_AUTO_CONTEXT_CONFIRMATION'
 }
@@ -504,8 +495,6 @@ export type FrontendMessage =
   | UpdateAgenticSearchInstructionsMessage
   | GetAgenticSearchInvocationCountMessage
   | UpdateAgenticSearchInvocationCountMessage
-  | GetAgenticSearchRunAutomaticallyMessage
-  | UpdateAgenticSearchRunAutomaticallyMessage
   | GetAgenticSearchAutoContextConfirmationMessage
   | UpdateAgenticSearchAutoContextConfirmationMessage
   | GetAgenticSearchAutoContextAdditionalInstructionsMessage
@@ -632,11 +621,6 @@ export interface AgenticSearchInstructionsMessage {
 export interface AgenticSearchInvocationCountMessage {
   command: 'AGENTIC_SEARCH_INVOCATION_COUNT'
   count: 1 | 2 | 3
-}
-
-export interface AgenticSearchRunAutomaticallyMessage {
-  command: 'AGENTIC_SEARCH_RUN_AUTOMATICALLY'
-  enabled: boolean
 }
 
 export interface AgenticSearchAutoContextConfirmationMessage {
@@ -828,7 +812,6 @@ export type BackendMessage =
   | VoiceInputInstructionsMessage
   | AgenticSearchInstructionsMessage
   | AgenticSearchInvocationCountMessage
-  | AgenticSearchRunAutomaticallyMessage
   | AgenticSearchAutoContextConfirmationMessage
   | AgenticSearchAutoContextAdditionalInstructionsMessage
   | EditFilesSystemInstructionsMessage
