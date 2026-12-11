@@ -2,27 +2,30 @@ import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { CONTEXT_SELECTED_PATHS_STATE_KEY } from '@/constants/state-keys'
-import { IGNORED_LOCK_FILES } from '@/constants/ignored-lock-files'
 import { natural_sort } from '@/utils/natural-sort'
 import { Logger } from '@shared/utils/logger'
 import { display_token_count } from '@shared/utils/display-token-count'
 import { TokenCalculator } from './token-calculator'
-import { walk_ancestors } from '@/context/helpers/walk-ancestors'
 import {
-  is_directory_path,
-  is_existing_file
-} from '@/context/helpers/fs-path-checks'
-import { RangesStorage } from '@/utils/global-workspace-storage'
-import { Ignore, prefix_gitignore_rules } from '@/context/utils/ignore'
+  is_within_root,
+  walk_ancestors
+} from '@/context/helpers/walk-ancestors'
+import { is_directory_path } from '@/context/helpers/fs-path-checks'
+import { IgnoreManager, to_ignore_target } from './ignore-manager'
+import { RangeManager } from './range-manager'
+import { SelectionState, type PathStat } from './selection-state'
 
-const to_ignore_target = (
-  target_path: string,
-  is_directory: boolean
-): string => {
-  if (!is_directory || !target_path || target_path.endsWith('/')) {
-    return target_path
+const get_path_stat = (file_path: string): PathStat | undefined => {
+  try {
+    const stat = fs.lstatSync(file_path)
+    return {
+      is_file: stat.isFile(),
+      is_directory: stat.isDirectory(),
+      is_symbolic_link: stat.isSymbolicLink()
+    }
+  } catch {
+    return undefined
   }
-  return `${target_path}/`
 }
 
 export type FilteredDirectoryEntry = {
@@ -68,38 +71,42 @@ export class WorkspaceProvider
   readonly onDidChangeTreeData: vscode.Event<
     FileItem | undefined | null | void
   > = this._on_did_change_tree_data.event
+
   private _extension_context: vscode.ExtensionContext
   private _workspace_roots: string[] = []
   private _workspace_names: string[] = []
 
-  private _checked_items = new Map<string, vscode.TreeItemCheckboxState>()
-  private _partially_selected_dirs = new Set<string>()
-
-  private _combined_gitignore = new Ignore()
-  private _user_ignore_patterns = new Ignore()
-  private _user_allow_patterns = new Ignore()
-  private _workspace_ignore_patterns = new Map<string, Ignore>()
-  private _workspace_allow_patterns = new Map<string, Ignore>()
   private _watcher: vscode.FileSystemWatcher
-  private _ranges_watcher: vscode.FileSystemWatcher
-  private _global_ranges_watcher: vscode.FileSystemWatcher
-  private _gitignore_watcher: vscode.FileSystemWatcher
-  private _file_ranges: Map<string, string> = new Map()
+  private _ignore_manager: IgnoreManager
+  private _range_manager: RangeManager
+  private _selection_state: SelectionState
   private _token_calculator: TokenCalculator
+  private _selection_save_handler: vscode.Disposable
 
-  private _config_change_handler: vscode.Disposable
-  private _on_did_change_selected_files = new vscode.EventEmitter<void>()
-  readonly onDidChangeSelectedFiles = this._on_did_change_selected_files.event
+  readonly onDidChangeSelectedFiles: vscode.Event<void>
   private _refresh_timeout: NodeJS.Timeout | null = null
   private _file_workspace_map: Map<string, string> = new Map()
   public gitignore_initialization: Promise<void>
   public ranges_initialization: Promise<void>
+  public readonly initialization: Promise<void>
   private _selected_files_view_collapsible_state: vscode.TreeItemCollapsibleState =
     vscode.TreeItemCollapsibleState.Expanded
   private _workspace_view_collapsible_state: vscode.TreeItemCollapsibleState =
     vscode.TreeItemCollapsibleState.Collapsed
   private _is_file_watcher_paused = false
   private _resume_file_watcher_timeout: NodeJS.Timeout | null = null
+  private _is_deferring_reconcile = false
+  private _needs_deferred_reconcile = false
+  private _is_disposed = false
+  private _workspace_folders_update_queue: Promise<void> = Promise.resolve()
+
+  get selection_state(): SelectionState {
+    return this._selection_state
+  }
+
+  is_initialized(): boolean {
+    return this._selection_state.is_initialized()
+  }
 
   set_selected_files_view_collapsible_state(
     state: vscode.TreeItemCollapsibleState
@@ -123,87 +130,162 @@ export class WorkspaceProvider
     this._workspace_roots = valid_folders.map((folder) => folder.uri.fsPath)
     this._workspace_names = valid_folders.map((folder) => folder.name)
 
-    this.onDidChangeSelectedFiles(() => this._save_selected_files_state())
     this._token_calculator = new TokenCalculator(this)
-    this._load_ignore_patterns()
 
-    this._watcher = vscode.workspace.createFileSystemWatcher('**/*')
-    this._watcher.onDidCreate((uri) => this._handle_file_create(uri.fsPath))
-    this._watcher.onDidChange((uri) => this._on_file_system_changed(uri.fsPath))
-    this._watcher.onDidDelete((uri) => this._on_file_system_changed(uri.fsPath))
-
-    this._gitignore_watcher =
-      vscode.workspace.createFileSystemWatcher('**/.gitignore')
-    this._gitignore_watcher.onDidCreate(() => this._load_all_gitignore_files())
-    this._gitignore_watcher.onDidChange(() => this._load_all_gitignore_files())
-    this._gitignore_watcher.onDidDelete(() => this._load_all_gitignore_files())
-
-    this._config_change_handler = vscode.workspace.onDidChangeConfiguration(
-      (event) => {
-        if (
-          event.affectsConfiguration('codeWebChat.ignorePatterns') ||
-          event.affectsConfiguration('codeWebChat.allowPatterns')
-        ) {
-          this._load_ignore_patterns()
+    this._ignore_manager = new IgnoreManager({
+      get_workspace_roots: () => this._workspace_roots,
+      get_workspace_root_for_file: (file_path) =>
+        this.get_workspace_root_for_file(file_path),
+      is_file_watcher_paused: () => this._check_file_watcher_paused(),
+      on_ignore_rules_changed: (should_reconcile) => {
+        if (this._is_disposed) return
+        this._token_calculator.clear_caches()
+        if (should_reconcile && this._is_deferring_reconcile) {
+          this._needs_deferred_reconcile = true
+          this.refresh()
+        } else if (should_reconcile && this._selection_state.is_initialized()) {
           void this._reconcile_selection_after_pattern_change()
+        } else {
+          this.refresh()
         }
       }
+    })
+
+    this._range_manager = new RangeManager({
+      extension_context: this._extension_context,
+      get_workspace_roots: () => this._workspace_roots,
+      is_file_watcher_paused: () => this._check_file_watcher_paused(),
+      on_ranges_changed: () => {
+        if (this._is_disposed) return
+        this._token_calculator.clear_caches()
+        this.refresh()
+      }
+    })
+
+    this._selection_state = new SelectionState({
+      get_workspace_root_for_file: (file_path) =>
+        this.get_workspace_root_for_file(file_path),
+      is_path_ignored: (file_path, is_directory) =>
+        this.is_path_ignored(file_path, is_directory),
+      is_excluded: (relative_path, workspace_root) =>
+        this.is_excluded(relative_path, workspace_root),
+      get_filtered_directory_entries: (dir_path) =>
+        this.get_filtered_directory_entries(dir_path),
+      get_directory_file_count: async (dir_path) => {
+        const counts =
+          await this._token_calculator.calculate_directory_tokens(dir_path)
+        return counts.file_count
+      },
+      get_path_stat,
+      invalidate_directory_selected_count: (dir_path) =>
+        this._token_calculator.invalidate_directory_selected_count(dir_path),
+      clear_selected_counts: () =>
+        this._token_calculator.clear_selected_counts(),
+      on_selection_changed: () => this.refresh()
+    })
+
+    this.onDidChangeSelectedFiles =
+      this._selection_state.onDidChangeSelectedFiles
+    this._selection_save_handler = this.onDidChangeSelectedFiles(() =>
+      this._save_selected_files_state()
     )
 
-    this.gitignore_initialization = this._load_all_gitignore_files()
-    this._ranges_watcher = vscode.workspace.createFileSystemWatcher(
-      '**/.vscode/ranges.json'
-    )
-    this._ranges_watcher.onDidCreate(() => this.load_all_ranges())
-    this._ranges_watcher.onDidChange(() => this.load_all_ranges())
-    this._ranges_watcher.onDidDelete(() => this.load_all_ranges())
+    this._watcher = vscode.workspace.createFileSystemWatcher('**/*')
+    this._watcher.onDidCreate((uri) => {
+      void this._handle_file_create(uri.fsPath)
+    })
+    this._watcher.onDidChange((uri) => {
+      void this._on_file_system_changed(uri.fsPath)
+    })
+    this._watcher.onDidDelete((uri) => {
+      void this._on_file_system_changed(uri.fsPath)
+    })
 
-    const global_ranges_file_path = RangesStorage.get_file_path(
-      this._extension_context
-    )
-    this._global_ranges_watcher = vscode.workspace.createFileSystemWatcher(
-      new vscode.RelativePattern(
-        vscode.Uri.file(path.dirname(global_ranges_file_path)),
-        path.basename(global_ranges_file_path)
+    this.gitignore_initialization =
+      this._ignore_manager.load_all_gitignore_files()
+    this.ranges_initialization = this._range_manager.load_all_ranges()
+    this.initialization = this._initialize()
+  }
+
+  private async _run_with_deferred_reconcile(
+    fn: () => Promise<void>
+  ): Promise<boolean> {
+    this._is_deferring_reconcile = true
+    let reconciled = false
+    try {
+      await fn()
+      if (this._is_disposed) return false
+      while (this._needs_deferred_reconcile) {
+        this._needs_deferred_reconcile = false
+        if (await this._reconcile_selection_after_pattern_change()) {
+          reconciled = true
+        }
+        if (this._is_disposed) return false
+      }
+    } finally {
+      this._is_deferring_reconcile = false
+    }
+    return reconciled
+  }
+
+  private async _initialize(): Promise<void> {
+    try {
+      await Promise.all([
+        this.gitignore_initialization,
+        this.ranges_initialization
+      ])
+    } catch (error) {
+      Logger.error({
+        function_name: '_initialize',
+        message: 'Failed to load ignore rules or ranges',
+        data: error
+      })
+    }
+    if (this._is_disposed) return
+
+    try {
+      await this._run_with_deferred_reconcile(() =>
+        this.load_selected_files_state()
       )
-    )
-    this._global_ranges_watcher.onDidCreate(() => this.load_all_ranges())
-    this._global_ranges_watcher.onDidChange(() => this.load_all_ranges())
-    this._global_ranges_watcher.onDidDelete(() => this.load_all_ranges())
+    } catch (error) {
+      Logger.error({
+        function_name: '_initialize',
+        message: 'Failed to restore selected files state',
+        data: error
+      })
+    }
+    if (this._is_disposed) return
 
-    this.ranges_initialization = this.load_all_ranges()
-
-    this.load_selected_files_state()
+    this._selection_state.mark_initialized()
+    await this._save_selected_files_state()
   }
 
   private async _save_selected_files_state(): Promise<void> {
+    if (!this._selection_state.is_initialized()) {
+      return
+    }
     await this._extension_context.workspaceState.update(
       CONTEXT_SELECTED_PATHS_STATE_KEY,
       this.get_all_selected_paths()
     )
   }
 
-  load_selected_files_state() {
-    const load = async () => {
-      const reg_paths = this._extension_context.workspaceState.get<string[]>(
-        CONTEXT_SELECTED_PATHS_STATE_KEY
-      )
+  async load_selected_files_state(): Promise<void> {
+    const reg_paths = this._extension_context.workspaceState.get<string[]>(
+      CONTEXT_SELECTED_PATHS_STATE_KEY
+    )
 
-      await this.gitignore_initialization
+    await this.gitignore_initialization
 
-      if (reg_paths && reg_paths.length > 0) {
-        await this.set_selected_files(reg_paths)
-      }
+    if (reg_paths && reg_paths.length > 0) {
+      await this._selection_state.set_selected_files(reg_paths, {
+        record_history: false
+      })
     }
-    load()
   }
 
   get_export_state() {
-    return {
-      selected_files: Array.from(this._checked_items.entries())
-        .filter(([, state]) => state === vscode.TreeItemCheckboxState.Checked)
-        .map(([path]) => path)
-    }
+    return this._selection_state.get_export_state()
   }
 
   get_workspace_root_for_file(file_path: string): string | undefined {
@@ -214,17 +296,7 @@ export class WorkspaceProvider
     let matching_root: string | undefined
 
     for (const root of this._workspace_roots) {
-      const is_exact_match = file_path === root
-      const is_child =
-        file_path.startsWith(root) &&
-        (root.endsWith('/') ||
-          root.endsWith('\\') ||
-          root.endsWith(path.sep) ||
-          file_path[root.length] === '/' ||
-          file_path[root.length] === '\\' ||
-          file_path[root.length] === path.sep)
-
-      if (is_exact_match || is_child) {
+      if (is_within_root(file_path, root)) {
         if (!matching_root || root.length > matching_root.length) {
           matching_root = root
         }
@@ -238,84 +310,24 @@ export class WorkspaceProvider
     return matching_root
   }
 
-  private _dispatch_change_events() {
-    this._on_did_change_selected_files.fire()
-    this.refresh()
-  }
-
-  private async _reconcile_selection_after_pattern_change(): Promise<void> {
-    const selected_paths = this.get_all_selected_paths()
-    const dirs_to_update = new Set<string>()
-    let selection_changed = false
-
-    const add_ancestors = (target_path: string, workspace_root: string) => {
-      for (const dir_path of walk_ancestors(target_path, workspace_root)) {
-        dirs_to_update.add(dir_path)
-      }
-    }
-
-    for (const dir_path of this._partially_selected_dirs) {
-      dirs_to_update.add(dir_path)
-      const workspace_root = this.get_workspace_root_for_file(dir_path)
-      if (workspace_root) {
-        add_ancestors(dir_path, workspace_root)
-      }
-    }
-
-    for (const selected_path of selected_paths) {
-      const workspace_root = this.get_workspace_root_for_file(selected_path)
-      const is_directory = is_directory_path(selected_path)
-
-      const is_now_hidden = this.is_path_ignored(selected_path, is_directory)
-
-      if (is_now_hidden) {
-        this._checked_items.set(
-          selected_path,
-          vscode.TreeItemCheckboxState.Unchecked
-        )
-        this._partially_selected_dirs.delete(selected_path)
-        selection_changed = true
-        if (workspace_root) {
-          add_ancestors(selected_path, workspace_root)
-        }
-      } else if (is_directory) {
-        dirs_to_update.add(selected_path)
-        if (workspace_root) {
-          add_ancestors(selected_path, workspace_root)
-        }
-      }
-    }
-
-    const sorted_dirs = Array.from(dirs_to_update).sort(
-      (a, b) => b.length - a.length
-    )
-
-    for (const dir_path of sorted_dirs) {
-      const prev_state = this._checked_items.get(dir_path)
-      const prev_partial = this._partially_selected_dirs.has(dir_path)
-      await this._update_parent_state(dir_path)
-      if (
-        this._checked_items.get(dir_path) !== prev_state ||
-        this._partially_selected_dirs.has(dir_path) !== prev_partial
-      ) {
-        selection_changed = true
-      }
-    }
-
-    if (selection_changed) {
-      this._dispatch_change_events()
-    } else {
+  private async _reconcile_selection_after_pattern_change(): Promise<boolean> {
+    if (this._is_disposed) return false
+    const selection_changed =
+      await this._selection_state.reconcile_after_pattern_change()
+    if (!selection_changed && !this._is_disposed) {
       this.refresh()
     }
+    return selection_changed
   }
 
   dispose() {
+    this._is_disposed = true
     this._watcher.dispose()
-    this._ranges_watcher.dispose()
-    this._global_ranges_watcher.dispose()
-    this._gitignore_watcher.dispose()
-    this._config_change_handler.dispose()
-    this._on_did_change_selected_files.dispose()
+    this._ignore_manager.dispose()
+    this._range_manager.dispose()
+    this._selection_save_handler.dispose()
+    this._selection_state.dispose()
+    this._on_did_change_tree_data.dispose()
     if (this._refresh_timeout) {
       clearTimeout(this._refresh_timeout)
     }
@@ -371,10 +383,15 @@ export class WorkspaceProvider
     this._token_calculator.invalidate_token_counts_for_file(changed_file_path)
   }
 
-  private _on_file_system_changed(changed_file_path?: string) {
+  private async _on_file_system_changed(
+    changed_file_path?: string
+  ): Promise<void> {
     if (this._check_file_watcher_paused()) return
 
     if (!changed_file_path) return
+
+    await this.initialization
+    if (this._is_disposed || this._check_file_watcher_paused()) return
 
     const workspace_root = this.get_workspace_root_for_file(changed_file_path)
     if (!workspace_root) return
@@ -396,17 +413,10 @@ export class WorkspaceProvider
 
     if (!fs.existsSync(changed_file_path)) {
       this._file_workspace_map.delete(changed_file_path)
-      this._checked_items.delete(changed_file_path)
-      this._partially_selected_dirs.delete(changed_file_path)
-
-      for (const parent_dir of walk_ancestors(
+      await this._selection_state.handle_file_deleted(
         changed_file_path,
         workspace_root
-      )) {
-        this._update_parent_state(parent_dir)
-      }
-
-      this._on_did_change_selected_files.fire()
+      )
     }
 
     this._schedule_refresh()
@@ -416,6 +426,9 @@ export class WorkspaceProvider
     if (this._check_file_watcher_paused()) return
 
     if (!created_file_path) return
+
+    await this.initialization
+    if (this._is_disposed || this._check_file_watcher_paused()) return
 
     const workspace_root = this.get_workspace_root_for_file(created_file_path)
     if (!workspace_root) return
@@ -432,7 +445,7 @@ export class WorkspaceProvider
 
     if (
       created_file_path === workspace_root ||
-      this._checked_items.has(created_file_path) ||
+      this._selection_state.has_tracked_item(created_file_path) ||
       !fs.existsSync(created_file_path)
     ) {
       this._schedule_refresh()
@@ -442,30 +455,23 @@ export class WorkspaceProvider
     this._file_workspace_map.set(created_file_path, workspace_root)
 
     if (is_directory) {
-      await this._load_all_gitignore_files()
-    }
-
-    this._checked_items.set(
-      created_file_path,
-      vscode.TreeItemCheckboxState.Unchecked
-    )
-
-    if (is_directory) {
-      await this._update_directory_checkbox_state(
-        created_file_path,
-        vscode.TreeItemCheckboxState.Unchecked
-      )
+      await this._ignore_manager.load_all_gitignore_files()
+      if (this._is_disposed) return
     }
 
     for (const dir_path of walk_ancestors(created_file_path, workspace_root)) {
       this._token_calculator.invalidate_directory_counts(dir_path)
-      await this._update_parent_state(dir_path)
     }
 
-    this._dispatch_change_events()
+    await this._selection_state.handle_file_created(
+      created_file_path,
+      is_directory,
+      workspace_root
+    )
   }
 
   refresh() {
+    if (this._is_disposed) return
     if (this._refresh_timeout) {
       clearTimeout(this._refresh_timeout)
       this._refresh_timeout = null
@@ -474,58 +480,44 @@ export class WorkspaceProvider
   }
 
   private _schedule_refresh() {
+    if (this._is_disposed) return
     if (this._refresh_timeout) {
       clearTimeout(this._refresh_timeout)
     }
     this._refresh_timeout = setTimeout(() => {
-      this._on_did_change_tree_data.fire()
       this._refresh_timeout = null
+      if (!this._is_disposed) {
+        this._on_did_change_tree_data.fire()
+      }
     }, 1500)
   }
 
   async sync_externally_changed_paths(file_paths: string[]): Promise<void> {
-    let changed = false
+    await this.initialization
+    if (this._is_disposed) return
+    const deleted_paths: string[] = []
 
     for (const file_path of file_paths) {
-      const workspace_root = this.get_workspace_root_for_file(file_path)
-      if (!workspace_root) continue
+      if (!this.get_workspace_root_for_file(file_path)) continue
 
-      if (fs.existsSync(file_path)) {
-        const is_directory = is_directory_path(file_path)
-        if (this.is_path_ignored(file_path, is_directory)) continue
-
-        this._file_workspace_map.set(file_path, workspace_root)
-        if (!this._checked_items.has(file_path)) {
-          this._checked_items.set(
-            file_path,
-            vscode.TreeItemCheckboxState.Unchecked
-          )
-        }
-      } else {
-        this._file_workspace_map.delete(file_path)
-        this._checked_items.delete(file_path)
-        this._partially_selected_dirs.delete(file_path)
+      if (!fs.existsSync(file_path)) {
+        deleted_paths.push(file_path)
       }
 
       this._token_calculator.invalidate_token_counts_for_file(file_path)
-
-      for (const dir_path of walk_ancestors(file_path, workspace_root)) {
-        await this._update_parent_state(dir_path)
-      }
-      changed = true
     }
 
-    if (changed) {
-      this._dispatch_change_events()
+    await this._selection_state.sync_externally_changed_paths(file_paths)
+
+    for (const deleted_path of deleted_paths) {
+      this._file_workspace_map.delete(deleted_path)
     }
   }
 
   async clear_selected_files(): Promise<void> {
-    this._checked_items.clear()
-    this._partially_selected_dirs.clear()
-    this._token_calculator.clear_selected_counts()
-
-    this._dispatch_change_events()
+    await this.initialization
+    if (this._is_disposed) return
+    await this._selection_state.clear_selected_files()
   }
 
   getTreeItem(element: FileItem): vscode.TreeItem {
@@ -590,8 +582,7 @@ export class WorkspaceProvider
     element?: FileItem,
     is_selected_files_view = false
   ): Promise<FileItem[]> {
-    await this.gitignore_initialization
-    await this.ranges_initialization
+    await this.initialization
 
     if (element) {
       return this._get_files_and_directories(
@@ -630,8 +621,8 @@ export class WorkspaceProvider
       }
 
       if (is_selected_files_view) {
-        const state = this._checked_items.get(root)
-        const is_partially_selected = this._partially_selected_dirs.has(root)
+        const state = this.get_checkbox_state(root)
+        const is_partially_selected = this.is_partially_selected(root)
         if (
           state !== vscode.TreeItemCheckboxState.Checked &&
           !is_partially_selected
@@ -649,7 +640,7 @@ export class WorkspaceProvider
         await this._token_calculator.calculate_directory_selected_tokens(root)
 
       let checkbox_state: vscode.TreeItemCheckboxState | undefined =
-        this._checked_items.get(root) ?? vscode.TreeItemCheckboxState.Unchecked
+        this.get_checkbox_state(root)
 
       if (total_tokens.file_count === 0) {
         checkbox_state = undefined
@@ -679,50 +670,13 @@ export class WorkspaceProvider
     }
     return items
   }
+
   async load_all_ranges(): Promise<void> {
-    if (this._check_file_watcher_paused()) return
-
-    this._file_ranges.clear()
-    for (const workspace_root of this._workspace_roots) {
-      const ranges_file_path = path.join(
-        workspace_root,
-        '.vscode',
-        'ranges.json'
-      )
-      try {
-        const content = await fs.promises.readFile(ranges_file_path, 'utf-8')
-        const ranges = JSON.parse(content) as Record<string, string>
-        for (const [relative_path, range] of Object.entries(ranges)) {
-          const absolute_path = path.join(workspace_root, relative_path)
-          this._file_ranges.set(absolute_path, range)
-        }
-      } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
-          console.error(`Error loading ranges from ${ranges_file_path}`, e)
-        }
-      }
-    }
-
-    const all_global_ranges = RangesStorage.load_all(this._extension_context)
-    for (const workspace_root of this._workspace_roots) {
-      const global_ranges_for_workspace =
-        all_global_ranges[workspace_root] || {}
-      for (const [relative_path, range] of Object.entries(
-        global_ranges_for_workspace
-      )) {
-        const absolute_path = path.join(workspace_root, relative_path)
-        if (fs.existsSync(absolute_path)) {
-          this._file_ranges.set(absolute_path, range)
-        }
-      }
-    }
-
-    this._token_calculator.clear_caches()
-    this.refresh()
+    await this._range_manager.load_all_ranges()
   }
 
   get_range(filePath: string): string | undefined {
-    return this._file_ranges.get(filePath)
+    return this._range_manager.get_range(filePath)
   }
 
   get_cached_token_count(file_path: string): number | undefined {
@@ -810,9 +764,8 @@ export class WorkspaceProvider
         const { full_path, relative_path, is_directory } = entry
 
         if (is_selected_files_view) {
-          const state = this._checked_items.get(full_path)
-          const is_partially_selected =
-            this._partially_selected_dirs.has(full_path)
+          const state = this.get_checkbox_state(full_path)
+          const is_partially_selected = this.is_partially_selected(full_path)
 
           if (
             state !== vscode.TreeItemCheckboxState.Checked &&
@@ -823,18 +776,26 @@ export class WorkspaceProvider
         }
 
         const uri = vscode.Uri.file(full_path)
-        const checkbox_state =
-          this._checked_items.get(full_path) ??
-          vscode.TreeItemCheckboxState.Unchecked
+        const checkbox_state = this.get_checkbox_state(full_path)
 
-        const tokens = is_directory
-          ? await this._token_calculator.calculate_directory_tokens(full_path)
-          : await this._token_calculator.calculate_file_tokens(full_path)
+        let token_count: number
+        let is_empty_directory = false
+        if (is_directory) {
+          const dir_tokens =
+            await this._token_calculator.calculate_directory_tokens(full_path)
+          token_count = dir_tokens.total
+          is_empty_directory = dir_tokens.file_count === 0
+        } else {
+          token_count =
+            await this._token_calculator.calculate_file_tokens(full_path)
+        }
 
         if (
-          is_directory &&
-          (tokens as any).file_count === 0 &&
-          this._is_directory_excluded_when_empty(relative_path, workspace_root)
+          is_empty_directory &&
+          this._ignore_manager.is_directory_excluded_when_empty(
+            relative_path,
+            workspace_root
+          )
         ) {
           continue
         }
@@ -845,12 +806,10 @@ export class WorkspaceProvider
             )
           : undefined
 
-        const range = this._file_ranges.get(full_path)
+        const range = this._range_manager.get_range(full_path)
 
         const final_checkbox_state: vscode.TreeItemCheckboxState | undefined =
-          is_directory && (tokens as any).file_count === 0
-            ? undefined
-            : checkbox_state
+          is_empty_directory ? undefined : checkbox_state
 
         const item = new FileItem(
           entry.name,
@@ -864,7 +823,7 @@ export class WorkspaceProvider
           final_checkbox_state,
           false,
           false,
-          is_directory ? (tokens as any).total : (tokens as number),
+          token_count,
           selected_tokens,
           undefined,
           false,
@@ -893,503 +852,56 @@ export class WorkspaceProvider
     item: Pick<FileItem, 'resourceUri' | 'isDirectory'>,
     state: vscode.TreeItemCheckboxState
   ): Promise<void> {
-    const key = item.resourceUri.fsPath
-
-    if (item.isDirectory && this._partially_selected_dirs.has(key)) {
-      this._partially_selected_dirs.delete(key)
-    }
-
-    this._checked_items.set(key, state)
-
-    if (item.isDirectory) {
-      await this._update_directory_checkbox_state(key, state)
-    }
-
-    const workspace_root = this.get_workspace_root_for_file(key)
-    if (workspace_root) {
-      for (const dir_path of walk_ancestors(key, workspace_root)) {
-        await this._update_parent_state(dir_path)
-      }
-    }
-
-    this._dispatch_change_events()
+    await this.initialization
+    if (this._is_disposed) return
+    await this._selection_state.update_checkbox_state(
+      item.resourceUri.fsPath,
+      item.isDirectory,
+      state
+    )
   }
 
-  private async _update_parent_state(dir_path: string): Promise<void> {
-    this._token_calculator.invalidate_directory_selected_count(dir_path)
-    try {
-      const workspace_root = this.get_workspace_root_for_file(dir_path)
-      if (!workspace_root) return
-
-      const relative_dir_path = path.relative(workspace_root, dir_path)
-      if (
-        this.is_excluded(
-          to_ignore_target(relative_dir_path, true),
-          workspace_root
-        )
-      ) {
-        this._checked_items.set(
-          dir_path,
-          vscode.TreeItemCheckboxState.Unchecked
-        )
-        this._partially_selected_dirs.delete(dir_path)
-        return
-      }
-
-      const entries = await this.get_filtered_directory_entries(dir_path)
-
-      let all_checked = true
-      let any_checked = false
-      let has_non_ignored_child = false
-
-      for (const entry of entries) {
-        const { full_path: sibling_path, is_directory } = entry
-
-        if (is_directory) {
-          const tokens =
-            await this._token_calculator.calculate_directory_tokens(
-              sibling_path
-            )
-          if (tokens.file_count === 0) {
-            continue
-          }
-        }
-
-        has_non_ignored_child = true
-        const state =
-          this._checked_items.get(sibling_path) ??
-          vscode.TreeItemCheckboxState.Unchecked
-
-        const is_dir_partially_selected =
-          is_directory && this._partially_selected_dirs.has(sibling_path)
-
-        if (state !== vscode.TreeItemCheckboxState.Checked) {
-          all_checked = false
-        }
-
-        if (
-          state === vscode.TreeItemCheckboxState.Checked ||
-          is_dir_partially_selected
-        ) {
-          any_checked = true
-        }
-      }
-
-      if (has_non_ignored_child) {
-        if (all_checked) {
-          this._checked_items.set(
-            dir_path,
-            vscode.TreeItemCheckboxState.Checked
-          )
-          this._partially_selected_dirs.delete(dir_path)
-        } else if (any_checked) {
-          this._checked_items.set(
-            dir_path,
-            vscode.TreeItemCheckboxState.Unchecked
-          )
-          this._partially_selected_dirs.add(dir_path)
-        } else {
-          this._checked_items.set(
-            dir_path,
-            vscode.TreeItemCheckboxState.Unchecked
-          )
-          this._partially_selected_dirs.delete(dir_path)
-        }
-      } else {
-        this._checked_items.set(
-          dir_path,
-          vscode.TreeItemCheckboxState.Unchecked
-        )
-        this._partially_selected_dirs.delete(dir_path)
-      }
-    } catch (error) {
-      Logger.error({
-        function_name: '_update_parent_state',
-        message: `Error updating parent state for ${dir_path}`,
-        data: error
-      })
-    }
-  }
-
-  private async _update_directory_checkbox_state(
-    dir_path: string,
+  async update_files_checkbox_state(
+    file_paths: string[],
     state: vscode.TreeItemCheckboxState
   ): Promise<void> {
-    try {
-      const workspace_root = this.get_workspace_root_for_file(dir_path)
-      if (!workspace_root) return
-
-      this._token_calculator.invalidate_directory_selected_count(dir_path)
-
-      const relative_dir_path = path.relative(workspace_root, dir_path)
-      if (
-        this.is_excluded(
-          to_ignore_target(relative_dir_path, true),
-          workspace_root
-        )
-      ) {
-        return
-      }
-
-      if (state === vscode.TreeItemCheckboxState.Checked) {
-        this._partially_selected_dirs.delete(dir_path)
-      }
-
-      const entries = await this.get_filtered_directory_entries(dir_path)
-
-      for (const entry of entries) {
-        this._checked_items.set(entry.full_path, state)
-
-        if (entry.is_directory) {
-          await this._update_directory_checkbox_state(entry.full_path, state)
-        }
-      }
-    } catch (error) {
-      Logger.error({
-        function_name: '_update_directory_checkbox_state',
-        message: `Error updating directory check state for ${dir_path}`,
-        data: error
-      })
-    }
+    await this.initialization
+    if (this._is_disposed) return
+    await this._selection_state.update_files_checkbox_state(file_paths, state)
   }
 
-  get_checkbox_state(path: string): vscode.TreeItemCheckboxState {
-    return (
-      this._checked_items.get(path) ?? vscode.TreeItemCheckboxState.Unchecked
-    )
+  get_checkbox_state(target_path: string): vscode.TreeItemCheckboxState {
+    return this._selection_state.get_checkbox_state(target_path)
   }
 
   get_selected_files(): string[] {
-    return Array.from(this._checked_items.entries())
-      .filter(
-        ([file_path, state]) =>
-          state === vscode.TreeItemCheckboxState.Checked &&
-          is_existing_file(file_path) &&
-          !!this.get_workspace_root_for_file(file_path) &&
-          !this.is_path_ignored(file_path, false)
-      )
-      .map(([path, _]) => path)
+    return this._selection_state.get_selected_files()
   }
 
   get_all_selected_paths(): string[] {
-    return Array.from(this._checked_items.entries())
-      .filter(([, state]) => state === vscode.TreeItemCheckboxState.Checked)
-      .map(([path]) => path)
+    return this._selection_state.get_all_selected_paths()
   }
 
   async set_selected_files(file_paths: string[]): Promise<void> {
-    await this.gitignore_initialization
-    this._checked_items.clear()
-    this._partially_selected_dirs.clear()
-    this._token_calculator.clear_selected_counts()
-
-    const all_files_to_check: string[] = []
-
-    for (const file_path of file_paths) {
-      if (!fs.existsSync(file_path)) continue
-
-      try {
-        const stats = fs.lstatSync(file_path)
-        if (stats.isSymbolicLink()) continue
-
-        const workspace_root = this.get_workspace_root_for_file(file_path)
-        if (!workspace_root) continue
-
-        const is_directory = stats.isDirectory()
-
-        if (this.is_path_ignored(file_path, is_directory)) {
-          continue
-        }
-
-        if (is_directory) {
-          this._checked_items.set(
-            file_path,
-            vscode.TreeItemCheckboxState.Checked
-          )
-          await this._update_directory_checkbox_state(
-            file_path,
-            vscode.TreeItemCheckboxState.Checked
-          )
-        } else {
-          all_files_to_check.push(file_path)
-        }
-      } catch {
-        // Ignore
-      }
-    }
-
-    for (const file_path of all_files_to_check) {
-      this._checked_items.set(file_path, vscode.TreeItemCheckboxState.Checked)
-    }
-
-    const dirs_to_update = new Set<string>()
-    for (const file_path of file_paths) {
-      const workspace_root = this.get_workspace_root_for_file(file_path)
-      if (!workspace_root) continue
-      for (const dir_path of walk_ancestors(file_path, workspace_root)) {
-        dirs_to_update.add(dir_path)
-      }
-    }
-
-    const sorted_dirs = Array.from(dirs_to_update).sort(
-      (a, b) => b.length - a.length
-    )
-    for (const dir_path of sorted_dirs) {
-      await this._update_parent_state(dir_path)
-    }
-
-    this._dispatch_change_events()
-  }
-
-  private async _load_all_gitignore_files(): Promise<void> {
-    if (this._check_file_watcher_paused()) return
-
-    const gitignore_files: string[] = []
-    const visited = new Set<string>()
-
-    const walk = async (dir_path: string) => {
-      if (visited.has(dir_path)) return
-      visited.add(dir_path)
-
-      try {
-        const entries = await fs.promises.readdir(dir_path, {
-          withFileTypes: true
-        })
-
-        for (const entry of entries) {
-          if (entry.isSymbolicLink()) continue
-
-          if (entry.name === '.git' || entry.name === 'node_modules') continue
-
-          const full_path = path.join(dir_path, entry.name)
-
-          if (entry.isDirectory()) {
-            await walk(full_path)
-          } else if (entry.name === '.gitignore') {
-            gitignore_files.push(full_path)
-          }
-        }
-      } catch {
-        // Ignore
-      }
-    }
-
-    for (const root of this._workspace_roots) {
-      if (fs.existsSync(root)) {
-        await walk(root)
-      }
-    }
-
-    this._combined_gitignore = new Ignore()
-
-    for (const gitignore_path of gitignore_files) {
-      const workspace_root = this.get_workspace_root_for_file(gitignore_path)
-      if (!workspace_root) continue
-
-      const relative_gitignore_path = path.relative(
-        workspace_root,
-        path.dirname(gitignore_path)
-      )
-
-      try {
-        const gitignore_content = fs.readFileSync(gitignore_path, 'utf-8')
-        const rules_with_prefix = prefix_gitignore_rules(
-          gitignore_content,
-          relative_gitignore_path
-        )
-
-        this._combined_gitignore.add(rules_with_prefix)
-      } catch (error) {
-        Logger.error({
-          function_name: '_load_all_gitignore_files',
-          message: `Error reading .gitignore at ${gitignore_path}`,
-          data: error
-        })
-      }
-    }
-
-    this._token_calculator.clear_caches()
-
-    this._dispatch_change_events()
-  }
-
-  private _get_patterns_for_workspace(
-    workspace_map: Map<string, Ignore>,
-    fallback: Ignore,
-    workspace_root?: string
-  ): Ignore {
-    const root =
-      workspace_root ??
-      (this._workspace_roots.length === 1
-        ? this._workspace_roots[0]
-        : undefined)
-    return (root ? workspace_map.get(root) : undefined) ?? fallback
-  }
-
-  private _get_allow_patterns(workspace_root?: string): Ignore {
-    return this._get_patterns_for_workspace(
-      this._workspace_allow_patterns,
-      this._user_allow_patterns,
-      workspace_root
-    )
-  }
-
-  private _get_ignore_patterns(workspace_root?: string): Ignore {
-    return this._get_patterns_for_workspace(
-      this._workspace_ignore_patterns,
-      this._user_ignore_patterns,
-      workspace_root
-    )
-  }
-
-  private _is_allowed(
-    allow_patterns: Ignore,
-    target: string,
-    is_directory: boolean
-  ): boolean {
-    return (
-      allow_patterns.matches(target) ||
-      (is_directory && allow_patterns.could_match_in_dir(target))
-    )
-  }
-
-  private _is_directory_excluded_when_empty(
-    relative_path: string,
-    workspace_root: string
-  ): boolean {
-    const dir_rel = to_ignore_target(relative_path, true)
-    const allow_patterns = this._get_allow_patterns(workspace_root)
-    if (allow_patterns.matches(dir_rel)) {
-      return false
-    }
-    const ignore_patterns = this._get_ignore_patterns(workspace_root)
-    return (
-      this._combined_gitignore.ignores(dir_rel) ||
-      ignore_patterns.ignores(dir_rel)
-    )
+    await this.initialization
+    if (this._is_disposed) return
+    await this._selection_state.set_selected_files(file_paths)
   }
 
   is_excluded(relative_path: string, workspace_root?: string): boolean {
-    if (!relative_path || relative_path.trim() === '') {
-      return false
-    }
-
-    if (relative_path.split(/[/\\]/).some((part) => part === '.git')) {
-      return true
-    }
-
-    const allow_patterns = this._get_allow_patterns(workspace_root)
-    if (
-      this._is_allowed(
-        allow_patterns,
-        relative_path,
-        relative_path.endsWith('/')
-      )
-    ) {
-      return false
-    }
-
-    return this._combined_gitignore.ignores(relative_path)
+    return this._ignore_manager.is_excluded(relative_path, workspace_root)
   }
 
   is_path_ignored(file_path: string, is_directory = false): boolean {
-    const workspace_root = this.get_workspace_root_for_file(file_path)
-    if (!workspace_root) {
-      const basename = path.basename(file_path)
-      if (!basename || basename.trim() === '') return false
-      const target = to_ignore_target(basename, is_directory)
-      if (this._is_allowed(this._user_allow_patterns, target, is_directory)) {
-        return false
-      }
-      return this._user_ignore_patterns.ignores(target)
-    }
-
-    const relative_path = path.relative(workspace_root, file_path)
-    if (!relative_path || relative_path.trim() === '') return false
-
-    if (relative_path.split(/[/\\]/).some((part) => part === '.git')) {
-      return true
-    }
-
-    const target = to_ignore_target(relative_path, is_directory)
-    const allow_patterns = this._get_allow_patterns(workspace_root)
-    if (this._is_allowed(allow_patterns, target, is_directory)) {
-      return false
-    }
-
-    return (
-      this._combined_gitignore.ignores(target) ||
-      this._get_ignore_patterns(workspace_root).ignores(target)
-    )
-  }
-
-  private _load_ignore_patterns() {
-    const build_patterns = (config: vscode.WorkspaceConfiguration) => {
-      const default_ignore_patterns =
-        config.inspect<string[]>('ignorePatterns')?.defaultValue ?? []
-      const patterns =
-        config.get<string[]>('ignorePatterns') ?? default_ignore_patterns
-      const ignore_matcher = new Ignore()
-      if (patterns) {
-        ignore_matcher.add(patterns)
-      }
-
-      ignore_matcher.add(['node_modules', '.DS_Store', ...IGNORED_LOCK_FILES])
-
-      const default_allow_patterns =
-        config.inspect<string[]>('allowPatterns')?.defaultValue ?? []
-      const allow_patterns =
-        config.get<string[]>('allowPatterns') ?? default_allow_patterns
-      const allow_matcher = new Ignore()
-      if (allow_patterns) {
-        allow_matcher.add(allow_patterns)
-      }
-
-      return { ignore_matcher, allow_matcher }
-    }
-
-    const global_patterns = build_patterns(
-      vscode.workspace.getConfiguration('codeWebChat')
-    )
-    this._user_ignore_patterns = global_patterns.ignore_matcher
-    this._user_allow_patterns = global_patterns.allow_matcher
-
-    this._workspace_ignore_patterns.clear()
-    this._workspace_allow_patterns.clear()
-    for (const root of this._workspace_roots) {
-      const folder_patterns = build_patterns(
-        vscode.workspace.getConfiguration('codeWebChat', vscode.Uri.file(root))
-      )
-      this._workspace_ignore_patterns.set(root, folder_patterns.ignore_matcher)
-      this._workspace_allow_patterns.set(root, folder_patterns.allow_matcher)
-    }
-
-    this._token_calculator.clear_caches()
+    return this._ignore_manager.is_path_ignored(file_path, is_directory)
   }
 
   is_ignored_by_patterns(file_path: string, is_directory = false): boolean {
-    const workspace_root = this.get_workspace_root_for_file(file_path)
-    if (!workspace_root) {
-      const basename = path.basename(file_path)
-      if (!basename || basename.trim() === '') return false
-      const target = to_ignore_target(basename, is_directory)
-      if (this._is_allowed(this._user_allow_patterns, target, is_directory)) {
-        return false
-      }
-      return this._user_ignore_patterns.ignores(target)
-    }
-    const relative_path = path.relative(workspace_root, file_path)
-    if (!relative_path || relative_path.trim() === '') return false
-    const target = to_ignore_target(relative_path, is_directory)
-    const allow_patterns = this._get_allow_patterns(workspace_root)
-    if (this._is_allowed(allow_patterns, target, is_directory)) {
-      return false
-    }
-    return this._get_ignore_patterns(workspace_root).ignores(target)
+    return this._ignore_manager.is_ignored_by_patterns(file_path, is_directory)
   }
 
-  is_partially_selected(path: string): boolean {
-    return this._partially_selected_dirs.has(path)
+  is_partially_selected(target_path: string): boolean {
+    return this._selection_state.is_partially_selected(target_path)
   }
 
   async get_selected_files_token_count(options?: {
@@ -1399,6 +911,7 @@ export class WorkspaceProvider
   }
 
   async find_all_workspace_files(): Promise<string[]> {
+    await this.initialization
     const all_files: string[] = []
     for (const root of this._workspace_roots) {
       const files = await this.find_all_files(root)
@@ -1494,6 +1007,18 @@ export class WorkspaceProvider
   async update_workspace_folders(
     workspace_folders: readonly vscode.WorkspaceFolder[]
   ): Promise<void> {
+    const run = this._workspace_folders_update_queue.then(() =>
+      this._update_workspace_folders(workspace_folders)
+    )
+    this._workspace_folders_update_queue = run.catch(() => {})
+    return run
+  }
+
+  private async _update_workspace_folders(
+    workspace_folders: readonly vscode.WorkspaceFolder[]
+  ): Promise<void> {
+    await this.initialization
+    if (this._is_disposed) return
     const selected_paths = this.get_all_selected_paths()
 
     const valid_folders = workspace_folders.filter((folder) =>
@@ -1504,11 +1029,21 @@ export class WorkspaceProvider
     this._workspace_names = valid_folders.map((folder) => folder.name)
 
     this._file_workspace_map.clear()
-    this._load_ignore_patterns()
+    this._ignore_manager.load_ignore_patterns()
+    this._token_calculator.clear_caches()
 
-    await this._load_all_gitignore_files()
+    await this._run_with_deferred_reconcile(async () => {
+      await Promise.all([
+        this._ignore_manager.load_all_gitignore_files(),
+        this._range_manager.load_all_ranges()
+      ])
+      if (this._is_disposed) return
 
-    await this.set_selected_files(selected_paths)
+      this._needs_deferred_reconcile = false
+      await this._selection_state.set_selected_files(selected_paths, {
+        record_history: false
+      })
+    })
   }
 }
 

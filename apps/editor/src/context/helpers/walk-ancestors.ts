@@ -1,6 +1,9 @@
 import * as path from 'path'
 
-const is_within_root = (dir_path: string, workspace_root: string): boolean => {
+export const is_within_root = (
+  dir_path: string,
+  workspace_root: string
+): boolean => {
   if (dir_path === workspace_root) return true
   if (!dir_path.startsWith(workspace_root)) return false
 

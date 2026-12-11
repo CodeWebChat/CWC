@@ -3,7 +3,6 @@ import * as path from 'path'
 import * as vscode from 'vscode'
 import { FileItem } from '../workspace/workspace-provider'
 import { WorkspaceProvider } from '../workspace/workspace-provider'
-import { SharedContextState } from '@/context/shared-context-state'
 import { get_open_editor_uris } from '@/context/helpers/get-open-editor-uris'
 import { is_existing_file } from '@/context/helpers/fs-path-checks'
 import { display_token_count } from '@shared/utils/display-token-count'
@@ -19,31 +18,32 @@ export class OpenEditorsProvider
   > = this._on_did_change_tree_data.event
 
   private _workspace_roots: string[] = []
-  private _checked_items = new Map<string, vscode.TreeItemCheckboxState>()
   private _tab_change_handler: vscode.Disposable
   private _workspace_change_handler: vscode.Disposable
-  private _initialized: boolean = false
+  private _selection_change_handler: vscode.Disposable
   private _non_preview_files: Set<string> = new Set()
   private _preview_tabs: Map<string, boolean> = new Map()
   private _on_did_change_selected_files = new vscode.EventEmitter<void>()
   readonly onDidChangeSelectedFiles = this._on_did_change_selected_files.event
-  private _shared_context_state: SharedContextState
   private _workspace_provider: WorkspaceProvider
 
   constructor(params: {
     workspace_folders: readonly vscode.WorkspaceFolder[]
     workspace_provider: WorkspaceProvider
-    shared_context_state: SharedContextState
   }) {
     this._workspace_roots = params.workspace_folders
       .map((folder) => folder.uri.fsPath)
       .filter((folder_path) => fs.existsSync(folder_path))
 
-    this._shared_context_state = params.shared_context_state
     this._workspace_provider = params.workspace_provider
 
     this._workspace_change_handler =
       this._workspace_provider.onDidChangeTreeData(() => this.refresh())
+
+    this._selection_change_handler =
+      this._workspace_provider.onDidChangeSelectedFiles(() => {
+        this._on_did_change_selected_files.fire()
+      })
 
     this._update_preview_tabs_state()
 
@@ -51,11 +51,6 @@ export class OpenEditorsProvider
       this._handle_tab_changes(e)
       this.refresh()
     })
-
-    setTimeout(() => {
-      this._initialized = true
-      this._on_did_change_tree_data.fire()
-    }, 500)
   }
 
   update_workspace_folders(
@@ -67,13 +62,12 @@ export class OpenEditorsProvider
     this.refresh()
   }
 
-  private _dispatch_change_events() {
-    this._on_did_change_selected_files.fire()
-    this.refresh()
-  }
-
-  private _is_file_ignored(file_path: string): boolean {
-    return this._workspace_provider.is_path_ignored(file_path, false)
+  private _is_selectable_file(file_path: string): boolean {
+    return (
+      !!this._workspace_provider.get_workspace_root_for_file(file_path) &&
+      is_existing_file(file_path) &&
+      !this._workspace_provider.is_path_ignored(file_path, false)
+    )
   }
 
   private _update_preview_tabs_state() {
@@ -108,14 +102,17 @@ export class OpenEditorsProvider
     for (const tab of e.closed) {
       if (tab.input instanceof vscode.TabInputText) {
         this._preview_tabs.delete(tab.input.uri.fsPath)
+        this._non_preview_files.delete(tab.input.uri.fsPath)
       }
     }
   }
 
   dispose() {
     this._workspace_change_handler.dispose()
+    this._selection_change_handler.dispose()
     this._tab_change_handler.dispose()
     this._on_did_change_selected_files.dispose()
+    this._on_did_change_tree_data.dispose()
   }
 
   refresh() {
@@ -123,29 +120,22 @@ export class OpenEditorsProvider
     this._on_did_change_tree_data.fire()
   }
 
-  private _is_file_selected_in_workspace(file_path: string): boolean {
-    const workspace_selected_files =
-      this._shared_context_state.get_selected_files()
-    return workspace_selected_files.includes(file_path)
-  }
-
   private _clean_up_closed_files() {
     const open_file_paths = new Set(
       get_open_editor_uris().map((uri) => uri.fsPath)
     )
 
-    const keys_to_delete: string[] = []
-    this._checked_items.forEach((_, file_path) => {
+    for (const file_path of this._non_preview_files) {
       if (!open_file_paths.has(file_path)) {
-        keys_to_delete.push(file_path)
+        this._non_preview_files.delete(file_path)
       }
-    })
+    }
 
-    keys_to_delete.forEach((key) => {
-      this._checked_items.delete(key)
-      this._non_preview_files.delete(key)
-      this._preview_tabs.delete(key)
-    })
+    for (const file_path of this._preview_tabs.keys()) {
+      if (!open_file_paths.has(file_path)) {
+        this._preview_tabs.delete(file_path)
+      }
+    }
   }
 
   getTreeItem(element: FileItem): vscode.TreeItem {
@@ -181,6 +171,7 @@ export class OpenEditorsProvider
       return []
     }
 
+    await this._workspace_provider.initialization
     return this.create_open_editor_items()
   }
 
@@ -198,22 +189,10 @@ export class OpenEditorsProvider
       }
 
       const file_name = path.basename(file_path)
-      const is_ignored = this._is_file_ignored(file_path)
-
-      let checkbox_state = this._checked_items.get(file_path)
-
-      if (checkbox_state === undefined) {
-        const is_selected_in_workspace =
-          this._is_file_selected_in_workspace(file_path)
-
-        if (is_selected_in_workspace && !is_ignored) {
-          checkbox_state = vscode.TreeItemCheckboxState.Checked
-        } else {
-          checkbox_state = vscode.TreeItemCheckboxState.Unchecked
-        }
-
-        this._checked_items.set(file_path, checkbox_state)
-      }
+      const is_selectable = this._is_selectable_file(file_path)
+      const checkbox_state = is_selectable
+        ? this._workspace_provider.get_checkbox_state(file_path)
+        : undefined
 
       const relative_path = path.relative(
         workspace_root,
@@ -230,17 +209,17 @@ export class OpenEditorsProvider
       }
 
       const range = this._workspace_provider.get_range(file_path)
-      const tokens = is_ignored
-        ? undefined
-        : (this._workspace_provider.get_cached_token_count(file_path) ??
+      const tokens = is_selectable
+        ? (this._workspace_provider.get_cached_token_count(file_path) ??
           (await this._workspace_provider.calculate_file_tokens(file_path)))
+        : undefined
 
       const item = new FileItem(
         file_name,
         file_uri,
         vscode.TreeItemCollapsibleState.None,
         false,
-        is_ignored ? undefined : checkbox_state,
+        checkbox_state,
         false,
         true,
         tokens,
@@ -279,85 +258,107 @@ export class OpenEditorsProvider
     item: Pick<FileItem, 'resourceUri'>,
     state: vscode.TreeItemCheckboxState
   ): Promise<void> {
+    await this._workspace_provider.initialization
+
     const key = item.resourceUri.fsPath
-    this._checked_items.set(key, state)
 
     if (
       state === vscode.TreeItemCheckboxState.Checked &&
-      this._preview_tabs.get(key) === true
+      this._preview_tabs.get(key) === true &&
+      this._is_selectable_file(key)
     ) {
       await this._open_file_in_non_preview_mode(item.resourceUri)
     }
 
-    this._dispatch_change_events()
+    await this._workspace_provider.update_checkbox_state(
+      { resourceUri: item.resourceUri, isDirectory: false },
+      state
+    )
   }
 
-  clear_selected_files() {
-    const open_files = get_open_editor_uris()
+  async clear_selected_files(): Promise<void> {
+    await this._workspace_provider.initialization
 
-    for (const uri of open_files) {
-      const file_path = uri.fsPath
+    const open_editor_paths = get_open_editor_uris()
+      .map((uri) => uri.fsPath)
+      .filter(
+        (file_path) =>
+          !!this._workspace_provider.get_workspace_root_for_file(file_path)
+      )
 
-      if (!this._workspace_provider.get_workspace_root_for_file(file_path)) {
-        continue
-      }
-
-      this._checked_items.set(file_path, vscode.TreeItemCheckboxState.Unchecked)
-    }
-
-    this._dispatch_change_events()
+    await this._workspace_provider.update_files_checkbox_state(
+      open_editor_paths,
+      vscode.TreeItemCheckboxState.Unchecked
+    )
   }
 
   async select_all(): Promise<void> {
+    await this._workspace_provider.initialization
+
     const open_files = get_open_editor_uris()
+    const files_to_select: string[] = []
 
     for (const uri of open_files) {
       const file_path = uri.fsPath
 
-      if (!this._workspace_provider.get_workspace_root_for_file(file_path)) {
+      if (!this._is_selectable_file(file_path)) {
         continue
       }
-      if (this._is_file_ignored(file_path)) continue
 
-      this._checked_items.set(file_path, vscode.TreeItemCheckboxState.Checked)
+      files_to_select.push(file_path)
 
       if (this._preview_tabs.get(file_path) === true) {
         await this._open_file_in_non_preview_mode(uri)
       }
     }
 
-    this._dispatch_change_events()
+    await this._workspace_provider.update_files_checkbox_state(
+      files_to_select,
+      vscode.TreeItemCheckboxState.Checked
+    )
   }
 
   get_selected_files(): string[] {
-    return Array.from(this._checked_items.entries())
-      .filter(
-        ([file_path, state]) =>
-          state === vscode.TreeItemCheckboxState.Checked &&
-          is_existing_file(file_path) &&
-          !this._is_file_ignored(file_path)
-      )
-      .map(([path, _]) => path)
+    const selected_set = new Set(this._workspace_provider.get_selected_files())
+    return get_open_editor_uris()
+      .map((uri) => uri.fsPath)
+      .filter((file_path) => selected_set.has(file_path))
   }
 
   async set_selected_files(file_paths: string[]): Promise<void> {
-    this._checked_items.clear()
+    await this._workspace_provider.initialization
+
+    const open_editor_paths = new Set(
+      get_open_editor_uris().map((uri) => uri.fsPath)
+    )
+    const valid_open_files: string[] = []
 
     for (const file_path of file_paths) {
-      if (!fs.existsSync(file_path)) continue
-      if (this._is_file_ignored(file_path)) continue
+      if (
+        !open_editor_paths.has(file_path) ||
+        !this._is_selectable_file(file_path)
+      ) {
+        continue
+      }
 
-      this._checked_items.set(file_path, vscode.TreeItemCheckboxState.Checked)
+      valid_open_files.push(file_path)
 
       if (this._preview_tabs.get(file_path) === true) {
         await this._open_file_in_non_preview_mode(vscode.Uri.file(file_path))
       }
     }
 
-    this._dispatch_change_events()
+    const non_open_selected_files = this._workspace_provider
+      .get_selected_files()
+      .filter((file_path) => !open_editor_paths.has(file_path))
+
+    await this._workspace_provider.set_selected_files([
+      ...non_open_selected_files,
+      ...valid_open_files
+    ])
   }
 
   is_initialized(): boolean {
-    return this._initialized
+    return this._workspace_provider.is_initialized()
   }
 }

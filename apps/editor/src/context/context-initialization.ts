@@ -106,8 +106,7 @@ export const context_initialization = async (
 
   const open_editors_provider = new OpenEditorsProvider({
     workspace_folders,
-    workspace_provider,
-    shared_context_state
+    workspace_provider
   })
 
   const update_view_badges = async () => {
@@ -257,8 +256,7 @@ export const context_initialization = async (
       }
     ),
     vscode.commands.registerCommand('codeWebChat.clearContext', async () => {
-      await workspace_provider!.clear_selected_files()
-      open_editors_provider!.clear_selected_files()
+      await workspace_provider.clear_selected_files()
     }),
     vscode.commands.registerCommand('codeWebChat.selectAllFiles', async () => {
       const all_files = await workspace_provider.find_all_workspace_files()
@@ -312,7 +310,14 @@ export const context_initialization = async (
     })
   )
 
-  schedule_update_view_badges(1000)
+  void shared_context_state
+    .initialize()
+    .then(() => {
+      schedule_update_view_badges(0)
+    })
+    .catch((error) => {
+      console.error('Failed to initialize shared context state:', error)
+    })
 
   return {
     workspace_provider,
