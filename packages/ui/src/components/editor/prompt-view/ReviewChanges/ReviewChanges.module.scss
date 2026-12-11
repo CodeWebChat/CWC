@@ -1,6 +1,8 @@
 .container {
   display: flex;
   flex-direction: column;
+  min-height: 100%;
+  box-sizing: border-box;
   padding: 4px 0 12px 0;
   gap: 8px;
 
@@ -138,6 +140,20 @@
 
   > div:first-child {
     margin-top: 0;
+  }
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--cwc-text-color-dimmed);
+
+  @include modern-ui {
+    padding: 24px 10px;
   }
 }
 

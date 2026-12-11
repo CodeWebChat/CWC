@@ -718,7 +718,10 @@ export const Prompt = () => {
                   fix: t('review-changes.fix'),
                   fix_all: t('review-changes.fix-all'),
                   no_instructions: t('main.no-instructions'),
-                  type_something: t('review-changes.type-something')
+                  type_something: t('review-changes.type-something'),
+                  changes_will_appear_here: t(
+                    'review-changes.changes-will-appear-here'
+                  )
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}

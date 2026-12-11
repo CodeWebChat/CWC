@@ -138,5 +138,19 @@ export const review_changes = {
     ru: 'Введите что-нибудь',
     it: 'Scrivi qualcosa',
     tr: 'Bir şeyler yazın'
+  },
+  'review-changes.changes-will-appear-here': {
+    en: 'Changes will appear here...',
+    pl: 'Zmiany pojawią się tutaj...',
+    zh: '更改将显示在此处...',
+    es: 'Los cambios aparecerán aquí...',
+    de: 'Änderungen werden hier angezeigt...',
+    fr: 'Les modifications apparaîtront ici...',
+    ja: '変更がここに表示されます...',
+    ko: '변경 사항이 여기에 표시됩니다...',
+    pt: 'As alterações aparecerão aqui...',
+    ru: 'Изменения появятся здесь...',
+    it: 'Le modifiche appariranno qui...',
+    tr: 'Değişiklikler burada görünecek...'
   }
 } as const

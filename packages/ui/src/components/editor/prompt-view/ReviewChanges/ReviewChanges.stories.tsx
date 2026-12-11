@@ -112,6 +112,7 @@ const InteractiveReviewChanges = (props: any) => {
         fix_all: 'Fix all',
         no_instructions: 'No instructions',
         type_something: 'Type something',
+        changes_will_appear_here: 'Changes will appear here...',
         ...props.translations
       }}
       on_toggle_file={handle_toggle_file}
@@ -126,6 +127,8 @@ const InteractiveReviewChanges = (props: any) => {
 }
 
 export const Default = () => <InteractiveReviewChanges items={base_files} />
+
+export const WithoutFiles = () => <InteractiveReviewChanges items={[]} />
 
 export const WithSingleFile = () => (
   <InteractiveReviewChanges items={[base_files[0]]} />

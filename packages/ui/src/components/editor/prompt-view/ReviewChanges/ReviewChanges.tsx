@@ -63,6 +63,7 @@ type Props = {
     fix_all: string
     no_instructions: string
     type_something: string
+    changes_will_appear_here: string
   }
 }
 
@@ -395,95 +396,102 @@ export const ReviewChanges: FC<Props> = (props) => {
           </div>
         )}
 
-        <div className={styles.list}>
-          {props.items.map((item, index) => {
-            if (item.type === 'file') {
-              const file = item
-              return (
-                <FileItem
-                  key={index}
-                  file={file}
-                  is_selected={index === last_clicked_file_index}
-                  has_multiple_workspaces={props.has_multiple_workspaces}
-                  total_files_count={files_in_review_changes.length}
-                  is_from_agentic_cli={props.is_from_agentic_cli}
-                  is_from_uncommitted_changes={
-                    props.is_from_uncommitted_changes
-                  }
-                  on_click={() => {
-                    set_last_clicked_file_index(index)
-                    props.on_focus_file({
-                      file_path: file.file_path,
-                      workspace_name: file.workspace_name
-                    })
-                  }}
-                  on_toggle={(checked) =>
-                    props.on_toggle_file({
-                      file_path: file.file_path,
-                      workspace_name: file.workspace_name,
-                      is_checked: checked
-                    })
-                  }
-                  on_discard_user_changes={() =>
-                    props.on_discard_user_changes({
-                      file_path: file.file_path,
-                      workspace_name: file.workspace_name
-                    })
-                  }
-                  on_preview_generated_code={() =>
-                    props.on_preview_generated_code({
-                      file_path: file.file_path,
-                      workspace_name: file.workspace_name,
-                      content: file.ai_content!
-                    })
-                  }
-                  on_patch_repair={(force_model_selection) =>
-                    props.on_patch_repair({
-                      file_path: file.file_path,
-                      workspace_name: file.workspace_name,
-                      force_model_selection
-                    })
-                  }
-                  on_cancel_patch_repair={() =>
-                    props.on_cancel_patch_repair({
-                      file_path: file.file_path,
-                      workspace_name: file.workspace_name
-                    })
-                  }
-                  on_go_to_file={() =>
-                    props.on_go_to_file({
-                      file_path: file.file_path,
-                      workspace_name: file.workspace_name
-                    })
-                  }
-                />
-              )
-            } else if (item.type === 'inline-file') {
-              return (
-                <InlineFileItem
-                  key={index}
-                  content={item.content}
-                  language={item.language}
-                  is_expanded={expanded_text_items.has(index)}
-                  on_toggle={(element) =>
-                    toggle_expanded_text_item({ index, element })
-                  }
-                />
-              )
-            } else if (item.type === 'text') {
-              return (
-                <TextItem
-                  key={index}
-                  content={item.content}
-                  is_expanded={expanded_text_items.has(index)}
-                  on_toggle={(element) =>
-                    toggle_expanded_text_item({ index, element })
-                  }
-                />
-              )
-            }
-          })}
-        </div>
+        {props.items.length > 0 && (
+          <div className={styles.list}>
+            {props.items.map((item, index) => {
+              if (item.type === 'file') {
+                const file = item
+                return (
+                  <FileItem
+                    key={index}
+                    file={file}
+                    is_selected={index === last_clicked_file_index}
+                    has_multiple_workspaces={props.has_multiple_workspaces}
+                    total_files_count={files_in_review_changes.length}
+                    is_from_agentic_cli={props.is_from_agentic_cli}
+                    is_from_uncommitted_changes={
+                      props.is_from_uncommitted_changes
+                    }
+                    on_click={() => {
+                      set_last_clicked_file_index(index)
+                      props.on_focus_file({
+                        file_path: file.file_path,
+                        workspace_name: file.workspace_name
+                      })
+                    }}
+                    on_toggle={(checked) =>
+                      props.on_toggle_file({
+                        file_path: file.file_path,
+                        workspace_name: file.workspace_name,
+                        is_checked: checked
+                      })
+                    }
+                    on_discard_user_changes={() =>
+                      props.on_discard_user_changes({
+                        file_path: file.file_path,
+                        workspace_name: file.workspace_name
+                      })
+                    }
+                    on_preview_generated_code={() =>
+                      props.on_preview_generated_code({
+                        file_path: file.file_path,
+                        workspace_name: file.workspace_name,
+                        content: file.ai_content!
+                      })
+                    }
+                    on_patch_repair={(force_model_selection) =>
+                      props.on_patch_repair({
+                        file_path: file.file_path,
+                        workspace_name: file.workspace_name,
+                        force_model_selection
+                      })
+                    }
+                    on_cancel_patch_repair={() =>
+                      props.on_cancel_patch_repair({
+                        file_path: file.file_path,
+                        workspace_name: file.workspace_name
+                      })
+                    }
+                    on_go_to_file={() =>
+                      props.on_go_to_file({
+                        file_path: file.file_path,
+                        workspace_name: file.workspace_name
+                      })
+                    }
+                  />
+                )
+              } else if (item.type === 'inline-file') {
+                return (
+                  <InlineFileItem
+                    key={index}
+                    content={item.content}
+                    language={item.language}
+                    is_expanded={expanded_text_items.has(index)}
+                    on_toggle={(element) =>
+                      toggle_expanded_text_item({ index, element })
+                    }
+                  />
+                )
+              } else if (item.type === 'text') {
+                return (
+                  <TextItem
+                    key={index}
+                    content={item.content}
+                    is_expanded={expanded_text_items.has(index)}
+                    on_toggle={(element) =>
+                      toggle_expanded_text_item({ index, element })
+                    }
+                  />
+                )
+              }
+            })}
+          </div>
+        )}
+        {files_in_review_changes.length === 0 && (
+          <div className={styles.empty}>
+            {props.translations.changes_will_appear_here}
+          </div>
+        )}
         {props.api_configuration_details && (
           <div className={styles.configuration}>
             {[
