@@ -61,5 +61,6 @@
   "codeWebChat.installSpecificVersion.title": "Install Specific Version...",
   "codeWebChat.reviewUncommittedChanges.title": "Review Uncommitted Changes",
   "codeWebChat.uninstallBrowser.title": "Uninstall Browser",
+  "codeWebChat.runAgentInTerminal.title": "Run Agent in Terminal",
   "codeWebChat.category": "CWC"
 }

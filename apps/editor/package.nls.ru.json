@@ -60,5 +60,6 @@
   "codeWebChat.checkForUpdates.title": "Проверить обновления",
   "codeWebChat.installSpecificVersion.title": "Установить конкретную версию...",
   "codeWebChat.uninstallBrowser.title": "Удалить браузер",
+  "codeWebChat.runAgentInTerminal.title": "Запустить агента в терминале",
   "codeWebChat.category": "CWC"
 }

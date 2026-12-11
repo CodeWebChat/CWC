@@ -60,5 +60,6 @@
   "codeWebChat.checkForUpdates.title": "Güncellemeleri Kontrol Et",
   "codeWebChat.installSpecificVersion.title": "Belirli Bir Sürümü Yükle...",
   "codeWebChat.uninstallBrowser.title": "Tarayıcıyı Kaldır",
+  "codeWebChat.runAgentInTerminal.title": "Aracıyı Terminalde Çalıştır",
   "codeWebChat.category": "CWC"
 }

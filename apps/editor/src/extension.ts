@@ -49,7 +49,8 @@ import {
   check_for_updates_command,
   install_specific_version_command,
   review_uncommitted_changes_command,
-  uninstall_browser_command
+  uninstall_browser_command,
+  run_agent_in_terminal_command
 } from './commands'
 import { setup_git_discard_file_watcher } from './services/git-discard-file-watcher'
 import { SettingsViewProvider } from './views/settings/backend/settings-view-provider'
@@ -257,6 +258,10 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
       websocket_manager: websocket_server_instance,
       agentic_search_state,
       prompt_view_provider
+    }),
+    run_agent_in_terminal_command({
+      workspace_provider,
+      extension_context
     }),
     select_definition_file_command(workspace_provider),
     open_url_command({

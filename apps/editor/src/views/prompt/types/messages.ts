@@ -315,11 +315,6 @@ export interface InvokeAgenticCliMessage extends BaseMessage {
   cli_configuration_name?: string
 }
 
-export interface OpenCliInTerminalMessage extends BaseMessage {
-  command: 'OPEN_CLI_IN_TERMINAL'
-  cli_configuration_name: string
-}
-
 export interface GetWebPromptTypeMessage extends BaseMessage {
   command: 'GET_WEB_PROMPT_TYPE'
 }
@@ -789,7 +784,6 @@ export type FrontendMessage =
   | GetCliPromptTypeMessage
   | SaveCliPromptTypeMessage
   | InvokeAgenticCliMessage
-  | OpenCliInTerminalMessage
   | GetApiConfigurationsMessage
   | ReorderApiConfigurationsMessage
   | TogglePinnedApiConfigurationMessage

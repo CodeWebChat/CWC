@@ -488,13 +488,6 @@ export const Main: React.FC<Props> = (props) => {
     }
   }
 
-  const handle_open_cli_in_terminal = (name: string) => {
-    post_message(props.vscode, {
-      command: 'OPEN_CLI_IN_TERMINAL',
-      cli_configuration_name: name
-    })
-  }
-
   const handle_edit_format_change = (format?: EditFormat) => {
     if (format) {
       set_edit_format(format)
@@ -700,7 +693,6 @@ export const Main: React.FC<Props> = (props) => {
       cli_configurations={cli_configurations || []}
       on_create_cli_configuration={handle_create_cli_configuration}
       on_cli_configuration_click={handle_cli_configuration_click}
-      on_open_cli_in_terminal={handle_open_cli_in_terminal}
       on_cli_configurations_reorder={handle_cli_configurations_reorder}
       on_toggle_pinned_cli_configuration={
         handle_toggle_pinned_cli_configuration

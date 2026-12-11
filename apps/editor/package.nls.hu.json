@@ -60,5 +60,6 @@
   "codeWebChat.checkForUpdates.title": "Frissítések keresése",
   "codeWebChat.installSpecificVersion.title": "Konkrét verzió telepítése...",
   "codeWebChat.uninstallBrowser.title": "Böngésző eltávolítása",
+  "codeWebChat.runAgentInTerminal.title": "Ügynök futtatása terminálban",
   "codeWebChat.category": "CWC"
 }

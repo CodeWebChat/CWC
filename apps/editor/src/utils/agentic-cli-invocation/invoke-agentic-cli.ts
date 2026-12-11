@@ -1358,110 +1358,155 @@ export const invoke_agentic_cli = async (params: {
 export const open_agentic_cli_in_terminal = async (params: {
   workspace_provider: WorkspaceProvider
   extension_context: vscode.ExtensionContext
-  cli_configuration_name: string
+  agent_state_key?: string
   last_selected_workspace_state_key: string
 }): Promise<void> => {
-  const config = vscode.workspace.getConfiguration('codeWebChat')
-  const default_agents =
-    config.inspect<ConfigAgentConfigurationFormat[]>('agents')!.defaultValue!
-  const agents_config =
-    config.get<ConfigAgentConfigurationFormat[]>('agents') ?? default_agents
+  while (true) {
+    const config = vscode.workspace.getConfiguration('codeWebChat')
+    const default_agents =
+      config.inspect<ConfigAgentConfigurationFormat[]>('agents')!.defaultValue!
+    const agents_config =
+      config.get<ConfigAgentConfigurationFormat[]>('agents') ?? default_agents
 
-  const config_item = agents_config.find(
-    (c) => c.name === params.cli_configuration_name
-  )
-  if (!config_item) return
-
-  const agent_info = CLI_AGENTS.find((a) => a.label === config_item.agent)
-  if (!agent_info) return
-
-  if (!(await ensure_agent_installed(agent_info))) {
-    return
-  }
-
-  const roots = params.workspace_provider.get_workspace_roots()
-  let selected_root: string | undefined
-
-  if (roots.length === 1) {
-    selected_root = roots[0]
-  } else if (roots.length > 1) {
-    const picks = roots.map((root) => ({
-      label: params.workspace_provider.get_workspace_name(root),
-      description: root,
-      root
-    }))
-
-    const last_selected_root =
-      params.extension_context.workspaceState.get<string>(
-        params.last_selected_workspace_state_key
-      )
-    const active_item =
-      picks.find((p) => p.root === last_selected_root) || picks[0]
-
-    const close_button: vscode.QuickInputButton = {
-      iconPath: new vscode.ThemeIcon('close'),
-      tooltip: t('common.close')
+    if (agents_config.length === 0) {
+      show_no_agents_warning()
+      return
     }
 
-    const quick_pick = vscode.window.createQuickPick<
-      vscode.QuickPickItem & { root: string }
-    >()
-    quick_pick.items = picks
-    if (active_item) {
-      quick_pick.activeItems = [active_item]
-    }
-    quick_pick.title = t('utils.agentic-cli-invocation.agent.select-workspace')
-    quick_pick.placeholder = t(
-      'utils.agentic-cli-invocation.agent.select-workspace-placeholder'
-    )
-    quick_pick.buttons = [close_button]
+    const last_used = params.agent_state_key
+      ? (params.extension_context.workspaceState.get<string>(
+          params.agent_state_key
+        ) ??
+        params.extension_context.globalState.get<string>(
+          params.agent_state_key
+        ))
+      : undefined
 
-    const res = await new Promise<string | undefined>((resolve) => {
-      let is_resolved = false
-
-      quick_pick.onDidTriggerButton((button) => {
-        if (button === close_button) {
-          is_resolved = true
-          resolve(undefined)
-          quick_pick.hide()
-        }
-      })
-
-      quick_pick.onDidAccept(() => {
-        const selected = quick_pick.selectedItems[0]
-        if (selected) {
-          is_resolved = true
-          resolve(selected.root)
-          quick_pick.hide()
-        }
-      })
-
-      quick_pick.onDidHide(() => {
-        if (!is_resolved) {
-          resolve(undefined)
-        }
-        quick_pick.dispose()
-      })
-
-      quick_pick.show()
+    const agent_selection_result = await show_agent_quick_pick({
+      title: t('utils.agentic-cli-invocation.agent.agents'),
+      active_config_name: last_used,
+      on_hide_result: undefined
     })
 
-    if (!res) return
+    if (!agent_selection_result || agent_selection_result === 'back') {
+      return
+    }
 
-    selected_root = res
-    await params.extension_context.workspaceState.update(
-      params.last_selected_workspace_state_key,
-      selected_root
+    const agent_info = CLI_AGENTS.find(
+      (a) => a.cmd === agent_selection_result.cmd
     )
+    if (!agent_info) return
+
+    if (!(await ensure_agent_installed(agent_info))) {
+      continue
+    }
+
+    if (params.agent_state_key && agent_selection_result.config_name) {
+      params.extension_context.workspaceState.update(
+        params.agent_state_key,
+        agent_selection_result.config_name
+      )
+      params.extension_context.globalState.update(
+        params.agent_state_key,
+        agent_selection_result.config_name
+      )
+    }
+
+    const roots = params.workspace_provider.get_workspace_roots()
+    let selected_root: string | undefined
+
+    if (roots.length === 1) {
+      selected_root = roots[0]
+    } else if (roots.length > 1) {
+      const picks = roots.map((root) => ({
+        label: params.workspace_provider.get_workspace_name(root),
+        description: root,
+        root
+      }))
+
+      const last_selected_root =
+        params.extension_context.workspaceState.get<string>(
+          params.last_selected_workspace_state_key
+        )
+      const active_item =
+        picks.find((p) => p.root === last_selected_root) || picks[0]
+
+      const close_button: vscode.QuickInputButton = {
+        iconPath: new vscode.ThemeIcon('close'),
+        tooltip: t('common.close')
+      }
+
+      const quick_pick = vscode.window.createQuickPick<
+        vscode.QuickPickItem & { root: string }
+      >()
+      quick_pick.items = picks
+      if (active_item) {
+        quick_pick.activeItems = [active_item]
+      }
+      quick_pick.title = t(
+        'utils.agentic-cli-invocation.agent.select-workspace'
+      )
+      quick_pick.placeholder = t(
+        'utils.agentic-cli-invocation.agent.select-workspace-placeholder'
+      )
+      quick_pick.buttons = [vscode.QuickInputButtons.Back, close_button]
+
+      const res = await new Promise<string | 'back' | undefined>((resolve) => {
+        let is_resolved = false
+
+        quick_pick.onDidTriggerButton((button) => {
+          if (button === vscode.QuickInputButtons.Back) {
+            is_resolved = true
+            resolve('back')
+            quick_pick.hide()
+          } else if (button === close_button) {
+            is_resolved = true
+            resolve(undefined)
+            quick_pick.hide()
+          }
+        })
+
+        quick_pick.onDidAccept(() => {
+          const selected = quick_pick.selectedItems[0]
+          if (selected) {
+            is_resolved = true
+            resolve(selected.root)
+            quick_pick.hide()
+          }
+        })
+
+        quick_pick.onDidHide(() => {
+          if (!is_resolved) {
+            resolve('back')
+          }
+          quick_pick.dispose()
+        })
+
+        quick_pick.show()
+      })
+
+      if (res === 'back') {
+        continue
+      }
+
+      if (!res) return
+
+      selected_root = res
+      await params.extension_context.workspaceState.update(
+        params.last_selected_workspace_state_key,
+        selected_root
+      )
+    }
+
+    const custom_args = parse_flags(agent_selection_result.flag_value)
+    const command = [agent_info.cmd, ...custom_args.map(quote_arg)].join(' ')
+
+    const terminal = vscode.window.createTerminal({
+      name: agent_info.label,
+      cwd: selected_root
+    })
+    terminal.show()
+    terminal.sendText(command)
+    return
   }
-
-  const custom_args = parse_flags(config_item.flags)
-  const command = [agent_info.cmd, ...custom_args.map(quote_arg)].join(' ')
-
-  const terminal = vscode.window.createTerminal({
-    name: agent_info.label,
-    cwd: selected_root
-  })
-  terminal.show()
-  terminal.sendText(command)
 }

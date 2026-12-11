@@ -60,5 +60,6 @@
   "codeWebChat.checkForUpdates.title": "Buscar actualizaciones",
   "codeWebChat.installSpecificVersion.title": "Instalar versión específica...",
   "codeWebChat.uninstallBrowser.title": "Desinstalar navegador",
+  "codeWebChat.runAgentInTerminal.title": "Ejecutar agente en terminal",
   "codeWebChat.category": "CWC"
 }

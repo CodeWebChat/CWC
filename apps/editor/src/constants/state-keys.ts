@@ -121,6 +121,8 @@ export const LAST_SELECTED_WORKSPACE_IN_AGENTIC_SEARCH_STATE_KEY =
   'last-selected-workspace-in-agentic-search'
 export const LAST_SELECTED_WORKSPACE_IN_AGENTIC_CLI_STATE_KEY =
   'last-selected-workspace-in-agentic-cli'
+export const LAST_USED_AGENT_IN_TERMINAL_STATE_KEY =
+  'last-used-agent-in-terminal'
 export const LAST_SELECTED_WORKSPACE_FOR_CODE_AT_CURSOR_STATE_KEY =
   'last-selected-workspace-for-code-at-cursor'
 export const LAST_USED_AGENTIC_SEARCH_AGENT_STATE_KEY =

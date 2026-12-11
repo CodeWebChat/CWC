@@ -178,23 +178,5 @@ export const actions = {
     cs: 'Použít',
     hu: 'Alkalmaz',
     bg: 'Приложи'
-  },
-  'action.open-in-terminal': {
-    en: 'Open in terminal',
-    pl: 'Otwórz w terminalu',
-    'zh-cn': '在终端中打开',
-    ja: 'ターミナルで開く',
-    'zh-tw': '在終端機中開啟',
-    de: 'Im Terminal öffnen',
-    es: 'Abrir en terminal',
-    fr: 'Ouvrir dans le terminal',
-    'pt-br': 'Abrir no terminal',
-    ru: 'Открыть в терминале',
-    ko: '터미널에서 열기',
-    it: 'Apri nel terminale',
-    tr: 'Terminalde aç',
-    cs: 'Otevřít v terminálu',
-    hu: 'Megnyitás terminálban',
-    bg: 'Отваряне в терминал'
   }
 } as const

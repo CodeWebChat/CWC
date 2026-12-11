@@ -60,5 +60,6 @@
   "codeWebChat.checkForUpdates.title": "檢查更新",
   "codeWebChat.installSpecificVersion.title": "安裝指定版本...",
   "codeWebChat.uninstallBrowser.title": "解除安裝瀏覽器",
+  "codeWebChat.runAgentInTerminal.title": "在終端機中執行智能體",
   "codeWebChat.category": "CWC"
 }
