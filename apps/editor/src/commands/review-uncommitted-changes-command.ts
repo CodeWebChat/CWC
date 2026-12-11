@@ -15,6 +15,17 @@ const MAX_BUFFER_BYTES = 50 * 1024 * 1024
 const MAX_FILES_PER_BATCH = 100
 const MAX_BATCH_ARG_BYTES = 16 * 1024
 
+type UncommittedFileKind = 'modified' | 'deleted' | 'staged_new' | 'untracked'
+
+interface UncommittedFileChange {
+  folder: vscode.WorkspaceFolder
+  rel_path: string
+  abs_path: string
+  diff_path: string
+  kind: UncommittedFileKind
+  diff_markdown: string
+}
+
 interface FolderRevertPlan {
   folder: vscode.WorkspaceFolder
   tracked_rel_paths: string[]
@@ -227,15 +238,9 @@ const prune_empty_parent_dirs = async (
 const collect_folder_diffs = async (params: {
   folder: vscode.WorkspaceFolder
   is_multi_root: boolean
-}): Promise<{ diff_markdown: string; revert_plan: FolderRevertPlan }> => {
+}): Promise<UncommittedFileChange[]> => {
   const cwd = params.folder.uri.fsPath
-  const revert_plan: FolderRevertPlan = {
-    folder: params.folder,
-    tracked_rel_paths: [],
-    deleted_rel_paths: [],
-    staged_new_rel_paths: [],
-    untracked_abs_paths: []
-  }
+  const file_changes: UncommittedFileChange[] = []
 
   const { ref: base_ref } = await get_base_ref(cwd)
 
@@ -284,7 +289,6 @@ const collect_folder_diffs = async (params: {
     .filter((f) => f.length > 0)
 
   const seen_rel_paths = new Set<string>()
-  let diff_markdown = ''
 
   const format_diff_path = (rel_path: string) => {
     const unix_rel_path = rel_path.replace(/\\/g, '/')
@@ -331,8 +335,14 @@ const collect_folder_diffs = async (params: {
         continue
       }
 
-      diff_markdown += build_new_file_diff_block(diff_path, buffer)
-      revert_plan.staged_new_rel_paths.push(rel_path)
+      file_changes.push({
+        folder: params.folder,
+        rel_path,
+        abs_path,
+        diff_path,
+        kind: 'staged_new',
+        diff_markdown: build_new_file_diff_block(diff_path, buffer)
+      })
       continue
     }
 
@@ -395,21 +405,28 @@ const collect_folder_diffs = async (params: {
         continue
       }
 
-      diff_markdown +=
-        '\n### Updated file: `' +
-        diff_path +
-        '`\n\n```diff\n--- a/' +
-        diff_path +
-        '\n+++ b/' +
-        diff_path +
-        '\n' +
-        diff_body +
-        (diff_body.endsWith('\n') ? '' : '\n') +
-        '```\n'
-      revert_plan.tracked_rel_paths.push(rel_path)
+      file_changes.push({
+        folder: params.folder,
+        rel_path,
+        abs_path,
+        diff_path,
+        kind: 'modified',
+        diff_markdown:
+          '\n### Updated file: `' +
+          diff_path +
+          '`\n\n```diff\n--- a/' +
+          diff_path +
+          '\n+++ b/' +
+          diff_path +
+          '\n' +
+          diff_body +
+          (diff_body.endsWith('\n') ? '' : '\n') +
+          '```\n'
+      })
     } else if (status === 'D') {
+      let deleted_diff_markdown = ''
       if (diff_body) {
-        diff_markdown +=
+        deleted_diff_markdown =
           '\n### Deleted file: `' +
           diff_path +
           '`\n\n```diff\n--- a/' +
@@ -419,7 +436,7 @@ const collect_folder_diffs = async (params: {
           (diff_body.endsWith('\n') ? '' : '\n') +
           '```\n'
       } else if (file_diff.includes('deleted file mode ')) {
-        diff_markdown +=
+        deleted_diff_markdown =
           '\n### Deleted file: `' +
           diff_path +
           '`\n\n```diff\ndiff --git a/' +
@@ -432,8 +449,14 @@ const collect_folder_diffs = async (params: {
       } else {
         continue
       }
-      revert_plan.tracked_rel_paths.push(rel_path)
-      revert_plan.deleted_rel_paths.push(rel_path)
+      file_changes.push({
+        folder: params.folder,
+        rel_path,
+        abs_path,
+        diff_path,
+        kind: 'deleted',
+        diff_markdown: deleted_diff_markdown
+      })
     }
   }
 
@@ -463,11 +486,138 @@ const collect_folder_diffs = async (params: {
     }
 
     const diff_path = format_diff_path(rel_path)
-    diff_markdown += build_new_file_diff_block(diff_path, buffer)
-    revert_plan.untracked_abs_paths.push(abs_path)
+    file_changes.push({
+      folder: params.folder,
+      rel_path,
+      abs_path,
+      diff_path,
+      kind: 'untracked',
+      diff_markdown: build_new_file_diff_block(diff_path, buffer)
+    })
   }
 
-  return { diff_markdown, revert_plan }
+  return file_changes
+}
+
+const build_revert_plans = (
+  file_changes: UncommittedFileChange[]
+): FolderRevertPlan[] => {
+  const plans_by_folder = new Map<vscode.WorkspaceFolder, FolderRevertPlan>()
+
+  for (const file_change of file_changes) {
+    let plan = plans_by_folder.get(file_change.folder)
+    if (!plan) {
+      plan = {
+        folder: file_change.folder,
+        tracked_rel_paths: [],
+        deleted_rel_paths: [],
+        staged_new_rel_paths: [],
+        untracked_abs_paths: []
+      }
+      plans_by_folder.set(file_change.folder, plan)
+    }
+
+    if (file_change.kind === 'modified') {
+      plan.tracked_rel_paths.push(file_change.rel_path)
+    } else if (file_change.kind === 'deleted') {
+      plan.tracked_rel_paths.push(file_change.rel_path)
+      plan.deleted_rel_paths.push(file_change.rel_path)
+    } else if (file_change.kind === 'staged_new') {
+      plan.staged_new_rel_paths.push(file_change.rel_path)
+    } else if (file_change.kind === 'untracked') {
+      plan.untracked_abs_paths.push(file_change.abs_path)
+    }
+  }
+
+  return Array.from(plans_by_folder.values())
+}
+
+const show_files_quick_pick = async (
+  file_changes: UncommittedFileChange[]
+): Promise<UncommittedFileChange[] | undefined> => {
+  const show_diff_button: vscode.QuickInputButton = {
+    iconPath: new vscode.ThemeIcon('git-pull-request-go-to-changes'),
+    tooltip: t('common.action.show-diff')
+  }
+  const go_to_file_button: vscode.QuickInputButton = {
+    iconPath: new vscode.ThemeIcon('go-to-file'),
+    tooltip: t('common.go-to-file')
+  }
+
+  const quick_pick_items: Array<
+    vscode.QuickPickItem & { file_change: UncommittedFileChange }
+  > = file_changes.map((file_change) => {
+    const dir_name = path.posix.dirname(file_change.diff_path)
+    const display_dir = dir_name === '.' ? '' : dir_name
+
+    const buttons: vscode.QuickInputButton[] = [show_diff_button]
+    if (file_change.kind !== 'deleted') {
+      buttons.push(go_to_file_button)
+    }
+
+    return {
+      label: path.posix.basename(file_change.diff_path),
+      description: display_dir,
+      picked: true,
+      file_change,
+      buttons
+    }
+  })
+
+  const quick_pick = vscode.window.createQuickPick<
+    vscode.QuickPickItem & { file_change: UncommittedFileChange }
+  >()
+  quick_pick.canSelectMany = true
+  quick_pick.matchOnDescription = true
+  quick_pick.ignoreFocusOut = true
+  quick_pick.title = t('command.review-uncommitted-changes-command.title')
+  quick_pick.placeholder = t(
+    'command.review-uncommitted-changes-command.placeholder'
+  )
+  quick_pick.items = quick_pick_items
+  quick_pick.selectedItems = quick_pick_items
+
+  const close_button: vscode.QuickInputButton = {
+    iconPath: new vscode.ThemeIcon('close'),
+    tooltip: t('common.close')
+  }
+  quick_pick.buttons = [close_button]
+
+  return new Promise<UncommittedFileChange[] | undefined>((resolve) => {
+    let is_resolved = false
+
+    quick_pick.onDidTriggerButton((button) => {
+      if (button === close_button) {
+        is_resolved = true
+        resolve(undefined)
+        quick_pick.hide()
+      }
+    })
+
+    quick_pick.onDidTriggerItemButton(async (e) => {
+      const uri = vscode.Uri.file(e.item.file_change.abs_path)
+      if (e.button === go_to_file_button) {
+        await vscode.window.showTextDocument(uri, { preview: true })
+      } else if (e.button === show_diff_button) {
+        await vscode.commands.executeCommand('git.openChange', uri)
+      }
+    })
+
+    quick_pick.onDidAccept(() => {
+      is_resolved = true
+      resolve(quick_pick.selectedItems.map((item) => item.file_change))
+      quick_pick.hide()
+    })
+
+    quick_pick.onDidHide(() => {
+      if (!is_resolved) {
+        resolve(undefined)
+      }
+      quick_pick.dispose()
+    })
+
+    quick_pick.show()
+  })
 }
 
 const execute_revert_plans = async (
@@ -583,29 +733,34 @@ export const review_uncommitted_changes_command = (params: {
         }
 
         const is_multi_root = workspace_folders.length > 1
-        let combined_diff_markdown = ''
-        const revert_plans: FolderRevertPlan[] = []
+        const file_changes: UncommittedFileChange[] = []
 
         for (let i = 0; i < workspace_folders.length; i++) {
           if (!git_statuses[i]) continue
 
-          const { diff_markdown, revert_plan } = await collect_folder_diffs({
+          const folder_changes = await collect_folder_diffs({
             folder: workspace_folders[i],
             is_multi_root
           })
-
-          if (diff_markdown.trim()) {
-            combined_diff_markdown += diff_markdown
-            revert_plans.push(revert_plan)
-          }
+          file_changes.push(...folder_changes)
         }
 
-        if (!combined_diff_markdown.trim()) {
+        if (file_changes.length === 0) {
           vscode.window.showInformationMessage(
             t('command.review-uncommitted-changes-command.info.no-changes')
           )
           return
         }
+
+        const selected_changes = await show_files_quick_pick(file_changes)
+        if (!selected_changes || selected_changes.length === 0) {
+          return
+        }
+
+        const combined_diff_markdown = selected_changes
+          .map((change) => change.diff_markdown)
+          .join('')
+        const revert_plans = build_revert_plans(selected_changes)
 
         params.workspace_provider.pause_file_watcher()
         try {
