@@ -1,10 +1,9 @@
 import { Chatbot } from '../types/chatbot'
 import { CHATBOTS } from '@shared/constants/chatbots'
 import { show_response_ready_notification } from '../utils/show-response-ready-notification'
-import { wait_for_copy_and_apply } from '../utils/bind-copy-button'
+import { bind_copy_button } from '../utils/bind-copy-button'
 import { report_initialization_error } from '../utils/report-initialization-error'
 
-let is_click_listener_added = false
 let active_ai_studio_observer: MutationObserver | null = null
 
 export const ai_studio: Chatbot = {
@@ -220,17 +219,6 @@ export const ai_studio: Chatbot = {
     await close_panel()
   },
   setup_observer: (params) => {
-    if (params.bind_copy && !is_click_listener_added) {
-      is_click_listener_added = true
-      document.addEventListener('click', (e) => {
-        const target = e.target as HTMLElement
-        const button = target.closest('button')
-        if (button && button.textContent?.includes('markdown_copy')) {
-          wait_for_copy_and_apply(params)
-        }
-      })
-    }
-
     if (active_ai_studio_observer) {
       active_ai_studio_observer.disconnect()
     }
@@ -243,7 +231,7 @@ export const ai_studio: Chatbot = {
       clearTimeout(debounce_timer)
       debounce_timer = setTimeout(() => {
         const all_footers = document.querySelectorAll(
-          'ms-chat-turn .turn-footer'
+          'ms-chat-turn div[role="toolbar"]'
         )
         all_footers.forEach((footer) => {
           const has_thumb_up =
@@ -256,6 +244,27 @@ export const ai_studio: Chatbot = {
             if (!has_been_processed) {
               show_response_ready_notification({ chatbot_name: 'AI Studio' })
               footer.setAttribute('data-cwc-processed', 'true')
+            }
+
+            if (params.bind_copy) {
+              bind_copy_button({
+                client_id: params.client_id,
+                instructions: params.instructions,
+                footer,
+                get_copy_button: (f) => {
+                  const copy_button = f.querySelector(
+                    'button.copy-turn-button'
+                  ) as HTMLElement
+                  if (!copy_button) {
+                    report_initialization_error({
+                      function_name: 'ai_studio.get_copy_button',
+                      log_message: 'Copy button not found'
+                    })
+                    return null
+                  }
+                  return copy_button
+                }
+              })
             }
           }
         })
