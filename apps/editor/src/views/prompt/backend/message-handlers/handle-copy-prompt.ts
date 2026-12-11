@@ -28,7 +28,7 @@ export const handle_copy_prompt = async (params: {
   })
 
   if (!collected_files) {
-    await show_context_cannot_be_empty_warning(params.prompt_view_provider)
+    show_context_cannot_be_empty_warning()
     return
   }
 

@@ -30,7 +30,7 @@ export const handle_invoke_agentic_cli = async (
     prompt_view_provider.cli_prompt_type === 'edit' &&
     !prompt_view_provider.workspace_provider.get_selected_files().length
   ) {
-    await show_context_cannot_be_empty_warning(prompt_view_provider)
+    show_context_cannot_be_empty_warning()
     return
   }
 

@@ -51,7 +51,7 @@ export const handle_autofill = async (params: {
     params.prompt_view_provider.web_prompt_type === 'edit' &&
     !collected_files
   ) {
-    await show_context_cannot_be_empty_warning(params.prompt_view_provider)
+    show_context_cannot_be_empty_warning()
     return
   }
 
