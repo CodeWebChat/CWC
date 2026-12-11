@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Responses } from './Responses'
+import { StashedChanges } from './StashedChanges'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 
 export default {
-  component: Responses
+  component: StashedChanges
 }
 
 const stashed_changes: StashedChangesItem[] = [
@@ -34,7 +34,7 @@ const stashed_changes: StashedChangesItem[] = [
 export const Primary = () => {
   const [selected, set_selected] = useState<number>()
   return (
-    <Responses
+    <StashedChanges
       stashed_changes={stashed_changes}
       selected_history_item_created_at={selected}
       on_stashed_changes_item_click={(item) =>

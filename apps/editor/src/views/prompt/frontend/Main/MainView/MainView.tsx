@@ -6,7 +6,7 @@ import { PromptAttachments } from './components/PromptAttachments'
 import { Spacer as UiSpacer } from '@ui/components/editor/prompt-view/Spacer'
 import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
-import { Responses as UiResponses } from '@ui/components/editor/prompt-view/Responses'
+import { StashedChanges as UiStashedChanges } from '@ui/components/editor/prompt-view/StashedChanges'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { EditFormat } from '@shared/types/edit-format'
@@ -501,7 +501,7 @@ export const MainView: React.FC<Props> = (props) => {
       )}
 
       {props.stashed_changes.length > 0 && (
-        <UiResponses
+        <UiStashedChanges
           stashed_changes={props.stashed_changes}
           on_stashed_changes_item_click={props.on_stashed_changes_item_click}
           selected_history_item_created_at={
@@ -692,7 +692,7 @@ export const MainView: React.FC<Props> = (props) => {
             </>
           )}
           {props.stashed_changes.length > 0 && (
-            <UiResponses
+            <UiStashedChanges
               stashed_changes={props.stashed_changes}
               on_stashed_changes_item_click={() => {}}
               on_selected_history_item_change={() => {}}
@@ -726,7 +726,7 @@ export const MainView: React.FC<Props> = (props) => {
             </>
           )}
           {props.stashed_changes.length > 0 && (
-            <UiResponses
+            <UiStashedChanges
               stashed_changes={props.stashed_changes}
               on_stashed_changes_item_click={() => {}}
               on_selected_history_item_change={() => {}}
@@ -760,7 +760,7 @@ export const MainView: React.FC<Props> = (props) => {
             </>
           )}
           {props.stashed_changes.length > 0 && (
-            <UiResponses
+            <UiStashedChanges
               stashed_changes={props.stashed_changes}
               on_stashed_changes_item_click={() => {}}
               on_selected_history_item_change={() => {}}

@@ -1,4 +1,4 @@
-.responses {
+.stashed-changes {
   display: flex;
   position: relative;
   flex-direction: column;
@@ -22,14 +22,14 @@
     position: relative;
     width: 100%;
 
-    & .responses__item__remove {
+    & .stashed-changes__item__remove {
       visibility: hidden;
     }
 
     &:hover {
       background-color: var(--vscode-list-hoverBackground);
 
-      & .responses__item__remove {
+      & .stashed-changes__item__remove {
         visibility: visible;
       }
     }
@@ -40,7 +40,7 @@
       &:hover {
         background-color: var(--vscode-list-inactiveSelectionBackground);
 
-        & .responses__item__remove {
+        & .stashed-changes__item__remove {
           background: linear-gradient(
             to left,
             var(--vscode-list-inactiveSelectionBackground) 56%,

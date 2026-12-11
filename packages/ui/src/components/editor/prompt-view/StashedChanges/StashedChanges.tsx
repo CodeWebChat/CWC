@@ -5,7 +5,7 @@ import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { use_periodic_re_render } from '../../../../hooks/use-periodic-re-render'
 import { use_dayjs_locale } from '../../../../hooks/use-dayjs-locale'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
-import styles from './Responses.module.scss'
+import styles from './StashedChanges.module.scss'
 
 dayjs.extend(relativeTime)
 
@@ -21,8 +21,8 @@ type Props = {
   }
 }
 
-export const Responses: React.FC<Props> = (props) => {
-  // Re-render every minute to update the relative time of the history responses.
+export const StashedChanges: React.FC<Props> = (props) => {
+  // Re-render every minute to update the relative time of the stashed changes.
   use_periodic_re_render(60 * 1000)
   use_dayjs_locale()
 
@@ -31,12 +31,12 @@ export const Responses: React.FC<Props> = (props) => {
   }
 
   return (
-    <div className={styles.responses}>
+    <div className={styles['stashed-changes']}>
       {props.stashed_changes.map((item) => (
         <div
           key={item.created_at}
-          className={cn(styles['responses__item'], {
-            [styles['responses__item--selected']]:
+          className={cn(styles['stashed-changes__item'], {
+            [styles['stashed-changes__item--selected']]:
               props.stashed_changes.length > 1 &&
               props.selected_history_item_created_at === item.created_at
           })}
@@ -45,7 +45,7 @@ export const Responses: React.FC<Props> = (props) => {
           <div
             role="button"
             tabIndex={0}
-            className={styles.responses__item__content}
+            className={styles['stashed-changes__item__content']}
             onClick={() => {
               props.on_stashed_changes_item_click(item)
               props.on_selected_history_item_change(item.created_at)
@@ -58,10 +58,12 @@ export const Responses: React.FC<Props> = (props) => {
               }
             }}
           >
-            <div className={styles.responses__item__content__instructions}>
+            <div
+              className={styles['stashed-changes__item__content__instructions']}
+            >
               {item.is_not_looked_at ? (
                 <span
-                  className={`codicon codicon-circle-filled ${styles['responses__item__content__instructions__new-indicator']}`}
+                  className={`codicon codicon-circle-filled ${styles['stashed-changes__item__content__instructions__new-indicator']}`}
                 />
               ) : null}
               {item.instructions ? (
@@ -72,7 +74,7 @@ export const Responses: React.FC<Props> = (props) => {
                 <span
                   className={
                     styles[
-                      'responses__item__content__instructions__no-instructions'
+                      'stashed-changes__item__content__instructions__no-instructions'
                     ]
                   }
                 >
@@ -80,16 +82,20 @@ export const Responses: React.FC<Props> = (props) => {
                 </span>
               )}
             </div>
-            <div className={styles['responses__item__content__right']}>
+            <div className={styles['stashed-changes__item__content__right']}>
               {item.lines_added !== undefined &&
                 item.lines_removed !== undefined &&
                 (item.lines_added > 0 || item.lines_removed > 0) && (
                   <div
-                    className={styles['responses__item__content__right__stats']}
+                    className={
+                      styles['stashed-changes__item__content__right__stats']
+                    }
                   >
                     <span
                       className={
-                        styles['responses__item__content__right__stats__added']
+                        styles[
+                          'stashed-changes__item__content__right__stats__added'
+                        ]
                       }
                     >
                       +{item.lines_added}
@@ -97,7 +103,7 @@ export const Responses: React.FC<Props> = (props) => {
                     <span
                       className={
                         styles[
-                          'responses__item__content__right__stats__removed'
+                          'stashed-changes__item__content__right__stats__removed'
                         ]
                       }
                     >
@@ -105,14 +111,18 @@ export const Responses: React.FC<Props> = (props) => {
                     </span>
                   </div>
                 )}
-              <span className={styles['responses__item__content__right__date']}>
+              <span
+                className={
+                  styles['stashed-changes__item__content__right__date']
+                }
+              >
                 {dayjs(item.created_at).fromNow()}
               </span>
             </div>
           </div>
-          <div className={styles['responses__item__remove']}>
+          <div className={styles['stashed-changes__item__remove']}>
             <button
-              className={styles['responses__item__remove__button']}
+              className={styles['stashed-changes__item__remove__button']}
               onClick={() => {
                 props.on_stashed_changes_item_remove(item.created_at)
               }}

@@ -17,7 +17,7 @@ import {
 import { use_translation } from '@/views/prompt/frontend/i18n/use-translation'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
 import { Spacer as UiSpacer } from '@ui/components/editor/prompt-view/Spacer'
-import { Responses as UiResponses } from '@ui/components/editor/prompt-view/Responses'
+import { StashedChanges as UiStashedChanges } from '@ui/components/editor/prompt-view/StashedChanges'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 
 type Props = {
@@ -116,7 +116,7 @@ export const Header: React.FC<Props> = (props) => {
                     </>
                   )}
                   {props.stashed_changes.length > 0 && (
-                    <UiResponses
+                    <UiStashedChanges
                       stashed_changes={props.stashed_changes}
                       on_stashed_changes_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
@@ -162,7 +162,7 @@ export const Header: React.FC<Props> = (props) => {
                     </>
                   )}
                   {props.stashed_changes.length > 0 && (
-                    <UiResponses
+                    <UiStashedChanges
                       stashed_changes={props.stashed_changes}
                       on_stashed_changes_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
@@ -208,7 +208,7 @@ export const Header: React.FC<Props> = (props) => {
                     </>
                   )}
                   {props.stashed_changes.length > 0 && (
-                    <UiResponses
+                    <UiStashedChanges
                       stashed_changes={props.stashed_changes}
                       on_stashed_changes_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
