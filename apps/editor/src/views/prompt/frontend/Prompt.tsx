@@ -97,6 +97,7 @@ export const Prompt = () => {
     currently_open_file_text,
     selected_files,
     workspace_folder_count,
+    has_git_repository,
     has_changes_to_commit
   } = use_editor_sync(vscode)
 
@@ -275,6 +276,7 @@ export const Prompt = () => {
 
   const layout_context_value = {
     can_undo,
+    has_git_repository,
     has_changes_to_commit,
     target,
     on_undo_click: handle_undo_click,

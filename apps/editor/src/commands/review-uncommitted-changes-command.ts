@@ -745,28 +745,29 @@ export const review_uncommitted_changes_command = (params: {
           file_changes.push(...folder_changes)
         }
 
-        if (file_changes.length === 0) {
-          vscode.window.showInformationMessage(
-            t('command.review-uncommitted-changes-command.info.no-changes')
-          )
-          return
-        }
+        let selected_changes: UncommittedFileChange[] = []
 
-        const selected_changes = await show_files_quick_pick(file_changes)
-        if (!selected_changes || selected_changes.length === 0) {
-          return
+        if (file_changes.length > 0) {
+          const picked = await show_files_quick_pick(file_changes)
+          if (!picked) {
+            return
+          }
+          selected_changes = picked
         }
 
         const combined_diff_markdown = selected_changes
           .map((change) => change.diff_markdown)
           .join('')
-        const revert_plans = build_revert_plans(selected_changes)
 
-        params.workspace_provider.pause_file_watcher()
-        try {
-          await execute_revert_plans(revert_plans)
-        } finally {
-          params.workspace_provider.resume_file_watcher()
+        if (selected_changes.length > 0) {
+          const revert_plans = build_revert_plans(selected_changes)
+
+          params.workspace_provider.pause_file_watcher()
+          try {
+            await execute_revert_plans(revert_plans)
+          } finally {
+            params.workspace_provider.resume_file_watcher()
+          }
         }
 
         await apply_response({

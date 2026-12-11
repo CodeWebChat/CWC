@@ -17,6 +17,7 @@ type Props = {
 export const Footer: React.FC<Props> = (props) => {
   const {
     can_undo,
+    has_git_repository,
     has_changes_to_commit,
     on_undo_click,
     on_commit_click,
@@ -92,7 +93,7 @@ export const Footer: React.FC<Props> = (props) => {
           <CompactableActionButton
             is_compact={compact_step >= 3}
             on_click={on_review_click}
-            disabled={!has_changes_to_commit}
+            disabled={!has_git_repository}
             codicon="diff-multiple"
             label={t('footer.action.changes')}
           />

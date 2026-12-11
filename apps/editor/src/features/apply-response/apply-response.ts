@@ -197,8 +197,12 @@ export const setup_apply_response = (params: {
         return false
       }
 
-      response = args.response
-      if (!response) {
+      response = args.response ?? ''
+      if (
+        !response &&
+        !args.is_from_uncommitted_changes &&
+        !args.files_with_content?.length
+      ) {
         vscode.window.showErrorMessage(
           t('command.apply-response-command.error.response-missing')
         )
@@ -448,7 +452,10 @@ export const setup_apply_response = (params: {
             (item) => item.type === 'file' || item.type === 'diff'
           )
 
-        if (has_valid_blocks && !is_code_at_cursor) {
+        if (
+          (has_valid_blocks || args?.is_from_uncommitted_changes) &&
+          !is_code_at_cursor
+        ) {
           params.prompt_view_provider.send_message({
             command: 'SHOW_PROGRESS',
             title: t('common.progress.review-changes'),

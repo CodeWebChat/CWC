@@ -410,6 +410,13 @@ export const process_response = async (params: {
     )
 
     if (files.length === 0) {
+      if (params.args?.is_from_uncommitted_changes) {
+        return {
+          original_states: [],
+          response: params.response
+        }
+      }
+
       const output_channel = get_apply_response_output_channel()
       output_channel.show(true)
 

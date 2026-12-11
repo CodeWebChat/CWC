@@ -3,6 +3,7 @@ import { Target } from '@shared/types/target'
 
 type LayoutContextType = {
   can_undo: boolean
+  has_git_repository: boolean
   has_changes_to_commit: boolean
   target: Target
   on_undo_click: () => void
@@ -12,6 +13,7 @@ type LayoutContextType = {
 
 export const LayoutContext = createContext<LayoutContextType>({
   can_undo: false,
+  has_git_repository: false,
   has_changes_to_commit: false,
   target: 'WEB',
   on_undo_click: () => {},

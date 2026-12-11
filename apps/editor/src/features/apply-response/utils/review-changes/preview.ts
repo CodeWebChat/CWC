@@ -17,7 +17,8 @@ import {
 import {
   close_preview_diff_editors,
   set_active_review_changes_sandbox_dir,
-  show_diff_with_actions
+  show_diff_with_actions,
+  wait_for_review_changes_decision
 } from './vscode-ui'
 import { PreparedFile, PreviewableFile } from './types'
 import { ItemInReviewChanges } from '@shared/types/file-in-review-changes'
@@ -51,13 +52,18 @@ export const preview = async (params: {
   }
 } | null> => {
   if (!vscode.workspace.workspaceFolders?.length) {
+    params.prompt_view_provider?.send_message({ command: 'HIDE_PROGRESS' })
     vscode.window.showErrorMessage(
       t('command.apply-response-command.error.no-workspace-folder')
     )
     return null
   }
 
-  if (!params.original_states || params.original_states.length === 0) {
+  if (
+    !params.original_states ||
+    (params.original_states.length === 0 && !params.is_from_uncommitted_changes)
+  ) {
+    params.prompt_view_provider?.send_message({ command: 'HIDE_PROGRESS' })
     return null
   }
 
@@ -135,6 +141,24 @@ export const preview = async (params: {
       items_for_preview.push(...prepared_files.map((p) => p.reviewable_file))
     }
 
+    if (prepared_files.length === 0 && !params.is_from_uncommitted_changes) {
+      params.prompt_view_provider?.send_message({ command: 'HIDE_PROGRESS' })
+      return null
+    }
+
+    listener_disposer = await setup_workspace_listeners({
+      prepared_files,
+      original_states: params.original_states,
+      prompt_view_provider: params.prompt_view_provider,
+      workspace_map,
+      default_workspace,
+      created_at: params.created_at,
+      workspace_provider: params.workspace_provider,
+      is_from_uncommitted_changes: params.is_from_uncommitted_changes
+    })
+
+    create_temp_files_with_original_content(prepared_files)
+
     if (params.prompt_view_provider) {
       params.prompt_view_provider.send_message({
         command: 'HIDE_PROGRESS'
@@ -152,31 +176,15 @@ export const preview = async (params: {
       })
     }
 
-    if (prepared_files.length === 0) {
-      return null
-    }
-
-    listener_disposer = setup_workspace_listeners({
-      prepared_files,
-      original_states: params.original_states,
-      prompt_view_provider: params.prompt_view_provider,
-      workspace_map,
-      default_workspace,
-      created_at: params.created_at,
-      workspace_provider: params.workspace_provider
-    })
-
     set_active_review_changes_sandbox_dir(params.sandbox_dir)
     params.on_review_changes_started?.()
-
-    create_temp_files_with_original_content(prepared_files)
 
     const preview_items = prepared_files.map((file) => ({
       file,
       status: 'pending' as 'pending' | 'accepted' | 'rejected'
     }))
 
-    let current_index = 0
+    let current_index = preview_items.length > 0 ? 0 : -1
     const first_non_deleted_index = preview_items.findIndex(
       (item) => item.file.reviewable_file.file_state !== 'deleted'
     )
@@ -184,15 +192,23 @@ export const preview = async (params: {
       current_index = first_non_deleted_index
     }
 
-    while (current_index >= 0 && current_index < preview_items.length) {
-      const preview_item = preview_items[current_index]
+    while (
+      params.is_from_uncommitted_changes ||
+      (current_index >= 0 && current_index < preview_items.length)
+    ) {
+      const preview_item =
+        current_index >= 0 && current_index < preview_items.length
+          ? preview_items[current_index]
+          : undefined
 
-      if (preview_item.status !== 'pending') {
+      if (preview_item && preview_item.status !== 'pending') {
         current_index++
         continue
       }
 
-      const result = await show_diff_with_actions(preview_item.file)
+      const result = preview_item
+        ? await show_diff_with_actions(preview_item.file)
+        : await wait_for_review_changes_decision()
 
       for (let i = preview_items.length - 1; i >= 0; i--) {
         if (!prepared_files.includes(preview_items[i].file)) {
@@ -208,10 +224,15 @@ export const preview = async (params: {
         }
       }
 
-      preview_item.file.reviewable_file.content = result.new_content
+      if (preview_item) {
+        preview_item.file.reviewable_file.content = result.new_content
+      }
       const { decision } = result
 
       if ('accepted_files' in decision) {
+        listener_disposer?.dispose()
+        listener_disposer = undefined
+
         const has_unsaved_editors = vscode.workspace.textDocuments.some(
           (doc) => doc.isDirty
         )
@@ -295,7 +316,9 @@ export const preview = async (params: {
           }
           current_index = new_index
         } else {
-          current_index++
+          current_index = params.is_from_uncommitted_changes
+            ? -1
+            : current_index + 1
         }
         continue
       }

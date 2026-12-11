@@ -80,10 +80,13 @@ export const review_changes_handler = async (params: {
       review_changes_result === null ||
       review_changes_result.accepted_files.length === 0
     ) {
-      if (review_changes_result?.created_at) {
+      const created_at_to_remove =
+        review_changes_result?.created_at ??
+        (params.original_states.length === 0 ? params.created_at : undefined)
+      if (created_at_to_remove) {
         const history = params.prompt_view_provider.stashed_changes
         const new_history = history.filter(
-          (item) => item.created_at !== review_changes_result.created_at
+          (item) => item.created_at !== created_at_to_remove
         )
 
         params.prompt_view_provider.stashed_changes = new_history

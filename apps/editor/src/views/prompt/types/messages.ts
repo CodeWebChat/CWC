@@ -1043,6 +1043,7 @@ export interface ReviewChangesFinishedMessage extends BaseMessage {
 export interface WorkspaceStateMessage extends BaseMessage {
   command: 'WORKSPACE_STATE'
   folder_count: number
+  has_git_repository?: boolean
   has_changes_to_commit?: boolean
 }
 

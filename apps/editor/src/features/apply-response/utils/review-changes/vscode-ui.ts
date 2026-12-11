@@ -91,6 +91,32 @@ const scroll_to_first_changed_line = (params: {
   }
 }
 
+export const wait_for_review_changes_decision =
+  async (): Promise<PreviewResult> => {
+    return new Promise<PreviewResult>((resolve) => {
+      review_changes_promise_resolve = (decision) => {
+        const active_editor = vscode.window.activeTextEditor
+        let active_file_uri: string | undefined
+        let active_position: vscode.Position | undefined
+
+        if (active_editor) {
+          active_file_uri = active_editor.document.uri.toString()
+          active_position = active_editor.selection.active
+        }
+
+        resolve({
+          decision,
+          new_content: '',
+          original_uri: '',
+          active_file_uri,
+          active_position
+        })
+      }
+    }).finally(() => {
+      review_changes_promise_resolve = undefined
+    })
+  }
+
 export const show_diff_with_actions = async (
   prepared_file: PreparedFile
 ): Promise<PreviewResult> => {
