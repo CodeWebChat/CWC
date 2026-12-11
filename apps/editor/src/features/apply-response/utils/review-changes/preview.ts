@@ -174,6 +174,7 @@ export const preview = async (params: {
         is_from_agentic_cli: params.is_from_agentic_cli,
         is_from_uncommitted_changes: params.is_from_uncommitted_changes
       })
+      params.prompt_view_provider.update_stashed_changes()
     }
 
     set_active_review_changes_sandbox_dir(params.sandbox_dir)

@@ -91,15 +91,17 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   public message_listeners: ((message: BackendMessage) => void)[] = []
   public clipboard_has_applicable_response = false
 
-  public update_stashed_changes() {
+  public update_stashed_changes(params?: { skip_webview_update?: boolean }) {
     this.extension_context.workspaceState.update(
       state_keys.CHATS_VIEW_STASHED_CHANGES_STATE_KEY,
       this.stashed_changes
     )
-    this.send_message({
-      command: 'STASHED_CHANGES',
-      history: this.stashed_changes
-    })
+    if (!params?.skip_webview_update) {
+      this.send_message({
+        command: 'STASHED_CHANGES',
+        history: this.stashed_changes
+      })
+    }
   }
   public symbols_cache = new SymbolCacheManager()
   public agentic_search_state: AgenticSearchState

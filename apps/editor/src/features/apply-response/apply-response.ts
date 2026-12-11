@@ -434,7 +434,9 @@ export const setup_apply_response = (params: {
       )
       if (existing && existing.is_not_looked_at !== false) {
         existing.is_not_looked_at = false
-        params.prompt_view_provider.update_stashed_changes()
+        params.prompt_view_provider.update_stashed_changes({
+          skip_webview_update: true
+        })
       }
     }
 
@@ -487,6 +489,9 @@ export const setup_apply_response = (params: {
       })
 
       if (!review_changes_data) {
+        if (args?.created_at) {
+          params.prompt_view_provider.update_stashed_changes()
+        }
         params.prompt_view_provider.send_message({
           command: 'HIDE_PROGRESS'
         })
@@ -531,7 +536,9 @@ export const setup_apply_response = (params: {
             history.push(new_item)
           }
 
-          params.prompt_view_provider.update_stashed_changes()
+          params.prompt_view_provider.update_stashed_changes({
+            skip_webview_update: true
+          })
         }
 
         if (
