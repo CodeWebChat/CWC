@@ -631,13 +631,13 @@ export const Prompt = () => {
               }}
               footer_slot={
                 <UiReviewChangesFooter
-                  on_back={() => {
+                  on_stash={() => {
                     post_message(vscode, {
                       command: 'REVIEW_CHANGES',
                       files: []
                     })
                   }}
-                  on_reject={() => {
+                  on_drop={() => {
                     if (preview_item_created_at) {
                       set_stashed_changes((prev) =>
                         prev.filter(
@@ -653,20 +653,23 @@ export const Prompt = () => {
                       is_dropped: true
                     })
                   }}
-                  on_accept={() => {
-                    const accepted_files = items_in_preview.filter(
+                  on_keep={() => {
+                    const kept_files = items_in_preview.filter(
                       (f) => f.type === 'file' && f.is_checked
                     ) as any
                     set_stashed_changes([])
                     set_selected_history_item_created_at(undefined)
                     post_message(vscode, {
                       command: 'REVIEW_CHANGES',
-                      files: accepted_files,
+                      files: kept_files,
                       created_at: preview_item_created_at,
                       instructions
                     })
                   }}
-                  is_accept_disabled={
+                  is_stash_disabled={
+                    !items_in_preview.some((f) => f.type === 'file')
+                  }
+                  is_keep_disabled={
                     items_in_preview.filter(
                       (f) => f.type === 'file' && f.is_checked
                     ).length === 0 ||

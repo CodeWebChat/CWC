@@ -123,7 +123,7 @@ export const Header: React.FC<Props> = (props) => {
                       on_stashed_changes_item_remove={() => {}}
                       translations={{
                         no_instructions: t('main.no-instructions'),
-                        reject: t('action.reject')
+                        drop: t('review-changes.drop')
                       }}
                     />
                   )}
@@ -169,7 +169,7 @@ export const Header: React.FC<Props> = (props) => {
                       on_stashed_changes_item_remove={() => {}}
                       translations={{
                         no_instructions: t('main.no-instructions'),
-                        reject: t('action.reject')
+                        drop: t('review-changes.drop')
                       }}
                     />
                   )}
@@ -215,7 +215,7 @@ export const Header: React.FC<Props> = (props) => {
                       on_stashed_changes_item_remove={() => {}}
                       translations={{
                         no_instructions: t('main.no-instructions'),
-                        reject: t('action.reject')
+                        drop: t('review-changes.drop')
                       }}
                     />
                   )}

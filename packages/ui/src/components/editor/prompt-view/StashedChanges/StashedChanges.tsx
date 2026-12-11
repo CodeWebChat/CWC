@@ -17,7 +17,7 @@ type Props = {
   on_selected_history_item_change: (created_at: number) => void
   translations: {
     no_instructions: string
-    reject: string
+    drop: string
   }
 }
 
@@ -126,7 +126,7 @@ export const StashedChanges: React.FC<Props> = (props) => {
               onClick={() => {
                 props.on_stashed_changes_item_remove(item.created_at)
               }}
-              title={props.translations.reject}
+              title={props.translations.drop}
             >
               <span className="codicon codicon-close-small" />
             </button>

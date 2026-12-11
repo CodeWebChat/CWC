@@ -49,7 +49,7 @@ export const Primary = () => {
       }}
       translations={{
         no_instructions: 'No instructions',
-        reject: 'Reject'
+        drop: 'Drop'
       }}
     />
   )
