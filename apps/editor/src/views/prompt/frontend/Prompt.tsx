@@ -459,6 +459,19 @@ export const Prompt = () => {
                 is_setup_complete={is_setup_complete}
                 on_donate_click={() => set_viewing_donations(true)}
                 update_info={update_info}
+                stashed_changes={stashed_changes}
+                on_stashed_changes_item_click={
+                  handle_stashed_changes_item_click
+                }
+                on_stashed_changes_item_remove={
+                  handle_remove_stashed_changes_item
+                }
+                selected_history_item_created_at={
+                  selected_history_item_created_at
+                }
+                on_selected_history_item_change={
+                  set_selected_history_item_created_at
+                }
               />
             </div>
           </Layout>
