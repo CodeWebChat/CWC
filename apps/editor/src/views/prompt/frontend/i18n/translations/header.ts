@@ -35,6 +35,24 @@ export const header = {
     hu: 'Vissza',
     bg: 'Връщане'
   },
+  'header.back-to-home': {
+    en: 'Back to home',
+    pl: 'Powrót do ekranu głównego',
+    'zh-cn': '返回主页',
+    ja: 'ホームに戻る',
+    'zh-tw': '返回主頁',
+    de: 'Zurück zur Startseite',
+    es: 'Volver al inicio',
+    fr: 'Retour à l’accueil',
+    'pt-br': 'Voltar ao início',
+    ru: 'На главную',
+    ko: '홈으로 돌아가기',
+    it: 'Torna alla home',
+    tr: 'Ana sayfaya dön',
+    cs: 'Zpět na úvod',
+    hu: 'Vissza a kezdőlapra',
+    bg: 'Обратно към началото'
+  },
   'header.change-target': {
     en: 'Change target',
     pl: 'Zmień cel',

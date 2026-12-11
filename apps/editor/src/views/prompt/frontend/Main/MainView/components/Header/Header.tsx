@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Target } from '@shared/types/target'
 import { use_compacting } from '@shared/hooks'
 import {
@@ -8,6 +9,7 @@ import {
 import { IconAccentButton as UiIconAccentButton } from '@ui/components/editor/prompt-view/IconAccentButton'
 import { KeycapWrapper as UiKeycapWrapper } from '@ui/components/editor/prompt-view/KeycapWrapper'
 import { IconButton as UiIconButton } from '@ui/components/editor/common/IconButton'
+import { Tooltip as UiTooltip } from '@ui/components/editor/common/Tooltip'
 import styles from './Header.module.scss'
 import {
   api_prompt_type_labels,
@@ -42,6 +44,7 @@ type Props = {
 
 export const Header: React.FC<Props> = (props) => {
   const { t } = use_translation()
+  const [is_back_hovered, set_is_back_hovered] = useState(false)
   const { container_ref, compact_step } = use_compacting({
     is_disabled: props.is_landscape
   })
@@ -54,11 +57,21 @@ export const Header: React.FC<Props> = (props) => {
     >
       <div className={styles.header__left}>
         <div className={styles.header__back}>
-          <div className={styles.header__back_wrapper}>
+          <div
+            className={styles.header__back_wrapper}
+            onMouseEnter={() => set_is_back_hovered(true)}
+            onMouseLeave={() => set_is_back_hovered(false)}
+          >
+            {is_back_hovered && (
+              <UiTooltip
+                message={t('header.back-to-home')}
+                position="right"
+                align="center"
+              />
+            )}
             <UiIconButton
               codicon_icon="chevron-left"
               on_click={props.on_show_home}
-              title={`${t('header.return')} (Esc)`}
             />
             {props.has_update && <div className={styles.header__update_dot} />}
           </div>
