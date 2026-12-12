@@ -272,28 +272,6 @@ export const ChangesReview: FC<Props> = (props) => {
           </div>
         )}
 
-        {files_in_changes_review.length > 0 && (
-          <div className={styles['review-summary']}>
-            {props.review_summary && (
-              <div className={styles['review-summary__value']}>
-                {props.review_summary}
-              </div>
-            )}
-            <span
-              className={styles['review-summary__action']}
-              onClick={() =>
-                props.on_edit_review_summary(
-                  props.review_summary || simplified_instructions || undefined
-                )
-              }
-            >
-              {props.review_summary
-                ? props.translations.edit
-                : props.translations.set_review_summary}
-            </span>
-          </div>
-        )}
-
         {applying_files.length > 0 && is_fixing_all && (
           <div className={styles['fix-all-progress']}>
             {applying_files.map((file) => (
@@ -490,6 +468,23 @@ export const ChangesReview: FC<Props> = (props) => {
         {files_in_changes_review.length === 0 && (
           <div className={styles.empty}>
             {props.translations.no_changes_to_review_yet}
+          </div>
+        )}
+        {files_in_changes_review.length > 0 && (
+          <div className={styles['review-summary']}>
+            {props.review_summary && (
+              <div className={styles['review-summary__value']}>
+                {props.review_summary}
+              </div>
+            )}
+            <span
+              className={styles['review-summary__action']}
+              onClick={() => props.on_edit_review_summary(props.review_summary)}
+            >
+              {props.review_summary
+                ? props.translations.edit
+                : props.translations.set_review_summary}
+            </span>
           </div>
         )}
         {props.api_configuration_details && (
