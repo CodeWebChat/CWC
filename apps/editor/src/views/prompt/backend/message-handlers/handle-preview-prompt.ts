@@ -59,6 +59,10 @@ export const handle_preview_prompt = async (params: {
     text = build_result.full_prompt
   }
 
+  if (text && !text.endsWith('\n')) {
+    text += '\n'
+  }
+
   await preview_text_in_temp_file({
     prefix: 'cwc-prompt',
     content: text,
