@@ -42,7 +42,7 @@ export const use_scroll_to = (params: {
           ?.id.includes(':group:')
         const target_y = is_subsection ? SECTION_HEADER_HEIGHT : 0
         const required = Math.max(
-          0,
+          40,
           last_container_height - target_y - last_el_content_height
         )
         el.style.paddingBottom = `${required}px`
