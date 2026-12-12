@@ -112,7 +112,7 @@ const InteractiveReviewChanges = (props: any) => {
         fix_all: 'Fix all',
         no_instructions: 'No instructions',
         type_something: 'Type something',
-        changes_will_appear_here: 'Changes will appear here...',
+        no_changes_to_review_yet: 'No changes to review yet...',
         ...props.translations
       }}
       on_toggle_file={handle_toggle_file}

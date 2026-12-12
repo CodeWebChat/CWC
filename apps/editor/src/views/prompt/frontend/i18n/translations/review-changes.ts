@@ -139,18 +139,18 @@ export const review_changes = {
     it: 'Scrivi qualcosa',
     tr: 'Bir şeyler yazın'
   },
-  'review-changes.changes-will-appear-here': {
-    en: 'Changes will appear here...',
-    pl: 'Zmiany pojawią się tutaj...',
-    zh: '更改将显示在此处...',
-    es: 'Los cambios aparecerán aquí...',
-    de: 'Änderungen werden hier angezeigt...',
-    fr: 'Les modifications apparaîtront ici...',
-    ja: '変更がここに表示されます...',
-    ko: '변경 사항이 여기에 표시됩니다...',
-    pt: 'As alterações aparecerão aqui...',
-    ru: 'Изменения появятся здесь...',
-    it: 'Le modifiche appariranno qui...',
-    tr: 'Değişiklikler burada görünecek...'
+  'review-changes.no-changes-to-review-yet': {
+    en: 'No changes to review yet...',
+    pl: 'Brak zmian do przejrzenia...',
+    zh: '暂无待审查的更改...',
+    es: 'Aún no hay cambios para revisar...',
+    de: 'Noch keine Änderungen zum Überprüfen...',
+    fr: 'Aucune modification à examiner pour le moment...',
+    ja: '確認する変更はまだありません...',
+    ko: '아직 검토할 변경 사항이 없습니다...',
+    pt: 'Ainda não há alterações para revisar...',
+    ru: 'Пока нет изменений для проверки...',
+    it: 'Nessuna modifica da esaminare al momento...',
+    tr: 'Henüz incelenecek değişiklik yok...'
   }
 } as const

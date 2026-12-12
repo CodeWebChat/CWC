@@ -589,7 +589,7 @@ Respond with the audio transcription or the word INAUDIBLE, without explanations
 ### Misc
 
 - `CWC: Review Uncommitted Changes...` - Easily stash modified files.
-- `CWC: Run Agent in Terminal...` - Open an agentic CLI in the integrated terminal.
+- `CWC: Run Agent in Terminal...` - Use a configuration for a traditional session.
 - `CWC: Duplicate Workspace` - Copy the extension's state in a new window.
 - `CWC: Check for Updates` - Check for extension updates.
 - `CWC: Install Specific Version...` - Install a specific version of the extension.

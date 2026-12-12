@@ -63,7 +63,7 @@ type Props = {
     fix_all: string
     no_instructions: string
     type_something: string
-    changes_will_appear_here: string
+    no_changes_to_review_yet: string
   }
 }
 
@@ -264,34 +264,37 @@ export const ReviewChanges: FC<Props> = (props) => {
       }}
     >
       <div className={styles.container}>
-        {is_editing_instructions ? (
-          <div className={styles['instructions-editor']}>
-            <Textarea
-              value={edited_instructions}
-              on_change={set_edited_instructions}
-              on_blur={handle_instructions_blur}
-              placeholder={props.translations.type_something}
-              autofocus={true}
-              blur_on_enter={true}
-              min_rows={1}
-              max_rows={6}
-            />
-          </div>
-        ) : (
-          <div
-            className={cn(
-              styles.instructions,
-              get_instructions_font_size_class(simplified_instructions),
-              {
-                [styles['instructions--empty']]: !simplified_instructions
-              }
-            )}
-            title={props.instructions || props.translations.no_instructions}
-            onClick={handle_instructions_click}
-          >
-            {simplified_instructions || props.translations.no_instructions}
-          </div>
-        )}
+        {(is_editing_instructions ||
+          simplified_instructions ||
+          props.items.length > 0) &&
+          (is_editing_instructions ? (
+            <div className={styles['instructions-editor']}>
+              <Textarea
+                value={edited_instructions}
+                on_change={set_edited_instructions}
+                on_blur={handle_instructions_blur}
+                placeholder={props.translations.type_something}
+                autofocus={true}
+                blur_on_enter={true}
+                min_rows={1}
+                max_rows={6}
+              />
+            </div>
+          ) : (
+            <div
+              className={cn(
+                styles.instructions,
+                get_instructions_font_size_class(simplified_instructions),
+                {
+                  [styles['instructions--empty']]: !simplified_instructions
+                }
+              )}
+              title={props.instructions || props.translations.no_instructions}
+              onClick={handle_instructions_click}
+            >
+              {simplified_instructions || props.translations.no_instructions}
+            </div>
+          ))}
 
         {applying_files.length > 0 && is_fixing_all && (
           <div className={styles['fix-all-progress']}>
@@ -488,7 +491,7 @@ export const ReviewChanges: FC<Props> = (props) => {
         )}
         {files_in_review_changes.length === 0 && (
           <div className={styles.empty}>
-            {props.translations.changes_will_appear_here}
+            {props.translations.no_changes_to_review_yet}
           </div>
         )}
         {props.api_configuration_details && (

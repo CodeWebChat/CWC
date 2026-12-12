@@ -149,11 +149,11 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 24px 12px;
+  padding: 0 12px;
   color: var(--cwc-text-color-dimmed);
 
   @include modern-ui {
-    padding: 24px 10px;
+    padding: 0 10px;
   }
 }
 
