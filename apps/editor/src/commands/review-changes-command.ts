@@ -451,10 +451,8 @@ const show_files_quick_pick = async (
   quick_pick.canSelectMany = true
   quick_pick.matchOnDescription = true
   quick_pick.ignoreFocusOut = true
-  quick_pick.title = t('command.review-uncommitted-changes-command.title')
-  quick_pick.placeholder = t(
-    'command.review-uncommitted-changes-command.placeholder'
-  )
+  quick_pick.title = t('command.review-changes-command.title')
+  quick_pick.placeholder = t('command.review-changes-command.placeholder')
   quick_pick.items = quick_pick_items
   quick_pick.selectedItems = quick_pick_items
 
@@ -501,15 +499,13 @@ const show_files_quick_pick = async (
   })
 }
 
-export const review_uncommitted_changes_command = (): vscode.Disposable => {
+export const review_changes_command = (): vscode.Disposable => {
   return vscode.commands.registerCommand(
-    'codeWebChat.reviewUncommittedChanges',
+    'codeWebChat.reviewChanges',
     async () => {
       if (get_review_changes_promise_resolve()) {
         vscode.window.showInformationMessage(
-          t(
-            'command.review-uncommitted-changes-command.disabled-during-preview'
-          )
+          t('command.review-changes-command.disabled-during-preview')
         )
         return
       }
@@ -558,9 +554,7 @@ export const review_uncommitted_changes_command = (): vscode.Disposable => {
           }
           if (get_review_changes_promise_resolve()) {
             vscode.window.showInformationMessage(
-              t(
-                'command.review-uncommitted-changes-command.disabled-during-preview'
-              )
+              t('command.review-changes-command.disabled-during-preview')
             )
             return
           }
@@ -630,12 +624,12 @@ export const review_uncommitted_changes_command = (): vscode.Disposable => {
         })
       } catch (error) {
         Logger.error({
-          function_name: 'review_uncommitted_changes_command',
+          function_name: 'review_changes_command',
           message: 'Failed to review uncommitted changes',
           data: error
         })
         vscode.window.showErrorMessage(
-          t('command.review-uncommitted-changes-command.error.failed', {
+          t('command.review-changes-command.error.failed', {
             error: error instanceof Error ? error.message : String(error)
           })
         )

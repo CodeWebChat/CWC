@@ -271,7 +271,7 @@ export const Prompt = () => {
   const handle_review_action_click = () => {
     post_message(vscode, {
       command: 'EXECUTE_COMMAND',
-      command_id: 'codeWebChat.reviewUncommittedChanges'
+      command_id: 'codeWebChat.reviewChanges'
     })
   }
 

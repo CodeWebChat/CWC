@@ -1,5 +1,5 @@
 export const translations = {
-  'command.review-uncommitted-changes-command.title': {
+  'command.review-changes-command.title': {
     en: 'Uncommitted Files',
     pl: 'Niezatwierdzone pliki',
     'zh-cn': '未提交的文件',
@@ -17,7 +17,7 @@ export const translations = {
     hu: 'Nem véglegesített fájlok',
     bg: 'Непотвърдени файлове'
   },
-  'command.review-uncommitted-changes-command.placeholder': {
+  'command.review-changes-command.placeholder': {
     en: 'Select files to review',
     pl: 'Wybierz pliki do przeglądu',
     'zh-cn': '选择要审查的文件',
@@ -35,7 +35,7 @@ export const translations = {
     hu: 'Válassza ki az ellenőrizendő fájlokat',
     bg: 'Изберете файлове за преглед'
   },
-  'command.review-uncommitted-changes-command.disabled-during-preview': {
+  'command.review-changes-command.disabled-during-preview': {
     en: 'Reviewing uncommitted changes is disabled while already reviewing changes.',
     pl: 'Przeglądanie niezatwierdzonych zmian jest niedostępne podczas aktywnego przeglądania zmian.',
     'zh-cn': '在审查更改期间禁用审查未提交的更改。',
@@ -54,7 +54,7 @@ export const translations = {
     hu: 'A nem véglegesített változások ellenőrzése letiltva van aktív változás-áttekintés közben.',
     bg: 'Прегледът на непотвърдени промени е деактивиран по време на активен преглед на промените.'
   },
-  'command.review-uncommitted-changes-command.info.no-changes': {
+  'command.review-changes-command.info.no-changes': {
     en: 'No staged or unstaged changes found to review.',
     pl: 'Nie znaleziono żadnych przygotowanych ani nieprzygotowanych zmian do przeglądu.',
     'zh-cn': '未找到可审查的已暂存或未暂存更改。',
@@ -73,7 +73,7 @@ export const translations = {
     hu: 'Nem találhatók előkészített vagy nem előkészített változások az ellenőrzéshez.',
     bg: 'Не са намерени подготвени или неподготвени промени за преглед.'
   },
-  'command.review-uncommitted-changes-command.error.failed': {
+  'command.review-changes-command.error.failed': {
     en: 'Failed to review uncommitted changes: {error}',
     pl: 'Nie udało się przejrzeć niezatwierdzonych zmian: {error}',
     'zh-cn': '审查未提交的更改失败：{error}',
