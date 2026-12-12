@@ -648,11 +648,6 @@ export const Prompt = () => {
           <div className={styles.slot}>
             <UiPage
               title={t('review-changes.title')}
-              back_button_tooltip={
-                items_in_preview.some((f) => f.type === 'file')
-                  ? t('review-changes.stash')
-                  : undefined
-              }
               on_back_click={() => {
                 post_message(vscode, { command: 'REVIEW_CHANGES', files: [] })
               }}
