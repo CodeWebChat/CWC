@@ -89,22 +89,22 @@ export const footer = {
     hu: 'Előzmények',
     bg: 'История'
   },
-  'footer.action.agents': {
-    en: 'Agents',
-    pl: 'Agenci',
-    'zh-cn': '智能体',
-    ja: 'エージェント',
-    'zh-tw': '代理程式',
-    de: 'Agenten',
-    es: 'Agentes',
-    fr: 'Agents',
-    'pt-br': 'Agentes',
-    ru: 'Агенты',
-    ko: '에이전트',
-    it: 'Agenti',
-    tr: 'Ajanlar',
-    cs: 'Agenti',
-    hu: 'Ügynökök',
-    bg: 'Агенти'
+  'footer.action.run-agent': {
+    en: 'Run agent',
+    pl: 'Uruchom agenta',
+    'zh-cn': '运行智能体',
+    ja: 'エージェントを実行',
+    'zh-tw': '執行代理程式',
+    de: 'Agent ausführen',
+    es: 'Ejecutar agente',
+    fr: 'Exécuter un agent',
+    'pt-br': 'Executar agente',
+    ru: 'Запустить агента',
+    ko: '에이전트 실행',
+    it: 'Esegui agente',
+    tr: 'Ajan çalıştır',
+    cs: 'Spustit agenta',
+    hu: 'Ügynök futtatása',
+    bg: 'Стартиране на агент'
   }
 } as const

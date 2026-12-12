@@ -275,7 +275,7 @@ export const Prompt = () => {
     })
   }
 
-  const handle_agents_action_click = () => {
+  const handle_run_agent_action_click = () => {
     post_message(vscode, {
       command: 'EXECUTE_COMMAND',
       command_id: 'codeWebChat.runAgentInTerminal'
@@ -290,7 +290,7 @@ export const Prompt = () => {
     on_undo_click: handle_undo_click,
     on_commit_click: handle_commit_action_click,
     on_review_click: handle_review_action_click,
-    on_agents_click: handle_agents_action_click
+    on_run_agent_click: handle_run_agent_action_click
   }
 
   const current_state = get_current_instructions_state()
@@ -651,7 +651,7 @@ export const Prompt = () => {
               back_button_tooltip={
                 items_in_preview.some((f) => f.type === 'file')
                   ? t('review-changes.stash')
-                  : t('review-changes.close')
+                  : undefined
               }
               on_back_click={() => {
                 post_message(vscode, { command: 'REVIEW_CHANGES', files: [] })
