@@ -649,9 +649,6 @@ export const Prompt = () => {
           <div className={styles.slot}>
             <UiPage
               title={t('changes-review.title')}
-              on_back_click={() => {
-                post_message(vscode, { command: 'REVIEW_CHANGES', files: [] })
-              }}
               footer_slot={
                 <UiChangesReviewFooter
                   on_stash={() => {
