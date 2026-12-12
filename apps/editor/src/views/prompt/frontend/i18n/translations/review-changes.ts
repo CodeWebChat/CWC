@@ -125,6 +125,20 @@ export const review_changes = {
     it: 'Mantieni',
     tr: 'Tut'
   },
+  'review-changes.exit': {
+    en: 'Exit',
+    pl: 'Opuść',
+    zh: '退出',
+    es: 'Salir',
+    de: 'Verlassen',
+    fr: 'Quitter',
+    ja: '終了',
+    ko: '나가기',
+    pt: 'Sair',
+    ru: 'Выйти',
+    it: 'Esci',
+    tr: 'Çık'
+  },
   'review-changes.type-something': {
     en: 'Type something',
     pl: 'Wpisz coś',

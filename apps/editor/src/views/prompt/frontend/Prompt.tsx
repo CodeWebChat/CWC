@@ -688,9 +688,13 @@ export const Prompt = () => {
                       instructions
                     })
                   }}
-                  is_stash_disabled={
-                    !items_in_preview.some((f) => f.type === 'file')
-                  }
+                  on_exit={() => {
+                    post_message(vscode, {
+                      command: 'REVIEW_CHANGES',
+                      files: []
+                    })
+                  }}
+                  has_changes={items_in_preview.some((f) => f.type === 'file')}
                   is_keep_disabled={
                     items_in_preview.filter(
                       (f) => f.type === 'file' && f.is_checked
@@ -702,7 +706,8 @@ export const Prompt = () => {
                   translations={{
                     stash: t('review-changes.stash'),
                     drop: t('review-changes.drop'),
-                    keep: t('review-changes.keep')
+                    keep: t('review-changes.keep'),
+                    exit: t('review-changes.exit')
                   }}
                 />
               }
