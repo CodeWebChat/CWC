@@ -29,8 +29,8 @@ export const use_modal_manager = () => {
   >()
 
   const [
-    is_preview_ongoing_modal_visible,
-    set_is_preview_ongoing_modal_visible
+    is_changes_review_ongoing_modal_visible,
+    set_is_changes_review_ongoing_modal_visible
   ] = useState(false)
 
   useEffect(() => {
@@ -57,9 +57,9 @@ export const use_modal_manager = () => {
           title: message.title,
           description: message.description
         })
-      } else if (message.command === 'SHOW_PREVIEW_ONGOING_MODAL') {
-        set_is_preview_ongoing_modal_visible(true)
-      } else if (message.command === 'REVIEW_CHANGES_STARTED') {
+      } else if (message.command === 'SHOW_CHANGES_REVIEW_ONGOING_MODAL') {
+        set_is_changes_review_ongoing_modal_visible(true)
+      } else if (message.command === 'CHANGES_REVIEW_STARTED') {
         set_progress_state(undefined)
       }
     }
@@ -75,7 +75,7 @@ export const use_modal_manager = () => {
     set_auto_closing_modal_data,
     modal_data,
     set_modal_data,
-    is_preview_ongoing_modal_visible,
-    set_is_preview_ongoing_modal_visible
+    is_changes_review_ongoing_modal_visible,
+    set_is_changes_review_ongoing_modal_visible
   }
 }

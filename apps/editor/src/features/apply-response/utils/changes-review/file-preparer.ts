@@ -4,7 +4,7 @@ import { OriginalFileState } from '@/features/apply-response/types/original-file
 import * as vscode from 'vscode'
 import { create_safe_path } from '@/utils/path-sanitizer'
 import { get_diff_stats } from './diff-utils'
-import { PreparedFile, PreviewableFile } from './types'
+import { PreparedFile, ChangesReviewFile } from './types'
 import { resolve_workspace_root } from '../workspace'
 
 export const prepare_files_from_original_states = async (params: {
@@ -70,7 +70,7 @@ export const prepare_files_from_original_states = async (params: {
       .update(sanitized_file_path)
       .digest('hex')
     const original_uri = vscode.Uri.file(sanitized_file_path)
-      .with({ scheme: 'cwc-preview', query: `hash=${hash}` })
+      .with({ scheme: 'cwc-changes-review', query: `hash=${hash}` })
       .toString()
 
     const original_content_for_diff = state.file_path_to_restore
@@ -88,7 +88,7 @@ export const prepare_files_from_original_states = async (params: {
         !file_exists &&
         state.content !== '')
 
-    const reviewable_file: PreviewableFile = {
+    const reviewable_file: ChangesReviewFile = {
       type: 'file',
       file_path: state.file_path,
       content: current_content,
@@ -108,7 +108,7 @@ export const prepare_files_from_original_states = async (params: {
       is_apply_failed: state.is_apply_failed,
       ai_content: state.ai_content,
       is_applied_with_patch_repair: state.is_applied_with_patch_repair,
-      is_added_in_review_changes: state.is_added_in_review_changes,
+      is_added_in_changes_review: state.is_added_in_changes_review,
       is_pure_rename: state.is_pure_rename,
       renamed_from: state.file_path_to_restore,
       renamed_from_workspace: state.restore_workspace_name
@@ -146,7 +146,7 @@ export const prepare_files_from_original_states = async (params: {
       const restored_original_uri = vscode.Uri.file(
         restored_sanitized_file_path
       )
-        .with({ scheme: 'cwc-preview', query: `hash=${restored_hash}` })
+        .with({ scheme: 'cwc-changes-review', query: `hash=${restored_hash}` })
         .toString()
 
       const restored_diff_stats = get_diff_stats({
@@ -154,7 +154,7 @@ export const prepare_files_from_original_states = async (params: {
         new_content: restored_current_content
       })
 
-      const restored_reviewable_file: PreviewableFile = {
+      const restored_reviewable_file: ChangesReviewFile = {
         type: 'file',
         file_path: state.file_path_to_restore,
         content: restored_current_content,

@@ -1,5 +1,5 @@
-export const review_changes = {
-  'review-changes.title': {
+export const changes_review = {
+  'changes-review.title': {
     en: 'Review Changes',
     pl: 'Przejrzyj zmiany',
     zh: '审查更改',
@@ -13,7 +13,7 @@ export const review_changes = {
     it: 'Esamina le modifiche',
     tr: 'Değişiklikleri İncele'
   },
-  'review-changes.failed-to-apply-changes-to-file': {
+  'changes-review.failed-to-apply-changes-to-file': {
     en: 'Failed to apply changes to the file',
     pl: 'Nie udało się zastosować zmian w pliku',
     zh: '无法将更改应用到文件',
@@ -27,7 +27,7 @@ export const review_changes = {
     it: 'Impossibile applicare le modifiche al file',
     tr: 'Değişiklikler dosyaya uygulanamadı'
   },
-  'review-changes.files-failed-to-apply-changes': {
+  'changes-review.files-failed-to-apply-changes': {
     en: '{error_count} of {total_count} files failed to apply changes',
     pl: 'Nie udało się zastosować zmian w {error_count} z {total_count} plików',
     zh: '{total_count} 个文件中有 {error_count} 个无法应用更改',
@@ -41,7 +41,7 @@ export const review_changes = {
     it: 'Impossibile applicare le modifiche a {error_count} di {total_count} file',
     tr: '{total_count} dosyadan {error_count} tanesine değişiklikler uygulanamadı'
   },
-  'review-changes.files-applied-with-fallback': {
+  'changes-review.files-applied-with-fallback': {
     en: '{count} of {total_count} files applied with fallback method',
     pl: 'Zastosowano metodą awaryjną w {count} z {total_count} plików',
     zh: '{total_count} 个文件中有 {count} 个使用了备用方法应用',
@@ -55,7 +55,7 @@ export const review_changes = {
     it: '{count} di {total_count} file applicati con metodo alternativo',
     tr: '{total_count} dosyadan {count} tanesi yedek yöntemle uygulandı'
   },
-  'review-changes.fix': {
+  'changes-review.fix': {
     en: 'Fix',
     pl: 'Napraw',
     zh: '修复',
@@ -69,7 +69,7 @@ export const review_changes = {
     it: 'Correggi',
     tr: 'Düzelt'
   },
-  'review-changes.fix-all': {
+  'changes-review.fix-all': {
     en: 'Fix all',
     pl: 'Napraw wszystkie',
     zh: '全部修复',
@@ -83,7 +83,7 @@ export const review_changes = {
     it: 'Correggi tutto',
     tr: 'Tümünü düzelt'
   },
-  'review-changes.stash': {
+  'changes-review.stash': {
     en: 'Stash',
     pl: 'Odłóź',
     zh: '暂存',
@@ -97,7 +97,7 @@ export const review_changes = {
     it: 'Accantona',
     tr: 'Sakla'
   },
-  'review-changes.drop': {
+  'changes-review.drop': {
     en: 'Drop',
     pl: 'Porzuć',
     zh: '丢弃',
@@ -111,7 +111,7 @@ export const review_changes = {
     it: 'Scarta',
     tr: 'At'
   },
-  'review-changes.keep': {
+  'changes-review.keep': {
     en: 'Keep',
     pl: 'Zachowaj',
     zh: '保留',
@@ -125,7 +125,7 @@ export const review_changes = {
     it: 'Mantieni',
     tr: 'Tut'
   },
-  'review-changes.exit': {
+  'changes-review.exit': {
     en: 'Exit',
     pl: 'Opuść',
     zh: '退出',
@@ -139,7 +139,7 @@ export const review_changes = {
     it: 'Esci',
     tr: 'Çık'
   },
-  'review-changes.type-something': {
+  'changes-review.type-something': {
     en: 'Type something',
     pl: 'Wpisz coś',
     zh: '输入内容',
@@ -153,7 +153,7 @@ export const review_changes = {
     it: 'Scrivi qualcosa',
     tr: 'Bir şeyler yazın'
   },
-  'review-changes.no-changes-to-review-yet': {
+  'changes-review.no-changes-to-review-yet': {
     en: 'No changes to review yet...',
     pl: 'Brak zmian do przejrzenia...',
     zh: '暂无待审查的更改...',
@@ -166,5 +166,33 @@ export const review_changes = {
     ru: 'Пока нет изменений для проверки...',
     it: 'Nessuna modifica da esaminare al momento...',
     tr: 'Henüz incelenecek değişiklik yok...'
+  },
+  'changes-review.enter-review-summary': {
+    en: 'Enter a review summary',
+    pl: 'Wprowadź podsumowanie zmian',
+    zh: '输入审查摘要',
+    es: 'Ingrese un resumen de revisión',
+    de: 'Geben Sie eine Überprüfungszusammenfassung ein',
+    fr: 'Entrez un résumé de révision',
+    ja: 'レビューの概要を入力してください',
+    ko: '검토 요약을 입력하세요',
+    pt: 'Digite um resumo da revisão',
+    ru: 'Введите сводку проверки',
+    it: 'Inserisci un riepilogo della revisione',
+    tr: 'Bir inceleme özeti girin'
+  },
+  'changes-review.edit': {
+    en: 'Edit',
+    pl: 'Edytuj',
+    zh: '编辑',
+    es: 'Editar',
+    de: 'Bearbeiten',
+    fr: 'Modifier',
+    ja: '編集',
+    ko: '편집',
+    pt: 'Editar',
+    ru: 'Редактировать',
+    it: 'Modifica',
+    tr: 'Düzenle'
   }
 } as const

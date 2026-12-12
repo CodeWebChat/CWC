@@ -9,7 +9,7 @@ import {
   WebConfigurationDetails
 } from '@shared/types/stashed-changes-item'
 import { undo_files } from './file-operations'
-import { preview } from './review-changes'
+import { review_changes } from './changes-review'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { update_undo_button_state } from './state-manager'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
@@ -20,9 +20,9 @@ import {
   resolve_workspace_root
 } from './workspace'
 
-export let ongoing_preview_cleanup_promise: Promise<void> | null = null
+export let ongoing_changes_review_cleanup_promise: Promise<void> | null = null
 
-export const review_changes_handler = async (params: {
+export const changes_review_handler = async (params: {
   selected_paths_before?: string[]
   original_states: OriginalFileState[]
   chat_response: string
@@ -34,6 +34,7 @@ export const review_changes_handler = async (params: {
     position: { line: number; character: number }
   }
   instructions?: string
+  review_summary?: string
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
@@ -42,7 +43,7 @@ export const review_changes_handler = async (params: {
   is_from_agentic_cli?: boolean
   is_from_uncommitted_changes?: boolean
   sandbox_dir?: string
-  on_review_changes_started?: () => void
+  on_changes_review_started?: () => void
   on_kept?: (params: {
     accepted_states: OriginalFileState[]
     instructions?: string
@@ -51,10 +52,11 @@ export const review_changes_handler = async (params: {
   is_kept: boolean
   is_dropped?: boolean
   instructions?: string
+  review_summary?: string
   accepted_states?: OriginalFileState[]
 }> => {
   let resolve_cleanup_promise: () => void
-  ongoing_preview_cleanup_promise = new Promise((resolve) => {
+  ongoing_changes_review_cleanup_promise = new Promise((resolve) => {
     resolve_cleanup_promise = resolve
   })
 
@@ -64,10 +66,11 @@ export const review_changes_handler = async (params: {
       states: params.original_states
     })
 
-    const review_changes_result = await preview({
+    const changes_review_result = await review_changes({
       original_states: params.original_states,
       prompt_view_provider: params.prompt_view_provider,
       instructions: params.instructions,
+      review_summary: params.review_summary,
       chat_response: params.chat_response,
       extension_context: params.extension_context,
       created_at: params.created_at,
@@ -78,16 +81,16 @@ export const review_changes_handler = async (params: {
       is_from_agentic_cli: params.is_from_agentic_cli,
       is_from_uncommitted_changes: params.is_from_uncommitted_changes,
       sandbox_dir: params.sandbox_dir,
-      on_review_changes_started: params.on_review_changes_started,
+      on_changes_review_started: params.on_changes_review_started,
       skip_finish_message: true
     })
 
     if (
-      review_changes_result === null ||
-      review_changes_result.accepted_files.length === 0
+      changes_review_result === null ||
+      changes_review_result.accepted_files.length === 0
     ) {
       const created_at_to_remove =
-        review_changes_result?.created_at ??
+        changes_review_result?.created_at ??
         (params.original_states.length === 0 ? params.created_at : undefined)
       if (created_at_to_remove) {
         const history = params.prompt_view_provider.stashed_changes
@@ -116,7 +119,7 @@ export const review_changes_handler = async (params: {
           )
         } catch (error) {
           Logger.error({
-            function_name: 'review_changes_handler',
+            function_name: 'changes_review_handler',
             message: 'Error restoring original editor state',
             data: error
           })
@@ -146,23 +149,23 @@ export const review_changes_handler = async (params: {
       })
       return {
         is_kept: false,
-        is_dropped: review_changes_result?.is_dropped
+        is_dropped: changes_review_result?.is_dropped
       }
     }
 
-    if (review_changes_result.rejected_states.length > 0) {
+    if (changes_review_result.rejected_states.length > 0) {
       params.workspace_provider.pause_file_watcher()
       try {
         await undo_files({
-          original_states: review_changes_result.rejected_states
+          original_states: changes_review_result.rejected_states
         })
         await sync_workspace_selection_for_states({
           workspace_provider: params.workspace_provider,
-          states: review_changes_result.rejected_states
+          states: changes_review_result.rejected_states
         })
         await restore_selection_for_states({
           workspace_provider: params.workspace_provider,
-          states: review_changes_result.rejected_states,
+          states: changes_review_result.rejected_states,
           selected_paths_before: params.selected_paths_before
         })
       } finally {
@@ -171,7 +174,7 @@ export const review_changes_handler = async (params: {
     }
 
     const accepted_states = params.original_states.filter((state) =>
-      review_changes_result.accepted_files.some(
+      changes_review_result.accepted_files.some(
         (accepted) =>
           accepted.file_path === state.file_path &&
           accepted.workspace_name === state.workspace_name
@@ -179,7 +182,7 @@ export const review_changes_handler = async (params: {
     )
 
     if (accepted_states.length > 0) {
-      if (review_changes_result.created_at) {
+      if (changes_review_result.created_at) {
         params.prompt_view_provider.stashed_changes = []
         params.prompt_view_provider.update_stashed_changes()
       }
@@ -187,7 +190,7 @@ export const review_changes_handler = async (params: {
       const { workspace_map, default_workspace } =
         get_workspace_map_and_default()
 
-      const newly_created_files = review_changes_result.accepted_files
+      const newly_created_files = changes_review_result.accepted_files
         .filter((f) => f.file_state === 'new')
         .map((f) => {
           const workspace_root = resolve_workspace_root({
@@ -245,17 +248,15 @@ export const review_changes_handler = async (params: {
         }
       }
 
-      const effective_instructions =
-        'instructions' in review_changes_result
-          ? review_changes_result.instructions
-          : params.instructions
+      const effective_summary =
+        changes_review_result.review_summary || params.instructions
 
       if (!params.is_code_at_cursor) {
         for (const [workspace_root, files] of files_by_workspace.entries()) {
           CommitMessageDetails.add({
             extension_context: params.extension_context,
             workspace_root,
-            prompt: effective_instructions,
+            prompt: effective_summary,
             files,
             selected_files:
               selected_files_by_workspace.get(workspace_root) || []
@@ -269,13 +270,13 @@ export const review_changes_handler = async (params: {
         states: accepted_states,
         applied_content: params.chat_response,
         original_editor_state: params.original_editor_state,
-        instructions: effective_instructions
+        instructions: effective_summary
       })
 
-      if (review_changes_result.active_editor_state) {
+      if (changes_review_result.active_editor_state) {
         try {
           const uri = vscode.Uri.file(
-            review_changes_result.active_editor_state.file_path
+            changes_review_result.active_editor_state.file_path
           )
           const file_exists = await vscode.workspace.fs.stat(uri).then(
             () => true,
@@ -287,7 +288,7 @@ export const review_changes_handler = async (params: {
             const editor = await vscode.window.showTextDocument(document, {
               preview: false
             })
-            const position = review_changes_result.active_editor_state.position
+            const position = changes_review_result.active_editor_state.position
             editor.selection = new vscode.Selection(position, position)
             editor.revealRange(
               new vscode.Range(position, position),
@@ -296,7 +297,7 @@ export const review_changes_handler = async (params: {
           }
         } catch (error) {
           Logger.error({
-            function_name: 'review_changes_handler',
+            function_name: 'changes_review_handler',
             message: 'Failed to restore active editor state',
             data: error
           })
@@ -306,13 +307,14 @@ export const review_changes_handler = async (params: {
       if (params.on_kept) {
         await params.on_kept({
           accepted_states,
-          instructions: effective_instructions
+          instructions: effective_summary
         })
       }
 
       return {
         is_kept: true,
-        instructions: effective_instructions,
+        instructions: effective_summary,
+        review_summary: changes_review_result.review_summary,
         accepted_states
       }
     } else {
@@ -325,10 +327,10 @@ export const review_changes_handler = async (params: {
     }
   } finally {
     params.prompt_view_provider.send_message({
-      command: 'REVIEW_CHANGES_FINISHED'
+      command: 'CHANGES_REVIEW_FINISHED'
     })
     resolve_cleanup_promise!()
-    ongoing_preview_cleanup_promise = null
+    ongoing_changes_review_cleanup_promise = null
   }
 }
 

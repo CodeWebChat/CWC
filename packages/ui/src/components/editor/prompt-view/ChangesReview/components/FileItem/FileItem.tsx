@@ -1,13 +1,13 @@
 import { FC, useEffect, useState } from 'react'
 import cn from '@shared/utils/classnames'
-import { FileInReviewChanges } from '@shared/types/file-in-review-changes'
+import { FileInChangesReview } from '@shared/types/file-in-changes-review'
 import styles from './FileItem.module.scss'
 import { Checkbox } from '../../../../common/Checkbox'
 import { IconButton } from '../../../../common/IconButton'
 import { StatusBar } from '../../../StatusBar'
 
 type Props = {
-  file: FileInReviewChanges
+  file: FileInChangesReview
   is_selected: boolean
   has_multiple_workspaces: boolean
   on_click: () => void
@@ -27,7 +27,7 @@ type FileMessage =
   | { type: 'warning'; text: string }
   | { type: 'loading'; text: string }
 
-const get_file_message = (file: FileInReviewChanges): FileMessage | null => {
+const get_file_message = (file: FileInChangesReview): FileMessage | null => {
   if (file.file_state === 'deleted') {
     return null
   }
@@ -139,7 +139,7 @@ export const FileItem: FC<Props> = (props) => {
   const can_patch_repair =
     props.file.file_state !== 'new' &&
     props.file.file_state !== 'deleted' &&
-    !props.file.is_added_in_review_changes &&
+    !props.file.is_added_in_changes_review &&
     !props.is_from_agentic_cli &&
     !props.is_from_uncommitted_changes
   const can_go_to_file = props.file.file_state !== 'deleted'
@@ -285,7 +285,7 @@ export const FileItem: FC<Props> = (props) => {
           const message_actions = []
           if (
             !props.file.is_applying &&
-            !props.file.is_added_in_review_changes &&
+            !props.file.is_added_in_changes_review &&
             !props.is_from_agentic_cli &&
             !props.is_from_uncommitted_changes
           ) {

@@ -35,7 +35,7 @@ export const translations = {
     hu: 'Válassza ki az ellenőrizendő fájlokat',
     bg: 'Изберете файлове за преглед'
   },
-  'command.review-changes-command.disabled-during-preview': {
+  'command.review-changes-command.disabled-during-changes-review': {
     en: 'Reviewing uncommitted changes is disabled while already reviewing changes.',
     pl: 'Przeglądanie niezatwierdzonych zmian jest niedostępne podczas aktywnego przeglądania zmian.',
     'zh-cn': '在审查更改期间禁用审查未提交的更改。',

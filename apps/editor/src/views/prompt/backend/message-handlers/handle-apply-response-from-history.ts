@@ -7,6 +7,7 @@ export const handle_apply_response_from_history = async (
   await apply_response({
     response: message.response,
     instructions: message.instructions,
+    review_summary: message.review_summary,
     files_with_content: message.files,
     created_at: message.created_at,
     api_configuration_details: message.api_configuration_details,

@@ -15,20 +15,21 @@ import {
   cleanup_temp_files
 } from './temp-file-manager'
 import {
-  close_preview_diff_editors,
-  set_active_review_changes_sandbox_dir,
+  close_changes_review_diff_editors,
+  set_active_changes_review_sandbox_dir,
   show_diff_with_actions,
-  wait_for_review_changes_decision
+  wait_for_changes_review_decision
 } from './vscode-ui'
-import { PreparedFile, PreviewableFile } from './types'
-import { ItemInReviewChanges } from '@shared/types/file-in-review-changes'
+import { PreparedFile, ChangesReviewFile } from './types'
+import { ItemInChangesReview } from '@shared/types/file-in-changes-review'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { get_workspace_map_and_default } from '../workspace'
 
-export const preview = async (params: {
+export const review_changes = async (params: {
   original_states: OriginalFileState[]
   prompt_view_provider: PromptViewProvider
   instructions?: string
+  review_summary?: string
   chat_response: string
   extension_context: vscode.ExtensionContext
   created_at?: number
@@ -39,13 +40,13 @@ export const preview = async (params: {
   is_from_agentic_cli?: boolean
   is_from_uncommitted_changes?: boolean
   sandbox_dir?: string
-  on_review_changes_started?: () => void
+  on_changes_review_started?: () => void
   skip_finish_message?: boolean
 }): Promise<{
-  accepted_files: PreviewableFile[]
+  accepted_files: ChangesReviewFile[]
   rejected_states: OriginalFileState[]
   created_at?: number
-  instructions?: string
+  review_summary?: string
   is_dropped?: boolean
   active_editor_state?: {
     file_path: string
@@ -88,7 +89,7 @@ export const preview = async (params: {
       is_single_root_folder_workspace
     })
 
-    const items_for_preview: ItemInReviewChanges[] = []
+    const items_for_changes_review: ItemInChangesReview[] = []
 
     if (response_items.length > 0) {
       const prepared_files_map = new Map<string, PreparedFile>()
@@ -103,9 +104,9 @@ export const preview = async (params: {
 
       for (const item of response_items) {
         if (item.type === 'text') {
-          items_for_preview.push({ type: 'text', content: item.content })
+          items_for_changes_review.push({ type: 'text', content: item.content })
         } else if (item.type === 'inline-file') {
-          items_for_preview.push({
+          items_for_changes_review.push({
             type: 'inline-file',
             content: item.content,
             language: item.language
@@ -120,7 +121,7 @@ export const preview = async (params: {
             : `${item.workspace_name || ''}:${item.file_path}`
           const prepared_file = prepared_files_map.get(key)
           if (prepared_file) {
-            items_for_preview.push(prepared_file.reviewable_file)
+            items_for_changes_review.push(prepared_file.reviewable_file)
             prepared_files_map.delete(key)
           }
           if (item.type === 'diff' && item.new_file_path) {
@@ -129,17 +130,19 @@ export const preview = async (params: {
               : `${item.workspace_name || ''}:${item.new_file_path}`
             const new_prepared_file = prepared_files_map.get(new_key)
             if (new_prepared_file) {
-              items_for_preview.push(new_prepared_file.reviewable_file)
+              items_for_changes_review.push(new_prepared_file.reviewable_file)
               prepared_files_map.delete(new_key)
             }
           }
         }
       }
-      items_for_preview.push(
+      items_for_changes_review.push(
         ...[...prepared_files_map.values()].map((pf) => pf.reviewable_file)
       )
     } else {
-      items_for_preview.push(...prepared_files.map((p) => p.reviewable_file))
+      items_for_changes_review.push(
+        ...prepared_files.map((p) => p.reviewable_file)
+      )
     }
 
     if (prepared_files.length === 0 && !params.is_from_uncommitted_changes) {
@@ -165,9 +168,10 @@ export const preview = async (params: {
         command: 'HIDE_PROGRESS'
       })
       params.prompt_view_provider.send_message({
-        command: 'REVIEW_CHANGES_STARTED',
-        items: items_for_preview,
+        command: 'CHANGES_REVIEW_STARTED',
+        items: items_for_changes_review,
         instructions: params.instructions,
+        review_summary: params.review_summary,
         created_at: params.created_at,
         api_configuration_details: params.api_configuration_details,
         cli_configuration_details: params.cli_configuration_details,
@@ -178,16 +182,16 @@ export const preview = async (params: {
       params.prompt_view_provider.update_stashed_changes()
     }
 
-    set_active_review_changes_sandbox_dir(params.sandbox_dir)
-    params.on_review_changes_started?.()
+    set_active_changes_review_sandbox_dir(params.sandbox_dir)
+    params.on_changes_review_started?.()
 
-    const preview_items = prepared_files.map((file) => ({
+    const changes_review_items = prepared_files.map((file) => ({
       file,
       status: 'pending' as 'pending' | 'accepted' | 'rejected'
     }))
 
-    let current_index = preview_items.length > 0 ? 0 : -1
-    const first_non_deleted_index = preview_items.findIndex(
+    let current_index = changes_review_items.length > 0 ? 0 : -1
+    const first_non_deleted_index = changes_review_items.findIndex(
       (item) => item.file.reviewable_file.file_state !== 'deleted'
     )
     if (first_non_deleted_index !== -1) {
@@ -196,38 +200,38 @@ export const preview = async (params: {
 
     while (
       params.is_from_uncommitted_changes ||
-      (current_index >= 0 && current_index < preview_items.length)
+      (current_index >= 0 && current_index < changes_review_items.length)
     ) {
-      const preview_item =
-        current_index >= 0 && current_index < preview_items.length
-          ? preview_items[current_index]
+      const changes_review_item =
+        current_index >= 0 && current_index < changes_review_items.length
+          ? changes_review_items[current_index]
           : undefined
 
-      if (preview_item && preview_item.status !== 'pending') {
+      if (changes_review_item && changes_review_item.status !== 'pending') {
         current_index++
         continue
       }
 
-      const result = preview_item
-        ? await show_diff_with_actions(preview_item.file)
-        : await wait_for_review_changes_decision()
+      const result = changes_review_item
+        ? await show_diff_with_actions(changes_review_item.file)
+        : await wait_for_changes_review_decision()
 
-      for (let i = preview_items.length - 1; i >= 0; i--) {
-        if (!prepared_files.includes(preview_items[i].file)) {
-          preview_items.splice(i, 1)
+      for (let i = changes_review_items.length - 1; i >= 0; i--) {
+        if (!prepared_files.includes(changes_review_items[i].file)) {
+          changes_review_items.splice(i, 1)
         }
       }
       for (const pf of prepared_files) {
-        if (!preview_items.some((item) => item.file === pf)) {
-          preview_items.push({
+        if (!changes_review_items.some((item) => item.file === pf)) {
+          changes_review_items.push({
             file: pf,
             status: 'pending'
           })
         }
       }
 
-      if (preview_item) {
-        preview_item.file.reviewable_file.content = result.new_content
+      if (changes_review_item) {
+        changes_review_item.file.reviewable_file.content = result.new_content
       }
       const { decision } = result
 
@@ -297,7 +301,7 @@ export const preview = async (params: {
           accepted_files,
           rejected_states,
           created_at: decision.created_at,
-          instructions: decision.instructions,
+          review_summary: decision.review_summary,
           is_dropped: decision.is_dropped,
           active_editor_state
         }
@@ -305,7 +309,7 @@ export const preview = async (params: {
 
       if ('jump_to' in decision) {
         const jump_target = decision.jump_to
-        const new_index = preview_items.findIndex(
+        const new_index = changes_review_items.findIndex(
           (item) =>
             item.file.reviewable_file.file_path === jump_target.file_path &&
             item.file.reviewable_file.workspace_name ===
@@ -313,8 +317,8 @@ export const preview = async (params: {
         )
 
         if (new_index !== -1) {
-          if (preview_items[new_index].status !== 'pending') {
-            preview_items[new_index].status = 'pending'
+          if (changes_review_items[new_index].status !== 'pending') {
+            changes_review_items[new_index].status = 'pending'
           }
           current_index = new_index
         } else {
@@ -326,11 +330,11 @@ export const preview = async (params: {
       }
     }
 
-    const accepted_files = preview_items
+    const accepted_files = changes_review_items
       .filter((item) => item.status === 'accepted')
       .map((item) => item.file.reviewable_file)
 
-    const rejected_items = preview_items.filter(
+    const rejected_items = changes_review_items.filter(
       (item) => item.status === 'rejected'
     )
     const rejected_states = rejected_items
@@ -345,16 +349,16 @@ export const preview = async (params: {
 
     return { accepted_files, rejected_states }
   } finally {
-    set_active_review_changes_sandbox_dir(undefined)
+    set_active_changes_review_sandbox_dir(undefined)
     listener_disposer?.dispose()
-    await close_preview_diff_editors(prepared_files)
+    await close_changes_review_diff_editors(prepared_files)
     cleanup_temp_files(prepared_files)
 
     if (params.prompt_view_provider) {
       params.prompt_view_provider.cancel_all_patch_repairs()
       if (!params.skip_finish_message) {
         params.prompt_view_provider.send_message({
-          command: 'REVIEW_CHANGES_FINISHED'
+          command: 'CHANGES_REVIEW_FINISHED'
         })
       }
     }

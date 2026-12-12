@@ -11,7 +11,7 @@ export const accept_checkpoint = async (params: {
   extension_context: vscode.ExtensionContext
   checkpoint: Checkpoint
   history_for_checkpoint: StashedChangesItem[]
-  created_at_for_review_changes?: number
+  created_at_for_changes_review?: number
   description?: string
 }) => {
   const checkpoints = await load_checkpoints_metadata(params.extension_context)
@@ -45,8 +45,8 @@ export const accept_checkpoint = async (params: {
       return
     }
     checkpoint_to_update.trigger = 'changes-reviewed'
-    checkpoint_to_update.review_changes_item_created_at =
-      params.created_at_for_review_changes
+    checkpoint_to_update.changes_review_item_created_at =
+      params.created_at_for_changes_review
     if ('description' in params) {
       const other_checkpoints = checkpoints
         .filter((_, i) => i !== checkpoint_index)

@@ -8,7 +8,7 @@ import { Home } from './Home'
 import styles from './Prompt.module.scss'
 import cn from '@shared/utils/classnames'
 import { post_message } from './utils/post-message'
-import { ReviewChanges as UiReviewChanges } from '@ui/components/editor/prompt-view/ReviewChanges'
+import { ChangesReview as UiChangesReview } from '@ui/components/editor/prompt-view/ChangesReview'
 import { Modal as UiModal } from '@ui/components/editor/prompt-view/modals/Modal'
 import { ProgressModal as UiProgressModal } from '@ui/components/editor/prompt-view/modals/ProgressModal'
 import { QRCodeModal as UiQRCodeModal } from '@ui/components/editor/prompt-view/modals/QRCodeModal'
@@ -17,13 +17,13 @@ import { use_panel } from './hooks/use-prompt'
 import { LayoutContext } from './contexts/LayoutContext'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { Layout } from './components/Layout/Layout'
-import { ReviewChangesFooter as UiReviewChangesFooter } from '@ui/components/editor/prompt-view/ReviewChangesFooter'
+import { ChangesReviewFooter as UiChangesReviewFooter } from '@ui/components/editor/prompt-view/ChangesReviewFooter'
 import { RecentDonations as UiRecentDonations } from '@ui/components/editor/prompt-view/RecentDonations/RecentDonations'
 import { use_recent_donations } from './hooks/use-recent-donations'
 import { RecentDonationsFooter } from './components/recent-donations/RecentDonationsFooter'
 import { use_modal_manager } from './hooks/use-modal-manager'
 import { use_stashed_changes } from './hooks/use-stashed-changes'
-import { use_review_changes_manager } from './hooks/use-review-changes-manager'
+import { use_changes_review_manager } from './hooks/use-changes-review-manager'
 import { use_editor_sync } from './hooks/use-editor-sync'
 import { use_web_configuration_editing } from './hooks/use-web-configuration-editing'
 import { use_api_configuration_editing } from './hooks/use-api-configuration-editing'
@@ -102,18 +102,18 @@ export const Prompt = () => {
   } = use_editor_sync(vscode)
 
   const {
-    items_in_preview,
-    set_items_in_preview,
+    items_in_changes_review,
+    set_items_in_changes_review,
     instructions,
-    set_instructions,
-    preview_item_created_at,
-    handle_discard_user_changes_in_preview,
+    review_summary,
+    changes_review_item_created_at,
+    handle_discard_user_changes_in_changes_review,
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,
     is_from_agentic_cli,
     is_from_uncommitted_changes
-  } = use_review_changes_manager(vscode)
+  } = use_changes_review_manager(vscode)
 
   const {
     stashed_changes,
@@ -161,8 +161,8 @@ export const Prompt = () => {
     set_auto_closing_modal_data,
     modal_data,
     set_modal_data,
-    is_preview_ongoing_modal_visible,
-    set_is_preview_ongoing_modal_visible
+    is_changes_review_ongoing_modal_visible,
+    set_is_changes_review_ongoing_modal_visible
   } = use_modal_manager()
 
   const [active_qr_wallet, set_active_qr_wallet] = useState<{
@@ -230,6 +230,7 @@ export const Prompt = () => {
       command: 'APPLY_RESPONSE_FROM_HISTORY',
       response: item.response,
       instructions: item.instructions,
+      review_summary: item.review_summary,
       files: item.files,
       created_at: item.created_at,
       api_configuration_details: item.api_configuration_details,
@@ -300,7 +301,7 @@ export const Prompt = () => {
     !!updating_api_configuration ||
     !!updating_cli_configuration ||
     viewing_donations ||
-    !!items_in_preview
+    !!items_in_changes_review
 
   return (
     <LayoutContext.Provider value={layout_context_value}>
@@ -329,7 +330,7 @@ export const Prompt = () => {
                   !!updating_web_configuration ||
                   !!updating_api_configuration ||
                   !!updating_cli_configuration ||
-                  !!items_in_preview ||
+                  !!items_in_changes_review ||
                   active_view === 'home'
                 }
                 vscode={vscode}
@@ -489,7 +490,7 @@ export const Prompt = () => {
         {updating_web_configuration && (
           <div
             className={cn(styles.slot, {
-              [styles['slot--hidden']]: !!items_in_preview
+              [styles['slot--hidden']]: !!items_in_changes_review
             })}
           >
             <UiPage
@@ -542,7 +543,7 @@ export const Prompt = () => {
         {updating_api_configuration && (
           <div
             className={cn(styles.slot, {
-              [styles['slot--hidden']]: !!items_in_preview
+              [styles['slot--hidden']]: !!items_in_changes_review
             })}
           >
             <UiPage
@@ -588,7 +589,7 @@ export const Prompt = () => {
         {updating_cli_configuration && (
           <div
             className={cn(styles.slot, {
-              [styles['slot--hidden']]: !!items_in_preview
+              [styles['slot--hidden']]: !!items_in_changes_review
             })}
           >
             <UiPage
@@ -644,15 +645,15 @@ export const Prompt = () => {
           </div>
         )}
 
-        {items_in_preview && (
+        {items_in_changes_review && (
           <div className={styles.slot}>
             <UiPage
-              title={t('review-changes.title')}
+              title={t('changes-review.title')}
               on_back_click={() => {
                 post_message(vscode, { command: 'REVIEW_CHANGES', files: [] })
               }}
               footer_slot={
-                <UiReviewChangesFooter
+                <UiChangesReviewFooter
                   on_stash={() => {
                     post_message(vscode, {
                       command: 'REVIEW_CHANGES',
@@ -660,10 +661,10 @@ export const Prompt = () => {
                     })
                   }}
                   on_drop={() => {
-                    if (preview_item_created_at) {
+                    if (changes_review_item_created_at) {
                       set_stashed_changes((prev) =>
                         prev.filter(
-                          (i) => i.created_at !== preview_item_created_at
+                          (i) => i.created_at !== changes_review_item_created_at
                         )
                       )
                     }
@@ -671,12 +672,12 @@ export const Prompt = () => {
                     post_message(vscode, {
                       command: 'REVIEW_CHANGES',
                       files: [],
-                      created_at: preview_item_created_at,
+                      created_at: changes_review_item_created_at,
                       is_dropped: true
                     })
                   }}
                   on_keep={() => {
-                    const kept_files = items_in_preview.filter(
+                    const kept_files = items_in_changes_review.filter(
                       (f) => f.type === 'file' && f.is_checked
                     ) as any
                     set_stashed_changes([])
@@ -684,8 +685,8 @@ export const Prompt = () => {
                     post_message(vscode, {
                       command: 'REVIEW_CHANGES',
                       files: kept_files,
-                      created_at: preview_item_created_at,
-                      instructions
+                      created_at: changes_review_item_created_at,
+                      review_summary
                     })
                   }}
                   on_exit={() => {
@@ -694,61 +695,54 @@ export const Prompt = () => {
                       files: []
                     })
                   }}
-                  has_changes={items_in_preview.some((f) => f.type === 'file')}
+                  has_changes={items_in_changes_review.some(
+                    (f) => f.type === 'file'
+                  )}
                   is_keep_disabled={
-                    items_in_preview.filter(
+                    items_in_changes_review.filter(
                       (f) => f.type === 'file' && f.is_checked
                     ).length === 0 ||
-                    items_in_preview.some(
+                    items_in_changes_review.some(
                       (f) => f.type === 'file' && f.is_applying
                     )
                   }
                   translations={{
-                    stash: t('review-changes.stash'),
-                    drop: t('review-changes.drop'),
-                    keep: t('review-changes.keep'),
-                    exit: t('review-changes.exit')
+                    stash: t('changes-review.stash'),
+                    drop: t('changes-review.drop'),
+                    keep: t('changes-review.keep'),
+                    exit: t('changes-review.exit')
                   }}
                 />
               }
             >
-              <UiReviewChanges
-                items={items_in_preview}
+              <UiChangesReview
+                items={items_in_changes_review}
                 instructions={instructions}
-                on_instructions_change={(new_instructions) => {
-                  set_instructions(new_instructions)
-                  if (preview_item_created_at) {
-                    set_stashed_changes((prev) =>
-                      prev.map((item) =>
-                        item.created_at === preview_item_created_at
-                          ? { ...item, instructions: new_instructions }
-                          : item
-                      )
-                    )
-                    post_message(vscode, {
-                      command: 'UPDATE_REVIEW_CHANGES_INSTRUCTIONS',
-                      created_at: preview_item_created_at,
-                      instructions: new_instructions
-                    })
-                  }
+                review_summary={review_summary}
+                on_edit_review_summary={(current_value) => {
+                  post_message(vscode, {
+                    command: 'EDIT_REVIEW_SUMMARY',
+                    current_value,
+                    created_at: changes_review_item_created_at
+                  })
                 }}
                 translations={{
                   failed_to_apply_changes_to_file: t(
-                    'review-changes.failed-to-apply-changes-to-file'
+                    'changes-review.failed-to-apply-changes-to-file'
                   ),
                   files_failed_to_apply_changes: t(
-                    'review-changes.files-failed-to-apply-changes'
+                    'changes-review.files-failed-to-apply-changes'
                   ),
                   files_applied_with_fallback: t(
-                    'review-changes.files-applied-with-fallback'
+                    'changes-review.files-applied-with-fallback'
                   ),
-                  fix: t('review-changes.fix'),
-                  fix_all: t('review-changes.fix-all'),
-                  no_instructions: t('main.no-instructions'),
-                  type_something: t('review-changes.type-something'),
+                  fix: t('changes-review.fix'),
+                  fix_all: t('changes-review.fix-all'),
                   no_changes_to_review_yet: t(
-                    'review-changes.no-changes-to-review-yet'
-                  )
+                    'changes-review.no-changes-to-review-yet'
+                  ),
+                  set_review_summary: t('changes-review.enter-review-summary'),
+                  edit: t('changes-review.edit')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}
@@ -758,7 +752,7 @@ export const Prompt = () => {
                 is_from_uncommitted_changes={is_from_uncommitted_changes}
                 on_focus_file={(file) => {
                   post_message(vscode, {
-                    command: 'FOCUS_ON_FILE_IN_PREVIEW',
+                    command: 'FOCUS_ON_FILE_IN_CHANGES_REVIEW',
                     file_path: file.file_path,
                     workspace_name: file.workspace_name
                   })
@@ -770,7 +764,7 @@ export const Prompt = () => {
                   })
                 }}
                 on_toggle_file={(file) => {
-                  set_items_in_preview((current_items) =>
+                  set_items_in_changes_review((current_items) =>
                     current_items?.map((f) =>
                       f.type === 'file' &&
                       f.file_path === file.file_path &&
@@ -780,16 +774,18 @@ export const Prompt = () => {
                     )
                   )
                   post_message(vscode, {
-                    command: 'TOGGLE_FILE_IN_PREVIEW',
+                    command: 'TOGGLE_FILE_IN_CHANGES_REVIEW',
                     file_path: file.file_path,
                     workspace_name: file.workspace_name,
                     is_checked: file.is_checked
                   })
                 }}
-                on_discard_user_changes={handle_discard_user_changes_in_preview}
+                on_discard_user_changes={
+                  handle_discard_user_changes_in_changes_review
+                }
                 on_patch_repair={(file) => {
                   post_message(vscode, {
-                    command: 'PATCH_REPAIR_FILE_IN_PREVIEW',
+                    command: 'PATCH_REPAIR_FILE_IN_CHANGES_REVIEW',
                     file_path: file.file_path,
                     workspace_name: file.workspace_name,
                     force_model_selection: file.force_model_selection
@@ -797,7 +793,7 @@ export const Prompt = () => {
                 }}
                 on_cancel_patch_repair={(file) => {
                   post_message(vscode, {
-                    command: 'CANCEL_PATCH_REPAIR_FILE_IN_PREVIEW',
+                    command: 'CANCEL_PATCH_REPAIR_FILE_IN_CHANGES_REVIEW',
                     file_path: file.file_path,
                     workspace_name: file.workspace_name
                   })
@@ -822,15 +818,15 @@ export const Prompt = () => {
           </div>
         )}
 
-        {is_preview_ongoing_modal_visible && (
+        {is_changes_review_ongoing_modal_visible && (
           <div className={styles.slot}>
             <UiModal
               title={t('modals.new-response-title')}
               content_slot={<div>{t('modals.new-response-content')}</div>}
               on_background_click={() => {
-                set_is_preview_ongoing_modal_visible(false)
+                set_is_changes_review_ongoing_modal_visible(false)
                 post_message(vscode, {
-                  command: 'PREVIEW_SWITCH_CHOICE',
+                  command: 'CHANGES_REVIEW_SWITCH_CHOICE',
                   choice: undefined
                 })
               }}
@@ -839,17 +835,19 @@ export const Prompt = () => {
                   <UiButton
                     is_secondary
                     on_click={() => {
-                      set_is_preview_ongoing_modal_visible(false)
-                      post_message(vscode, { command: 'PREVIEW_SWITCH_CHOICE' })
+                      set_is_changes_review_ongoing_modal_visible(false)
+                      post_message(vscode, {
+                        command: 'CHANGES_REVIEW_SWITCH_CHOICE'
+                      })
                     }}
                   >
                     {t('configurations.close')}
                   </UiButton>
                   <UiButton
                     on_click={() => {
-                      set_is_preview_ongoing_modal_visible(false)
+                      set_is_changes_review_ongoing_modal_visible(false)
                       post_message(vscode, {
-                        command: 'PREVIEW_SWITCH_CHOICE',
+                        command: 'CHANGES_REVIEW_SWITCH_CHOICE',
                         choice: 'Switch'
                       })
                     }}

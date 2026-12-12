@@ -1,14 +1,14 @@
-import { review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
+import { changes_review_promise_resolve } from '@/features/apply-response/utils/changes-review'
 import { ReviewChangesMessage } from '@/views/prompt/types/messages'
 
 export const handle_review_changes = async (
   message: ReviewChangesMessage
 ): Promise<void> => {
-  if (review_changes_promise_resolve) {
-    review_changes_promise_resolve({
+  if (changes_review_promise_resolve) {
+    changes_review_promise_resolve({
       accepted_files: message.files,
       created_at: message.created_at,
-      instructions: message.instructions,
+      review_summary: message.review_summary,
       is_dropped: message.is_dropped
     })
   }

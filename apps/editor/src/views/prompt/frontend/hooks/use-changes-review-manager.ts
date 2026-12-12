@@ -6,13 +6,14 @@ import {
   CliConfigurationDetails,
   WebConfigurationDetails
 } from '@shared/types/stashed-changes-item'
-import { ItemInReviewChanges } from '@shared/types/file-in-review-changes'
+import { ItemInChangesReview } from '@shared/types/file-in-changes-review'
 
-export const use_review_changes_manager = (vscode: any) => {
-  const [items_in_preview, set_items_in_preview] =
-    useState<ItemInReviewChanges[]>()
+export const use_changes_review_manager = (vscode: any) => {
+  const [items_in_changes_review, set_items_in_changes_review] =
+    useState<ItemInChangesReview[]>()
   const [instructions, set_instructions] = useState<string>()
-  const [preview_item_created_at, set_preview_item_created_at] =
+  const [review_summary, set_review_summary] = useState<string>()
+  const [changes_review_item_created_at, set_changes_review_item_created_at] =
     useState<number>()
   const [api_configuration_details, set_api_configuration_details] =
     useState<ApiConfigurationDetails>()
@@ -25,12 +26,12 @@ export const use_review_changes_manager = (vscode: any) => {
   const [is_from_uncommitted_changes, set_is_from_uncommitted_changes] =
     useState<boolean>(false)
 
-  const handle_discard_user_changes_in_preview = (file: {
+  const handle_discard_user_changes_in_changes_review = (file: {
     file_path: string
     workspace_name?: string
   }) => {
     post_message(vscode, {
-      command: 'DISCARD_USER_CHANGES_IN_PREVIEW',
+      command: 'DISCARD_USER_CHANGES_IN_CHANGES_REVIEW',
       file_path: file.file_path,
       workspace_name: file.workspace_name
     })
@@ -39,10 +40,11 @@ export const use_review_changes_manager = (vscode: any) => {
   useEffect(() => {
     const handle_message = (event: MessageEvent<BackendMessage>) => {
       const message = event.data
-      if (message.command === 'REVIEW_CHANGES_STARTED') {
-        set_items_in_preview(message.items)
+      if (message.command === 'CHANGES_REVIEW_STARTED') {
+        set_items_in_changes_review(message.items)
         set_instructions(message.instructions)
-        set_preview_item_created_at(message.created_at)
+        set_review_summary(message.review_summary)
+        set_changes_review_item_created_at(message.created_at)
         set_api_configuration_details(message.api_configuration_details)
         set_cli_configuration_details(message.cli_configuration_details)
         set_web_configuration_details(message.web_configuration_details)
@@ -50,8 +52,8 @@ export const use_review_changes_manager = (vscode: any) => {
         set_is_from_uncommitted_changes(
           message.is_from_uncommitted_changes ?? false
         )
-      } else if (message.command === 'UPDATE_FILE_IN_PREVIEW') {
-        set_items_in_preview((current_items) => {
+      } else if (message.command === 'UPDATE_FILE_IN_CHANGES_REVIEW') {
+        set_items_in_changes_review((current_items) => {
           const items = current_items ?? []
           const existing_file_index = items.findIndex(
             (f) =>
@@ -78,8 +80,8 @@ export const use_review_changes_manager = (vscode: any) => {
             return [...items, { ...message.file, is_checked: true }]
           }
         })
-      } else if (message.command === 'REMOVE_FILE_FROM_PREVIEW') {
-        set_items_in_preview((current_items) => {
+      } else if (message.command === 'REMOVE_FILE_FROM_CHANGES_REVIEW') {
+        set_items_in_changes_review((current_items) => {
           if (!current_items) return undefined
           return current_items.filter(
             (item) =>
@@ -91,7 +93,7 @@ export const use_review_changes_manager = (vscode: any) => {
           )
         })
       } else if (message.command === 'UPDATE_FILE_PROGRESS') {
-        set_items_in_preview((current_items) => {
+        set_items_in_changes_review((current_items) => {
           if (!current_items) return undefined
           const items = current_items ?? []
           const existing_file_index = items.findIndex(
@@ -121,10 +123,13 @@ export const use_review_changes_manager = (vscode: any) => {
           }
           return items
         })
-      } else if (message.command === 'REVIEW_CHANGES_FINISHED') {
-        set_items_in_preview(undefined)
+      } else if (message.command === 'REVIEW_SUMMARY_UPDATED') {
+        set_review_summary(message.review_summary)
+      } else if (message.command === 'CHANGES_REVIEW_FINISHED') {
+        set_items_in_changes_review(undefined)
         set_instructions(undefined)
-        set_preview_item_created_at(undefined)
+        set_review_summary(undefined)
+        set_changes_review_item_created_at(undefined)
         set_api_configuration_details(undefined)
         set_cli_configuration_details(undefined)
         set_web_configuration_details(undefined)
@@ -138,12 +143,12 @@ export const use_review_changes_manager = (vscode: any) => {
   }, [])
 
   return {
-    items_in_preview,
-    set_items_in_preview,
+    items_in_changes_review,
+    set_items_in_changes_review,
     instructions,
-    set_instructions,
-    preview_item_created_at,
-    handle_discard_user_changes_in_preview,
+    review_summary,
+    changes_review_item_created_at,
+    handle_discard_user_changes_in_changes_review,
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,

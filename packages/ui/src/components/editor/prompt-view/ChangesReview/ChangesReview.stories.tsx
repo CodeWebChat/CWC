@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { ReviewChanges } from './ReviewChanges'
+import { ChangesReview } from './ChangesReview'
 
 export default {
-  component: ReviewChanges
+  component: ChangesReview
 }
 
 const base_files = [
@@ -65,14 +65,11 @@ const log_action =
     console.log(action, ...args)
   }
 
-const InteractiveReviewChanges = (props: any) => {
+const InteractiveChangesReview = (props: any) => {
   const [items, set_items] = useState(
     props.items.map((f: any) =>
       f.type === 'file' ? { ...f, is_checked: true } : f
     )
-  )
-  const [raw_instructions, set_raw_instructions] = useState<string | undefined>(
-    props.raw_instructions
   )
 
   const handle_toggle_file = ({
@@ -97,11 +94,9 @@ const InteractiveReviewChanges = (props: any) => {
   }
 
   return (
-    <ReviewChanges
+    <ChangesReview
       {...props}
       items={items}
-      raw_instructions={raw_instructions}
-      on_raw_instructions_change={() => {}}
       translations={{
         failed_to_apply_changes_to_file: 'Failed to apply changes to file',
         files_failed_to_apply_changes:
@@ -110,11 +105,12 @@ const InteractiveReviewChanges = (props: any) => {
           '{count} of {total_count} files applied with fallback',
         fix: 'Fix',
         fix_all: 'Fix all',
-        no_instructions: 'No instructions',
-        type_something: 'Type something',
         no_changes_to_review_yet: 'No changes to review yet...',
+        set_review_summary: 'Enter a review summary',
+        edit: 'Edit',
         ...props.translations
       }}
+      on_edit_review_summary={log_action('on_edit_review_summary')}
       on_toggle_file={handle_toggle_file}
       on_focus_file={log_action('on_focus_file')}
       on_go_to_file={log_action('on_go_to_file')}
@@ -126,20 +122,20 @@ const InteractiveReviewChanges = (props: any) => {
   )
 }
 
-export const Default = () => <InteractiveReviewChanges items={base_files} />
+export const Default = () => <InteractiveChangesReview items={base_files} />
 
-export const WithoutFiles = () => <InteractiveReviewChanges items={[]} />
+export const WithoutFiles = () => <InteractiveChangesReview items={[]} />
 
 export const WithSingleFile = () => (
-  <InteractiveReviewChanges items={[base_files[0]]} />
+  <InteractiveChangesReview items={[base_files[0]]} />
 )
 
 export const WithFallbacks = () => (
-  <InteractiveReviewChanges items={[...base_files, ...files_using_fallbacks]} />
+  <InteractiveChangesReview items={[...base_files, ...files_using_fallbacks]} />
 )
 
 export const WithMultipleWorkspaces = () => (
-  <InteractiveReviewChanges
+  <InteractiveChangesReview
     items={[
       {
         ...base_files[0],
@@ -159,7 +155,7 @@ export const WithMultipleWorkspaces = () => (
 )
 
 export const WithText = () => (
-  <InteractiveReviewChanges
+  <InteractiveChangesReview
     items={[
       { type: 'text', content: 'This is a text item.' },
       ...base_files,
@@ -182,22 +178,22 @@ export const WithText = () => (
 )
 
 export const WithShortInstructions = () => (
-  <InteractiveReviewChanges
+  <InteractiveChangesReview
     items={base_files}
-    raw_instructions="This is a short instruction."
+    instructions="This is a short instruction."
   />
 )
 
 export const WithMediumInstructions = () => (
-  <InteractiveReviewChanges
+  <InteractiveChangesReview
     items={base_files}
-    raw_instructions="This is a medium length instruction, it should have the default font size and it's here to demonstrate the behavior."
+    instructions="This is a medium length instruction, it should have the default font size and it's here to demonstrate the behavior."
   />
 )
 
 export const WithLongInstructions = () => (
-  <InteractiveReviewChanges
+  <InteractiveChangesReview
     items={base_files}
-    raw_instructions="This is a very long instruction, it is designed to be very long to test the small font size. It should wrap and clamp to three lines. We need to make sure this text is long enough to trigger the smaller font size. This should be more than 160 characters for sure."
+    instructions="This is a very long instruction, it is designed to be very long to test the small font size. It should wrap and clamp to three lines. We need to make sure this text is long enough to trigger the smaller font size. This should be more than 160 characters for sure."
   />
 )

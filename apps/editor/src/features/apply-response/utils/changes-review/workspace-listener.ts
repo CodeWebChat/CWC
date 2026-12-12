@@ -5,7 +5,7 @@ import { execFile } from 'child_process'
 import * as vscode from 'vscode'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { PreparedFile, PreviewableFile } from './types'
+import { PreparedFile, ChangesReviewFile } from './types'
 import { get_diff_stats } from './diff-utils'
 import { remove_directory_if_empty } from '../file-operations'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
@@ -14,8 +14,8 @@ import { normalize_path } from '@/utils/normalize-path'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { resolve_workspace_root } from '../workspace'
 import { create_safe_path } from '@/utils/path-sanitizer'
-import { preview_document_provider } from './virtual-document-provider'
-import { get_review_changes_promise_resolve } from './vscode-ui'
+import { changes_review_document_provider } from './virtual-document-provider'
+import { get_changes_review_promise_resolve } from './vscode-ui'
 import { is_git_repository } from '@/utils/git-utils'
 import { is_binary_file } from '@/utils/is-binary'
 
@@ -66,14 +66,14 @@ export type SandboxFileChange = {
   file_state?: 'new' | 'deleted'
 }
 
-export let update_review_changes_from_sandbox:
+export let update_changes_review_from_sandbox:
   | ((params: {
       changes: SandboxFileChange[]
       response?: string
     }) => Promise<boolean>)
   | undefined
 
-export let toggle_file_preview_state:
+export let toggle_file_changes_review_state:
   | ((file: {
       file_path: string
       workspace_name?: string
@@ -81,7 +81,7 @@ export let toggle_file_preview_state:
     }) => Promise<void>)
   | undefined
 
-export let discard_user_changes_in_preview:
+export let discard_user_changes_in_changes_review:
   | ((file: { file_path: string; workspace_name?: string }) => Promise<void>)
   | undefined
 
@@ -109,7 +109,7 @@ const recalculate_history_item_totals = (item: StashedChangesItem) => {
 const update_stashed_changes = (params: {
   prompt_view_provider: PromptViewProvider
   created_at: number | undefined
-  updated_file: PreviewableFile
+  updated_file: ChangesReviewFile
 }) => {
   if (!params.created_at) return
 
@@ -358,7 +358,10 @@ export const setup_workspace_listeners = async (params: {
     })
   )
 
-  const remove_from_preview = (file_path: string, workspace_name?: string) => {
+  const remove_from_changes_review = (
+    file_path: string,
+    workspace_name?: string
+  ) => {
     const pf_index = params.prepared_files.findIndex(
       (pf) =>
         pf.reviewable_file.file_path === file_path &&
@@ -372,7 +375,7 @@ export const setup_workspace_listeners = async (params: {
     if (os_index !== -1) params.original_states.splice(os_index, 1)
 
     params.prompt_view_provider.send_message({
-      command: 'REMOVE_FILE_FROM_PREVIEW',
+      command: 'REMOVE_FILE_FROM_CHANGES_REVIEW',
       file_path,
       workspace_name
     })
@@ -405,11 +408,11 @@ export const setup_workspace_listeners = async (params: {
     if (!pf) return false
 
     if (
-      pf.reviewable_file.is_added_in_review_changes &&
+      pf.reviewable_file.is_added_in_changes_review &&
       pf.reviewable_file.lines_added === 0 &&
       pf.reviewable_file.lines_removed === 0
     ) {
-      remove_from_preview(file_path, workspace_name)
+      remove_from_changes_review(file_path, workspace_name)
       return true
     }
     return false
@@ -475,16 +478,16 @@ export const setup_workspace_listeners = async (params: {
       enqueue_path_event(changed_doc_path, async () => {
         if (is_disposed || is_syncing_from_sandbox) return
 
-        const changed_file_in_review_changes = params.prepared_files.find(
+        const changed_file_in_changes_review = params.prepared_files.find(
           (pf) => pf.sanitized_path === changed_doc_path
         )
 
-        if (changed_file_in_review_changes) {
+        if (changed_file_in_changes_review) {
           const new_content = doc.getText()
           const original_content =
-            changed_file_in_review_changes.original_content
+            changed_file_in_changes_review.original_content
           if (
-            !changed_file_in_review_changes.reviewable_file.is_checked &&
+            !changed_file_in_changes_review.reviewable_file.is_checked &&
             new_content === original_content
           ) {
             return
@@ -494,18 +497,18 @@ export const setup_workspace_listeners = async (params: {
             new_content
           })
 
-          changed_file_in_review_changes.reviewable_file.lines_added =
+          changed_file_in_changes_review.reviewable_file.lines_added =
             diff_stats.lines_added
-          changed_file_in_review_changes.reviewable_file.lines_removed =
+          changed_file_in_changes_review.reviewable_file.lines_removed =
             diff_stats.lines_removed
-          if (changed_file_in_review_changes.reviewable_file.is_checked) {
-            changed_file_in_review_changes.reviewable_file.content = new_content
+          if (changed_file_in_changes_review.reviewable_file.is_checked) {
+            changed_file_in_changes_review.reviewable_file.content = new_content
           }
 
           if (
             check_and_remove_if_unmodified(
-              changed_file_in_review_changes.reviewable_file.file_path,
-              changed_file_in_review_changes.reviewable_file.workspace_name
+              changed_file_in_changes_review.reviewable_file.file_path,
+              changed_file_in_changes_review.reviewable_file.workspace_name
             )
           ) {
             return
@@ -514,12 +517,12 @@ export const setup_workspace_listeners = async (params: {
           update_stashed_changes({
             prompt_view_provider: params.prompt_view_provider,
             created_at: params.created_at,
-            updated_file: changed_file_in_review_changes.reviewable_file
+            updated_file: changed_file_in_changes_review.reviewable_file
           })
 
           params.prompt_view_provider.send_message({
-            command: 'UPDATE_FILE_IN_PREVIEW',
-            file: changed_file_in_review_changes.reviewable_file
+            command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
+            file: changed_file_in_changes_review.reviewable_file
           })
           return
         }
@@ -589,7 +592,7 @@ export const setup_workspace_listeners = async (params: {
           content: original_content,
           file_state: is_new ? 'new' : undefined,
           workspace_name: workspace_folder.name,
-          is_added_in_review_changes: true
+          is_added_in_changes_review: true
         }
 
         const diff_stats = get_diff_stats({
@@ -603,12 +606,12 @@ export const setup_workspace_listeners = async (params: {
           .update(sanitized_file_path)
           .digest('hex')
         const original_uri = vscode.Uri.file(sanitized_file_path)
-          .with({ scheme: 'cwc-preview', query: `hash=${hash}` })
+          .with({ scheme: 'cwc-changes-review', query: `hash=${hash}` })
           .toString()
         const is_deleted =
           !is_new && new_content === '' && original_content !== ''
 
-        const reviewable_file: PreviewableFile = {
+        const reviewable_file: ChangesReviewFile = {
           type: 'file',
           file_path: relative_path,
           content: new_content,
@@ -617,7 +620,7 @@ export const setup_workspace_listeners = async (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          is_added_in_review_changes: true
+          is_added_in_changes_review: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -647,7 +650,7 @@ export const setup_workspace_listeners = async (params: {
           updated_file: new_prepared_file.reviewable_file
         })
         params.prompt_view_provider.send_message({
-          command: 'UPDATE_FILE_IN_PREVIEW',
+          command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
           file: new_prepared_file.reviewable_file
         })
       })
@@ -707,11 +710,11 @@ export const setup_workspace_listeners = async (params: {
       enqueue_path_event(deleted_file_path, async () => {
         if (is_disposed || is_syncing_from_sandbox) return
 
-        const deleted_file_in_review_changes = params.prepared_files.find(
+        const deleted_file_in_changes_review = params.prepared_files.find(
           (pf) => pf.sanitized_path === deleted_file_path
         )
 
-        if (!deleted_file_in_review_changes) {
+        if (!deleted_file_in_changes_review) {
           const new_content = ''
 
           const cached_content =
@@ -744,7 +747,7 @@ export const setup_workspace_listeners = async (params: {
             file_path: relative_path,
             content: original_content_for_undo,
             workspace_name: workspace_folder.name,
-            is_added_in_review_changes: true
+            is_added_in_changes_review: true
           }
 
           const diff_stats = get_diff_stats({
@@ -758,10 +761,10 @@ export const setup_workspace_listeners = async (params: {
             .update(sanitized_file_path)
             .digest('hex')
           const original_uri = vscode.Uri.file(sanitized_file_path)
-            .with({ scheme: 'cwc-preview', query: `hash=${hash}` })
+            .with({ scheme: 'cwc-changes-review', query: `hash=${hash}` })
             .toString()
 
-          const reviewable_file: PreviewableFile = {
+          const reviewable_file: ChangesReviewFile = {
             type: 'file',
             file_path: relative_path,
             content: new_content,
@@ -770,7 +773,7 @@ export const setup_workspace_listeners = async (params: {
             lines_added: diff_stats.lines_added,
             lines_removed: diff_stats.lines_removed,
             is_checked: true,
-            is_added_in_review_changes: true
+            is_added_in_changes_review: true
           }
 
           const new_prepared_file: PreparedFile = {
@@ -800,34 +803,34 @@ export const setup_workspace_listeners = async (params: {
             updated_file: new_prepared_file.reviewable_file
           })
           params.prompt_view_provider.send_message({
-            command: 'UPDATE_FILE_IN_PREVIEW',
+            command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
             file: new_prepared_file.reviewable_file
           })
         } else {
           deleted_files_content_cache.delete(deleted_file_path)
           if (
-            deleted_file_in_review_changes.reviewable_file.file_state ===
+            deleted_file_in_changes_review.reviewable_file.file_state ===
               'deleted' &&
-            deleted_file_in_review_changes.reviewable_file.content === ''
+            deleted_file_in_changes_review.reviewable_file.content === ''
           ) {
             return
           }
 
-          deleted_file_in_review_changes.reviewable_file.file_state = 'deleted'
-          deleted_file_in_review_changes.reviewable_file.content = ''
+          deleted_file_in_changes_review.reviewable_file.file_state = 'deleted'
+          deleted_file_in_changes_review.reviewable_file.content = ''
           const diff_stats = get_diff_stats({
-            original_content: deleted_file_in_review_changes.original_content,
+            original_content: deleted_file_in_changes_review.original_content,
             new_content: ''
           })
-          deleted_file_in_review_changes.reviewable_file.lines_added =
+          deleted_file_in_changes_review.reviewable_file.lines_added =
             diff_stats.lines_added
-          deleted_file_in_review_changes.reviewable_file.lines_removed =
+          deleted_file_in_changes_review.reviewable_file.lines_removed =
             diff_stats.lines_removed
 
           if (
             check_and_remove_if_unmodified(
-              deleted_file_in_review_changes.reviewable_file.file_path,
-              deleted_file_in_review_changes.reviewable_file.workspace_name
+              deleted_file_in_changes_review.reviewable_file.file_path,
+              deleted_file_in_changes_review.reviewable_file.workspace_name
             )
           ) {
             return
@@ -836,11 +839,11 @@ export const setup_workspace_listeners = async (params: {
           update_stashed_changes({
             prompt_view_provider: params.prompt_view_provider,
             created_at: params.created_at,
-            updated_file: deleted_file_in_review_changes.reviewable_file
+            updated_file: deleted_file_in_changes_review.reviewable_file
           })
           params.prompt_view_provider.send_message({
-            command: 'UPDATE_FILE_IN_PREVIEW',
-            file: deleted_file_in_review_changes.reviewable_file
+            command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
+            file: deleted_file_in_changes_review.reviewable_file
           })
         }
       })
@@ -921,7 +924,7 @@ export const setup_workspace_listeners = async (params: {
             content: original_content,
             file_state: is_new ? 'new' : undefined,
             workspace_name: workspace_folder.name,
-            is_added_in_review_changes: true
+            is_added_in_changes_review: true
           }
 
           const diff_stats = get_diff_stats({
@@ -935,10 +938,10 @@ export const setup_workspace_listeners = async (params: {
             .update(sanitized_file_path)
             .digest('hex')
           const original_uri = vscode.Uri.file(sanitized_file_path)
-            .with({ scheme: 'cwc-preview', query: `hash=${hash}` })
+            .with({ scheme: 'cwc-changes-review', query: `hash=${hash}` })
             .toString()
 
-          const reviewable_file: PreviewableFile = {
+          const reviewable_file: ChangesReviewFile = {
             type: 'file',
             file_path: relative_path,
             content: new_content,
@@ -947,7 +950,7 @@ export const setup_workspace_listeners = async (params: {
             lines_added: diff_stats.lines_added,
             lines_removed: diff_stats.lines_removed,
             is_checked: true,
-            is_added_in_review_changes: true
+            is_added_in_changes_review: true
           }
 
           const new_prepared_file: PreparedFile = {
@@ -979,9 +982,9 @@ export const setup_workspace_listeners = async (params: {
             updated_file: new_prepared_file.reviewable_file
           })
 
-          // Notify the prompt view to include this file in the preview UI
+          // Notify the prompt view to include this file in the changes review UI
           params.prompt_view_provider.send_message({
-            command: 'UPDATE_FILE_IN_PREVIEW',
+            command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
             file: new_prepared_file.reviewable_file
           })
         })
@@ -1040,7 +1043,7 @@ export const setup_workspace_listeners = async (params: {
               (pf) => pf !== existing && pf.sanitized_path === newUri.fsPath
             )
             if (duplicate_at_new) {
-              remove_from_preview(
+              remove_from_changes_review(
                 duplicate_at_new.reviewable_file.file_path,
                 duplicate_at_new.reviewable_file.workspace_name
               )
@@ -1061,7 +1064,7 @@ export const setup_workspace_listeners = async (params: {
               params.original_states.splice(old_os_index, 1)
             }
 
-            preview_document_provider.deleteContent(
+            changes_review_document_provider.deleteContent(
               vscode.Uri.parse(existing.original_uri)
             )
 
@@ -1072,7 +1075,7 @@ export const setup_workspace_listeners = async (params: {
             // Update existing entry to point to the new path
             existing.sanitized_path = newUri.fsPath
             existing.original_uri = vscode.Uri.file(newUri.fsPath)
-              .with({ scheme: 'cwc-preview', query: `hash=${newHash}` })
+              .with({ scheme: 'cwc-changes-review', query: `hash=${newHash}` })
               .toString()
             existing.file_exists = false
             existing.reviewable_file.file_path = new_relative
@@ -1095,7 +1098,7 @@ export const setup_workspace_listeners = async (params: {
 
             if (!was_existing_file) {
               params.prompt_view_provider.send_message({
-                command: 'REMOVE_FILE_FROM_PREVIEW',
+                command: 'REMOVE_FILE_FROM_CHANGES_REVIEW',
                 file_path: old_relative,
                 workspace_name: old_workspace_name
               })
@@ -1126,8 +1129,8 @@ export const setup_workspace_listeners = async (params: {
                   previous_original_state?.file_path_to_restore,
                 restore_workspace_name:
                   previous_original_state?.restore_workspace_name,
-                is_added_in_review_changes:
-                  existing.reviewable_file.is_added_in_review_changes,
+                is_added_in_changes_review:
+                  existing.reviewable_file.is_added_in_changes_review,
                 unstage_on_undo: previous_original_state?.unstage_on_undo
               })
 
@@ -1143,7 +1146,7 @@ export const setup_workspace_listeners = async (params: {
                   updated_file: existing.reviewable_file
                 })
                 params.prompt_view_provider.send_message({
-                  command: 'UPDATE_FILE_IN_PREVIEW',
+                  command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
                   file: existing.reviewable_file
                 })
               }
@@ -1156,7 +1159,10 @@ export const setup_workspace_listeners = async (params: {
                 .update(oldSanitized)
                 .digest('hex')
               const oldOriginalUri = vscode.Uri.file(oldSanitized)
-                .with({ scheme: 'cwc-preview', query: `hash=${oldHash}` })
+                .with({
+                  scheme: 'cwc-changes-review',
+                  query: `hash=${oldHash}`
+                })
                 .toString()
 
               const deleted_diff_stats = get_diff_stats({
@@ -1164,7 +1170,7 @@ export const setup_workspace_listeners = async (params: {
                 new_content: ''
               })
 
-              const deleted_previewable: PreviewableFile = {
+              const deleted_changes_review_file: ChangesReviewFile = {
                 type: 'file',
                 file_path: old_relative,
                 content: '',
@@ -1176,12 +1182,12 @@ export const setup_workspace_listeners = async (params: {
                 lines_added: deleted_diff_stats.lines_added,
                 lines_removed: deleted_diff_stats.lines_removed,
                 is_checked: true,
-                is_added_in_review_changes:
-                  existing.reviewable_file.is_added_in_review_changes
+                is_added_in_changes_review:
+                  existing.reviewable_file.is_added_in_changes_review
               }
 
               const deleted_prepared: PreparedFile = {
-                reviewable_file: deleted_previewable,
+                reviewable_file: deleted_changes_review_file,
                 sanitized_path: oldSanitized,
                 original_content: old_original_content,
                 original_uri: oldOriginalUri,
@@ -1199,8 +1205,8 @@ export const setup_workspace_listeners = async (params: {
                 workspace_name: new_workspace_folder.name,
                 file_path_to_restore: old_relative,
                 restore_workspace_name: old_workspace_folder?.name,
-                is_added_in_review_changes:
-                  existing.reviewable_file.is_added_in_review_changes,
+                is_added_in_changes_review:
+                  existing.reviewable_file.is_added_in_changes_review,
                 unstage_on_undo: previous_original_state?.unstage_on_undo
               })
 
@@ -1222,7 +1228,7 @@ export const setup_workspace_listeners = async (params: {
                   updated_file: existing.reviewable_file
                 })
                 params.prompt_view_provider.send_message({
-                  command: 'UPDATE_FILE_IN_PREVIEW',
+                  command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
                   file: existing.reviewable_file
                 })
                 update_stashed_changes({
@@ -1231,7 +1237,7 @@ export const setup_workspace_listeners = async (params: {
                   updated_file: deleted_prepared.reviewable_file
                 })
                 params.prompt_view_provider.send_message({
-                  command: 'UPDATE_FILE_IN_PREVIEW',
+                  command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
                   file: deleted_prepared.reviewable_file
                 })
               }
@@ -1268,7 +1274,7 @@ export const setup_workspace_listeners = async (params: {
               (pf) => pf.sanitized_path === newUri.fsPath
             )
             if (duplicate_at_new) {
-              remove_from_preview(
+              remove_from_changes_review(
                 duplicate_at_new.reviewable_file.file_path,
                 duplicate_at_new.reviewable_file.workspace_name
               )
@@ -1309,7 +1315,7 @@ export const setup_workspace_listeners = async (params: {
               .update(newSanitized)
               .digest('hex')
             const newOriginalUri = vscode.Uri.file(newSanitized)
-              .with({ scheme: 'cwc-preview', query: `hash=${newHash}` })
+              .with({ scheme: 'cwc-changes-review', query: `hash=${newHash}` })
               .toString()
 
             const create_diff_stats = get_diff_stats({
@@ -1317,7 +1323,7 @@ export const setup_workspace_listeners = async (params: {
               new_content
             })
 
-            const created_previewable: PreviewableFile = {
+            const created_changes_review_file: ChangesReviewFile = {
               type: 'file',
               file_path: new_relative,
               content: new_content,
@@ -1326,11 +1332,11 @@ export const setup_workspace_listeners = async (params: {
               lines_added: create_diff_stats.lines_added,
               lines_removed: create_diff_stats.lines_removed,
               is_checked: true,
-              is_added_in_review_changes: true
+              is_added_in_changes_review: true
             }
 
             const created_prepared: PreparedFile = {
-              reviewable_file: created_previewable,
+              reviewable_file: created_changes_review_file,
               sanitized_path: newSanitized,
               original_content: '',
               original_uri: newOriginalUri,
@@ -1343,25 +1349,25 @@ export const setup_workspace_listeners = async (params: {
                 content: '',
                 file_state: 'new',
                 workspace_name: new_workspace_folder.name,
-                is_added_in_review_changes: true
+                is_added_in_changes_review: true
               })
               params.prepared_files.push(created_prepared)
               create_temp_files_with_original_content([created_prepared])
 
               if (
                 !check_and_remove_if_unmodified(
-                  created_previewable.file_path,
-                  created_previewable.workspace_name
+                  created_changes_review_file.file_path,
+                  created_changes_review_file.workspace_name
                 )
               ) {
                 update_stashed_changes({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
-                  updated_file: created_previewable
+                  updated_file: created_changes_review_file
                 })
                 params.prompt_view_provider.send_message({
-                  command: 'UPDATE_FILE_IN_PREVIEW',
-                  file: created_previewable
+                  command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
+                  file: created_changes_review_file
                 })
               }
             } else {
@@ -1371,7 +1377,10 @@ export const setup_workspace_listeners = async (params: {
                 .update(oldSanitized)
                 .digest('hex')
               const oldOriginalUri = vscode.Uri.file(oldSanitized)
-                .with({ scheme: 'cwc-preview', query: `hash=${oldHash}` })
+                .with({
+                  scheme: 'cwc-changes-review',
+                  query: `hash=${oldHash}`
+                })
                 .toString()
 
               const deleted_diff_stats = get_diff_stats({
@@ -1379,7 +1388,7 @@ export const setup_workspace_listeners = async (params: {
                 new_content: ''
               })
 
-              const deleted_previewable: PreviewableFile = {
+              const deleted_changes_review_file: ChangesReviewFile = {
                 type: 'file',
                 file_path: old_relative,
                 content: '',
@@ -1389,11 +1398,11 @@ export const setup_workspace_listeners = async (params: {
                 lines_added: deleted_diff_stats.lines_added,
                 lines_removed: deleted_diff_stats.lines_removed,
                 is_checked: true,
-                is_added_in_review_changes: true
+                is_added_in_changes_review: true
               }
 
               const deleted_prepared: PreparedFile = {
-                reviewable_file: deleted_previewable,
+                reviewable_file: deleted_changes_review_file,
                 sanitized_path: oldSanitized,
                 original_content: old_original_content,
                 original_uri: oldOriginalUri,
@@ -1407,7 +1416,7 @@ export const setup_workspace_listeners = async (params: {
                 workspace_name: new_workspace_folder.name,
                 file_path_to_restore: old_relative,
                 restore_workspace_name: old_workspace_folder?.name,
-                is_added_in_review_changes: true
+                is_added_in_changes_review: true
               })
               params.prepared_files.push(created_prepared, deleted_prepared)
 
@@ -1418,33 +1427,33 @@ export const setup_workspace_listeners = async (params: {
 
               if (
                 check_and_remove_if_unmodified(
-                  created_previewable.file_path,
-                  created_previewable.workspace_name
+                  created_changes_review_file.file_path,
+                  created_changes_review_file.workspace_name
                 )
               ) {
                 check_and_remove_if_unmodified(
-                  deleted_previewable.file_path,
-                  deleted_previewable.workspace_name
+                  deleted_changes_review_file.file_path,
+                  deleted_changes_review_file.workspace_name
                 )
               } else {
                 // Notify UI
                 update_stashed_changes({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
-                  updated_file: created_previewable
+                  updated_file: created_changes_review_file
                 })
                 params.prompt_view_provider.send_message({
-                  command: 'UPDATE_FILE_IN_PREVIEW',
-                  file: created_previewable
+                  command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
+                  file: created_changes_review_file
                 })
                 update_stashed_changes({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
-                  updated_file: deleted_previewable
+                  updated_file: deleted_changes_review_file
                 })
                 params.prompt_view_provider.send_message({
-                  command: 'UPDATE_FILE_IN_PREVIEW',
-                  file: deleted_previewable
+                  command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
+                  file: deleted_changes_review_file
                 })
               }
             }
@@ -1555,7 +1564,7 @@ export const setup_workspace_listeners = async (params: {
           updated_file: existing.reviewable_file
         })
         params.prompt_view_provider.send_message({
-          command: 'UPDATE_FILE_IN_PREVIEW',
+          command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
           file: existing.reviewable_file
         })
       } else {
@@ -1583,15 +1592,15 @@ export const setup_workspace_listeners = async (params: {
           content: original_content,
           file_state: is_new ? 'new' : undefined,
           workspace_name: workspace_folder.name,
-          is_added_in_review_changes: true
+          is_added_in_changes_review: true
         }
 
         const hash = crypto.createHash('md5').update(abs_path).digest('hex')
         const original_uri = vscode.Uri.file(abs_path)
-          .with({ scheme: 'cwc-preview', query: `hash=${hash}` })
+          .with({ scheme: 'cwc-changes-review', query: `hash=${hash}` })
           .toString()
 
-        const reviewable_file: PreviewableFile = {
+        const reviewable_file: ChangesReviewFile = {
           type: 'file',
           file_path: relative_path,
           content: new_content,
@@ -1600,7 +1609,7 @@ export const setup_workspace_listeners = async (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          is_added_in_review_changes: true
+          is_added_in_changes_review: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -1621,7 +1630,7 @@ export const setup_workspace_listeners = async (params: {
           updated_file: reviewable_file
         })
         params.prompt_view_provider.send_message({
-          command: 'UPDATE_FILE_IN_PREVIEW',
+          command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
           file: reviewable_file
         })
       }
@@ -1699,7 +1708,7 @@ export const setup_workspace_listeners = async (params: {
           updated_file: existing.reviewable_file
         })
         params.prompt_view_provider.send_message({
-          command: 'UPDATE_FILE_IN_PREVIEW',
+          command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
           file: existing.reviewable_file
         })
       } else {
@@ -1738,15 +1747,15 @@ export const setup_workspace_listeners = async (params: {
           file_path: relative_path,
           content: original_content,
           workspace_name: workspace_folder.name,
-          is_added_in_review_changes: true
+          is_added_in_changes_review: true
         }
 
         const hash = crypto.createHash('md5').update(abs_path).digest('hex')
         const original_uri = vscode.Uri.file(abs_path)
-          .with({ scheme: 'cwc-preview', query: `hash=${hash}` })
+          .with({ scheme: 'cwc-changes-review', query: `hash=${hash}` })
           .toString()
 
-        const reviewable_file: PreviewableFile = {
+        const reviewable_file: ChangesReviewFile = {
           type: 'file',
           file_path: relative_path,
           content: '',
@@ -1755,7 +1764,7 @@ export const setup_workspace_listeners = async (params: {
           lines_added: diff_stats.lines_added,
           lines_removed: diff_stats.lines_removed,
           is_checked: true,
-          is_added_in_review_changes: true
+          is_added_in_changes_review: true
         }
 
         const new_prepared_file: PreparedFile = {
@@ -1776,7 +1785,7 @@ export const setup_workspace_listeners = async (params: {
           updated_file: reviewable_file
         })
         params.prompt_view_provider.send_message({
-          command: 'UPDATE_FILE_IN_PREVIEW',
+          command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
           file: reviewable_file
         })
       }
@@ -1788,7 +1797,10 @@ export const setup_workspace_listeners = async (params: {
   const fs_change_listener = fs_watcher.onDidChange(handle_external_file_change)
   const fs_delete_listener = fs_watcher.onDidDelete(handle_external_file_delete)
 
-  discard_user_changes_in_preview = async ({ file_path, workspace_name }) => {
+  discard_user_changes_in_changes_review = async ({
+    file_path,
+    workspace_name
+  }) => {
     const file_to_discard = params.prepared_files.find(
       (f) =>
         f.reviewable_file.file_path === file_path &&
@@ -1849,12 +1861,12 @@ export const setup_workspace_listeners = async (params: {
     })
 
     params.prompt_view_provider.send_message({
-      command: 'UPDATE_FILE_IN_PREVIEW',
+      command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
       file: file_to_discard.reviewable_file
     })
   }
 
-  toggle_file_preview_state = async ({
+  toggle_file_changes_review_state = async ({
     file_path,
     workspace_name,
     is_checked
@@ -1869,7 +1881,7 @@ export const setup_workspace_listeners = async (params: {
 
     if (
       !is_checked &&
-      file_to_toggle.reviewable_file.is_added_in_review_changes &&
+      file_to_toggle.reviewable_file.is_added_in_changes_review &&
       file_to_toggle.reviewable_file.file_state === 'deleted'
     ) {
       mark_internal_write(file_to_toggle.sanitized_path)
@@ -1887,10 +1899,10 @@ export const setup_workspace_listeners = async (params: {
         params.workspace_provider.resume_file_watcher()
       }
 
-      preview_document_provider.deleteContent(
+      changes_review_document_provider.deleteContent(
         vscode.Uri.parse(file_to_toggle.original_uri)
       )
-      remove_from_preview(file_path, workspace_name)
+      remove_from_changes_review(file_path, workspace_name)
       return
     }
 
@@ -2039,13 +2051,13 @@ export const setup_workspace_listeners = async (params: {
       })
 
       params.prompt_view_provider.send_message({
-        command: 'UPDATE_FILE_IN_PREVIEW',
+        command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
         file: file.reviewable_file
       })
     }
   }
 
-  update_review_changes_from_sandbox = async ({ changes, response }) => {
+  update_changes_review_from_sandbox = async ({ changes, response }) => {
     is_syncing_from_sandbox = true
     params.workspace_provider.pause_file_watcher()
     try {
@@ -2054,7 +2066,7 @@ export const setup_workspace_listeners = async (params: {
       )
 
       for (const pf of [...params.prepared_files]) {
-        if (pf.reviewable_file.is_added_in_review_changes) continue
+        if (pf.reviewable_file.is_added_in_changes_review) continue
         const key = `${pf.reviewable_file.workspace_name || ''}:${pf.reviewable_file.file_path}`
         if (!incoming_keys.has(key)) {
           const workspace_root = resolve_workspace_root({
@@ -2091,10 +2103,10 @@ export const setup_workspace_listeners = async (params: {
             mark_internal_write(pf.sanitized_path)
           }
 
-          preview_document_provider.deleteContent(
+          changes_review_document_provider.deleteContent(
             vscode.Uri.parse(pf.original_uri)
           )
-          remove_from_preview(
+          remove_from_changes_review(
             pf.reviewable_file.file_path,
             pf.reviewable_file.workspace_name
           )
@@ -2159,7 +2171,7 @@ export const setup_workspace_listeners = async (params: {
                 updated_file: existing.reviewable_file
               })
               params.prompt_view_provider.send_message({
-                command: 'UPDATE_FILE_IN_PREVIEW',
+                command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
                 file: existing.reviewable_file
               })
             }
@@ -2199,7 +2211,7 @@ export const setup_workspace_listeners = async (params: {
                 updated_file: existing.reviewable_file
               })
               params.prompt_view_provider.send_message({
-                command: 'UPDATE_FILE_IN_PREVIEW',
+                command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
                 file: existing.reviewable_file
               })
             }
@@ -2250,10 +2262,10 @@ export const setup_workspace_listeners = async (params: {
             .update(sanitized_path)
             .digest('hex')
           const original_uri = vscode.Uri.file(sanitized_path)
-            .with({ scheme: 'cwc-preview', query: `hash=${hash}` })
+            .with({ scheme: 'cwc-changes-review', query: `hash=${hash}` })
             .toString()
 
-          const reviewable_file: PreviewableFile = {
+          const reviewable_file: ChangesReviewFile = {
             type: 'file',
             file_path: change.file_path,
             content: new_content,
@@ -2309,7 +2321,7 @@ export const setup_workspace_listeners = async (params: {
             updated_file: reviewable_file
           })
           params.prompt_view_provider.send_message({
-            command: 'UPDATE_FILE_IN_PREVIEW',
+            command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
             file: reviewable_file
           })
         }
@@ -2326,7 +2338,7 @@ export const setup_workspace_listeners = async (params: {
       }
 
       if (params.prepared_files.length === 0) {
-        const resolve_fn = get_review_changes_promise_resolve()
+        const resolve_fn = get_changes_review_promise_resolve()
         if (resolve_fn) {
           resolve_fn({ accepted_files: [] })
           return true
@@ -2351,10 +2363,10 @@ export const setup_workspace_listeners = async (params: {
     fs_change_listener.dispose()
     fs_delete_listener.dispose()
     fs_watcher.dispose()
-    toggle_file_preview_state = undefined
-    discard_user_changes_in_preview = undefined
+    toggle_file_changes_review_state = undefined
+    discard_user_changes_in_changes_review = undefined
     set_file_applied_with_patch_repair = undefined
-    update_review_changes_from_sandbox = undefined
+    update_changes_review_from_sandbox = undefined
   }
 
   return { dispose }

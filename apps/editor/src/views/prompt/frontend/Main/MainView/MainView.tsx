@@ -512,7 +512,7 @@ export const MainView: React.FC<Props> = (props) => {
           on_stashed_changes_item_remove={props.on_stashed_changes_item_remove}
           translations={{
             no_instructions: t('main.no-instructions'),
-            drop: t('review-changes.drop')
+            drop: t('changes-review.drop')
           }}
         />
       )}
@@ -698,7 +698,7 @@ export const MainView: React.FC<Props> = (props) => {
               on_stashed_changes_item_remove={() => {}}
               translations={{
                 no_instructions: t('main.no-instructions'),
-                drop: t('review-changes.drop')
+                drop: t('changes-review.drop')
               }}
             />
           )}
@@ -732,7 +732,7 @@ export const MainView: React.FC<Props> = (props) => {
               on_stashed_changes_item_remove={() => {}}
               translations={{
                 no_instructions: t('main.no-instructions'),
-                drop: t('review-changes.drop')
+                drop: t('changes-review.drop')
               }}
             />
           )}
@@ -766,7 +766,7 @@ export const MainView: React.FC<Props> = (props) => {
               on_stashed_changes_item_remove={() => {}}
               translations={{
                 no_instructions: t('main.no-instructions'),
-                drop: t('review-changes.drop')
+                drop: t('changes-review.drop')
               }}
             />
           )}

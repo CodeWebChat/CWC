@@ -1,8 +1,8 @@
 import { FC, useRef, useState, useMemo, useEffect } from 'react'
 import {
-  FileInReviewChanges,
-  ItemInReviewChanges
-} from '@shared/types/file-in-review-changes'
+  FileInChangesReview,
+  ItemInChangesReview
+} from '@shared/types/file-in-changes-review'
 import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
@@ -10,14 +10,13 @@ import {
 } from '@shared/types/stashed-changes-item'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 import cn from '@shared/utils/classnames'
-import styles from './ReviewChanges.module.scss'
+import styles from './ChangesReview.module.scss'
 import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
-import { Textarea } from '../../common/Textarea'
 import { StatusBar } from '../StatusBar'
 
 type Props = {
-  items: ItemInReviewChanges[]
+  items: ItemInChangesReview[]
   has_multiple_workspaces: boolean
   on_focus_file: (file: { file_path: string; workspace_name?: string }) => void
   on_go_to_file: (file: { file_path: string; workspace_name?: string }) => void
@@ -49,7 +48,8 @@ type Props = {
     is_auto_run?: boolean
   ) => void
   instructions?: string
-  on_instructions_change: (instructions?: string) => void
+  review_summary?: string
+  on_edit_review_summary: (current_value?: string) => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -61,13 +61,13 @@ type Props = {
     files_applied_with_fallback: string
     fix: string
     fix_all: string
-    no_instructions: string
-    type_something: string
     no_changes_to_review_yet: string
+    set_review_summary: string
+    edit: string
   }
 }
 
-export const ReviewChanges: FC<Props> = (props) => {
+export const ChangesReview: FC<Props> = (props) => {
   const [last_clicked_file_index, set_last_clicked_file_index] = useState(
     () => {
       const first_non_deleted = props.items.findIndex(
@@ -83,8 +83,7 @@ export const ReviewChanges: FC<Props> = (props) => {
   )
   const [is_fixing_all, set_is_fixing_all] = useState(false)
   const [has_attempted_auto_fix, set_has_attempted_auto_fix] = useState(false)
-  const [is_editing_instructions, set_is_editing_instructions] = useState(false)
-  const [edited_instructions, set_edited_instructions] = useState('')
+  const [instructions_expanded, set_instructions_expanded] = useState(false)
   const scroll_top_ref = useRef(0)
   const scrollable_ref = useRef<any>(null)
 
@@ -123,17 +122,17 @@ export const ReviewChanges: FC<Props> = (props) => {
     })
   }
 
-  const files_in_review_changes = useMemo(
-    () => props.items.filter((i) => i.type === 'file') as FileInReviewChanges[],
+  const files_in_changes_review = useMemo(
+    () => props.items.filter((i) => i.type === 'file') as FileInChangesReview[],
     [props.items]
   )
 
   const applying_files = useMemo(
     () =>
-      files_in_review_changes.filter(
+      files_in_changes_review.filter(
         (f) => f.type === 'file' && f.is_applying
-      ) as FileInReviewChanges[],
-    [files_in_review_changes]
+      ) as FileInChangesReview[],
+    [files_in_changes_review]
   )
 
   const prev_applying_count = useRef(0)
@@ -146,7 +145,7 @@ export const ReviewChanges: FC<Props> = (props) => {
 
   const aggressive_fallback_count = useMemo(
     () =>
-      files_in_review_changes.filter(
+      files_in_changes_review.filter(
         (f) =>
           f.type === 'file' &&
           f.file_state !== 'deleted' &&
@@ -154,12 +153,12 @@ export const ReviewChanges: FC<Props> = (props) => {
           !f.is_applied_with_patch_repair &&
           !f.is_applying
       ).length,
-    [files_in_review_changes]
+    [files_in_changes_review]
   )
 
   const error_count = useMemo(
     () =>
-      files_in_review_changes.filter(
+      files_in_changes_review.filter(
         (f) =>
           f.type === 'file' &&
           f.file_state !== 'deleted' &&
@@ -167,7 +166,7 @@ export const ReviewChanges: FC<Props> = (props) => {
           !f.is_applied_with_patch_repair &&
           !f.is_applying
       ).length,
-    [files_in_review_changes]
+    [files_in_changes_review]
   )
 
   useEffect(() => {
@@ -180,7 +179,7 @@ export const ReviewChanges: FC<Props> = (props) => {
     ) {
       set_is_fixing_all(true)
       set_has_attempted_auto_fix(true)
-      const files_to_fix = files_in_review_changes
+      const files_to_fix = files_in_changes_review
         .filter(
           (f) =>
             f.type === 'file' &&
@@ -198,12 +197,12 @@ export const ReviewChanges: FC<Props> = (props) => {
     error_count,
     is_fixing_all,
     has_attempted_auto_fix,
-    files_in_review_changes,
+    files_in_changes_review,
     props.is_from_agentic_cli,
     props.is_from_uncommitted_changes
   ])
 
-  const get_status_text = (file: FileInReviewChanges) => {
+  const get_status_text = (file: FileInChangesReview) => {
     if (file.apply_status === 'waiting') return 'Waiting for server...'
     if (file.apply_status === 'thinking') return 'Thinking...'
     if (file.apply_status === 'receiving') return 'Receiving...'
@@ -239,20 +238,6 @@ export const ReviewChanges: FC<Props> = (props) => {
     [props.instructions]
   )
 
-  const handle_instructions_click = () => {
-    set_edited_instructions(simplified_instructions)
-    set_is_editing_instructions(true)
-  }
-
-  const handle_instructions_blur = () => {
-    set_is_editing_instructions(false)
-    const trimmed = edited_instructions.trim()
-    const next_value = trimmed.length > 0 ? trimmed : undefined
-    if (next_value !== (simplified_instructions.trim() || undefined)) {
-      props.on_instructions_change(next_value)
-    }
-  }
-
   return (
     <Scrollable
       top_shadow
@@ -264,37 +249,50 @@ export const ReviewChanges: FC<Props> = (props) => {
       }}
     >
       <div className={styles.container}>
-        {(is_editing_instructions ||
-          simplified_instructions ||
-          props.items.length > 0) &&
-          (is_editing_instructions ? (
-            <div className={styles['instructions-editor']}>
-              <Textarea
-                value={edited_instructions}
-                on_change={set_edited_instructions}
-                on_blur={handle_instructions_blur}
-                placeholder={props.translations.type_something}
-                autofocus={true}
-                blur_on_enter={true}
-                min_rows={1}
-                max_rows={6}
-              />
-            </div>
-          ) : (
-            <div
-              className={cn(
-                styles.instructions,
-                get_instructions_font_size_class(simplified_instructions),
-                {
-                  [styles['instructions--empty']]: !simplified_instructions
-                }
-              )}
-              title={props.instructions || props.translations.no_instructions}
-              onClick={handle_instructions_click}
+        {simplified_instructions && (
+          <div
+            className={cn(
+              styles.instructions,
+              get_instructions_font_size_class(simplified_instructions),
+              {
+                [styles['instructions--expanded']]: instructions_expanded
+              }
+            )}
+            title={props.instructions}
+            onClick={() => {
+              if (
+                typeof window !== 'undefined' &&
+                window.getSelection()?.toString()
+              )
+                return
+              set_instructions_expanded(!instructions_expanded)
+            }}
+          >
+            {simplified_instructions}
+          </div>
+        )}
+
+        {files_in_changes_review.length > 0 && (
+          <div className={styles['review-summary']}>
+            {props.review_summary && (
+              <div className={styles['review-summary__value']}>
+                {props.review_summary}
+              </div>
+            )}
+            <span
+              className={styles['review-summary__action']}
+              onClick={() =>
+                props.on_edit_review_summary(
+                  props.review_summary || simplified_instructions || undefined
+                )
+              }
             >
-              {simplified_instructions || props.translations.no_instructions}
-            </div>
-          ))}
+              {props.review_summary
+                ? props.translations.edit
+                : props.translations.set_review_summary}
+            </span>
+          </div>
+        )}
 
         {applying_files.length > 0 && is_fixing_all && (
           <div className={styles['fix-all-progress']}>
@@ -341,12 +339,12 @@ export const ReviewChanges: FC<Props> = (props) => {
             theme="error"
             icon="codicon-error"
             label={
-              files_in_review_changes.length > 1
+              files_in_changes_review.length > 1
                 ? props.translations.files_failed_to_apply_changes
                     .replace('{error_count}', String(error_count))
                     .replace(
                       '{total_count}',
-                      String(files_in_review_changes.length)
+                      String(files_in_changes_review.length)
                     )
                 : props.translations.failed_to_apply_changes_to_file
             }
@@ -362,7 +360,7 @@ export const ReviewChanges: FC<Props> = (props) => {
                           : props.translations.fix,
                       on_click: () => {
                         set_is_fixing_all(true)
-                        const files_to_fix = files_in_review_changes
+                        const files_to_fix = files_in_changes_review
                           .filter(
                             (f) =>
                               f.type === 'file' &&
@@ -393,7 +391,7 @@ export const ReviewChanges: FC<Props> = (props) => {
                 .replace('{count}', String(aggressive_fallback_count))
                 .replace(
                   '{total_count}',
-                  String(files_in_review_changes.length)
+                  String(files_in_changes_review.length)
                 )}
             />
           </div>
@@ -489,7 +487,7 @@ export const ReviewChanges: FC<Props> = (props) => {
             })}
           </div>
         )}
-        {files_in_review_changes.length === 0 && (
+        {files_in_changes_review.length === 0 && (
           <div className={styles.empty}>
             {props.translations.no_changes_to_review_yet}
           </div>

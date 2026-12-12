@@ -1,29 +1,29 @@
-import { FileInReviewChanges } from '@shared/types/file-in-review-changes'
+import { FileInChangesReview } from '@shared/types/file-in-changes-review'
 import * as vscode from 'vscode'
 
-export type PreviewDecision =
+export type ChangesReviewDecision =
   | { jump_to: { file_path: string; workspace_name?: string } }
   | {
-      accepted_files: FileInReviewChanges[]
+      accepted_files: FileInChangesReview[]
       created_at?: number
-      instructions?: string
+      review_summary?: string
       is_dropped?: boolean
     }
 
-export type PreviewResult = {
-  decision: PreviewDecision
+export type ChangesReviewResult = {
+  decision: ChangesReviewDecision
   new_content: string
   original_uri: string
   active_file_uri?: string
   active_position?: vscode.Position
 }
 
-export type PreviewableFile = FileInReviewChanges & {
+export type ChangesReviewFile = FileInChangesReview & {
   content: string
 }
 
 export type PreparedFile = {
-  reviewable_file: PreviewableFile
+  reviewable_file: ChangesReviewFile
   sanitized_path: string
   original_content: string
   original_uri: string

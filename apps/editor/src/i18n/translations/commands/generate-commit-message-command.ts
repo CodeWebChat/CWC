@@ -252,7 +252,7 @@ export const translations = {
     hu: 'Commit üzenet műveletek',
     bg: 'Действия с commit съобщение'
   },
-  'command.generate-commit-message-command.disabled-during-preview': {
+  'command.generate-commit-message-command.disabled-during-changes-review': {
     en: 'Finish reviewing changes before committing.',
     pl: 'Dokończ przeglądanie zmian przed zakommitowaniem.',
     'zh-cn': '提交前请完成更改审查。',

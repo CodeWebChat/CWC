@@ -1,4 +1,4 @@
-import { FileInReviewChanges } from './file-in-review-changes'
+import { FileInChangesReview } from './file-in-changes-review'
 
 export type ApiConfigurationDetails = {
   provider: string
@@ -20,10 +20,11 @@ export type WebConfigurationDetails = {
 export type StashedChangesItem = {
   response: string
   instructions?: string
+  review_summary?: string
   created_at: number
   lines_added?: number
   lines_removed?: number
-  files?: FileInReviewChanges[]
+  files?: FileInChangesReview[]
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails

@@ -29,7 +29,7 @@ export const use_stashed_changes = (vscode: any) => {
       const message = event.data
       if (message.command === 'STASHED_CHANGES') {
         set_stashed_changes(message.history)
-      } else if (message.command === 'REVIEW_CHANGES_STARTED') {
+      } else if (message.command === 'CHANGES_REVIEW_STARTED') {
         if (message.created_at) {
           set_selected_history_item_created_at(message.created_at)
         }

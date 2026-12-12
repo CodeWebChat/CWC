@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { use_compacting } from '@shared/hooks'
 import { Button } from '../../common/Button'
-import styles from './ReviewChangesFooter.module.scss'
+import styles from './ChangesReviewFooter.module.scss'
 
 type Props = {
   on_stash: () => void
@@ -18,7 +18,7 @@ type Props = {
   }
 }
 
-export const ReviewChangesFooter: React.FC<Props> = (props) => {
+export const ChangesReviewFooter: React.FC<Props> = (props) => {
   const { container_ref, compact_step } = use_compacting()
   const [is_keep_focused, set_is_keep_focused] = useState(false)
 
@@ -51,14 +51,6 @@ export const ReviewChangesFooter: React.FC<Props> = (props) => {
             {compact_step < 1 && <span>{props.translations.stash}</span>}
           </Button>
           <Button
-            on_click={props.on_drop}
-            is_danger
-            title={props.translations.drop}
-            codicon={compact_step >= 2 ? 'close-small' : undefined}
-          >
-            {compact_step < 2 && <span>{props.translations.drop}</span>}
-          </Button>
-          <Button
             on_click={props.on_keep}
             disabled={props.is_keep_disabled}
             title={props.translations.keep}
@@ -66,6 +58,14 @@ export const ReviewChangesFooter: React.FC<Props> = (props) => {
             codicon={compact_step >= 3 ? 'check' : undefined}
           >
             {compact_step < 3 && <span>{props.translations.keep}</span>}
+          </Button>
+          <Button
+            on_click={props.on_drop}
+            is_danger
+            title={props.translations.drop}
+            codicon={compact_step >= 2 ? 'close-small' : undefined}
+          >
+            {compact_step < 2 && <span>{props.translations.drop}</span>}
           </Button>
         </>
       )}

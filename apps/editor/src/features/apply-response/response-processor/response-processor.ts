@@ -7,7 +7,7 @@ import {
   CliConfigurationDetails,
   WebConfigurationDetails
 } from '@shared/types/stashed-changes-item'
-import { handle_restore_review_changes } from './handlers/restore-review-changes-handler'
+import { handle_restore_changes_review } from './handlers/restore-changes-review-handler'
 import {
   FileItem,
   DiffItem,
@@ -23,7 +23,7 @@ import {
 import { apply_file_relocations } from '../utils/file-operations'
 import { handle_fast_replace } from './handlers/fast-replace-handler'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { FileInReviewChanges } from '@shared/types/file-in-review-changes'
+import { FileInChangesReview } from '@shared/types/file-in-changes-review'
 import { update_undo_button_state } from '../utils/state-manager'
 import { check_for_conflict_markers } from '../utils/file-checks'
 import { handle_search_replace } from './handlers/search-replace-handler'
@@ -48,7 +48,7 @@ export const get_apply_response_output_channel = () => {
   return _apply_response_output_channel
 }
 
-export type ReviewChangesData = {
+export type ChangesReviewData = {
   original_states: OriginalFileState[]
   response: string
 }
@@ -56,11 +56,12 @@ export type ReviewChangesData = {
 export type ApplyResponseArgs = {
   response?: string
   instructions?: string
+  review_summary?: string
   original_editor_state?: {
     file_path: string
     position: { line: number; character: number }
   }
-  files_with_content?: FileInReviewChanges[]
+  files_with_content?: FileInChangesReview[]
   original_states?: OriginalFileState[]
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
@@ -71,8 +72,8 @@ export type ApplyResponseArgs = {
   edit_format?: string
   tab_id?: number
   sandbox_dir?: string
-  on_review_changes_started?: () => void
-  on_review_changes_finished?: (result: {
+  on_changes_review_started?: () => void
+  on_changes_review_finished?: (result: {
     is_kept: boolean
     is_dropped?: boolean
   }) => void
@@ -86,7 +87,7 @@ export const process_response = async (params: {
   prompt_view_provider: PromptViewProvider
   workspace_provider: WorkspaceProvider
   websocket_manager: WebSocketManager
-}): Promise<ReviewChangesData | null> => {
+}): Promise<ChangesReviewData | null> => {
   const on_progress = (progress: number) => {
     params.prompt_view_provider.send_message({
       command: 'SHOW_PROGRESS',
@@ -116,35 +117,35 @@ export const process_response = async (params: {
   if (params.args?.files_with_content) {
     const files = params.args.files_with_content.filter(
       (f) => f.type === 'file'
-    ) as FileInReviewChanges[]
+    ) as FileInChangesReview[]
     if (files.length > 0) {
       params.workspace_provider.pause_file_watcher()
       let result: { success: boolean; original_states?: OriginalFileState[] }
       try {
-        result = await handle_restore_review_changes(files)
+        result = await handle_restore_changes_review(files)
       } finally {
         params.workspace_provider.resume_file_watcher()
       }
       if (result.success && result.original_states) {
         const augmented_states = result.original_states.map((state) => {
-          const file_in_review_changes = files.find(
+          const file_in_changes_review = files.find(
             (f) =>
               f.file_path === state.file_path &&
               f.workspace_name === state.workspace_name
           )
           return {
             ...state,
-            ai_content: file_in_review_changes?.ai_content,
+            ai_content: file_in_changes_review?.ai_content,
             proposed_content:
-              file_in_review_changes?.proposed_content ??
-              file_in_review_changes?.content,
-            current_content: file_in_review_changes?.content,
-            is_checked: file_in_review_changes?.is_checked,
-            is_apply_failed: file_in_review_changes?.is_apply_failed,
+              file_in_changes_review?.proposed_content ??
+              file_in_changes_review?.content,
+            current_content: file_in_changes_review?.content,
+            is_checked: file_in_changes_review?.is_checked,
+            is_apply_failed: file_in_changes_review?.is_apply_failed,
             is_applied_with_patch_repair:
-              file_in_review_changes?.is_applied_with_patch_repair,
-            is_added_in_review_changes:
-              file_in_review_changes?.is_added_in_review_changes
+              file_in_changes_review?.is_applied_with_patch_repair,
+            is_added_in_changes_review:
+              file_in_changes_review?.is_added_in_changes_review
           }
         })
         update_undo_button_state({
@@ -176,7 +177,7 @@ export const process_response = async (params: {
 
     const workspace_roots = params.workspace_provider.get_workspace_roots()
 
-    const files_for_review_changes: {
+    const files_for_changes_review: {
       file_path: string
       absolute_path: string
       is_checked: boolean
@@ -233,7 +234,7 @@ export const process_response = async (params: {
         }
 
         local_files.sort((a, b) => natural_sort(a.file_path, b.file_path))
-        files_for_review_changes.push(...local_files)
+        files_for_changes_review.push(...local_files)
       }
     }
 
@@ -241,7 +242,7 @@ export const process_response = async (params: {
       command: 'HIDE_PROGRESS'
     })
 
-    const files_to_prompt = files_for_review_changes.map((f) => ({
+    const files_to_prompt = files_for_changes_review.map((f) => ({
       path: f.absolute_path,
       checked: f.is_checked
     }))

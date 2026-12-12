@@ -1,7 +1,9 @@
 import * as vscode from 'vscode'
 
-export class CwcPreviewProvider implements vscode.TextDocumentContentProvider {
-  static scheme = 'cwc-preview'
+export class CwcChangesReviewProvider
+  implements vscode.TextDocumentContentProvider
+{
+  static scheme = 'cwc-changes-review'
   private contents = new Map<string, string>()
   private onDidChangeEmitter = new vscode.EventEmitter<vscode.Uri>()
   onDidChange = this.onDidChangeEmitter.event
@@ -20,4 +22,4 @@ export class CwcPreviewProvider implements vscode.TextDocumentContentProvider {
   }
 }
 
-export const preview_document_provider = new CwcPreviewProvider()
+export const changes_review_document_provider = new CwcChangesReviewProvider()

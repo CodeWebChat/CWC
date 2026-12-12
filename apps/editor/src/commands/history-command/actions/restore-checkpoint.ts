@@ -18,8 +18,8 @@ import { restore_workspace_snapshot } from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
 import { Logger } from '@shared/utils/logger'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
-import { ongoing_preview_cleanup_promise } from '@/features/apply-response/utils/review-changes-handler'
+import { changes_review_promise_resolve } from '@/features/apply-response/utils/changes-review'
+import { ongoing_changes_review_cleanup_promise } from '@/features/apply-response/utils/changes-review-handler'
 import { apply_response } from '@/features/apply-response/apply-response'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
 import { t } from '@/i18n'
@@ -75,10 +75,10 @@ export const restore_checkpoint = async (params: {
 
       let temp_checkpoint: Checkpoint | undefined
       try {
-        if (review_changes_promise_resolve) {
-          review_changes_promise_resolve({ accepted_files: [] })
-          if (ongoing_preview_cleanup_promise) {
-            await ongoing_preview_cleanup_promise
+        if (changes_review_promise_resolve) {
+          changes_review_promise_resolve({ accepted_files: [] })
+          if (ongoing_changes_review_cleanup_promise) {
+            await ongoing_changes_review_cleanup_promise
           }
         }
 
@@ -186,7 +186,7 @@ export const restore_checkpoint = async (params: {
           params.prompt_view_provider.stashed_changes = loaded_history
           params.prompt_view_provider.update_stashed_changes()
         } else if (
-          params.checkpoint.trigger !== 'before-review-changes' &&
+          params.checkpoint.trigger !== 'before-changes-review' &&
           params.checkpoint.trigger !== 'before-agentic-search'
         ) {
           params.prompt_view_provider.stashed_changes = []
@@ -287,13 +287,13 @@ export const restore_checkpoint = async (params: {
 
         if (
           params.checkpoint.trigger === 'changes-reviewed' &&
-          params.checkpoint.review_changes_item_created_at &&
+          params.checkpoint.changes_review_item_created_at &&
           loaded_history.length > 0
         ) {
           const item_to_review = loaded_history.find(
             (item) =>
               item.created_at ==
-              params.checkpoint.review_changes_item_created_at
+              params.checkpoint.changes_review_item_created_at
           )
           if (item_to_review) {
             apply_response({

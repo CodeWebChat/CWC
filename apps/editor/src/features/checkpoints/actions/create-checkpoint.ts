@@ -11,7 +11,7 @@ import { create_workspace_snapshot } from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
 import { Logger } from '@shared/utils/logger'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
+import { changes_review_promise_resolve } from '@/features/apply-response/utils/changes-review'
 import { t } from '@/i18n'
 import { get_error_message } from '@/utils/get-error-message'
 import { save_checkpoints_metadata } from '../utils/checkpoints-metadata'
@@ -174,7 +174,7 @@ export const create_checkpoint = async (params: {
         })
       }
 
-      if (trigger === 'manual' && !review_changes_promise_resolve) {
+      if (trigger === 'manual' && !changes_review_promise_resolve) {
         try {
           const history_file_path = vscode.Uri.joinPath(
             vscode.Uri.file(checkpoint_dir_path),

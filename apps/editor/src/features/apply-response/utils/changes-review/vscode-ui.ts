@@ -1,32 +1,36 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { PreviewDecision, PreviewResult, PreparedFile } from './types'
+import {
+  ChangesReviewDecision,
+  ChangesReviewResult,
+  PreparedFile
+} from './types'
 
-export let review_changes_promise_resolve:
-  | ((decision: PreviewDecision) => void)
+export let changes_review_promise_resolve:
+  | ((decision: ChangesReviewDecision) => void)
   | undefined
 
-export const get_review_changes_promise_resolve = () =>
-  review_changes_promise_resolve
+export const get_changes_review_promise_resolve = () =>
+  changes_review_promise_resolve
 
-export const set_review_changes_promise_resolve = (
-  resolve: ((decision: PreviewDecision) => void) | undefined
+export const set_changes_review_promise_resolve = (
+  resolve: ((decision: ChangesReviewDecision) => void) | undefined
 ) => {
-  review_changes_promise_resolve = resolve
+  changes_review_promise_resolve = resolve
 }
 
-let active_review_changes_sandbox_dir: string | undefined
+let active_changes_review_sandbox_dir: string | undefined
 
-export const get_active_review_changes_sandbox_dir = () =>
-  active_review_changes_sandbox_dir
+export const get_active_changes_review_sandbox_dir = () =>
+  active_changes_review_sandbox_dir
 
-export const set_active_review_changes_sandbox_dir = (
+export const set_active_changes_review_sandbox_dir = (
   sandbox_dir: string | undefined
 ) => {
-  active_review_changes_sandbox_dir = sandbox_dir
+  active_changes_review_sandbox_dir = sandbox_dir
 }
 
-export const close_preview_diff_editors = async (
+export const close_changes_review_diff_editors = async (
   prepared_files: PreparedFile[]
 ): Promise<void> => {
   const temp_uris = new Set(
@@ -91,10 +95,10 @@ const scroll_to_first_changed_line = (params: {
   }
 }
 
-export const wait_for_review_changes_decision =
-  async (): Promise<PreviewResult> => {
-    return new Promise<PreviewResult>((resolve) => {
-      review_changes_promise_resolve = (decision) => {
+export const wait_for_changes_review_decision =
+  async (): Promise<ChangesReviewResult> => {
+    return new Promise<ChangesReviewResult>((resolve) => {
+      changes_review_promise_resolve = (decision) => {
         const active_editor = vscode.window.activeTextEditor
         let active_file_uri: string | undefined
         let active_position: vscode.Position | undefined
@@ -113,13 +117,13 @@ export const wait_for_review_changes_decision =
         })
       }
     }).finally(() => {
-      review_changes_promise_resolve = undefined
+      changes_review_promise_resolve = undefined
     })
   }
 
 export const show_diff_with_actions = async (
   prepared_file: PreparedFile
-): Promise<PreviewResult> => {
+): Promise<ChangesReviewResult> => {
   const left_doc_uri = vscode.Uri.parse(prepared_file.original_uri)
   const right_doc_uri = vscode.Uri.file(prepared_file.sanitized_path)
 
@@ -143,8 +147,8 @@ export const show_diff_with_actions = async (
     })
   }
 
-  return new Promise<PreviewResult>((resolve) => {
-    review_changes_promise_resolve = async (decision) => {
+  return new Promise<ChangesReviewResult>((resolve) => {
+    changes_review_promise_resolve = async (decision) => {
       let final_content = ''
       try {
         const right_doc = await vscode.workspace.openTextDocument(right_doc_uri)
@@ -171,6 +175,6 @@ export const show_diff_with_actions = async (
       })
     }
   }).finally(() => {
-    review_changes_promise_resolve = undefined
+    changes_review_promise_resolve = undefined
   })
 }

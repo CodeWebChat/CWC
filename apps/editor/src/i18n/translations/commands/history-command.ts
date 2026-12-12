@@ -457,7 +457,7 @@ export const translations = {
     hu: 'Változások áttekintve',
     bg: 'Промените са прегледани'
   },
-  'command.history-command.trigger.before-review-changes': {
+  'command.history-command.trigger.before-changes-review': {
     en: 'Before reviewing changes',
     pl: 'Przed przeglądem zmian',
     'zh-cn': '审查更改前',
@@ -511,7 +511,7 @@ export const translations = {
     hu: 'Véglegesítve',
     bg: 'Комитнато'
   },
-  'command.history-command.disabled-during-preview': {
+  'command.history-command.disabled-during-changes-review': {
     en: 'History is disabled while reviewing changes.',
     pl: 'Historia jest niedostępna podczas przeglądania zmian.',
     'zh-cn': '在审查更改期间历史记录被禁用。',

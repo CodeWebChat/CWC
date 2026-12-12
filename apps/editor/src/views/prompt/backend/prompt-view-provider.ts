@@ -153,7 +153,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
 
   private _save_instructions_timeout: NodeJS.Timeout | null = null
 
-  public preview_switch_choice_resolver:
+  public changes_review_switch_choice_resolver:
     | ((choice: 'Switch' | undefined) => void)
     | undefined = undefined
 
@@ -620,7 +620,9 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   cancel_all_patch_repairs() {
     const controllers = [...this.patch_repair_abort_controllers]
     this.patch_repair_abort_controllers = []
-    controllers.forEach((item) => item.controller.abort('Preview finished.'))
+    controllers.forEach((item) =>
+      item.controller.abort('Changes review finished.')
+    )
   }
 
   async send_token_count() {
@@ -681,18 +683,18 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
-  show_preview_ongoing_modal() {
+  show_changes_review_ongoing_modal() {
     const items_without_files_count = this.stashed_changes.filter(
       (item) => item.files === undefined
     ).length
 
     if (items_without_files_count > 1) {
-      if (this.preview_switch_choice_resolver) {
-        this.preview_switch_choice_resolver(undefined)
+      if (this.changes_review_switch_choice_resolver) {
+        this.changes_review_switch_choice_resolver(undefined)
       }
     } else {
       this.send_message({
-        command: 'SHOW_PREVIEW_ONGOING_MODAL'
+        command: 'SHOW_CHANGES_REVIEW_ONGOING_MODAL'
       })
     }
   }
@@ -858,13 +860,19 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             handlers.handle_open_file_and_select(message)
           } else if (message.command === 'SHOW_DIFF') {
             await handlers.handle_show_diff(message)
-          } else if (message.command === 'FOCUS_ON_FILE_IN_PREVIEW') {
-            handlers.handle_focus_on_file_in_preview(message)
-          } else if (message.command === 'TOGGLE_FILE_IN_PREVIEW') {
-            await handlers.handle_toggle_file_in_preview(message)
-          } else if (message.command === 'DISCARD_USER_CHANGES_IN_PREVIEW') {
-            await handlers.handle_discard_user_changes_in_preview(message)
-          } else if (message.command === 'PATCH_REPAIR_FILE_IN_PREVIEW') {
+          } else if (message.command === 'FOCUS_ON_FILE_IN_CHANGES_REVIEW') {
+            handlers.handle_focus_on_file_in_changes_review(message)
+          } else if (message.command === 'TOGGLE_FILE_IN_CHANGES_REVIEW') {
+            await handlers.handle_toggle_file_in_changes_review(message)
+          } else if (
+            message.command === 'DISCARD_USER_CHANGES_IN_CHANGES_REVIEW'
+          ) {
+            await handlers.handle_discard_user_changes_in_changes_review(
+              message
+            )
+          } else if (
+            message.command === 'PATCH_REPAIR_FILE_IN_CHANGES_REVIEW'
+          ) {
             await handlers.handle_patch_repair({
               prompt_view_provider: this,
               files_to_fix: [
@@ -876,18 +884,16 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
               show_quick_pick: message.force_model_selection
             })
           } else if (
-            message.command === 'CANCEL_PATCH_REPAIR_FILE_IN_PREVIEW'
+            message.command === 'CANCEL_PATCH_REPAIR_FILE_IN_CHANGES_REVIEW'
           ) {
-            handlers.handle_cancel_patch_repair_file_in_preview(this, message)
+            handlers.handle_cancel_patch_repair_file_in_changes_review(
+              this,
+              message
+            )
           } else if (message.command === 'REVIEW_CHANGES') {
             await handlers.handle_review_changes(message)
-          } else if (message.command === 'UPDATE_REVIEW_CHANGES_INSTRUCTIONS') {
-            this.stashed_changes = this.stashed_changes.map((item) =>
-              item.created_at === message.created_at
-                ? { ...item, instructions: message.instructions }
-                : item
-            )
-            this.update_stashed_changes()
+          } else if (message.command === 'EDIT_REVIEW_SUMMARY') {
+            await handlers.handle_edit_review_summary(this, message)
           } else if (message.command === 'REMOVE_STASHED_CHANGES_ITEM') {
             this.stashed_changes = this.stashed_changes.filter(
               (item) => item.created_at !== message.created_at
@@ -914,9 +920,9 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             open_settings.api.models()
           } else if (message.command === 'MANAGE_AGENTS') {
             open_settings.cli.agents()
-          } else if (message.command === 'PREVIEW_SWITCH_CHOICE') {
-            if (this.preview_switch_choice_resolver) {
-              this.preview_switch_choice_resolver(message.choice)
+          } else if (message.command === 'CHANGES_REVIEW_SWITCH_CHOICE') {
+            if (this.changes_review_switch_choice_resolver) {
+              this.changes_review_switch_choice_resolver(message.choice)
             }
           } else if (message.command === 'GET_TASKS') {
             await handlers.handle_get_tasks(this)

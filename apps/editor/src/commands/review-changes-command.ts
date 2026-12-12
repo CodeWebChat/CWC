@@ -4,7 +4,7 @@ import * as path from 'path'
 import { execFile } from 'child_process'
 import { apply_response } from '@/features/apply-response/apply-response'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
-import { get_review_changes_promise_resolve } from '@/features/apply-response/utils/review-changes'
+import { get_changes_review_promise_resolve } from '@/features/apply-response/utils/changes-review'
 import { is_git_repository } from '@/utils/git-utils'
 import { is_binary_file } from '@/utils/is-binary'
 import { Logger } from '@shared/utils/logger'
@@ -503,9 +503,9 @@ export const review_changes_command = (): vscode.Disposable => {
   return vscode.commands.registerCommand(
     'codeWebChat.reviewChanges',
     async () => {
-      if (get_review_changes_promise_resolve()) {
+      if (get_changes_review_promise_resolve()) {
         vscode.window.showInformationMessage(
-          t('command.review-changes-command.disabled-during-preview')
+          t('command.review-changes-command.disabled-during-changes-review')
         )
         return
       }
@@ -552,9 +552,9 @@ export const review_changes_command = (): vscode.Disposable => {
           if (!picked) {
             return
           }
-          if (get_review_changes_promise_resolve()) {
+          if (get_changes_review_promise_resolve()) {
             vscode.window.showInformationMessage(
-              t('command.review-changes-command.disabled-during-preview')
+              t('command.review-changes-command.disabled-during-changes-review')
             )
             return
           }
