@@ -21,7 +21,8 @@ export const Footer: React.FC<Props> = (props) => {
     has_changes_to_commit,
     on_undo_click,
     on_commit_click,
-    on_review_click
+    on_review_click,
+    on_agents_click
   } = useContext(LayoutContext)
   const { t } = use_translation()
   const { container_ref, compact_step } = use_compacting()
@@ -87,17 +88,24 @@ export const Footer: React.FC<Props> = (props) => {
         />
         <CompactableActionButton
           is_compact={compact_step >= 3}
+          on_click={on_agents_click}
+          codicon="terminal"
+          label={t('footer.action.agents')}
+        />
+        <CompactableActionButton
+          is_compact={compact_step >= 4}
           on_click={on_review_click}
           disabled={!has_git_repository}
           codicon="diff-multiple"
           label={t('footer.action.changes')}
         />
         <CompactableActionButton
-          is_compact={compact_step >= 4}
+          is_compact={compact_step >= 5}
           on_click={on_commit_click}
           disabled={!has_changes_to_commit}
           codicon="git-pull-request-comment"
           label={t('footer.action.commit')}
+          tooltip_align="right"
         />
       </div>
     </div>

@@ -9,6 +9,7 @@ type LayoutContextType = {
   on_undo_click: () => void
   on_commit_click: () => void
   on_review_click: () => void
+  on_agents_click: () => void
 }
 
 export const LayoutContext = createContext<LayoutContextType>({
@@ -18,5 +19,6 @@ export const LayoutContext = createContext<LayoutContextType>({
   target: 'WEB',
   on_undo_click: () => {},
   on_commit_click: () => {},
-  on_review_click: () => {}
+  on_review_click: () => {},
+  on_agents_click: () => {}
 })

@@ -7,6 +7,10 @@
   border-top: 1px solid var(--cwc-original-border-color);
   gap: 4px;
 
+  &:hover {
+    z-index: 0;
+  }
+
   @include modern-ui {
     padding: 6px 4px;
   }

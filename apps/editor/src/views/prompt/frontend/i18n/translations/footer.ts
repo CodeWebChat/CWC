@@ -88,5 +88,23 @@ export const footer = {
     cs: 'Historie',
     hu: 'Előzmények',
     bg: 'История'
+  },
+  'footer.action.agents': {
+    en: 'Agents',
+    pl: 'Agenci',
+    'zh-cn': '智能体',
+    ja: 'エージェント',
+    'zh-tw': '代理程式',
+    de: 'Agenten',
+    es: 'Agentes',
+    fr: 'Agents',
+    'pt-br': 'Agentes',
+    ru: 'Агенты',
+    ko: '에이전트',
+    it: 'Agenti',
+    tr: 'Ajanlar',
+    cs: 'Agenti',
+    hu: 'Ügynökök',
+    bg: 'Агенти'
   }
 } as const

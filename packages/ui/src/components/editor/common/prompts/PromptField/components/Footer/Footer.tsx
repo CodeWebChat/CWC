@@ -548,6 +548,7 @@ export const Footer: React.FC<Props> = (props) => {
         <div
           className={styles['footer__right__submit']}
           ref={props.dropdown_ref}
+          onMouseLeave={props.close_dropdown}
         >
           {!props.prompt_field_props.is_copy_only &&
             (!props.prompt_field_props.is_web_target ||
