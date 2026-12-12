@@ -9,6 +9,7 @@ export const SYMBOL_CACHE_DURATION = 5 * 60 * 1000
 export const UPDATE_CHECK_INTERVAL = 5 * 60 * 1000 // 5 minutes
 export const MINIMUM_WAIT_TIME = 1000
 export const MIN_PROMPT_CHARS_FOR_CLI_QUEUEING = 1000
+export const MAX_TEXT_FILE_SIZE = 1024 * 1024 // 1 MB
 
 export const DIFF_PLACEHOLDERS = {
   FILE_CREATED: 'File created',

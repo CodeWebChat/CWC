@@ -3,6 +3,7 @@ import * as vscode from 'vscode'
 import { Logger } from '@shared/utils/logger'
 import type { IWorkspaceProvider } from './workspace-provider'
 import { is_binary_file } from '@/utils/is-binary'
+import { MAX_TEXT_FILE_SIZE } from '@/constants/values'
 import { walk_ancestors } from '@/context/helpers/walk-ancestors'
 import { apply_range_to_content } from '@/context/helpers/apply-range-to-content'
 import { format_workspace_display_path } from '../../helpers/format-workspace-display-path'
@@ -88,8 +89,14 @@ export class TokenCalculator {
         } catch {
           // Ignore
         }
-        const wrapper_len = format_text_wrapper(display_path).length
-        estimated_tokens = Math.floor((file_size + wrapper_len) / 4)
+        if (file_size > MAX_TEXT_FILE_SIZE) {
+          estimated_tokens = Math.floor(
+            format_binary_wrapper(display_path).length / 4
+          )
+        } else {
+          const wrapper_len = format_text_wrapper(display_path).length
+          estimated_tokens = Math.floor((file_size + wrapper_len) / 4)
+        }
       }
 
       this._file_token_counts.set(file_path, estimated_tokens)

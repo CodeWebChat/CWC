@@ -4,6 +4,7 @@ import { WorkspaceProvider } from '../context/providers/workspace/workspace-prov
 import { natural_sort } from '@/utils/natural-sort'
 import { OpenEditorsProvider } from '@/context/providers/open-editors/open-editors-provider'
 import { is_binary_file } from './is-binary'
+import { MAX_TEXT_FILE_SIZE } from '@/constants/values'
 import { normalize_path } from './normalize-path'
 import { get_markdown_backticks } from './get-markdown-backticks'
 import { apply_range_to_content } from '@/context/helpers/apply-range-to-content'
@@ -54,15 +55,20 @@ export namespace FilesCollector {
 
           if (stats.isDirectory()) continue
 
-          const buffer = fs.readFileSync(file_path)
-          const is_binary = is_binary_file(file_path, new Uint8Array(buffer))
+          const range = params.workspace_provider.get_range(file_path)
+          let is_binary =
+            is_binary_file(file_path) ||
+            (!range && stats.size > MAX_TEXT_FILE_SIZE)
 
-          let content = is_binary ? 'Binary file' : buffer.toString('utf8')
-
+          let content = 'Binary file'
           if (!is_binary) {
-            const range = params.workspace_provider.get_range(file_path)
-            if (range) {
-              content = apply_range_to_content(content, range)
+            const buffer = fs.readFileSync(file_path)
+            is_binary = is_binary_file(file_path, new Uint8Array(buffer))
+            if (!is_binary) {
+              content = buffer.toString('utf8')
+              if (range) {
+                content = apply_range_to_content(content, range)
+              }
             }
           }
 

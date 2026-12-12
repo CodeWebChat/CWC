@@ -2,6 +2,7 @@ import * as path from 'path'
 import * as vscode from 'vscode'
 import { PromptBuilder } from '../utils/prompt-builder'
 import { is_binary_file } from '../utils/is-binary'
+import { MAX_TEXT_FILE_SIZE } from '@/constants/values'
 import { FilesCollector } from '../utils/files-collector'
 import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
 import { OpenEditorsProvider } from '../context/providers/open-editors/open-editors-provider'
@@ -74,8 +75,6 @@ export const copy_markdown_commands = (
         for (const file_path of selected_files) {
           try {
             const file_uri = vscode.Uri.file(file_path)
-            const content_uint8_array =
-              await vscode.workspace.fs.readFile(file_uri)
 
             let display_path: string
             const workspace_folder =
@@ -91,6 +90,23 @@ export const copy_markdown_commands = (
               display_path = vscode.workspace.asRelativePath(file_path)
             }
 
+            const range = workspace_provider.get_range(file_path)
+            const stats = await vscode.workspace.fs.stat(file_uri)
+
+            if (
+              is_binary_file(file_path) ||
+              (!range && stats.size > MAX_TEXT_FILE_SIZE)
+            ) {
+              context_text += PromptBuilder.build_file_context({
+                filepath: display_path,
+                is_binary: true
+              })
+              continue
+            }
+
+            const content_uint8_array =
+              await vscode.workspace.fs.readFile(file_uri)
+
             if (is_binary_file(file_path, content_uint8_array)) {
               context_text += PromptBuilder.build_file_context({
                 filepath: display_path,
@@ -101,7 +117,6 @@ export const copy_markdown_commands = (
 
             let content = new TextDecoder().decode(content_uint8_array)
 
-            const range = workspace_provider.get_range(file_path)
             if (range) {
               content = apply_range_to_content(content, range)
             }
