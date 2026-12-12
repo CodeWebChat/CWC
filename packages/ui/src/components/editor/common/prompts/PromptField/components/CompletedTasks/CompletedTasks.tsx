@@ -51,8 +51,8 @@ type Props = {
   on_clear_completed_tasks?: () => void
   on_symbol_click?: (e: React.MouseEvent<HTMLDivElement>) => void
   translations: {
-    completed_tasks: string
-    completed_task: string
+    past_tasks: string
+    past_task: string
     clear_session: string
   }
   is_expanded: boolean
@@ -90,8 +90,8 @@ export const CompletedTasks: React.FC<Props> = ({
           <div className={styles['header__text']}>
             {tasks.length}{' '}
             {tasks.length === 1
-              ? translations.completed_task
-              : translations.completed_tasks}
+              ? translations.past_task
+              : translations.past_tasks}
           </div>
         </div>
         {on_clear_completed_tasks && (

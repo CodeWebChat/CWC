@@ -133,10 +133,10 @@ export namespace PromptField {
       preview_prompt: string
       send: string
       attach_selected_files: string
-      completed_tasks: string
-      completed_task: string
+      past_tasks: string
+      past_task: string
       clear_session: string
-      mark_as_complete: string
+      include_in_past_tasks: string
       new_tab: string
       clear_tab: string
       close_tab: string
@@ -410,7 +410,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
                 >
                   {is_checkbox_hovered && !is_mark_as_complete_disabled && (
                     <Tooltip
-                      message={props.translations.mark_as_complete}
+                      message={props.translations.include_in_past_tasks}
                       position="right"
                       align="center"
                     />
@@ -511,8 +511,8 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
             on_clear_completed_tasks={props.on_clear_completed_tasks}
             on_symbol_click={handle_completed_task_click}
             translations={{
-              completed_tasks: props.translations.completed_tasks,
-              completed_task: props.translations.completed_task,
+              past_tasks: props.translations.past_tasks,
+              past_task: props.translations.past_task,
               clear_session: props.translations.clear_session
             }}
             is_expanded={is_completed_tasks_expanded}

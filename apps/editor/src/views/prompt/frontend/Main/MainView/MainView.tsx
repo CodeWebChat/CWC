@@ -633,10 +633,10 @@ export const MainView: React.FC<Props> = (props) => {
             preview_prompt: t('prompt-field.action.preview-prompt'),
             send: t('prompt-field.action.send'),
             attach_selected_files: t('prompt-field.attach-selected-files'),
-            completed_tasks: t('prompt-field.completed-tasks'),
-            completed_task: t('prompt-field.completed-task'),
+            past_tasks: t('prompt-field.past-tasks'),
+            past_task: t('prompt-field.past-task'),
             clear_session: t('prompt-field.clear-session'),
-            mark_as_complete: t('prompt-field.mark-as-complete'),
+            include_in_past_tasks: t('prompt-field.include-in-past-tasks'),
             new_tab: t('prompt-field.new-tab'),
             clear_tab: t('prompt-field.clear-tab'),
             close_tab: t('prompt-field.close-tab')

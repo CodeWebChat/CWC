@@ -83,6 +83,20 @@ export const review_changes = {
     it: 'Correggi tutto',
     tr: 'Tümünü düzelt'
   },
+  'review-changes.close': {
+    en: 'Close',
+    pl: 'Zamknij',
+    zh: '关闭',
+    es: 'Cerrar',
+    de: 'Schließen',
+    fr: 'Fermer',
+    ja: '閉じる',
+    ko: '닫기',
+    pt: 'Fechar',
+    ru: 'Закрыть',
+    it: 'Chiudi',
+    tr: 'Kapat'
+  },
   'review-changes.stash': {
     en: 'Stash',
     pl: 'Odłóź',
