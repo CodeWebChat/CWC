@@ -1,7 +1,7 @@
 export const translations = {
   'command.copy-paths-command.title': {
     en: 'Copy Paths',
-    pl: 'Kopiuj ścieżki',
+    pl: 'Kopiowanie ścieżek',
     'zh-cn': '复制路径',
     ja: 'パスをコピー',
     'zh-tw': '複製路徑',
@@ -9,11 +9,11 @@ export const translations = {
     es: 'Copiar rutas',
     fr: 'Copier les chemins',
     'pt-br': 'Copiar caminhos',
-    ru: 'Копировать пути',
+    ru: 'Копирование путей',
     ko: '경로 복사',
     it: 'Copia percorsi',
     tr: 'Yolları Kopyala',
-    cs: 'Kopírovat cesty',
+    cs: 'Kopírování cest',
     hu: 'Útvonalak másolása',
     bg: 'Копиране на пътища'
   },

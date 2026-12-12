@@ -20,7 +20,7 @@ export const translations = {
   },
   'command.select-clipboard-paths-command.title': {
     en: 'Select Files from Clipboard',
-    pl: 'Wybierz pliki ze schowka',
+    pl: 'Wybór plików ze schowka',
     'zh-cn': '从剪贴板选择文件',
     ja: 'クリップボードからファイルを選択',
     'zh-tw': '從剪貼簿選擇檔案',
@@ -28,11 +28,11 @@ export const translations = {
     es: 'Seleccionar archivos del portapapeles',
     fr: 'Sélectionner des fichiers depuis le presse-papiers',
     'pt-br': 'Selecionar arquivos da área de transferência',
-    ru: 'Выбрать файлы из буфера обмена',
+    ru: 'Выбор файлов из буфера обмена',
     ko: '클립보드에서 파일 선택',
     it: 'Seleziona file dagli appunti',
     tr: 'Panodan Dosyaları Seç',
-    cs: 'Vybrat soubory ze schránky',
+    cs: 'Výběr souborů ze schránky',
     hu: 'Fájlok kiválasztása a vágólapról',
     bg: 'Избор на файлове от клипборда'
   }

@@ -1,7 +1,7 @@
 export const translations = {
   'views.settings.handlers.handle-create-template.title': {
     en: 'Create Template',
-    pl: 'Dodaj szablon promptu',
+    pl: 'Tworzenie szablonu promptu',
     'zh-cn': '创建提示词模板',
     ja: 'プロンプトテンプレートを作成',
     'zh-tw': '建立提示詞範本',
@@ -9,11 +9,11 @@ export const translations = {
     es: 'Crear plantilla de prompt',
     fr: 'Créer un modèle de prompt',
     'pt-br': 'Criar modelo de prompt',
-    ru: 'Создать шаблон промпта',
+    ru: 'Создание шаблона промпта',
     ko: '프롬프트 템플릿 만들기',
     it: 'Crea modello di prompt',
     tr: 'İstem Şablonu Oluştur',
-    cs: 'Vytvořit šablonu promptu',
+    cs: 'Vytvoření šablony promptu',
     hu: 'Prompt sablon létrehozása',
     bg: 'Създаване на шаблон за промпт'
   },

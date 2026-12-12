@@ -1,7 +1,7 @@
 export const changes_review = {
   'changes-review.title': {
     en: 'Review Changes',
-    pl: 'Przejrzyj zmiany',
+    pl: 'Przegląd zmian',
     zh: '审查更改',
     es: 'Revisar cambios',
     de: 'Änderungen überprüfen',
@@ -9,7 +9,7 @@ export const changes_review = {
     ja: '変更を確認',
     ko: '변경 사항 검토',
     pt: 'Revisar alterações',
-    ru: 'Проверить изменения',
+    ru: 'Обзор изменений',
     it: 'Esamina le modifiche',
     tr: 'Değişiklikleri İncele'
   },

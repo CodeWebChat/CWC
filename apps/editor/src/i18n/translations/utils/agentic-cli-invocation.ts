@@ -145,7 +145,7 @@ export const translations = {
   },
   'utils.agentic-cli-invocation.agent.select-workspace': {
     en: 'Select Workspace',
-    pl: 'Wybierz obszar roboczy',
+    pl: 'Wybór obszaru roboczego',
     'zh-cn': '选择工作区',
     ja: 'ワークスペースを選択',
     'zh-tw': '選擇工作區',
@@ -153,13 +153,13 @@ export const translations = {
     es: 'Seleccionar espacio de trabajo',
     fr: "Sélectionner l'espace de travail",
     'pt-br': 'Selecionar espaço de trabalho',
-    ru: 'Выбрать рабочую область',
+    ru: 'Выбор рабочей области',
     ko: '작업 공간 선택',
     it: 'Seleziona area di lavoro',
     tr: 'Çalışma Alanı Seç',
-    cs: 'Vybrat pracovní prostor',
+    cs: 'Výběr pracovního prostoru',
     hu: 'Munkaterület kiválasztása',
-    bg: 'Изберете работно пространство'
+    bg: 'Избор на работно пространство'
   },
   'utils.agentic-cli-invocation.agent.select-workspace-placeholder': {
     en: 'Select the workspace for the agent to run in',

@@ -127,7 +127,7 @@ export const translations = {
   },
   'command.generate-commit-message-command.progress.title': {
     en: 'Commit Changes',
-    pl: 'Zatwierdź zmiany',
+    pl: 'Zatwierdzanie zmian',
     'zh-cn': '提交更改',
     ja: '変更をコミット',
     'zh-tw': '提交變更',
@@ -135,11 +135,11 @@ export const translations = {
     es: 'Confirmar cambios',
     fr: 'Valider les modifications',
     'pt-br': 'Confirmar alterações',
-    ru: 'Зафиксировать изменения',
+    ru: 'Фиксация изменений',
     ko: '변경 사항 커밋',
     it: 'Commit delle modifiche',
     tr: 'Değişiklikleri işle',
-    cs: 'Potvrdit změny',
+    cs: 'Potvrzení změn',
     hu: 'Változások véglegesítése',
     bg: 'Потвърждаване на промените'
   },

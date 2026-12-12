@@ -1,7 +1,7 @@
 export const translations = {
   'feature.search-files.title.search': {
     en: 'Search',
-    pl: 'Szukaj',
+    pl: 'Wyszukiwanie',
     'zh-cn': '搜索',
     ja: '検索',
     'zh-tw': '搜尋',
@@ -13,7 +13,7 @@ export const translations = {
     ko: '검색',
     it: 'Cerca',
     tr: 'Ara',
-    cs: 'Hledat',
+    cs: 'Vyhledávání',
     hu: 'Keresés',
     bg: 'Търсене'
   },

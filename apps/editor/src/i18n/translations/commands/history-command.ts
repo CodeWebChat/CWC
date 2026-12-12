@@ -351,7 +351,7 @@ export const translations = {
   },
   'command.history-command.description.title': {
     en: 'Edit Checkpoint Description',
-    pl: 'Edytuj opis punktu kontrolnego',
+    pl: 'Edycja opisu punktu kontrolnego',
     'zh-cn': '编辑检查点描述',
     ja: 'チェックポイントの説明を編集',
     'zh-tw': '編輯檢查點描述',
@@ -359,11 +359,11 @@ export const translations = {
     es: 'Editar descripción del punto de control',
     fr: 'Modifier la description du point de contrôle',
     'pt-br': 'Editar descrição do ponto de verificação',
-    ru: 'Редактировать описание контрольной точки',
+    ru: 'Редактирование описания контрольной точки',
     ko: '체크포인트 설명 편집',
     it: 'Modifica descrizione del punto di controllo',
     tr: 'Kontrol Noktası Açıklamasını Düzenle',
-    cs: 'Upravit popis kontrolního bodu',
+    cs: 'Úprava popisu kontrolního bodu',
     hu: 'Ellenőrzőpont leírásának szerkesztése',
     bg: 'Редактиране на описанието на контролната точка'
   },
