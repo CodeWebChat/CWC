@@ -45,6 +45,8 @@
   &__navigation {
     display: flex;
     flex-direction: column;
+    gap: 12px;
+    padding-bottom: 20px;
   }
 }
 
@@ -52,6 +54,7 @@
   flex: 1;
   overflow: hidden;
   display: flex;
+
   @include modern-ui {
     :global {
       .simplebar-track.simplebar-vertical {
@@ -63,12 +66,12 @@
   &__inner {
     display: flex;
     flex-direction: column;
-    padding: 0 30px 0 calc(var(--sidebar-width) + 30px + 30px);
+    padding: 0 30px 20px calc(var(--sidebar-width) + 30px + 30px);
     @media (min-width: 770px) {
-      padding: 0 60px 0 calc(var(--sidebar-width) + 60px + 60px);
+      padding: 0 60px 20px calc(var(--sidebar-width) + 60px + 60px);
     }
     @media (min-width: 920px) {
-      padding: 0 calc((100vw - 800px) / 2) 0
+      padding: 0 calc((100vw - 800px) / 2) 20px
         calc(calc((100vw - 800px) / 2) + var(--sidebar-width) + 60px);
     }
   }

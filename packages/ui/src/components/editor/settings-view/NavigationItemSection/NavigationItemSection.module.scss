@@ -1,8 +1,6 @@
 .container {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   padding: 0 8px;
   font-size: 18px;
   @include accent-font;
@@ -14,9 +12,4 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: 0 1px;
-}
-
-.warning {
-  display: flex;
-  color: var(--cwc-yellow-foreground);
 }

@@ -346,7 +346,6 @@ export const Home: React.FC<Props> = (props) => {
                 <UiNavigationItemSection
                   label={t(section.parent.label)}
                   is_active={is_section_active}
-                  has_warning={get_has_warning(section.parent.id)}
                 />
                 {section.groups.map((group, j) => {
                   const is_disabled =
@@ -377,7 +376,6 @@ export const Home: React.FC<Props> = (props) => {
                       is_active={group.id === active_nav_item_id}
                       has_warning={get_has_warning(group.id)}
                       on_click={(e) => handle_nav_click(e, group.id)}
-                      is_last={j === section.groups.length - 1}
                       is_disabled={is_disabled}
                     />
                   )
