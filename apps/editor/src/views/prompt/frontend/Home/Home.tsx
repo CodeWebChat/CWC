@@ -55,8 +55,13 @@ export const Home: React.FC<Props> = (props) => {
   const is_landscape = use_is_landscape()
   const [active_workspace_root, set_active_workspace_root] = useState<string>()
   const [active_tab, set_active_tab] = useState<'tasks' | 'notes'>('tasks')
-  const { has_scrolled_past_target_button, target_ref, handle_scroll } =
-    use_has_scrolled_past_target_button(props.is_active)
+  const {
+    has_scrolled_past_target_button,
+    has_sticky_transition,
+    target_ref,
+    handle_scroll,
+    handle_transition_end
+  } = use_has_scrolled_past_target_button(props.is_active, is_landscape)
 
   const { is_alt_pressed, clear_keys } = use_keyboard_shortcuts({
     is_active: props.is_active,
@@ -147,7 +152,8 @@ export const Home: React.FC<Props> = (props) => {
     <div className={styles.header}>
       <div
         className={cn(styles.header__normal, {
-          [styles['header__normal--hidden']]: has_scrolled_past_target_button
+          [styles['header__normal--hidden']]: has_scrolled_past_target_button,
+          [styles['header__normal--transition']]: has_sticky_transition
         })}
       >
         <div className={styles.header__icon}>
@@ -181,23 +187,32 @@ export const Home: React.FC<Props> = (props) => {
         </div>
       </div>
 
-      <div
-        ref={header_targets_ref}
-        className={cn(styles.header__targets, {
-          [styles['header__targets--visible']]: has_scrolled_past_target_button
-        })}
-      >
-        {ordered_target_items.map((item) => (
-          <UiTargetButton
-            key={item.id}
-            label={item.label}
-            on_click={item.on_click}
-            is_compact
-            hover_color={item.hover_color}
-            keycap_char={item.keycap_char}
-          />
-        ))}
-      </div>
+      {!is_landscape && (
+        <div
+          ref={header_targets_ref}
+          className={cn(styles.header__targets, {
+            [styles['header__targets--visible']]:
+              has_scrolled_past_target_button,
+            [styles['header__targets--transition']]: has_sticky_transition
+          })}
+          onTransitionEnd={(e) => {
+            if (e.target === e.currentTarget && e.propertyName === 'opacity') {
+              handle_transition_end()
+            }
+          }}
+        >
+          {ordered_target_items.map((item) => (
+            <UiTargetButton
+              key={item.id}
+              label={item.label}
+              on_click={item.on_click}
+              is_compact
+              hover_color={item.hover_color}
+              keycap_char={item.keycap_char}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 
@@ -427,7 +442,7 @@ export const Home: React.FC<Props> = (props) => {
         <div
           className={`${styles.landscape__column} ${styles['landscape__column--targets']}`}
         >
-          <UiScrollable on_scroll={handle_scroll} top_shadow>
+          <UiScrollable top_shadow>
             <div className={styles.content}>
               <div className={styles.inner}>
                 <UiSpacer height={6} />

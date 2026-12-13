@@ -24,12 +24,16 @@
     padding: 0 12px;
     opacity: 1;
     transform: translateY(0);
-    transition:
-      transform var(--transition-duration-250) var(--transition-timing-function),
-      opacity var(--transition-duration-250) var(--transition-timing-function);
 
     @include modern-ui {
       padding: 0 10px;
+    }
+
+    &--transition {
+      transition:
+        transform var(--transition-duration-250)
+          var(--transition-timing-function),
+        opacity var(--transition-duration-250) var(--transition-timing-function);
     }
 
     &--hidden {
@@ -46,6 +50,9 @@
       gap: 4px;
       padding: 6px 0;
       height: 100%;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
       transition: none;
 
       @include modern-ui {
@@ -86,15 +93,23 @@
     height: 100%;
     opacity: 0;
     transform: translateY(15px);
-    transition:
-      transform var(--transition-duration-250) var(--transition-timing-function),
-      opacity var(--transition-duration-250) var(--transition-timing-function);
     pointer-events: none;
+
+    &--transition {
+      transition:
+        transform var(--transition-duration-250)
+          var(--transition-timing-function),
+        opacity var(--transition-duration-250) var(--transition-timing-function);
+    }
 
     &--visible {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
+    }
+
+    @include landscape {
+      display: none;
     }
   }
 }
