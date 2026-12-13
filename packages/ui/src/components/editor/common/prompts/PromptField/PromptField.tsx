@@ -20,7 +20,7 @@ import { Tabs, TabsRef } from './components/Tabs'
 import { Footer } from './components/Footer'
 import { CompletedTasks } from './components/CompletedTasks'
 import { Checkbox } from '../../Checkbox/Checkbox'
-import { KeycapWrapper } from '../../../prompt-view/KeycapWrapper'
+import { KeycapWrapper } from '../../KeycapWrapper'
 import { Tooltip } from '../../Tooltip'
 
 export type EditFormat = 'whole' | 'search-replace' | 'diff' | 'truncated'

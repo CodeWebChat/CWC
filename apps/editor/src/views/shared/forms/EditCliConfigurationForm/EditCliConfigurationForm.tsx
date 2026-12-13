@@ -5,7 +5,7 @@ import { Field as UiField } from '@ui/components/editor/common/Field'
 import { Input as UiInput } from '@ui/components/editor/common/Input'
 import { BackendMessage } from '@/views/prompt/types/messages'
 import { Scrollable as UiScrollable } from '@ui/components/editor/common/Scrollable'
-import { Fieldset as UiFieldset } from '@ui/components/editor/prompt-view/Fieldset'
+import { FieldGroup as UiFieldGroup } from '@ui/components/editor/common/FieldGroup'
 import { QuickPickButton as UiQuickPickButton } from '@ui/components/editor/common/QuickPickButton'
 import { TextButton as UiTextButton } from '@ui/components/editor/common/TextButton'
 import { use_translation } from '../../i18n/use-translation'
@@ -56,7 +56,7 @@ export const EditCliConfigurationForm: React.FC<Props> = (props) => {
   return (
     <UiScrollable top_shadow>
       <div className={styles.form}>
-        <UiFieldset>
+        <UiFieldGroup>
           <UiField
             label={t('edit-agent-configuration-form.agent')}
             html_for="agent"
@@ -127,7 +127,7 @@ export const EditCliConfigurationForm: React.FC<Props> = (props) => {
               }
             />
           </UiField>
-        </UiFieldset>
+        </UiFieldGroup>
       </div>
     </UiScrollable>
   )

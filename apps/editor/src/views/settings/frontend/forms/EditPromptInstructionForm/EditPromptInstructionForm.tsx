@@ -7,7 +7,7 @@ import {
   TemplateHandle
 } from '@ui/components/editor/common/prompts/Template'
 import { Scrollable as UiScrollable } from '@ui/components/editor/common/Scrollable'
-import { Fieldset as UiFieldset } from '@ui/components/editor/prompt-view/Fieldset'
+import { FieldGroup as UiFieldGroup } from '@ui/components/editor/common/FieldGroup'
 import { use_translation } from '../../i18n/use-translation'
 import {
   PromptInstruction,
@@ -72,7 +72,7 @@ export const EditPromptInstructionForm: React.FC<Props> = (props) => {
   return (
     <UiScrollable top_shadow>
       <div className={styles.form}>
-        <UiFieldset>
+        <UiFieldGroup>
           <UiField label={t('common.name')} html_for="name">
             <UiInput
               id="name"
@@ -117,7 +117,7 @@ export const EditPromptInstructionForm: React.FC<Props> = (props) => {
               highlight_template_variables={props.type === 'template'}
             />
           </UiField>
-        </UiFieldset>
+        </UiFieldGroup>
       </div>
     </UiScrollable>
   )

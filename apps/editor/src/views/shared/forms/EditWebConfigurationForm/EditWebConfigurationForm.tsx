@@ -6,9 +6,9 @@ import { Field as UiField } from '@ui/components/editor/common/Field'
 import { Input as UiInput } from '@ui/components/editor/common/Input'
 import { Textarea as UiTextarea } from '@ui/components/editor/common/Textarea'
 import { BackendMessage } from '@/views/prompt/types/messages'
-import { PresetOption as UiPresetOption } from '@ui/components/editor/prompt-view/PresetOption'
+import { PresetOption as UiPresetOption } from '@ui/components/editor/common/PresetOption'
 import { Scrollable as UiScrollable } from '@ui/components/editor/common/Scrollable'
-import { Fieldset as UiFieldset } from '@ui/components/editor/prompt-view/Fieldset'
+import { FieldGroup as UiFieldGroup } from '@ui/components/editor/common/FieldGroup'
 import { QuickPickButton as UiQuickPickButton } from '@ui/components/editor/common/QuickPickButton'
 import { TextButton as UiTextButton } from '@ui/components/editor/common/TextButton'
 import { use_translation } from '../../i18n/use-translation'
@@ -148,7 +148,7 @@ export const EditWebConfigurationForm: React.FC<Props> = (props) => {
   return (
     <UiScrollable top_shadow>
       <div className={styles.form}>
-        <UiFieldset>
+        <UiFieldGroup>
           <UiField
             label={t('edit-web-configuration-form.chatbot')}
             html_for="chatbot"
@@ -295,10 +295,10 @@ export const EditWebConfigurationForm: React.FC<Props> = (props) => {
               />
             </UiField>
           )}
-        </UiFieldset>
+        </UiFieldGroup>
 
         {Object.keys(chatbot_config.supported_options || {}).length > 0 && (
-          <UiFieldset label={t('edit-web-configuration-form.options')}>
+          <UiFieldGroup label={t('edit-web-configuration-form.options')}>
             <div className={styles.options}>
               {Object.entries(chatbot_config.supported_options!).map(
                 ([key, label]) => {
@@ -335,7 +335,7 @@ export const EditWebConfigurationForm: React.FC<Props> = (props) => {
                 }
               )}
             </div>
-          </UiFieldset>
+          </UiFieldGroup>
         )}
       </div>
     </UiScrollable>

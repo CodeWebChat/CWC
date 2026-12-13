@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import cn from '@shared/utils/classnames'
 import styles from './StatusBar.module.scss'
-import { KeycapWrapper } from '../KeycapWrapper'
+import { KeycapWrapper } from '../../common/KeycapWrapper'
 import { Tooltip } from '../../common/Tooltip'
 
 export type StatusBarAction = {

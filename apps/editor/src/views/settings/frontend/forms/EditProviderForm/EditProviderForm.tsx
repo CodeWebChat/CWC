@@ -4,7 +4,7 @@ import { Provider } from '@/views/settings/types/messages'
 import { Field as UiField } from '@ui/components/editor/common/Field'
 import { Input as UiInput } from '@ui/components/editor/common/Input'
 import { Scrollable as UiScrollable } from '@ui/components/editor/common/Scrollable'
-import { Fieldset as UiFieldset } from '@ui/components/editor/prompt-view/Fieldset'
+import { FieldGroup as UiFieldGroup } from '@ui/components/editor/common/FieldGroup'
 import { Toggler as UiToggler } from '@ui/components/editor/common/Toggler'
 import { use_translation } from '../../i18n/use-translation'
 import {
@@ -48,7 +48,7 @@ export const EditProviderForm: React.FC<Props> = (props) => {
   return (
     <UiScrollable top_shadow>
       <div className={styles.form}>
-        <UiFieldset>
+        <UiFieldGroup>
           <UiField label={t('common.name')} html_for="name">
             <UiInput
               id="name"
@@ -131,7 +131,7 @@ export const EditProviderForm: React.FC<Props> = (props) => {
               />
             </UiField>
           )}
-        </UiFieldset>
+        </UiFieldGroup>
       </div>
     </UiScrollable>
   )

@@ -1,4 +1,4 @@
-.fieldset {
+.field-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -8,17 +8,6 @@
     font-weight: 600;
     color: var(--cwc-text-color-dimmed);
     text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-
-    &--interactive {
-      cursor: pointer;
-    }
-
-    &__text {
-      transform: translateY(1px);
-    }
   }
 
   &__content {

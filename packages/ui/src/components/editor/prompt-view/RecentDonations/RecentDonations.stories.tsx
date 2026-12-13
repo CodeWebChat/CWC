@@ -7,7 +7,6 @@ export default {
 const sample_translations = {
   about:
     'If you like CWC and want to show your support for the project, you can donate here.',
-  wallets: 'Wallets',
   scan_qr: 'Scan QR',
   show_more: 'Show more',
   show_less: 'Show less'

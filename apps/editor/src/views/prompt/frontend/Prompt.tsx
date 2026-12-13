@@ -641,7 +641,6 @@ export const Prompt = () => {
                 on_show_qr_code={set_active_qr_wallet}
                 translations={{
                   about: t('recent-donations.about'),
-                  wallets: t('recent-donations.wallets'),
                   scan_qr: t('recent-donations.scan-qr'),
                   show_more: t('recent-donations.show-more'),
                   show_less: t('recent-donations.show-less')

@@ -1,5 +1,5 @@
 import { FC } from 'react'
-import { Checkbox } from '../../common/Checkbox'
+import { Checkbox } from '../Checkbox'
 import styles from './PresetOption.module.scss'
 
 type Props = {

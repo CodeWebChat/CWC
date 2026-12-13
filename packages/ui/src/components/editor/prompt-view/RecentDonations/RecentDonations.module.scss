@@ -27,6 +27,7 @@
 .wallets {
   display: flex;
   flex-direction: column;
+  gap: 4px;
   padding: 0 12px;
 
   &__wallet {

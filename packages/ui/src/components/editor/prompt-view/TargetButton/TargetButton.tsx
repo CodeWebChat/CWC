@@ -1,7 +1,7 @@
 import styles from './TargetButton.module.scss'
 import cn from '@shared/utils/classnames'
 import { AsciiArtEffect } from '../AsciiArtEffect'
-import { KeycapWrapper } from '../KeycapWrapper'
+import { KeycapWrapper } from '../../common/KeycapWrapper'
 
 type Props = {
   label: string

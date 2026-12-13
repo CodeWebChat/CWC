@@ -6,7 +6,7 @@ import {
   CliPromptType
 } from '@shared/types/prompt-types'
 import { IconAccentButton as UiIconAccentButton } from '@ui/components/editor/prompt-view/IconAccentButton'
-import { KeycapWrapper as UiKeycapWrapper } from '@ui/components/editor/prompt-view/KeycapWrapper'
+import { KeycapWrapper as UiKeycapWrapper } from '@ui/components/editor/common/KeycapWrapper'
 import { IconButton as UiIconButton } from '@ui/components/editor/common/IconButton'
 import styles from './Header.module.scss'
 import {

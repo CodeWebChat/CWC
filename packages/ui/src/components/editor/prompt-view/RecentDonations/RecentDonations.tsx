@@ -1,7 +1,6 @@
 import styles from './RecentDonations.module.scss'
 import { useEffect, useRef, useState } from 'react'
 import { Scrollable } from '../../common/Scrollable'
-import { Fieldset as UiFieldset } from '../Fieldset'
 import { TextButton } from '../../common/TextButton'
 import { DimmedTextButton } from '../../common/DimmedTextButton'
 
@@ -100,7 +99,6 @@ export type RecentDonationsProps = {
   on_show_qr_code: (wallet: { name: string; address: string }) => void
   translations: {
     about: string
-    wallets: string
     scan_qr: string
     show_more: string
     show_less: string
@@ -110,7 +108,7 @@ export type RecentDonationsProps = {
 export const RecentDonations: React.FC<RecentDonationsProps> = (props) => {
   const observer_target = useRef<HTMLDivElement>(null)
   const [show_more_platforms, set_show_more_platforms] = useState(false)
-  const [is_wallets_collapsed, set_wallets_collapsed] = useState(true)
+  const [show_more_wallets, set_show_more_wallets] = useState(false)
 
   useEffect(() => {
     if (!observer_target.current) return
@@ -184,14 +182,9 @@ export const RecentDonations: React.FC<RecentDonationsProps> = (props) => {
             </DimmedTextButton>
           </div>
           <div className={styles.wallets}>
-            <UiFieldset
-              is_collapsed={is_wallets_collapsed}
-              label={props.translations.wallets}
-              on_toggle_collapsed={() =>
-                set_wallets_collapsed(!is_wallets_collapsed)
-              }
-            >
-              {wallets.map((wallet) => (
+            {wallets
+              .slice(0, show_more_wallets ? wallets.length : 1)
+              .map((wallet) => (
                 <div className={styles.wallets__wallet} key={wallet.name}>
                   <strong>{wallet.name}</strong>
                   <div className={styles.wallets__wallet__right}>
@@ -204,7 +197,13 @@ export const RecentDonations: React.FC<RecentDonationsProps> = (props) => {
                   </div>
                 </div>
               ))}
-            </UiFieldset>
+            <DimmedTextButton
+              on_click={() => set_show_more_wallets(!show_more_wallets)}
+            >
+              {show_more_wallets
+                ? props.translations.show_less
+                : props.translations.show_more}
+            </DimmedTextButton>
           </div>
 
           <div className={styles.donations}>

@@ -4,7 +4,7 @@ import styles from './Footer.module.scss'
 import { Icon } from '../../../../Icon'
 import { DropdownMenu } from '../../../../DropdownMenu'
 import { Tooltip } from '../../../../Tooltip'
-import { KeycapWrapper } from '../../../../../prompt-view/KeycapWrapper'
+import { KeycapWrapper } from '../../../../KeycapWrapper'
 import type { PromptField, EditFormat } from '../../PromptField'
 
 type Props = {

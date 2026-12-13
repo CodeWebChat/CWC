@@ -72,24 +72,6 @@ export const recent_donations = {
     hu: 'Kevesebb megjelenítése',
     bg: 'Покажи по-малко'
   },
-  'recent-donations.wallets': {
-    en: 'Wallets',
-    pl: 'Portfele',
-    'zh-cn': '钱包',
-    ja: 'ウォレット',
-    'zh-tw': '錢包',
-    de: 'Wallets',
-    es: 'Billeteras',
-    fr: 'Portefeuilles',
-    'pt-br': 'Carteiras',
-    ru: 'Кошельки',
-    ko: '지갑',
-    it: 'Portafogli',
-    tr: 'Cüzdanlar',
-    cs: 'Peněženky',
-    hu: 'Pénztárcák',
-    bg: 'Портфейли'
-  },
   'recent-donations.scan-qr': {
     en: 'Scan QR',
     pl: 'Skanuj QR',
