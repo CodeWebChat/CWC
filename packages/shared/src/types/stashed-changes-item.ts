@@ -30,6 +30,6 @@ export type StashedChangesItem = {
   web_configuration_details?: WebConfigurationDetails
   is_not_looked_at?: boolean
   is_from_agentic_cli?: boolean
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
   tab_id?: number
 }

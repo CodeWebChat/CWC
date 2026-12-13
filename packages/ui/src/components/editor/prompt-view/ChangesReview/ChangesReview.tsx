@@ -54,7 +54,7 @@ type Props = {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
   translations: {
     failed_to_apply_changes_to_file: string
     files_failed_to_apply_changes: string
@@ -175,7 +175,7 @@ export const ChangesReview: FC<Props> = (props) => {
       !is_fixing_all &&
       !has_attempted_auto_fix &&
       !props.is_from_agentic_cli &&
-      !props.is_from_uncommitted_changes
+      !props.is_from_review_changes_command
     ) {
       set_is_fixing_all(true)
       set_has_attempted_auto_fix(true)
@@ -199,7 +199,7 @@ export const ChangesReview: FC<Props> = (props) => {
     has_attempted_auto_fix,
     files_in_changes_review,
     props.is_from_agentic_cli,
-    props.is_from_uncommitted_changes
+    props.is_from_review_changes_command
   ])
 
   const get_status_text = (file: FileInChangesReview) => {
@@ -350,7 +350,8 @@ export const ChangesReview: FC<Props> = (props) => {
                 : props.translations.failed_to_apply_changes_to_file
             }
             actions={
-              !props.is_from_agentic_cli && !props.is_from_uncommitted_changes
+              !props.is_from_agentic_cli &&
+              !props.is_from_review_changes_command
                 ? [
                     {
                       id: 'fix',
@@ -410,8 +411,8 @@ export const ChangesReview: FC<Props> = (props) => {
                     is_selected={index === last_clicked_file_index}
                     has_multiple_workspaces={props.has_multiple_workspaces}
                     is_from_agentic_cli={props.is_from_agentic_cli}
-                    is_from_uncommitted_changes={
-                      props.is_from_uncommitted_changes
+                    is_from_review_changes_command={
+                      props.is_from_review_changes_command
                     }
                     on_click={() => {
                       set_last_clicked_file_index(index)

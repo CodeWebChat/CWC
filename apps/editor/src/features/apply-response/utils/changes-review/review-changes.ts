@@ -38,7 +38,7 @@ export const review_changes = async (params: {
   web_configuration_details?: WebConfigurationDetails
   workspace_provider: WorkspaceProvider
   is_from_agentic_cli?: boolean
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
   sandbox_dir?: string
   on_changes_review_started?: () => void
   skip_finish_message?: boolean
@@ -63,7 +63,8 @@ export const review_changes = async (params: {
 
   if (
     !params.original_states ||
-    (params.original_states.length === 0 && !params.is_from_uncommitted_changes)
+    (params.original_states.length === 0 &&
+      !params.is_from_review_changes_command)
   ) {
     params.prompt_view_provider?.send_message({ command: 'HIDE_PROGRESS' })
     return null
@@ -145,7 +146,7 @@ export const review_changes = async (params: {
       )
     }
 
-    if (prepared_files.length === 0 && !params.is_from_uncommitted_changes) {
+    if (prepared_files.length === 0 && !params.is_from_review_changes_command) {
       params.prompt_view_provider?.send_message({ command: 'HIDE_PROGRESS' })
       return null
     }
@@ -158,7 +159,7 @@ export const review_changes = async (params: {
       default_workspace,
       created_at: params.created_at,
       workspace_provider: params.workspace_provider,
-      is_from_uncommitted_changes: params.is_from_uncommitted_changes
+      is_from_review_changes_command: params.is_from_review_changes_command
     })
 
     create_temp_files_with_original_content(prepared_files)
@@ -177,7 +178,7 @@ export const review_changes = async (params: {
         cli_configuration_details: params.cli_configuration_details,
         web_configuration_details: params.web_configuration_details,
         is_from_agentic_cli: params.is_from_agentic_cli,
-        is_from_uncommitted_changes: params.is_from_uncommitted_changes
+        is_from_review_changes_command: params.is_from_review_changes_command
       })
       params.prompt_view_provider.update_stashed_changes()
     }
@@ -199,7 +200,7 @@ export const review_changes = async (params: {
     }
 
     while (
-      params.is_from_uncommitted_changes ||
+      params.is_from_review_changes_command ||
       (current_index >= 0 && current_index < changes_review_items.length)
     ) {
       const changes_review_item =
@@ -322,7 +323,7 @@ export const review_changes = async (params: {
           }
           current_index = new_index
         } else {
-          current_index = params.is_from_uncommitted_changes
+          current_index = params.is_from_review_changes_command
             ? -1
             : current_index + 1
         }

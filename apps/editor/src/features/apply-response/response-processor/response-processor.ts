@@ -68,7 +68,7 @@ export type ApplyResponseArgs = {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
   edit_format?: string
   tab_id?: number
   sandbox_dir?: string
@@ -429,7 +429,7 @@ export const process_response = async (params: {
     )
 
     if (files.length === 0) {
-      if (params.args?.is_from_uncommitted_changes) {
+      if (params.args?.is_from_review_changes_command) {
         return {
           original_states: [],
           response: params.response

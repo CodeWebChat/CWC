@@ -310,8 +310,8 @@ export const restore_checkpoint = async (params: {
               web_configuration_details:
                 item_to_review.web_configuration_details,
               is_from_agentic_cli: item_to_review.is_from_agentic_cli,
-              is_from_uncommitted_changes:
-                item_to_review.is_from_uncommitted_changes
+              is_from_review_changes_command:
+                item_to_review.is_from_review_changes_command
             })
           }
         }

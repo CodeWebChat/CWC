@@ -144,7 +144,7 @@ export const setup_workspace_listeners = async (params: {
   default_workspace: string
   created_at?: number
   workspace_provider: WorkspaceProvider
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
 }) => {
   const deleted_files_content_cache = new Map<string, string>()
   const baseline_uncommitted_contents = new Map<string, string>()
@@ -201,7 +201,7 @@ export const setup_workspace_listeners = async (params: {
     workspace_root: string
   ): boolean => {
     if (
-      params.is_from_uncommitted_changes &&
+      params.is_from_review_changes_command &&
       !git_repo_roots.has(workspace_root)
     ) {
       return true
@@ -564,7 +564,7 @@ export const setup_workspace_listeners = async (params: {
             if (baseline.is_binary) return
             original_content = baseline.content
             is_new = !baseline.exists
-          } else if (params.is_from_uncommitted_changes || !doc.isDirty) {
+          } else if (params.is_from_review_changes_command || !doc.isDirty) {
             return
           } else {
             try {

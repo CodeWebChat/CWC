@@ -18,7 +18,7 @@ type Props = {
   on_cancel_patch_repair: () => void
   on_go_to_file: () => void
   is_from_agentic_cli?: boolean
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
 }
 
 type FileMessage =
@@ -135,13 +135,13 @@ export const FileItem: FC<Props> = (props) => {
   const can_preview_generated_code =
     !!props.file.ai_content &&
     !props.is_from_agentic_cli &&
-    !props.is_from_uncommitted_changes
+    !props.is_from_review_changes_command
   const can_patch_repair =
     props.file.file_state !== 'new' &&
     props.file.file_state !== 'deleted' &&
     !props.file.is_added_in_changes_review &&
     !props.is_from_agentic_cli &&
-    !props.is_from_uncommitted_changes
+    !props.is_from_review_changes_command
   const can_go_to_file = props.file.file_state !== 'deleted'
   const has_actions =
     can_discard_user_changes ||
@@ -287,7 +287,7 @@ export const FileItem: FC<Props> = (props) => {
             !props.file.is_applying &&
             !props.file.is_added_in_changes_review &&
             !props.is_from_agentic_cli &&
-            !props.is_from_uncommitted_changes
+            !props.is_from_review_changes_command
           ) {
             message_actions.push({
               id: 'fix',
@@ -303,7 +303,7 @@ export const FileItem: FC<Props> = (props) => {
           if (
             props.file.ai_content &&
             !props.is_from_agentic_cli &&
-            !props.is_from_uncommitted_changes
+            !props.is_from_review_changes_command
           ) {
             message_actions.push({
               id: 'preview',

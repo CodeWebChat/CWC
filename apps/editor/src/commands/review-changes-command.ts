@@ -620,7 +620,7 @@ export const review_changes_command = (): vscode.Disposable => {
         await apply_response({
           response: '',
           original_states,
-          is_from_uncommitted_changes: true
+          is_from_review_changes_command: true
         })
       } catch (error) {
         Logger.error({

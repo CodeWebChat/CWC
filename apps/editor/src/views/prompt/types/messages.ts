@@ -475,7 +475,7 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
   tab_id?: number
 }
 
@@ -1031,7 +1031,7 @@ export interface ChangesReviewStartedMessage extends BaseMessage {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
 }
 
 export interface OverriddenInstructionsUpdatedMessage extends BaseMessage {

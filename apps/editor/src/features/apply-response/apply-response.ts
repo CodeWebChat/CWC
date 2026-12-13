@@ -206,7 +206,7 @@ export const setup_apply_response = (params: {
       response = args.response ?? ''
       if (
         !response &&
-        !args.is_from_uncommitted_changes &&
+        !args.is_from_review_changes_command &&
         !args.files_with_content?.length &&
         args.original_states === undefined
       ) {
@@ -365,7 +365,8 @@ export const setup_apply_response = (params: {
             web_configuration_details: args?.web_configuration_details,
             is_not_looked_at: true,
             is_from_agentic_cli: args?.is_from_agentic_cli,
-            is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
+            is_from_review_changes_command:
+              args?.is_from_review_changes_command,
             tab_id: args?.tab_id
           }
 
@@ -433,7 +434,8 @@ export const setup_apply_response = (params: {
               web_configuration_details: args?.web_configuration_details,
               is_not_looked_at: true,
               is_from_agentic_cli: args?.is_from_agentic_cli,
-              is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
+              is_from_review_changes_command:
+                args?.is_from_review_changes_command,
               tab_id: args?.tab_id
             }
             created_at_for_switch = new_item.created_at
@@ -503,7 +505,7 @@ export const setup_apply_response = (params: {
           )
 
         if (
-          (has_valid_blocks || args?.is_from_uncommitted_changes) &&
+          (has_valid_blocks || args?.is_from_review_changes_command) &&
           !is_code_at_cursor &&
           args?.original_states === undefined
         ) {
@@ -583,7 +585,8 @@ export const setup_apply_response = (params: {
               cli_configuration_details: args?.cli_configuration_details,
               web_configuration_details: args?.web_configuration_details,
               is_from_agentic_cli: args?.is_from_agentic_cli,
-              is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
+              is_from_review_changes_command:
+                args?.is_from_review_changes_command,
               tab_id: args?.tab_id
             }
 
@@ -632,7 +635,7 @@ export const setup_apply_response = (params: {
           web_configuration_details: args?.web_configuration_details,
           is_code_at_cursor,
           is_from_agentic_cli: args?.is_from_agentic_cli,
-          is_from_uncommitted_changes: args?.is_from_uncommitted_changes,
+          is_from_review_changes_command: args?.is_from_review_changes_command,
           sandbox_dir: args?.sandbox_dir ?? sandbox_session?.sandbox_dir,
           on_changes_review_started:
             args?.on_changes_review_started ??

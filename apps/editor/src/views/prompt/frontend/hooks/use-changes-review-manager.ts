@@ -24,7 +24,7 @@ export const use_changes_review_manager = (vscode: any) => {
     useState<WebConfigurationDetails>()
   const [is_from_agentic_cli, set_is_from_agentic_cli] =
     useState<boolean>(false)
-  const [is_from_uncommitted_changes, set_is_from_uncommitted_changes] =
+  const [is_from_review_changes_command, set_is_from_review_changes_command] =
     useState<boolean>(false)
 
   const handle_discard_user_changes_in_changes_review = (file: {
@@ -50,8 +50,8 @@ export const use_changes_review_manager = (vscode: any) => {
         set_cli_configuration_details(message.cli_configuration_details)
         set_web_configuration_details(message.web_configuration_details)
         set_is_from_agentic_cli(message.is_from_agentic_cli ?? false)
-        set_is_from_uncommitted_changes(
-          message.is_from_uncommitted_changes ?? false
+        set_is_from_review_changes_command(
+          message.is_from_review_changes_command ?? false
         )
       } else if (message.command === 'UPDATE_FILE_IN_CHANGES_REVIEW') {
         set_items_in_changes_review((current_items) => {
@@ -135,7 +135,7 @@ export const use_changes_review_manager = (vscode: any) => {
         set_cli_configuration_details(undefined)
         set_web_configuration_details(undefined)
         set_is_from_agentic_cli(false)
-        set_is_from_uncommitted_changes(false)
+        set_is_from_review_changes_command(false)
       }
     }
 
@@ -154,6 +154,6 @@ export const use_changes_review_manager = (vscode: any) => {
     cli_configuration_details,
     web_configuration_details,
     is_from_agentic_cli,
-    is_from_uncommitted_changes
+    is_from_review_changes_command
   }
 }

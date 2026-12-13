@@ -41,7 +41,7 @@ export const changes_review_handler = async (params: {
   web_configuration_details?: WebConfigurationDetails
   is_code_at_cursor?: boolean
   is_from_agentic_cli?: boolean
-  is_from_uncommitted_changes?: boolean
+  is_from_review_changes_command?: boolean
   sandbox_dir?: string
   on_changes_review_started?: () => void
   on_kept?: (params: {
@@ -79,7 +79,7 @@ export const changes_review_handler = async (params: {
       web_configuration_details: params.web_configuration_details,
       workspace_provider: params.workspace_provider,
       is_from_agentic_cli: params.is_from_agentic_cli,
-      is_from_uncommitted_changes: params.is_from_uncommitted_changes,
+      is_from_review_changes_command: params.is_from_review_changes_command,
       sandbox_dir: params.sandbox_dir,
       on_changes_review_started: params.on_changes_review_started,
       skip_finish_message: true
@@ -190,28 +190,30 @@ export const changes_review_handler = async (params: {
       const { workspace_map, default_workspace } =
         get_workspace_map_and_default()
 
-      const newly_created_files = changes_review_result.accepted_files
-        .filter((f) => f.file_state === 'new')
-        .map((f) => {
-          const workspace_root = resolve_workspace_root({
-            workspace_name: f.workspace_name,
-            workspace_map,
-            default_workspace
+      if (!params.is_from_review_changes_command) {
+        const newly_created_files = changes_review_result.accepted_files
+          .filter((f) => f.file_state === 'new')
+          .map((f) => {
+            const workspace_root = resolve_workspace_root({
+              workspace_name: f.workspace_name,
+              workspace_map,
+              default_workspace
+            })
+            if (!workspace_root) return undefined
+            return path.isAbsolute(f.file_path)
+              ? path.normalize(f.file_path)
+              : path.join(workspace_root, f.file_path)
           })
-          if (!workspace_root) return undefined
-          return path.isAbsolute(f.file_path)
-            ? path.normalize(f.file_path)
-            : path.join(workspace_root, f.file_path)
-        })
-        .filter((p): p is string => p !== undefined)
+          .filter((p): p is string => p !== undefined)
 
-      if (newly_created_files.length > 0) {
-        const current_selected =
-          params.workspace_provider.get_all_selected_paths()
-        const new_selected = Array.from(
-          new Set([...current_selected, ...newly_created_files])
-        )
-        await params.workspace_provider.set_selected_files(new_selected)
+        if (newly_created_files.length > 0) {
+          const current_selected =
+            params.workspace_provider.get_all_selected_paths()
+          const new_selected = Array.from(
+            new Set([...current_selected, ...newly_created_files])
+          )
+          await params.workspace_provider.set_selected_files(new_selected)
+        }
       }
 
       const files_by_workspace = new Map<string, string[]>()
@@ -231,7 +233,7 @@ export const changes_review_handler = async (params: {
       }
 
       const selected_files_by_workspace = new Map<string, string[]>()
-      if (!params.is_from_uncommitted_changes) {
+      if (!params.is_from_review_changes_command) {
         const selected_files = params.workspace_provider.get_selected_files()
         for (const file of selected_files) {
           const workspace_root =
