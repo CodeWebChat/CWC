@@ -10,6 +10,7 @@ type Props = {
   value: string
   placeholder?: string
   on_change: (value: string) => void
+  on_blur?: () => void
 }
 
 export const Notes: React.FC<Props> = (props) => {
@@ -178,6 +179,7 @@ export const Notes: React.FC<Props> = (props) => {
         onInput={handle_input}
         onKeyDown={handle_key_down}
         onPaste={handle_paste}
+        onBlur={props.on_blur}
         data-placeholder={props.placeholder}
         role="textbox"
         aria-multiline="true"

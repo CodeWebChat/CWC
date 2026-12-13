@@ -75,7 +75,9 @@ export const Home: React.FC<Props> = (props) => {
     handle_delete
   } = use_tasks(props.vscode)
 
-  const { notes, handle_note_change } = use_notes(props.vscode)
+  const { notes, handle_note_change, handle_note_blur } = use_notes(
+    props.vscode
+  )
 
   const roots = Array.from(
     new Set([...Object.keys(tasks), ...Object.keys(notes)])
@@ -280,6 +282,7 @@ export const Home: React.FC<Props> = (props) => {
       <UiNotes
         value={notes_for_root}
         on_change={(v) => handle_note_change(active_root, v)}
+        on_blur={handle_note_blur}
         placeholder={t('home.notes.placeholder')}
       />
     </div>
