@@ -439,7 +439,7 @@ const show_files_quick_pick = async (
     return {
       label: path.posix.basename(file_change.diff_path),
       description: display_dir,
-      picked: true,
+      picked: false,
       file_change,
       buttons
     }
@@ -454,7 +454,7 @@ const show_files_quick_pick = async (
   quick_pick.title = t('command.review-changes-command.title')
   quick_pick.placeholder = t('command.review-changes-command.placeholder')
   quick_pick.items = quick_pick_items
-  quick_pick.selectedItems = quick_pick_items
+  quick_pick.selectedItems = []
 
   const close_button: vscode.QuickInputButton = {
     iconPath: new vscode.ThemeIcon('close'),

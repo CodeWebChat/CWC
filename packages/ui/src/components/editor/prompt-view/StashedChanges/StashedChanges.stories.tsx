@@ -48,7 +48,6 @@ export const Primary = () => {
         console.log('remove item', created_at)
       }}
       translations={{
-        no_instructions: 'No instructions',
         drop: 'Drop'
       }}
     />

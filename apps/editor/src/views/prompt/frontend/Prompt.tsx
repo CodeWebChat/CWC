@@ -17,7 +17,6 @@ import { use_panel } from './hooks/use-prompt'
 import { LayoutContext } from './contexts/LayoutContext'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { Layout } from './components/Layout/Layout'
-import { ChangesReviewFooter as UiChangesReviewFooter } from '@ui/components/editor/prompt-view/ChangesReviewFooter'
 import { RecentDonations as UiRecentDonations } from '@ui/components/editor/prompt-view/RecentDonations/RecentDonations'
 import { use_recent_donations } from './hooks/use-recent-donations'
 import { RecentDonationsFooter } from './components/recent-donations/RecentDonationsFooter'
@@ -494,7 +493,12 @@ export const Prompt = () => {
             })}
           >
             <UiPage
-              on_back_click={edit_web_configuration_back_click_handler}
+              left_actions={[
+                {
+                  icon: 'chevron-left',
+                  on_click: edit_web_configuration_back_click_handler
+                }
+              ]}
               footer_slot={
                 <div className={styles['edit-web-configuration-footer']}>
                   <UiButton on_click={edit_web_configuration_save_handler}>
@@ -547,7 +551,12 @@ export const Prompt = () => {
             })}
           >
             <UiPage
-              on_back_click={edit_api_configuration_back_click_handler}
+              left_actions={[
+                {
+                  icon: 'chevron-left',
+                  on_click: edit_api_configuration_back_click_handler
+                }
+              ]}
               footer_slot={
                 <div className={styles['edit-web-configuration-footer']}>
                   <UiButton on_click={edit_api_configuration_save_handler}>
@@ -593,7 +602,12 @@ export const Prompt = () => {
             })}
           >
             <UiPage
-              on_back_click={edit_cli_configuration_back_click_handler}
+              left_actions={[
+                {
+                  icon: 'chevron-left',
+                  on_click: edit_cli_configuration_back_click_handler
+                }
+              ]}
               footer_slot={
                 <div className={styles['edit-web-configuration-footer']}>
                   <UiButton on_click={edit_cli_configuration_save_handler}>
@@ -621,7 +635,12 @@ export const Prompt = () => {
           <div className={styles.slot}>
             <UiPage
               title={t('recent-donations.title')}
-              on_back_click={() => set_viewing_donations(false)}
+              left_actions={[
+                {
+                  icon: 'chevron-left',
+                  on_click: () => set_viewing_donations(false)
+                }
+              ]}
               footer_slot={
                 <RecentDonationsFooter
                   on_close={() => set_viewing_donations(false)}
@@ -649,67 +668,66 @@ export const Prompt = () => {
           <div className={styles.slot}>
             <UiPage
               title={t('changes-review.title')}
-              footer_slot={
-                <UiChangesReviewFooter
-                  on_stash={() => {
+              left_actions={[
+                {
+                  icon: 'chevron-left',
+                  on_click: () => {
                     post_message(vscode, {
                       command: 'REVIEW_CHANGES',
                       files: []
                     })
-                  }}
-                  on_drop={() => {
-                    if (changes_review_item_created_at) {
-                      set_stashed_changes((prev) =>
-                        prev.filter(
-                          (i) => i.created_at !== changes_review_item_created_at
-                        )
-                      )
-                    }
-                    set_selected_history_item_created_at(undefined)
-                    post_message(vscode, {
-                      command: 'REVIEW_CHANGES',
-                      files: [],
-                      created_at: changes_review_item_created_at,
-                      is_dropped: true
-                    })
-                  }}
-                  on_keep={() => {
-                    const kept_files = items_in_changes_review.filter(
-                      (f) => f.type === 'file' && f.is_checked
-                    ) as any
-                    set_stashed_changes([])
-                    set_selected_history_item_created_at(undefined)
-                    post_message(vscode, {
-                      command: 'REVIEW_CHANGES',
-                      files: kept_files,
-                      created_at: changes_review_item_created_at,
-                      overridden_instructions
-                    })
-                  }}
-                  on_close={() => {
-                    post_message(vscode, {
-                      command: 'REVIEW_CHANGES',
-                      files: []
-                    })
-                  }}
-                  has_changes={items_in_changes_review.some(
-                    (f) => f.type === 'file'
-                  )}
-                  is_keep_disabled={
-                    items_in_changes_review.filter(
-                      (f) => f.type === 'file' && f.is_checked
-                    ).length === 0 ||
-                    items_in_changes_review.some(
-                      (f) => f.type === 'file' && f.is_applying
-                    )
                   }
-                  translations={{
-                    stash: t('changes-review.stash'),
-                    drop: t('changes-review.drop'),
-                    keep: t('changes-review.keep'),
-                    close: t('changes-review.close')
-                  }}
-                />
+                }
+              ]}
+              right_actions={
+                items_in_changes_review.some((f) => f.type === 'file')
+                  ? [
+                      {
+                        icon: 'close',
+                        on_click: () => {
+                          if (changes_review_item_created_at) {
+                            set_stashed_changes((prev) =>
+                              prev.filter(
+                                (i) =>
+                                  i.created_at !==
+                                  changes_review_item_created_at
+                              )
+                            )
+                          }
+                          set_selected_history_item_created_at(undefined)
+                          post_message(vscode, {
+                            command: 'REVIEW_CHANGES',
+                            files: [],
+                            created_at: changes_review_item_created_at,
+                            is_dropped: true
+                          })
+                        }
+                      },
+                      {
+                        icon: 'check',
+                        disabled:
+                          items_in_changes_review.filter(
+                            (f) => f.type === 'file' && f.is_checked
+                          ).length === 0 ||
+                          items_in_changes_review.some(
+                            (f) => f.type === 'file' && f.is_applying
+                          ),
+                        on_click: () => {
+                          const kept_files = items_in_changes_review.filter(
+                            (f) => f.type === 'file' && f.is_checked
+                          ) as any
+                          set_stashed_changes([])
+                          set_selected_history_item_created_at(undefined)
+                          post_message(vscode, {
+                            command: 'REVIEW_CHANGES',
+                            files: kept_files,
+                            created_at: changes_review_item_created_at,
+                            overridden_instructions
+                          })
+                        }
+                      }
+                    ]
+                  : undefined
               }
             >
               <UiChangesReview
@@ -720,6 +738,7 @@ export const Prompt = () => {
                   post_message(vscode, {
                     command: 'EDIT_OVERRIDDEN_INSTRUCTIONS',
                     current_value,
+                    original_instructions: instructions,
                     created_at: changes_review_item_created_at
                   })
                 }}
@@ -738,13 +757,8 @@ export const Prompt = () => {
                   no_changes_to_review_yet: t(
                     'changes-review.no-changes-to-review-yet'
                   ),
-                  override_instructions: t(
-                    'changes-review.override-instructions'
-                  ),
-                  edit_overridden_instructions: t(
-                    'changes-review.edit-overridden-instructions'
-                  ),
-                  set_instructions: t('changes-review.set-instructions')
+                  edit: t('action.edit'),
+                  describe_changes: t('changes-review.describe-changes')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}

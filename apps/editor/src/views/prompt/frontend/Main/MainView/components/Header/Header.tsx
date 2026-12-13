@@ -121,7 +121,6 @@ export const Header: React.FC<Props> = (props) => {
                       on_selected_history_item_change={() => {}}
                       on_stashed_changes_item_remove={() => {}}
                       translations={{
-                        no_instructions: t('main.no-instructions'),
                         drop: t('changes-review.drop')
                       }}
                     />
@@ -167,7 +166,6 @@ export const Header: React.FC<Props> = (props) => {
                       on_selected_history_item_change={() => {}}
                       on_stashed_changes_item_remove={() => {}}
                       translations={{
-                        no_instructions: t('main.no-instructions'),
                         drop: t('changes-review.drop')
                       }}
                     />
@@ -213,7 +211,6 @@ export const Header: React.FC<Props> = (props) => {
                       on_selected_history_item_change={() => {}}
                       on_stashed_changes_item_remove={() => {}}
                       translations={{
-                        no_instructions: t('main.no-instructions'),
                         drop: t('changes-review.drop')
                       }}
                     />

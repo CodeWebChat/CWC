@@ -2,9 +2,16 @@ import { useEffect } from 'react'
 import styles from './Page.module.scss'
 import { IconButton } from '../../common/IconButton'
 
+export type PageAction = {
+  icon: string
+  on_click: () => void
+  disabled?: boolean
+}
+
 type Props = {
   title?: string
-  on_back_click?: () => void
+  left_actions?: PageAction[]
+  right_actions?: PageAction[]
   header_slot?: React.ReactNode
   footer_slot?: React.ReactNode
   children: React.ReactNode
@@ -13,8 +20,13 @@ type Props = {
 export const Page: React.FC<Props> = (props) => {
   useEffect(() => {
     const handle_mouse_up = (event: MouseEvent) => {
-      if (event.button === 3 && props.on_back_click) {
-        props.on_back_click()
+      if (event.button === 3) {
+        const back_action = props.left_actions?.find(
+          (action) => action.icon === 'chevron-left'
+        )
+        if (back_action && !back_action.disabled) {
+          back_action.on_click()
+        }
       }
     }
 
@@ -22,7 +34,7 @@ export const Page: React.FC<Props> = (props) => {
     return () => {
       window.removeEventListener('mouseup', handle_mouse_up)
     }
-  }, [])
+  }, [props.left_actions])
 
   return (
     <div className={styles.container}>
@@ -30,15 +42,27 @@ export const Page: React.FC<Props> = (props) => {
         {props.title && (
           <div className={styles.header__title}>{props.title}</div>
         )}
-        <div>
-          {props.on_back_click && (
+        <div className={styles.header__actions}>
+          {props.left_actions?.map((action, index) => (
             <IconButton
-              codicon_icon="chevron-left"
-              on_click={props.on_back_click}
+              key={index}
+              codicon_icon={action.icon}
+              on_click={action.on_click}
+              disabled={action.disabled}
             />
-          )}
+          ))}
         </div>
-        <div>{props.header_slot}</div>
+        <div className={styles.header__actions}>
+          {props.header_slot}
+          {props.right_actions?.map((action, index) => (
+            <IconButton
+              key={index}
+              codicon_icon={action.icon}
+              on_click={action.on_click}
+              disabled={action.disabled}
+            />
+          ))}
+        </div>
       </div>
       {props.children}
       {props.footer_slot && (

@@ -171,46 +171,22 @@ export const changes_review = {
     it: 'Nessuna modifica da esaminare al momento...',
     tr: 'Henüz incelenecek değişiklik yok...'
   },
-  'changes-review.override-instructions': {
-    en: 'Override instructions',
-    pl: 'Nadpisz instrukcje',
-    zh: '覆盖说明',
-    es: 'Sobrescribir instrucciones',
-    de: 'Anweisungen überschreiben',
-    fr: 'Remplacer les instructions',
-    ja: '指示を上書き',
-    ko: '지시 덮어쓰기',
-    pt: 'Substituir instruções',
-    ru: 'Переопределить инструкции',
-    it: 'Sovrascrivi istruzioni',
-    tr: 'Talimatları geçersiz kıl'
-  },
-  'changes-review.edit-overridden-instructions': {
-    en: 'Edit overridden instructions',
-    pl: 'Edytuj nadpisane instrukcje',
-    zh: '编辑覆盖的说明',
-    es: 'Editar instrucciones sobrescritas',
-    de: 'Überschriebene Anweisungen bearbeiten',
-    fr: 'Modifier les instructions remplacées',
-    ja: '上書きされた指示を編集',
-    ko: '덮어쓴 지시 편집',
-    pt: 'Editar instruções substituídas',
-    ru: 'Редактировать переопределённые инструкции',
-    it: 'Modifica istruzioni sovrascritte',
-    tr: 'Geçersiz kılınan talimatları düzenle'
-  },
-  'changes-review.set-instructions': {
-    en: 'Set instructions',
-    pl: 'Dodaj instrukcje',
-    zh: '设置说明',
-    es: 'Establecer instrucciones',
-    de: 'Anweisungen festlegen',
-    fr: 'Définir les instructions',
-    ja: '指示を設定',
-    ko: '지시 설정',
-    pt: 'Definir instruções',
-    ru: 'Указать инструкции',
-    it: 'Imposta istruzioni',
-    tr: 'Talimatları ayarla'
+  'changes-review.describe-changes': {
+    en: 'Describe changes',
+    pl: 'Opisz zmiany',
+    'zh-cn': '描述更改',
+    ja: '変更を説明',
+    'zh-tw': '描述變更',
+    de: 'Änderungen beschreiben',
+    es: 'Describir cambios',
+    fr: 'Décrire les modifications',
+    'pt-br': 'Descrever alterações',
+    ru: 'Описать изменения',
+    ko: '변경 사항 설명',
+    it: 'Descrivi le modifiche',
+    tr: 'Değişiklikleri açıkla',
+    cs: 'Popsat změny',
+    hu: 'Változtatások leírása',
+    bg: 'Описание на промените'
   }
 } as const

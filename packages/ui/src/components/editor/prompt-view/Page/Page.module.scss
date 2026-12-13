@@ -25,6 +25,12 @@
     font-size: 14px;
     white-space: nowrap;
   }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
 }
 
 .footer {

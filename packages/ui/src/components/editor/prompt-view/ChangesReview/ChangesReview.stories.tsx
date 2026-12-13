@@ -106,9 +106,8 @@ const InteractiveChangesReview = (props: any) => {
         fix: 'Fix',
         fix_all: 'Fix all',
         no_changes_to_review_yet: 'No changes to review yet...',
-        override_instructions: 'Override instructions',
-        edit_overridden_instructions: 'Edit overridden instructions',
-        set_instructions: 'Set instructions',
+        edit: 'Edit',
+        describe_changes: 'Describe changes',
         ...props.translations
       }}
       on_edit_overridden_instructions={log_action(

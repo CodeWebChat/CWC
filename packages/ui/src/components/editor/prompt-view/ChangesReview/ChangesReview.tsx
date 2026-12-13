@@ -62,9 +62,8 @@ type Props = {
     fix: string
     fix_all: string
     no_changes_to_review_yet: string
-    override_instructions: string
-    edit_overridden_instructions: string
-    set_instructions: string
+    edit: string
+    describe_changes: string
   }
 }
 
@@ -253,38 +252,47 @@ export const ChangesReview: FC<Props> = (props) => {
       }}
     >
       <div className={styles.container}>
-        {displayed_instructions ? (
-          <div
-            className={cn(
-              styles.instructions,
-              get_instructions_font_size_class(displayed_instructions),
-              {
-                [styles['instructions--expanded']]: instructions_expanded
-              }
-            )}
-            title={props.overridden_instructions || props.instructions}
-            onClick={() => {
-              if (
-                typeof window !== 'undefined' &&
-                window.getSelection()?.toString()
-              )
-                return
-              set_instructions_expanded(!instructions_expanded)
-            }}
-          >
-            {displayed_instructions}
-          </div>
-        ) : (
-          files_in_changes_review.length > 0 && (
-            <div className={styles['instructions-action']}>
-              <span
-                className={styles['instructions-action__button']}
-                onClick={() => props.on_edit_overridden_instructions(undefined)}
+        {(displayed_instructions || files_in_changes_review.length > 0) && (
+          <div className={styles['instructions-section']}>
+            {displayed_instructions && (
+              <div
+                className={cn(
+                  styles.instructions,
+                  get_instructions_font_size_class(displayed_instructions),
+                  {
+                    [styles['instructions--expanded']]: instructions_expanded
+                  }
+                )}
+                title={props.overridden_instructions || props.instructions}
+                onClick={() => {
+                  if (
+                    typeof window !== 'undefined' &&
+                    window.getSelection()?.toString()
+                  )
+                    return
+                  set_instructions_expanded(!instructions_expanded)
+                }}
               >
-                {props.translations.set_instructions}
-              </span>
-            </div>
-          )
+                {displayed_instructions}
+              </div>
+            )}
+            {files_in_changes_review.length > 0 && (
+              <div className={styles['instructions-action']}>
+                <span
+                  className={styles['instructions-action__button']}
+                  onClick={() =>
+                    props.on_edit_overridden_instructions(
+                      displayed_instructions || undefined
+                    )
+                  }
+                >
+                  {displayed_instructions
+                    ? props.translations.edit
+                    : props.translations.describe_changes}
+                </span>
+              </div>
+            )}
+          </div>
         )}
 
         {applying_files.length > 0 && is_fixing_all && (
@@ -483,20 +491,6 @@ export const ChangesReview: FC<Props> = (props) => {
         {files_in_changes_review.length === 0 && (
           <div className={styles.empty}>
             {props.translations.no_changes_to_review_yet}
-          </div>
-        )}
-        {files_in_changes_review.length > 0 && displayed_instructions && (
-          <div className={styles['instructions-action']}>
-            <span
-              className={styles['instructions-action__button']}
-              onClick={() =>
-                props.on_edit_overridden_instructions(displayed_instructions)
-              }
-            >
-              {props.overridden_instructions
-                ? props.translations.edit_overridden_instructions
-                : props.translations.override_instructions}
-            </span>
           </div>
         )}
         {props.api_configuration_details && (

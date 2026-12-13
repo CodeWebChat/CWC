@@ -160,23 +160,5 @@ export const main = {
     cs: 'Skrýt',
     hu: 'Elrejtés',
     bg: 'Скриване'
-  },
-  'main.no-instructions': {
-    en: 'No instructions',
-    pl: 'Brak instrukcji',
-    'zh-cn': '无指令',
-    ja: '指示なし',
-    'zh-tw': '無指令',
-    de: 'Keine Anweisungen',
-    es: 'Sin instrucciones',
-    fr: 'Aucune instruction',
-    'pt-br': 'Sem instruções',
-    ru: 'Нет инструкций',
-    ko: '지시사항 없음',
-    it: 'Nessuna istruzione',
-    tr: 'Talimat yok',
-    cs: 'Žádné pokyny',
-    hu: 'Nincsenek utasítások',
-    bg: 'Няма инструкции'
   }
 } as const

@@ -11,6 +11,12 @@
   }
 }
 
+.instructions-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
 .instructions {
   position: relative;
   margin: 0 12px;

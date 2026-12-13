@@ -2,6 +2,7 @@ import * as vscode from 'vscode'
 import { t } from '@/i18n'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { EditOverriddenInstructionsMessage } from '@/views/prompt/types/messages'
+import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 
 export const handle_edit_overridden_instructions = async (
   prompt_view_provider: PromptViewProvider,
@@ -23,7 +24,15 @@ export const handle_edit_overridden_instructions = async (
   }
 
   const trimmed = input.trim()
-  const overridden_instructions = trimmed.length > 0 ? trimmed : undefined
+  const simplified_original = message.original_instructions
+    ? simplify_prompt_symbols({ prompt: message.original_instructions })
+    : undefined
+  const is_identical_to_original =
+    message.original_instructions !== undefined &&
+    (trimmed === message.original_instructions.trim() ||
+      trimmed === simplified_original)
+  const overridden_instructions =
+    trimmed.length > 0 && !is_identical_to_original ? trimmed : undefined
 
   if (message.created_at !== undefined) {
     prompt_view_provider.stashed_changes =
