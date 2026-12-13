@@ -176,7 +176,9 @@ export const restore_checkpoint = async (params: {
             new TextDecoder().decode(history_data)
           ).map((item: any) => ({
             ...item,
-            instructions: item.instructions ?? item.raw_instructions
+            instructions: item.instructions ?? item.raw_instructions,
+            overridden_instructions:
+              item.overridden_instructions ?? item.review_summary
           }))
         } catch {
           // Ignore

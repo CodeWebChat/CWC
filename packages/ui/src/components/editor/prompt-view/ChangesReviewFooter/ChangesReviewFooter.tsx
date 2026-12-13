@@ -51,6 +51,14 @@ export const ChangesReviewFooter: React.FC<Props> = (props) => {
             {compact_step < 1 && <span>{props.translations.stash}</span>}
           </Button>
           <Button
+            on_click={props.on_drop}
+            is_danger
+            title={props.translations.drop}
+            codicon={compact_step >= 2 ? 'close-small' : undefined}
+          >
+            {compact_step < 2 && <span>{props.translations.drop}</span>}
+          </Button>
+          <Button
             on_click={props.on_keep}
             disabled={props.is_keep_disabled}
             title={props.translations.keep}
@@ -58,14 +66,6 @@ export const ChangesReviewFooter: React.FC<Props> = (props) => {
             codicon={compact_step >= 3 ? 'check' : undefined}
           >
             {compact_step < 3 && <span>{props.translations.keep}</span>}
-          </Button>
-          <Button
-            on_click={props.on_drop}
-            is_danger
-            title={props.translations.drop}
-            codicon={compact_step >= 2 ? 'close-small' : undefined}
-          >
-            {compact_step < 2 && <span>{props.translations.drop}</span>}
           </Button>
         </>
       )}

@@ -12,7 +12,8 @@ export const use_changes_review_manager = (vscode: any) => {
   const [items_in_changes_review, set_items_in_changes_review] =
     useState<ItemInChangesReview[]>()
   const [instructions, set_instructions] = useState<string>()
-  const [review_summary, set_review_summary] = useState<string>()
+  const [overridden_instructions, set_overridden_instructions] =
+    useState<string>()
   const [changes_review_item_created_at, set_changes_review_item_created_at] =
     useState<number>()
   const [api_configuration_details, set_api_configuration_details] =
@@ -43,7 +44,7 @@ export const use_changes_review_manager = (vscode: any) => {
       if (message.command === 'CHANGES_REVIEW_STARTED') {
         set_items_in_changes_review(message.items)
         set_instructions(message.instructions)
-        set_review_summary(message.review_summary)
+        set_overridden_instructions(message.overridden_instructions)
         set_changes_review_item_created_at(message.created_at)
         set_api_configuration_details(message.api_configuration_details)
         set_cli_configuration_details(message.cli_configuration_details)
@@ -123,12 +124,12 @@ export const use_changes_review_manager = (vscode: any) => {
           }
           return items
         })
-      } else if (message.command === 'REVIEW_SUMMARY_UPDATED') {
-        set_review_summary(message.review_summary)
+      } else if (message.command === 'OVERRIDDEN_INSTRUCTIONS_UPDATED') {
+        set_overridden_instructions(message.overridden_instructions)
       } else if (message.command === 'CHANGES_REVIEW_FINISHED') {
         set_items_in_changes_review(undefined)
         set_instructions(undefined)
-        set_review_summary(undefined)
+        set_overridden_instructions(undefined)
         set_changes_review_item_created_at(undefined)
         set_api_configuration_details(undefined)
         set_cli_configuration_details(undefined)
@@ -146,7 +147,7 @@ export const use_changes_review_manager = (vscode: any) => {
     items_in_changes_review,
     set_items_in_changes_review,
     instructions,
-    review_summary,
+    overridden_instructions,
     changes_review_item_created_at,
     handle_discard_user_changes_in_changes_review,
     api_configuration_details,

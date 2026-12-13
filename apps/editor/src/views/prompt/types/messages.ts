@@ -359,12 +359,12 @@ export interface ReviewChangesMessage extends BaseMessage {
   command: 'REVIEW_CHANGES'
   files: FileInChangesReview[]
   created_at?: number
-  review_summary?: string
+  overridden_instructions?: string
   is_dropped?: boolean
 }
 
-export interface EditReviewSummaryMessage extends BaseMessage {
-  command: 'EDIT_REVIEW_SUMMARY'
+export interface EditOverriddenInstructionsMessage extends BaseMessage {
+  command: 'EDIT_OVERRIDDEN_INSTRUCTIONS'
   current_value?: string
   created_at?: number
 }
@@ -467,7 +467,7 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   command: 'APPLY_RESPONSE_FROM_HISTORY'
   response: string
   instructions?: string
-  review_summary?: string
+  overridden_instructions?: string
   files?: FileInChangesReview[]
   created_at: number
   api_configuration_details?: ApiConfigurationDetails
@@ -811,7 +811,7 @@ export type FrontendMessage =
   | ManageAgentsMessage
   | UndoMessage
   | ApplyResponseFromHistoryMessage
-  | EditReviewSummaryMessage
+  | EditOverriddenInstructionsMessage
   | RemoveStashedChangesItemMessage
   | RequestCanUndoMessage
   | ChangesReviewSwitchChoiceMessage
@@ -1024,7 +1024,7 @@ export interface ChangesReviewStartedMessage extends BaseMessage {
   command: 'CHANGES_REVIEW_STARTED'
   items: ItemInChangesReview[]
   instructions?: string
-  review_summary?: string
+  overridden_instructions?: string
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
@@ -1033,9 +1033,9 @@ export interface ChangesReviewStartedMessage extends BaseMessage {
   is_from_uncommitted_changes?: boolean
 }
 
-export interface ReviewSummaryUpdatedMessage extends BaseMessage {
-  command: 'REVIEW_SUMMARY_UPDATED'
-  review_summary?: string
+export interface OverriddenInstructionsUpdatedMessage extends BaseMessage {
+  command: 'OVERRIDDEN_INSTRUCTIONS_UPDATED'
+  overridden_instructions?: string
 }
 
 export interface ChangesReviewFinishedMessage extends BaseMessage {
@@ -1237,4 +1237,4 @@ export type BackendMessage =
   | TargetsOrderMessage
   | ClipboardHasApplicableResponseMessage
   | DonationsMessage
-  | ReviewSummaryUpdatedMessage
+  | OverriddenInstructionsUpdatedMessage

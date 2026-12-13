@@ -14,7 +14,7 @@ import { translations as handle_clear_completed_tasks } from './handle-clear-com
 import { translations as handle_show_accuracy_boost_info } from './handle-show-accuracy-boost-info'
 import { translations as handle_select_terminal_interactivity } from './handle-select-terminal-interactivity'
 import { translations as handle_run_browser } from './handle-run-browser'
-import { translations as handle_edit_review_summary } from './handle-edit-review-summary'
+import { translations as handle_edit_overridden_instructions } from './handle-edit-overridden-instructions'
 
 export const translations = {
   ...handle_delete_task,
@@ -33,5 +33,5 @@ export const translations = {
   ...handle_show_accuracy_boost_info,
   ...handle_select_terminal_interactivity,
   ...handle_run_browser,
-  ...handle_edit_review_summary
+  ...handle_edit_overridden_instructions
 }

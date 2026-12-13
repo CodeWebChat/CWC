@@ -48,8 +48,8 @@ type Props = {
     is_auto_run?: boolean
   ) => void
   instructions?: string
-  review_summary?: string
-  on_edit_review_summary: (current_value?: string) => void
+  overridden_instructions?: string
+  on_edit_overridden_instructions: (current_value?: string) => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -62,8 +62,9 @@ type Props = {
     fix: string
     fix_all: string
     no_changes_to_review_yet: string
-    set_review_summary: string
-    edit: string
+    override_instructions: string
+    edit_overridden_instructions: string
+    set_instructions: string
   }
 }
 
@@ -238,6 +239,9 @@ export const ChangesReview: FC<Props> = (props) => {
     [props.instructions]
   )
 
+  const displayed_instructions =
+    props.overridden_instructions || simplified_instructions
+
   return (
     <Scrollable
       top_shadow
@@ -249,16 +253,16 @@ export const ChangesReview: FC<Props> = (props) => {
       }}
     >
       <div className={styles.container}>
-        {simplified_instructions && (
+        {displayed_instructions ? (
           <div
             className={cn(
               styles.instructions,
-              get_instructions_font_size_class(simplified_instructions),
+              get_instructions_font_size_class(displayed_instructions),
               {
                 [styles['instructions--expanded']]: instructions_expanded
               }
             )}
-            title={props.instructions}
+            title={props.overridden_instructions || props.instructions}
             onClick={() => {
               if (
                 typeof window !== 'undefined' &&
@@ -268,8 +272,19 @@ export const ChangesReview: FC<Props> = (props) => {
               set_instructions_expanded(!instructions_expanded)
             }}
           >
-            {simplified_instructions}
+            {displayed_instructions}
           </div>
+        ) : (
+          files_in_changes_review.length > 0 && (
+            <div className={styles['instructions-action']}>
+              <span
+                className={styles['instructions-action__button']}
+                onClick={() => props.on_edit_overridden_instructions(undefined)}
+              >
+                {props.translations.set_instructions}
+              </span>
+            </div>
+          )
         )}
 
         {applying_files.length > 0 && is_fixing_all && (
@@ -470,20 +485,17 @@ export const ChangesReview: FC<Props> = (props) => {
             {props.translations.no_changes_to_review_yet}
           </div>
         )}
-        {files_in_changes_review.length > 0 && (
-          <div className={styles['review-summary']}>
-            {props.review_summary && (
-              <div className={styles['review-summary__value']}>
-                {props.review_summary}
-              </div>
-            )}
+        {files_in_changes_review.length > 0 && displayed_instructions && (
+          <div className={styles['instructions-action']}>
             <span
-              className={styles['review-summary__action']}
-              onClick={() => props.on_edit_review_summary(props.review_summary)}
+              className={styles['instructions-action__button']}
+              onClick={() =>
+                props.on_edit_overridden_instructions(displayed_instructions)
+              }
             >
-              {props.review_summary
-                ? props.translations.edit
-                : props.translations.set_review_summary}
+              {props.overridden_instructions
+                ? props.translations.edit_overridden_instructions
+                : props.translations.override_instructions}
             </span>
           </div>
         )}

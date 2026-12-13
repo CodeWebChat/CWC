@@ -574,7 +574,7 @@ export const setup_apply_response = (params: {
             const new_item: StashedChangesItem = {
               response: changes_review_data.response,
               instructions: args?.instructions,
-              review_summary: args?.review_summary,
+              overridden_instructions: args?.overridden_instructions,
               created_at: created_at_for_changes_review,
               lines_added: total_lines_added,
               lines_removed: total_lines_removed,
@@ -625,7 +625,7 @@ export const setup_apply_response = (params: {
           extension_context: params.extension_context,
           original_editor_state: args?.original_editor_state,
           instructions: args?.instructions,
-          review_summary: args?.review_summary,
+          overridden_instructions: args?.overridden_instructions,
           created_at: created_at_for_changes_review,
           api_configuration_details: args?.api_configuration_details,
           cli_configuration_details: args?.cli_configuration_details,
@@ -720,7 +720,8 @@ export const setup_apply_response = (params: {
                     item.created_at === created_at_for_changes_review
                       ? {
                           ...item,
-                          review_summary: changes_review_result.review_summary
+                          overridden_instructions:
+                            changes_review_result.overridden_instructions
                         }
                       : item
                   )

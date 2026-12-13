@@ -106,11 +106,14 @@ const InteractiveChangesReview = (props: any) => {
         fix: 'Fix',
         fix_all: 'Fix all',
         no_changes_to_review_yet: 'No changes to review yet...',
-        set_review_summary: 'Enter a review summary',
-        edit: 'Edit',
+        override_instructions: 'Override instructions',
+        edit_overridden_instructions: 'Edit overridden instructions',
+        set_instructions: 'Set instructions',
         ...props.translations
       }}
-      on_edit_review_summary={log_action('on_edit_review_summary')}
+      on_edit_overridden_instructions={log_action(
+        'on_edit_overridden_instructions'
+      )}
       on_toggle_file={handle_toggle_file}
       on_focus_file={log_action('on_focus_file')}
       on_go_to_file={log_action('on_go_to_file')}

@@ -167,32 +167,46 @@ export const changes_review = {
     it: 'Nessuna modifica da esaminare al momento...',
     tr: 'Henüz incelenecek değişiklik yok...'
   },
-  'changes-review.enter-review-summary': {
-    en: 'Enter a review summary',
-    pl: 'Wprowadź podsumowanie zmian',
-    zh: '输入审查摘要',
-    es: 'Ingrese un resumen de revisión',
-    de: 'Geben Sie eine Überprüfungszusammenfassung ein',
-    fr: 'Entrez un résumé de révision',
-    ja: 'レビューの概要を入力してください',
-    ko: '검토 요약을 입력하세요',
-    pt: 'Digite um resumo da revisão',
-    ru: 'Введите сводку проверки',
-    it: 'Inserisci un riepilogo della revisione',
-    tr: 'Bir inceleme özeti girin'
+  'changes-review.override-instructions': {
+    en: 'Override instructions',
+    pl: 'Nadpisz instrukcje',
+    zh: '覆盖说明',
+    es: 'Sobrescribir instrucciones',
+    de: 'Anweisungen überschreiben',
+    fr: 'Remplacer les instructions',
+    ja: '指示を上書き',
+    ko: '지시 덮어쓰기',
+    pt: 'Substituir instruções',
+    ru: 'Переопределить инструкции',
+    it: 'Sovrascrivi istruzioni',
+    tr: 'Talimatları geçersiz kıl'
   },
-  'changes-review.edit': {
-    en: 'Edit',
-    pl: 'Edytuj',
-    zh: '编辑',
-    es: 'Editar',
-    de: 'Bearbeiten',
-    fr: 'Modifier',
-    ja: '編集',
-    ko: '편집',
-    pt: 'Editar',
-    ru: 'Редактировать',
-    it: 'Modifica',
-    tr: 'Düzenle'
+  'changes-review.edit-overridden-instructions': {
+    en: 'Edit overridden instructions',
+    pl: 'Edytuj nadpisane instrukcje',
+    zh: '编辑覆盖的说明',
+    es: 'Editar instrucciones sobrescritas',
+    de: 'Überschriebene Anweisungen bearbeiten',
+    fr: 'Modifier les instructions remplacées',
+    ja: '上書きされた指示を編集',
+    ko: '덮어쓴 지시 편집',
+    pt: 'Editar instruções substituídas',
+    ru: 'Редактировать переопределённые инструкции',
+    it: 'Modifica istruzioni sovrascritte',
+    tr: 'Geçersiz kılınan talimatları düzenle'
+  },
+  'changes-review.set-instructions': {
+    en: 'Set instructions',
+    pl: 'Dodaj instrukcje',
+    zh: '设置说明',
+    es: 'Establecer instrucciones',
+    de: 'Anweisungen festlegen',
+    fr: 'Définir les instructions',
+    ja: '指示を設定',
+    ko: '지시 설정',
+    pt: 'Definir instruções',
+    ru: 'Указать инструкции',
+    it: 'Imposta istruzioni',
+    tr: 'Talimatları ayarla'
   }
 } as const

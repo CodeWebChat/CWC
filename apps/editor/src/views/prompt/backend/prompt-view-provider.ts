@@ -288,7 +288,9 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       >(state_keys.CHATS_VIEW_STASHED_CHANGES_STATE_KEY, [])
       .map((item: any) => ({
         ...item,
-        instructions: item.instructions ?? item.raw_instructions
+        instructions: item.instructions ?? item.raw_instructions,
+        overridden_instructions:
+          item.overridden_instructions ?? item.review_summary
       }))
 
     this.edit_format =
@@ -892,8 +894,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             )
           } else if (message.command === 'REVIEW_CHANGES') {
             await handlers.handle_review_changes(message)
-          } else if (message.command === 'EDIT_REVIEW_SUMMARY') {
-            await handlers.handle_edit_review_summary(this, message)
+          } else if (message.command === 'EDIT_OVERRIDDEN_INSTRUCTIONS') {
+            await handlers.handle_edit_overridden_instructions(this, message)
           } else if (message.command === 'REMOVE_STASHED_CHANGES_ITEM') {
             this.stashed_changes = this.stashed_changes.filter(
               (item) => item.created_at !== message.created_at

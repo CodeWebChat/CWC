@@ -105,7 +105,7 @@ export const Prompt = () => {
     items_in_changes_review,
     set_items_in_changes_review,
     instructions,
-    review_summary,
+    overridden_instructions,
     changes_review_item_created_at,
     handle_discard_user_changes_in_changes_review,
     api_configuration_details,
@@ -230,7 +230,7 @@ export const Prompt = () => {
       command: 'APPLY_RESPONSE_FROM_HISTORY',
       response: item.response,
       instructions: item.instructions,
-      review_summary: item.review_summary,
+      overridden_instructions: item.overridden_instructions,
       files: item.files,
       created_at: item.created_at,
       api_configuration_details: item.api_configuration_details,
@@ -683,7 +683,7 @@ export const Prompt = () => {
                       command: 'REVIEW_CHANGES',
                       files: kept_files,
                       created_at: changes_review_item_created_at,
-                      review_summary
+                      overridden_instructions
                     })
                   }}
                   on_exit={() => {
@@ -715,10 +715,10 @@ export const Prompt = () => {
               <UiChangesReview
                 items={items_in_changes_review}
                 instructions={instructions}
-                review_summary={review_summary}
-                on_edit_review_summary={(current_value) => {
+                overridden_instructions={overridden_instructions}
+                on_edit_overridden_instructions={(current_value) => {
                   post_message(vscode, {
-                    command: 'EDIT_REVIEW_SUMMARY',
+                    command: 'EDIT_OVERRIDDEN_INSTRUCTIONS',
                     current_value,
                     created_at: changes_review_item_created_at
                   })
@@ -738,8 +738,13 @@ export const Prompt = () => {
                   no_changes_to_review_yet: t(
                     'changes-review.no-changes-to-review-yet'
                   ),
-                  set_review_summary: t('changes-review.enter-review-summary'),
-                  edit: t('changes-review.edit')
+                  override_instructions: t(
+                    'changes-review.override-instructions'
+                  ),
+                  edit_overridden_instructions: t(
+                    'changes-review.edit-overridden-instructions'
+                  ),
+                  set_instructions: t('changes-review.set-instructions')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}
