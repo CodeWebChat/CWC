@@ -9,12 +9,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 22px;
-  margin: 6px 12px;
+  height: var(--header-height);
+  flex-shrink: 0;
+  padding: 0 12px;
   position: relative;
 
   @include modern-ui {
-    margin: 6px 10px;
+    padding: 0 10px;
   }
 
   &__title {
@@ -30,14 +31,5 @@
     display: flex;
     align-items: center;
     gap: 4px;
-  }
-}
-
-.footer {
-  padding: 10px 12px;
-  border-top: 1px solid var(--cwc-original-border-color);
-
-  @include modern-ui {
-    padding: 10px;
   }
 }

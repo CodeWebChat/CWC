@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Scrollable } from '../../common/Scrollable'
 import { Fieldset as UiFieldset } from '../Fieldset'
 import { TextButton } from '../../common/TextButton'
+import { DimmedTextButton } from '../../common/DimmedTextButton'
 
 const get_href_from_url_like_string = (text: string): string | null => {
   if (/\s/.test(text)) {
@@ -99,15 +100,16 @@ export type RecentDonationsProps = {
   on_show_qr_code: (wallet: { name: string; address: string }) => void
   translations: {
     about: string
-    platforms: string
     wallets: string
     scan_qr: string
+    show_more: string
+    show_less: string
   }
 }
 
 export const RecentDonations: React.FC<RecentDonationsProps> = (props) => {
   const observer_target = useRef<HTMLDivElement>(null)
-  const [is_platforms_collapsed, set_platforms_collapsed] = useState(true)
+  const [show_more_platforms, set_show_more_platforms] = useState(false)
   const [is_wallets_collapsed, set_wallets_collapsed] = useState(true)
 
   useEffect(() => {
@@ -156,38 +158,30 @@ export const RecentDonations: React.FC<RecentDonationsProps> = (props) => {
     }
   ]
 
-  const format_url_for_display = (url: string) => {
-    return url.replace(/^(https?:\/\/)/, '').replace(/^www\./, '')
-  }
-
   return (
     <>
       <Scrollable top_shadow>
         <div className={styles.container}>
           <div className={styles.about}>{props.translations.about}</div>
           <div className={styles.platforms}>
-            <UiFieldset
-              is_collapsed={is_platforms_collapsed}
-              label={props.translations.platforms}
-              on_toggle_collapsed={() =>
-                set_platforms_collapsed(!is_platforms_collapsed)
-              }
+            {platforms
+              .slice(0, show_more_platforms ? platforms.length : 1)
+              .map((link) => (
+                <a
+                  href={link.url}
+                  className={styles.platforms__item}
+                  key={link.url}
+                >
+                  <strong>{link.label}</strong>
+                </a>
+              ))}
+            <DimmedTextButton
+              on_click={() => set_show_more_platforms(!show_more_platforms)}
             >
-              <div className={styles.platforms__content}>
-                {platforms.map((link) => (
-                  <a
-                    href={link.url}
-                    className={styles.platforms__item}
-                    key={link.url}
-                  >
-                    <strong>{link.label}</strong>
-                    <span className={styles.platforms__item__url}>
-                      {format_url_for_display(link.url)}
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </UiFieldset>
+              {show_more_platforms
+                ? props.translations.show_less
+                : props.translations.show_more}
+            </DimmedTextButton>
           </div>
           <div className={styles.wallets}>
             <UiFieldset

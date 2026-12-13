@@ -13,7 +13,6 @@ type Props = {
   title?: string
   left_actions?: PageAction[]
   right_actions?: PageAction[]
-  footer_slot?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -66,9 +65,6 @@ export const Page: React.FC<Props> = (props) => {
         </div>
       </div>
       {props.children}
-      {props.footer_slot && (
-        <div className={styles.footer}>{props.footer_slot}</div>
-      )}
     </div>
   )
 }

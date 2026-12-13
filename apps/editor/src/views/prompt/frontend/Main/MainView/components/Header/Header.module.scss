@@ -1,11 +1,10 @@
 .header {
-  --height: 32px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0 12px;
   gap: 8px;
-  height: var(--height);
+  height: var(--header-height);
 
   @include modern-ui {
     padding: 0 10px;

@@ -46,17 +46,6 @@
 
   &__collapse {
     margin-top: 4px;
-
-    > span {
-      cursor: pointer;
-      font-style: italic;
-      font-size: 12px;
-      color: var(--cwc-text-color-dimmed);
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
   }
 }
 

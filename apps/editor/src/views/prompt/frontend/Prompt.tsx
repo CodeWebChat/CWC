@@ -18,7 +18,6 @@ import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { Layout } from './components/Layout/Layout'
 import { RecentDonations as UiRecentDonations } from '@ui/components/editor/prompt-view/RecentDonations/RecentDonations'
 import { use_recent_donations } from './hooks/use-recent-donations'
-import { RecentDonationsFooter } from './components/recent-donations/RecentDonationsFooter'
 import { use_modal_manager } from './hooks/use-modal-manager'
 import { use_stashed_changes } from './hooks/use-stashed-changes'
 import { use_changes_review_manager } from './hooks/use-changes-review-manager'
@@ -637,11 +636,6 @@ export const Prompt = () => {
                   on_click: () => set_viewing_donations(false)
                 }
               ]}
-              footer_slot={
-                <RecentDonationsFooter
-                  on_close={() => set_viewing_donations(false)}
-                />
-              }
             >
               <UiRecentDonations
                 donations={donations_state.donations}
@@ -651,9 +645,10 @@ export const Prompt = () => {
                 on_show_qr_code={set_active_qr_wallet}
                 translations={{
                   about: t('recent-donations.about'),
-                  platforms: t('recent-donations.platforms'),
                   wallets: t('recent-donations.wallets'),
-                  scan_qr: t('recent-donations.scan-qr')
+                  scan_qr: t('recent-donations.scan-qr'),
+                  show_more: t('recent-donations.show-more'),
+                  show_less: t('recent-donations.show-less')
                 }}
               />
             </UiPage>

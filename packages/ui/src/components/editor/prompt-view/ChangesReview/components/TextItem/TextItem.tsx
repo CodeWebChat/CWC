@@ -5,6 +5,7 @@ import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import styles from './TextItem.module.scss'
 import { IconButton } from '../../../../common/IconButton'
+import { DimmedTextButton } from '../../../../common/DimmedTextButton'
 
 const remark_strong_asterisks = () => {
   const transform = (node: any) => {
@@ -90,13 +91,14 @@ export const TextItem: FC<Props> = (props) => {
           >
             {props.content}
           </ReactMarkdown>
-          <div
-            className={styles.text__collapse}
-            onClick={() => {
-              props.on_toggle(header_ref.current!)
-            }}
-          >
-            <span>Show less</span>
+          <div className={styles.text__collapse}>
+            <DimmedTextButton
+              on_click={() => {
+                props.on_toggle(header_ref.current!)
+              }}
+            >
+              Show less
+            </DimmedTextButton>
           </div>
         </div>
       )}

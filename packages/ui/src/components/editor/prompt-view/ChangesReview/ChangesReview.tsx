@@ -13,6 +13,7 @@ import cn from '@shared/utils/classnames'
 import styles from './ChangesReview.module.scss'
 import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
+import { DimmedTextButton } from '../../common/DimmedTextButton'
 import { StatusBar } from '../StatusBar'
 
 type Props = {
@@ -278,9 +279,8 @@ export const ChangesReview: FC<Props> = (props) => {
             )}
             {files_in_changes_review.length > 0 && (
               <div className={styles['instructions-action']}>
-                <span
-                  className={styles['instructions-action__button']}
-                  onClick={() =>
+                <DimmedTextButton
+                  on_click={() =>
                     props.on_edit_overridden_instructions(
                       displayed_instructions || undefined
                     )
@@ -289,7 +289,7 @@ export const ChangesReview: FC<Props> = (props) => {
                   {displayed_instructions
                     ? props.translations.edit
                     : props.translations.describe_changes}
-                </span>
+                </DimmedTextButton>
               </div>
             )}
           </div>

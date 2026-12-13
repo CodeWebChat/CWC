@@ -1,8 +1,7 @@
 .header {
-  --height: 32px;
   position: relative;
   width: 100%;
-  height: var(--height);
+  height: var(--header-height);
 
   @include landscape {
     height: 100%;

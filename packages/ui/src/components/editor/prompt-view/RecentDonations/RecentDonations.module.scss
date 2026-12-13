@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   padding-top: 4px;
-  gap: 8px;
+  gap: 12px;
 }
 
 .about {
@@ -16,40 +16,11 @@
 .platforms {
   display: flex;
   flex-direction: column;
+  gap: 4px;
   padding: 0 12px;
 
-  &__content {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
   &__item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    cursor: default;
-
-    &:hover {
-      text-decoration: none;
-    }
-
-    & > strong {
-      align-self: flex-start;
-      cursor: pointer;
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
-
-    &__url {
-      font-size: 11px;
-      color: var(--cwc-text-color-dimmed);
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      overflow: hidden;
-    }
+    align-self: flex-start;
   }
 }
 
@@ -85,7 +56,7 @@
 }
 
 .donations {
-  padding: 4px 12px 12px 12px;
+  padding: 0 12px 12px 12px;
 }
 
 .donations__inner {

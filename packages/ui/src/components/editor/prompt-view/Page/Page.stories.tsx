@@ -12,7 +12,6 @@ export const Primary = () => (
       { icon: 'close', on_click: () => {} },
       { icon: 'check', on_click: () => {} }
     ]}
-    footer_slot={'footer slot'}
   >
     <div style={{ padding: '12px' }}>
       <p>

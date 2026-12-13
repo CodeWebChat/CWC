@@ -1,5 +1,6 @@
 @mixin variables {
   --border-radius-small: var(--vscode-cornerRadius-small);
+  --header-height: 32px;
 
   --disabled-opacity: 0.5;
   --dimmed-opacity: 0.7;

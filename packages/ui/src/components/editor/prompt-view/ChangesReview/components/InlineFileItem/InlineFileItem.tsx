@@ -2,6 +2,7 @@ import { FC, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import styles from './InlineFileItem.module.scss'
 import { IconButton } from '../../../../common/IconButton'
+import { DimmedTextButton } from '../../../../common/DimmedTextButton'
 
 type Props = {
   content: string
@@ -33,13 +34,14 @@ export const InlineFileItem: FC<Props> = (props) => {
       {props.is_expanded && (
         <div className={styles.text}>
           <ReactMarkdown>{markdown_content}</ReactMarkdown>
-          <div
-            className={styles.text__collapse}
-            onClick={() => {
-              props.on_toggle(header_ref.current!)
-            }}
-          >
-            <span>Show less</span>
+          <div>
+            <DimmedTextButton
+              on_click={() => {
+                props.on_toggle(header_ref.current!)
+              }}
+            >
+              Show less
+            </DimmedTextButton>
           </div>
         </div>
       )}
