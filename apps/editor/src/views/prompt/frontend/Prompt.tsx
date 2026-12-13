@@ -3,7 +3,6 @@ import { Main } from './Main'
 import { Button as UiButton } from '@ui/components/editor/common/Button'
 import { Page as UiPage } from '@ui/components/editor/prompt-view/Page'
 import { EditWebConfigurationForm } from '@/views/shared/forms/EditWebConfigurationForm'
-import { TextButton as UiTextButton } from '@ui/components/editor/common/TextButton'
 import { Home } from './Home'
 import styles from './Prompt.module.scss'
 import cn from '@shared/utils/classnames'
@@ -499,25 +498,22 @@ export const Prompt = () => {
                   on_click: edit_web_configuration_back_click_handler
                 }
               ]}
-              footer_slot={
-                <div className={styles['edit-web-configuration-footer']}>
-                  <UiButton on_click={edit_web_configuration_save_handler}>
-                    {t('configurations.save')}
-                  </UiButton>
-                </div>
-              }
-              title={t('configurations.edit-chatbot')}
-              header_slot={
-                <UiTextButton
-                  on_click={handle_preview_web_configuration}
-                  disabled={
+              right_actions={[
+                {
+                  icon: 'play',
+                  title: t('configurations.preview'),
+                  on_click: handle_preview_web_configuration,
+                  disabled:
                     !is_connected ||
                     (web_prompt_type === 'edit' && selected_files.length === 0)
-                  }
-                >
-                  {t('configurations.preview')}
-                </UiTextButton>
-              }
+                },
+                {
+                  icon: 'save',
+                  title: t('configurations.save'),
+                  on_click: edit_web_configuration_save_handler
+                }
+              ]}
+              title={t('configurations.edit-chatbot')}
             >
               <EditWebConfigurationForm
                 web_configuration={updating_web_configuration}
@@ -557,13 +553,13 @@ export const Prompt = () => {
                   on_click: edit_api_configuration_back_click_handler
                 }
               ]}
-              footer_slot={
-                <div className={styles['edit-web-configuration-footer']}>
-                  <UiButton on_click={edit_api_configuration_save_handler}>
-                    {t('configurations.save')}
-                  </UiButton>
-                </div>
-              }
+              right_actions={[
+                {
+                  icon: 'save',
+                  title: t('configurations.save'),
+                  on_click: edit_api_configuration_save_handler
+                }
+              ]}
               title={t('configurations.edit-model')}
             >
               <EditApiConfigurationForm
@@ -608,13 +604,13 @@ export const Prompt = () => {
                   on_click: edit_cli_configuration_back_click_handler
                 }
               ]}
-              footer_slot={
-                <div className={styles['edit-web-configuration-footer']}>
-                  <UiButton on_click={edit_cli_configuration_save_handler}>
-                    {t('configurations.save')}
-                  </UiButton>
-                </div>
-              }
+              right_actions={[
+                {
+                  icon: 'save',
+                  title: t('configurations.save'),
+                  on_click: edit_cli_configuration_save_handler
+                }
+              ]}
               title={t('configurations.edit-agent')}
             >
               <EditCliConfigurationForm

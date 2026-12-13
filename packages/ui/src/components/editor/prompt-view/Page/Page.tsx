@@ -6,13 +6,13 @@ export type PageAction = {
   icon: string
   on_click: () => void
   disabled?: boolean
+  title?: string
 }
 
 type Props = {
   title?: string
   left_actions?: PageAction[]
   right_actions?: PageAction[]
-  header_slot?: React.ReactNode
   footer_slot?: React.ReactNode
   children: React.ReactNode
 }
@@ -49,17 +49,18 @@ export const Page: React.FC<Props> = (props) => {
               codicon_icon={action.icon}
               on_click={action.on_click}
               disabled={action.disabled}
+              title={action.title}
             />
           ))}
         </div>
         <div className={styles.header__actions}>
-          {props.header_slot}
           {props.right_actions?.map((action, index) => (
             <IconButton
               key={index}
               codicon_icon={action.icon}
               on_click={action.on_click}
               disabled={action.disabled}
+              title={action.title}
             />
           ))}
         </div>
