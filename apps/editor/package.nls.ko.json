@@ -59,6 +59,7 @@
   "codeWebChat.copyMergeCommitDetails.title": "병합된 커밋 세부 정보 복사",
   "codeWebChat.checkForUpdates.title": "업데이트 확인",
   "codeWebChat.installSpecificVersion.title": "특정 버전 설치...",
+  "codeWebChat.reviewChanges.title": "변경 사항 검토...",
   "codeWebChat.uninstallBrowser.title": "브라우저 제거",
   "codeWebChat.runAgentInTerminal.title": "터미널에서 에이전트 실행...",
   "codeWebChat.category": "CWC"

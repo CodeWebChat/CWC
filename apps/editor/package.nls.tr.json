@@ -59,6 +59,7 @@
   "codeWebChat.copyMergeCommitDetails.title": "Birleştirilmiş Commit Ayrıntılarını Kopyala",
   "codeWebChat.checkForUpdates.title": "Güncellemeleri Kontrol Et",
   "codeWebChat.installSpecificVersion.title": "Belirli Bir Sürümü Yükle...",
+  "codeWebChat.reviewChanges.title": "Değişiklikleri İncele...",
   "codeWebChat.uninstallBrowser.title": "Tarayıcıyı Kaldır",
   "codeWebChat.runAgentInTerminal.title": "Aracıyı Terminalde Çalıştır...",
   "codeWebChat.category": "CWC"
