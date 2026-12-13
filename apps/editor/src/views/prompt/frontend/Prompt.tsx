@@ -495,7 +495,7 @@ export const Prompt = () => {
               ]}
               right_actions={[
                 {
-                  icon: 'play',
+                  icon: 'link-external',
                   title: t('configurations.preview'),
                   on_click: handle_preview_web_configuration,
                   disabled:
