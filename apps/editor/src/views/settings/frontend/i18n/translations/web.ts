@@ -1,6 +1,6 @@
 export const translations = {
   'web.title': {
-    en: 'Web'
+    en: 'WEB'
   },
   'web.browser.title': {
     en: 'Browser',
