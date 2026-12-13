@@ -332,10 +332,6 @@ export const Prompt = () => {
                 }
                 vscode={vscode}
                 on_web_configuration_edit={(web_configuration) => {
-                  post_message(vscode, {
-                    command: 'UPDATE_LAST_USED_WEB_CONFIGURATION',
-                    web_configuration_name: web_configuration.name!
-                  })
                   set_updating_web_configuration(web_configuration)
                   set_updated_web_configuration(web_configuration)
                   set_is_new_web_configuration(false)

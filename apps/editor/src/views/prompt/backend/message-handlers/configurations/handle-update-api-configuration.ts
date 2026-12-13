@@ -15,7 +15,11 @@ export const handle_update_api_configuration = async (
   })
 
   if (result.success) {
-    provider.send_message({ command: 'API_CONFIGURATION_UPDATED' })
+    provider.send_message({
+      command: 'API_CONFIGURATION_UPDATED',
+      prompt_type: provider.api_prompt_type,
+      new_id: message.origin === 'save' ? result.new_id : undefined
+    })
 
     if (
       message.is_new &&

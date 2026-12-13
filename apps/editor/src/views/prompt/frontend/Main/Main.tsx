@@ -103,14 +103,26 @@ export const Main: React.FC<Props> = (props) => {
     set_selected_web_configuration_name_by_mode
   ] = useState<{ [T in WebPromptType]?: string }>()
   const [
+    highlighted_web_configuration_name_by_mode,
+    set_highlighted_web_configuration_name_by_mode
+  ] = useState<{ [T in WebPromptType]?: string }>()
+  const [
     selected_api_configuration_id_by_prompt_type,
     set_selected_api_configuration_id_by_prompt_type
+  ] = useState<{ [T in ApiPromptType]?: string }>()
+  const [
+    highlighted_api_configuration_id_by_prompt_type,
+    set_highlighted_api_configuration_id_by_prompt_type
   ] = useState<{ [T in ApiPromptType]?: string }>()
   const [cli_configurations, set_cli_configurations] =
     useState<CliConfiguration[]>()
   const [
     selected_cli_configuration_name_by_mode,
     set_selected_cli_configuration_name_by_mode
+  ] = useState<{ [T in CliPromptType]?: string }>()
+  const [
+    highlighted_cli_configuration_name_by_mode,
+    set_highlighted_cli_configuration_name_by_mode
   ] = useState<{ [T in CliPromptType]?: string }>()
   const [ask_about_files_history, set_ask_about_files_history] =
     useState<string[]>()
@@ -178,11 +190,19 @@ export const Main: React.FC<Props> = (props) => {
             ...prev,
             [message.prompt_type]: message.name
           }))
+          set_highlighted_web_configuration_name_by_mode((prev) => ({
+            ...prev,
+            [message.prompt_type]: undefined
+          }))
           break
         case 'SELECTED_API_CONFIGURATION_CHANGED':
           set_selected_api_configuration_id_by_prompt_type((prev) => ({
             ...prev,
             [message.prompt_type]: message.id
+          }))
+          set_highlighted_api_configuration_id_by_prompt_type((prev) => ({
+            ...prev,
+            [message.prompt_type]: undefined
           }))
           break
         case 'SELECTED_CLI_CONFIGURATION_CHANGED':
@@ -190,6 +210,26 @@ export const Main: React.FC<Props> = (props) => {
             ...prev,
             [(message as any).prompt_type]: (message as any).name
           }))
+          set_highlighted_cli_configuration_name_by_mode((prev) => ({
+            ...prev,
+            [(message as any).prompt_type]: undefined
+          }))
+          break
+        case 'WEB_CONFIGURATION_UPDATED':
+          if (message.new_name && message.prompt_type) {
+            set_highlighted_web_configuration_name_by_mode((prev) => ({
+              ...prev,
+              [message.prompt_type!]: message.new_name
+            }))
+          }
+          break
+        case 'API_CONFIGURATION_UPDATED':
+          if (message.new_id && message.prompt_type) {
+            set_highlighted_api_configuration_id_by_prompt_type((prev) => ({
+              ...prev,
+              [message.prompt_type!]: message.new_id
+            }))
+          }
           break
         case 'CLIPBOARD_HAS_APPLICABLE_RESPONSE':
           set_clipboard_has_applicable_response((message as any).value)
@@ -356,6 +396,10 @@ export const Main: React.FC<Props> = (props) => {
   }
 
   const handle_edit_api_configuration = (id: string) => {
+    set_highlighted_api_configuration_id_by_prompt_type((prev) => ({
+      ...prev,
+      [props.api_prompt_type]: id
+    }))
     const config = props.api_configurations?.find((c) => c.id === id)
     if (config) props.on_api_configuration_edit(config)
   }
@@ -410,6 +454,10 @@ export const Main: React.FC<Props> = (props) => {
   }
 
   const handle_web_configuration_edit = (name: string) => {
+    set_highlighted_web_configuration_name_by_mode((prev) => ({
+      ...prev,
+      [props.web_prompt_type]: name
+    }))
     const web_configuration = web_configurations?.find(
       (config) => config.name === name
     )
@@ -448,6 +496,10 @@ export const Main: React.FC<Props> = (props) => {
   }
 
   const handle_edit_cli_configuration = (name: string) => {
+    set_highlighted_cli_configuration_name_by_mode((prev) => ({
+      ...prev,
+      [props.cli_prompt_type]: name
+    }))
     const config = cli_configurations?.find((c) => c.name === name)
     if (config && props.on_cli_configuration_edit) {
       props.on_cli_configuration_edit(config)
@@ -665,6 +717,36 @@ export const Main: React.FC<Props> = (props) => {
   const selected_web_configuration_name =
     selected_web_configuration_name_by_mode?.[props.web_prompt_type]
 
+  const highlighted_web_configuration_name =
+    highlighted_web_configuration_name_by_mode?.[props.web_prompt_type] &&
+    web_configurations.some(
+      (c) =>
+        c.name ===
+        highlighted_web_configuration_name_by_mode[props.web_prompt_type]
+    )
+      ? highlighted_web_configuration_name_by_mode[props.web_prompt_type]
+      : undefined
+
+  const highlighted_api_configuration_id =
+    highlighted_api_configuration_id_by_prompt_type?.[props.api_prompt_type] &&
+    props.api_configurations.some(
+      (c) =>
+        c.id ===
+        highlighted_api_configuration_id_by_prompt_type[props.api_prompt_type]
+    )
+      ? highlighted_api_configuration_id_by_prompt_type[props.api_prompt_type]
+      : undefined
+
+  const highlighted_cli_configuration_name =
+    highlighted_cli_configuration_name_by_mode?.[props.cli_prompt_type] &&
+    cli_configurations.some(
+      (c) =>
+        c.name ===
+        highlighted_cli_configuration_name_by_mode[props.cli_prompt_type]
+    )
+      ? highlighted_cli_configuration_name_by_mode[props.cli_prompt_type]
+      : undefined
+
   return (
     <MainView
       scroll_reset_key={props.scroll_reset_key}
@@ -723,10 +805,13 @@ export const Main: React.FC<Props> = (props) => {
         handle_toggle_web_configuration_pinned
       }
       selected_web_configuration_name={selected_web_configuration_name}
+      highlighted_web_configuration_name={highlighted_web_configuration_name}
       selected_api_configuration_id={
         selected_api_configuration_id_by_prompt_type?.[props.api_prompt_type]
       }
+      highlighted_api_configuration_id={highlighted_api_configuration_id}
       selected_cli_configuration_name={selected_cli_configuration_name}
+      highlighted_cli_configuration_name={highlighted_cli_configuration_name}
       instructions={instructions}
       set_instructions={set_instructions}
       on_caret_position_change={handle_caret_position_change}

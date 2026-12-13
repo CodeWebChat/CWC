@@ -909,11 +909,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             await handlers.handle_pick_chatbot(this, message)
           } else if (message.command === 'PICK_REASONING_EFFORT') {
             await handlers.handle_pick_reasoning_effort(this, message)
-          } else if (message.command === 'UPDATE_LAST_USED_WEB_CONFIGURATION') {
-            handlers.handle_update_last_used_web_configuration({
-              prompt_view_provider: this,
-              web_configuration_name: message.web_configuration_name
-            })
           } else if (message.command === 'MANAGE_CHATBOTS') {
             open_settings.web.chatbots()
           } else if (message.command === 'MANAGE_PROVIDERS') {

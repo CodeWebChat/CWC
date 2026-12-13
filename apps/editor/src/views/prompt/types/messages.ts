@@ -420,11 +420,6 @@ export interface GetWorkspaceStateMessage extends BaseMessage {
   command: 'GET_WORKSPACE_STATE'
 }
 
-export interface UpdateLastUsedWebConfigurationMessage extends BaseMessage {
-  command: 'UPDATE_LAST_USED_WEB_CONFIGURATION'
-  web_configuration_name: string
-}
-
 export interface PatchRepairFileInChangesReviewMessage extends BaseMessage {
   command: 'PATCH_REPAIR_FILE_IN_CHANGES_REVIEW'
   file_path: string
@@ -804,7 +799,6 @@ export type FrontendMessage =
   | GetWorkspaceStateMessage
   | PatchRepairFileInChangesReviewMessage
   | CancelPatchRepairFileInChangesReviewMessage
-  | UpdateLastUsedWebConfigurationMessage
   | FixAllFailedFilesMessage
   | ManageChatbotsMessage
   | ManageModelsMessage
@@ -969,6 +963,8 @@ export interface TokenCountMessage extends BaseMessage {
 
 export interface WebConfigurationUpdatedMessage extends BaseMessage {
   command: 'WEB_CONFIGURATION_UPDATED'
+  prompt_type?: WebPromptType
+  new_name?: string
 }
 
 export interface NewlyPickedModelMessage extends BaseMessage {
@@ -1148,6 +1144,8 @@ export interface NewlyPickedApiReasoningEffortMessage extends BaseMessage {
 
 export interface ApiConfigurationUpdatedMessage extends BaseMessage {
   command: 'API_CONFIGURATION_UPDATED'
+  prompt_type?: ApiPromptType
+  new_id?: string
 }
 
 export interface TasksWorkspacePickedMessage extends BaseMessage {

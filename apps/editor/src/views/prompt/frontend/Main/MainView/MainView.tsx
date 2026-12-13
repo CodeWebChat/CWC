@@ -101,8 +101,11 @@ type Props = {
   on_delete_web_configuration: (name: string) => void
   on_toggle_web_configuration_pinned: (name: string) => void
   selected_web_configuration_name?: string
+  highlighted_web_configuration_name?: string
   selected_api_configuration_id?: string
+  highlighted_api_configuration_id?: string
   selected_cli_configuration_name?: string
+  highlighted_cli_configuration_name?: string
   instructions: string
   set_instructions: (value: string) => void
   on_caret_position_change: (caret_position: number) => void
@@ -813,7 +816,10 @@ export const MainView: React.FC<Props> = (props) => {
           on_toggle_pinned={(id) => {
             props.on_toggle_web_configuration_pinned(id)
           }}
-          selected_configuration_id={props.selected_web_configuration_name}
+          selected_configuration_id={
+            props.highlighted_web_configuration_name ??
+            props.selected_web_configuration_name
+          }
           translations={{
             empty: t('chatbots.empty'),
             add_new: t('actions.add-new'),
@@ -836,7 +842,10 @@ export const MainView: React.FC<Props> = (props) => {
           on_toggle_pinned={props.on_toggle_pinned_api_configuration}
           on_edit={props.on_edit_api_configuration}
           on_delete={props.on_delete_api_configuration}
-          selected_configuration_id={props.selected_api_configuration_id}
+          selected_configuration_id={
+            props.highlighted_api_configuration_id ??
+            props.selected_api_configuration_id
+          }
           on_create={props.on_create_api_configuration}
           empty_landscape_placeholder_above={configurations_placeholder_above}
           empty_landscape_placeholder_below={configurations_placeholder_below}
@@ -875,7 +884,10 @@ export const MainView: React.FC<Props> = (props) => {
           on_toggle_pinned={(id) => {
             props.on_toggle_pinned_cli_configuration(id)
           }}
-          selected_configuration_id={props.selected_cli_configuration_name}
+          selected_configuration_id={
+            props.highlighted_cli_configuration_name ??
+            props.selected_cli_configuration_name
+          }
           translations={{
             empty: t('agents.empty'),
             add_new: t('actions.add-new'),
