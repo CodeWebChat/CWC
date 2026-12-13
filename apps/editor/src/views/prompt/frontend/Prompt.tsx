@@ -686,7 +686,7 @@ export const Prompt = () => {
                       overridden_instructions
                     })
                   }}
-                  on_exit={() => {
+                  on_close={() => {
                     post_message(vscode, {
                       command: 'REVIEW_CHANGES',
                       files: []
@@ -707,7 +707,7 @@ export const Prompt = () => {
                     stash: t('changes-review.stash'),
                     drop: t('changes-review.drop'),
                     keep: t('changes-review.keep'),
-                    exit: t('changes-review.exit')
+                    close: t('changes-review.close')
                   }}
                 />
               }

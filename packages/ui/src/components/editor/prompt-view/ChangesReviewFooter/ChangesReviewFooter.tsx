@@ -7,14 +7,14 @@ type Props = {
   on_stash: () => void
   on_drop: () => void
   on_keep: () => void
-  on_exit: () => void
+  on_close: () => void
   has_changes: boolean
   is_keep_disabled: boolean
   translations: {
     stash: string
     drop: string
     keep: string
-    exit: string
+    close: string
   }
 }
 
@@ -37,8 +37,8 @@ export const ChangesReviewFooter: React.FC<Props> = (props) => {
   return (
     <div className={styles.container} ref={container_ref}>
       {!props.has_changes ? (
-        <Button on_click={props.on_exit} is_secondary>
-          {props.translations.exit}
+        <Button on_click={props.on_close} is_secondary>
+          {props.translations.close}
         </Button>
       ) : (
         <>

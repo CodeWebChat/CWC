@@ -125,19 +125,23 @@ export const changes_review = {
     it: 'Mantieni',
     tr: 'Tut'
   },
-  'changes-review.exit': {
-    en: 'Exit',
-    pl: 'Opuść',
-    zh: '退出',
-    es: 'Salir',
-    de: 'Verlassen',
-    fr: 'Quitter',
-    ja: '終了',
-    ko: '나가기',
-    pt: 'Sair',
-    ru: 'Выйти',
-    it: 'Esci',
-    tr: 'Çık'
+  'changes-review.close': {
+    en: 'Close',
+    pl: 'Zamknij',
+    'zh-cn': '关闭',
+    ja: '閉じる',
+    'zh-tw': '關閉',
+    de: 'Schließen',
+    es: 'Cerrar',
+    fr: 'Fermer',
+    'pt-br': 'Fechar',
+    ru: 'Закрыть',
+    ko: '닫기',
+    it: 'Chiudi',
+    tr: 'Kapat',
+    cs: 'Zavřít',
+    hu: 'Bezárás',
+    bg: 'Затвори'
   },
   'changes-review.type-something': {
     en: 'Type something',
