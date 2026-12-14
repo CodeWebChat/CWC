@@ -20,23 +20,22 @@ export const translations = {
     },
   'views.prompt.handlers.handle-select-terminal-interactivity.items.interactive.description':
     {
-      en: "Agent session runs in the terminal until it's closed.",
-      pl: 'Sesja agenta działa w terminalu do momentu jego zamknięcia.',
-      'zh-cn': '代理会话在终端中运行，直到其关闭。',
-      ja: 'エージェントセッションは閉じられるまでターミナル内で実行されます。',
-      'zh-tw': '代理會話在終端機中執行，直到其關閉。',
-      de: 'Die Agentensitzung läuft im Terminal, bis sie geschlossen wird.',
-      es: 'La sesión del agente se ejecuta en la terminal hasta que se cierra.',
-      fr: "La session de l'agent s'exécute dans le terminal jusqu'à sa fermeture.",
-      'pt-br':
-        'A sessão do agente é executada no terminal até ser fechada.',
-      ru: 'Сеанс агента выполняется в терминале, пока он не будет закрыт.',
-      ko: '에이전트 세션은 닫힐 때까지 터미널에서 실행됩니다.',
-      it: "La sessione dell'agente viene eseguita nel terminale finché non viene chiusa.",
-      tr: 'Aracı oturumu kapatılana kadar terminalde çalışır.',
-      cs: 'Relace agenta běží v terminálu, dokud není uzavřena.',
-      hu: 'Az ügynök munkamenete a terminálban fut, amíg be nem zárják.',
-      bg: 'Сесията на агента работи в терминала, докато не бъде затворена.'
+      en: 'Agent session runs in the integrated terminal.',
+      pl: 'Sesja agenta działa w zintegrowanym terminalu.',
+      'zh-cn': '代理会话在集成终端中运行。',
+      ja: 'エージェントセッションは統合ターミナルで実行されます。',
+      'zh-tw': '代理工作階段在整合終端中執行。',
+      de: 'Die Agentensitzung läuft im integrierten Terminal.',
+      es: 'La sesión del agente se ejecuta en la terminal integrada.',
+      fr: "La session de l'agent s'exécute dans le terminal intégré.",
+      'pt-br': 'A sessão do agente é executada no terminal integrado.',
+      ru: 'Сеанс агента выполняется во встроенном терминале.',
+      ko: '에이전트 세션이 통합 터미널에서 실행됩니다.',
+      it: "La sessione dell'agente viene eseguita nel terminale integrato.",
+      tr: 'Aracı oturumu entegre terminalde çalışır.',
+      cs: 'Relace agenta běží v integrovaném terminálu.',
+      hu: 'Az ügynök munkamenete az integrált terminálban fut.',
+      bg: 'Сесията на агента се изпълнява в интегрирания терминал.'
     },
   'views.prompt.handlers.handle-select-terminal-interactivity.items.non-interactive':
     {
