@@ -62,6 +62,16 @@ export const Textarea = React.forwardRef<HTMLDivElement, Props>(
       [ref]
     )
 
+    const move_caret_to_end = () => {
+      if (!internal_ref.current) return
+      const range = document.createRange()
+      const sel = window.getSelection()
+      range.selectNodeContents(internal_ref.current)
+      range.collapse(false)
+      sel?.removeAllRanges()
+      sel?.addRange(range)
+    }
+
     React.useEffect(() => {
       if (!internal_ref.current) return
 
@@ -71,18 +81,16 @@ export const Textarea = React.forwardRef<HTMLDivElement, Props>(
         !(current_inner_text === '\n' && !props.value)
       ) {
         internal_ref.current.innerText = props.value || ''
+        if (document.activeElement === internal_ref.current) {
+          move_caret_to_end()
+        }
       }
     }, [props.value])
 
     React.useEffect(() => {
       if (props.autofocus && internal_ref.current) {
         internal_ref.current.focus()
-        const range = document.createRange()
-        const sel = window.getSelection()
-        range.selectNodeContents(internal_ref.current)
-        range.collapse(false)
-        sel?.removeAllRanges()
-        sel?.addRange(range)
+        move_caret_to_end()
       }
     }, [props.autofocus])
 
@@ -234,6 +242,7 @@ export const Textarea = React.forwardRef<HTMLDivElement, Props>(
             onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => {
               e.stopPropagation()
+              internal_ref.current?.focus()
               props.on_action_click?.()
             }}
           />

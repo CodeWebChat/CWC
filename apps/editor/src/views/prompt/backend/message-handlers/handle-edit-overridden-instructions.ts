@@ -15,7 +15,10 @@ export const handle_edit_overridden_instructions = async (
     (trimmed === message.original_instructions.trim() ||
       trimmed === simplified_original)
   const overridden_instructions =
-    trimmed.length > 0 && !is_identical_to_original ? trimmed : undefined
+    !is_identical_to_original &&
+    (trimmed.length > 0 || Boolean(simplified_original))
+      ? trimmed
+      : undefined
 
   if (message.created_at !== undefined) {
     prompt_view_provider.stashed_changes =

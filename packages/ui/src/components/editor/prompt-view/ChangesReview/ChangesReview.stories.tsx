@@ -113,7 +113,7 @@ const InteractiveChangesReview = (props: any) => {
         no_changes_to_review_yet: 'No changes to review yet...',
         edit: 'Edit',
         describe_changes: 'Describe changes',
-        describe_changes_placeholder: 'e.g. Add login form',
+        describe_changes_placeholder: 'Changes description',
         restore_original: 'Restore original',
         cancel: 'Cancel',
         save: 'Save',
@@ -121,8 +121,12 @@ const InteractiveChangesReview = (props: any) => {
       }}
       on_edit_overridden_instructions={(value) => {
         const trimmed = value.trim()
+        const is_identical =
+          props.instructions !== undefined &&
+          trimmed === props.instructions.trim()
         set_overridden_instructions(
-          trimmed && trimmed !== props.instructions?.trim()
+          !is_identical &&
+            (trimmed.length > 0 || Boolean(props.instructions?.trim()))
             ? trimmed
             : undefined
         )

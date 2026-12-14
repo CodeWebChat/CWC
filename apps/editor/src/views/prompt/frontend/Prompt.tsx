@@ -97,6 +97,7 @@ export const Prompt = () => {
     overridden_instructions,
     changes_review_item_created_at,
     handle_discard_user_changes_in_changes_review,
+    handle_edit_overridden_instructions,
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,
@@ -679,14 +680,9 @@ export const Prompt = () => {
                 instructions={instructions}
                 overridden_instructions={overridden_instructions}
                 created_at={changes_review_item_created_at}
-                on_edit_overridden_instructions={(value) => {
-                  post_message(vscode, {
-                    command: 'EDIT_OVERRIDDEN_INSTRUCTIONS',
-                    value,
-                    original_instructions: instructions,
-                    created_at: changes_review_item_created_at
-                  })
-                }}
+                on_edit_overridden_instructions={
+                  handle_edit_overridden_instructions
+                }
                 translations={{
                   failed_to_apply_changes_to_file: t(
                     'changes-review.failed-to-apply-changes-to-file'

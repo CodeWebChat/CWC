@@ -7,6 +7,7 @@ import {
   WebConfigurationDetails
 } from '@shared/types/stashed-changes-item'
 import { ItemInChangesReview } from '@shared/types/file-in-changes-review'
+import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 
 export const use_changes_review_manager = (vscode: any) => {
   const [items_in_changes_review, set_items_in_changes_review] =
@@ -57,6 +58,29 @@ export const use_changes_review_manager = (vscode: any) => {
       command: 'DISCARD_USER_CHANGES_IN_CHANGES_REVIEW',
       file_path: file.file_path,
       workspace_name: file.workspace_name
+    })
+  }
+
+  const handle_edit_overridden_instructions = (value: string) => {
+    const trimmed = value.trim()
+    const simplified_original = instructions
+      ? simplify_prompt_symbols({ prompt: instructions })
+      : undefined
+    const is_identical_to_original =
+      instructions !== undefined &&
+      (trimmed === instructions.trim() || trimmed === simplified_original)
+    const next_overridden_instructions =
+      !is_identical_to_original &&
+      (trimmed.length > 0 || Boolean(simplified_original))
+        ? trimmed
+        : undefined
+
+    set_overridden_instructions(next_overridden_instructions)
+    post_message(vscode, {
+      command: 'EDIT_OVERRIDDEN_INSTRUCTIONS',
+      value,
+      original_instructions: instructions,
+      created_at: changes_review_item_created_at
     })
   }
 
@@ -172,6 +196,7 @@ export const use_changes_review_manager = (vscode: any) => {
     overridden_instructions,
     changes_review_item_created_at,
     handle_discard_user_changes_in_changes_review,
+    handle_edit_overridden_instructions,
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,

@@ -251,7 +251,7 @@ export const changes_review_handler = async (params: {
       }
 
       const effective_instructions =
-        changes_review_result.overridden_instructions || params.instructions
+        changes_review_result.overridden_instructions ?? params.instructions
 
       if (!params.is_code_at_cursor) {
         for (const [workspace_root, files] of files_by_workspace.entries()) {

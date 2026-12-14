@@ -259,7 +259,7 @@ export const ChangesReview: FC<Props> = (props) => {
   )
 
   const displayed_instructions =
-    props.overridden_instructions || simplified_instructions
+    props.overridden_instructions ?? simplified_instructions
 
   useEffect(() => {
     set_is_editing_instructions(false)
@@ -366,7 +366,7 @@ export const ChangesReview: FC<Props> = (props) => {
                         }
                       )}
                       title={
-                        props.overridden_instructions || props.instructions
+                        props.overridden_instructions ?? props.instructions
                       }
                       onClick={() => {
                         if (
