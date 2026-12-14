@@ -14,7 +14,10 @@
 
 ## Quick start
 
-Get started building with CWC in VS Code, Cursor, Antigravity, etc. by running the installation script.
+Get started building with CWC in VS Code, Antigravity, Grok Build, etc. by running the installation script.
+
+> ![NOTE]
+> The installation script builds the extension locally from this public repository protecting against compromised pre-built packages.
 
 **macOS/Linux/WSL**
 
@@ -32,13 +35,9 @@ powershell -c "irm https://github.com/CodeWebChat/CWC/raw/refs/heads/main/instal
 
 <a href="https://github.com/CodeWebChat/CWC/blob/main/install.ps1">View install script</a>
 
-## Security and privacy
+## Privacy
 
-**Building the extension locally from this public repository is the only supported installation method.**
-
-Compiling directly from human-readable source code protects against compromised pre-built packages.
-
-**No code, prompts, or usage data are collected.**
+No code, prompts, or usage data are collected.
 
 ## About
 
