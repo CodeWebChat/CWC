@@ -678,6 +678,7 @@ export const Prompt = () => {
                 items={items_in_changes_review}
                 instructions={instructions}
                 overridden_instructions={overridden_instructions}
+                created_at={changes_review_item_created_at}
                 on_edit_overridden_instructions={(current_value) => {
                   post_message(vscode, {
                     command: 'EDIT_OVERRIDDEN_INSTRUCTIONS',

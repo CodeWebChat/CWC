@@ -2,6 +2,12 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   box-sizing: border-box;
   padding: 4px 0 12px 0;
   gap: 8px;
@@ -176,5 +182,57 @@
 
   @include modern-ui {
     margin: 0 10px;
+  }
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background-color: var(--vscode-sideBar-background);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      var(--cwc-border-color-dimmed),
+      transparent
+    );
+  }
+
+  @include modern-ui {
+    padding: 8px 10px;
+  }
+
+  &__date {
+    color: var(--cwc-text-color-dimmed);
+    font-size: 12px;
+  }
+
+  &__stats {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-right: 9px;
+
+    &__added {
+      color: var(--cwc-green-foreground);
+    }
+
+    &__removed {
+      color: var(--cwc-red-foreground);
+    }
   }
 }

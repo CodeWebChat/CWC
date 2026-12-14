@@ -1,4 +1,6 @@
 import { FC, useRef, useState, useMemo, useEffect } from 'react'
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
 import {
   FileInChangesReview,
   ItemInChangesReview
@@ -15,6 +17,10 @@ import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
 import { DimmedTextButton } from '../../common/DimmedTextButton'
 import { StatusBar } from '../StatusBar'
+import { use_periodic_re_render } from '@ui/hooks/use-periodic-re-render'
+import { use_dayjs_locale } from '@ui/hooks/use-dayjs-locale'
+
+dayjs.extend(relativeTime)
 
 type Props = {
   items: ItemInChangesReview[]
@@ -50,6 +56,7 @@ type Props = {
   ) => void
   instructions?: string
   overridden_instructions?: string
+  created_at?: number
   on_edit_overridden_instructions: (current_value?: string) => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
@@ -69,6 +76,10 @@ type Props = {
 }
 
 export const ChangesReview: FC<Props> = (props) => {
+  // Re-render every minute to update the relative time.
+  use_periodic_re_render(60 * 1000)
+  use_dayjs_locale()
+
   const [last_clicked_file_index, set_last_clicked_file_index] = useState(
     () => {
       const first_non_deleted = props.items.findIndex(
@@ -242,6 +253,23 @@ export const ChangesReview: FC<Props> = (props) => {
   const displayed_instructions =
     props.overridden_instructions || simplified_instructions
 
+  const { total_lines_added, total_lines_removed } = useMemo(() => {
+    const checked_files = files_in_changes_review.filter((f) => f.is_checked)
+    return {
+      total_lines_added: checked_files.reduce(
+        (sum, f) => sum + f.lines_added,
+        0
+      ),
+      total_lines_removed: checked_files.reduce(
+        (sum, f) => sum + f.lines_removed,
+        0
+      )
+    }
+  }, [files_in_changes_review])
+
+  const has_stats = total_lines_added > 0 || total_lines_removed > 0
+  const has_footer = props.created_at !== undefined || has_stats
+
   return (
     <Scrollable
       top_shadow
@@ -253,289 +281,312 @@ export const ChangesReview: FC<Props> = (props) => {
       }}
     >
       <div className={styles.container}>
-        {(displayed_instructions || files_in_changes_review.length > 0) && (
-          <div className={styles['instructions-section']}>
-            {displayed_instructions && (
-              <div
-                className={cn(
-                  styles.instructions,
-                  get_instructions_font_size_class(displayed_instructions),
-                  {
-                    [styles['instructions--expanded']]: instructions_expanded
-                  }
-                )}
-                title={props.overridden_instructions || props.instructions}
-                onClick={() => {
-                  if (
-                    typeof window !== 'undefined' &&
-                    window.getSelection()?.toString()
-                  )
-                    return
-                  set_instructions_expanded(!instructions_expanded)
-                }}
-              >
-                {displayed_instructions}
-              </div>
-            )}
-            {files_in_changes_review.length > 0 && (
-              <div className={styles['instructions-action']}>
-                <DimmedTextButton
-                  on_click={() =>
-                    props.on_edit_overridden_instructions(
-                      displayed_instructions || undefined
+        <div className={styles.content}>
+          {(displayed_instructions || files_in_changes_review.length > 0) && (
+            <div className={styles['instructions-section']}>
+              {displayed_instructions && (
+                <div
+                  className={cn(
+                    styles.instructions,
+                    get_instructions_font_size_class(displayed_instructions),
+                    {
+                      [styles['instructions--expanded']]: instructions_expanded
+                    }
+                  )}
+                  title={props.overridden_instructions || props.instructions}
+                  onClick={() => {
+                    if (
+                      typeof window !== 'undefined' &&
+                      window.getSelection()?.toString()
                     )
-                  }
+                      return
+                    set_instructions_expanded(!instructions_expanded)
+                  }}
                 >
-                  {displayed_instructions
-                    ? props.translations.edit
-                    : props.translations.describe_changes}
-                </DimmedTextButton>
-              </div>
-            )}
-          </div>
-        )}
+                  {displayed_instructions}
+                </div>
+              )}
+              {files_in_changes_review.length > 0 && (
+                <div className={styles['instructions-action']}>
+                  <DimmedTextButton
+                    on_click={() =>
+                      props.on_edit_overridden_instructions(
+                        displayed_instructions || undefined
+                      )
+                    }
+                  >
+                    {displayed_instructions
+                      ? props.translations.edit
+                      : props.translations.describe_changes}
+                  </DimmedTextButton>
+                </div>
+              )}
+            </div>
+          )}
 
-        {applying_files.length > 0 && is_fixing_all && (
-          <div className={styles['fix-all-progress']}>
-            {applying_files.map((file) => (
-              <div
-                key={file.file_path}
-                className={styles['fix-all-progress__item']}
-              >
-                <div className={styles['fix-all-progress__header']}>
-                  <div className={styles['fix-all-progress__header__name']}>
-                    <span>{get_file_name(file.file_path)}</span>
-                    <span>
-                      {props.has_multiple_workspaces && file.workspace_name
-                        ? `${file.workspace_name}${get_dir_path(file.file_path) ? '/' : ''}`
-                        : ''}
-                      {get_dir_path(file.file_path)}
+          {applying_files.length > 0 && is_fixing_all && (
+            <div className={styles['fix-all-progress']}>
+              {applying_files.map((file) => (
+                <div
+                  key={file.file_path}
+                  className={styles['fix-all-progress__item']}
+                >
+                  <div className={styles['fix-all-progress__header']}>
+                    <div className={styles['fix-all-progress__header__name']}>
+                      <span>{get_file_name(file.file_path)}</span>
+                      <span>
+                        {props.has_multiple_workspaces && file.workspace_name
+                          ? `${file.workspace_name}${get_dir_path(file.file_path) ? '/' : ''}`
+                          : ''}
+                        {get_dir_path(file.file_path)}
+                      </span>
+                    </div>
+                    <span
+                      className={styles['fix-all-progress__header__status']}
+                    >
+                      {get_status_text(file)}
                     </span>
                   </div>
-                  <span className={styles['fix-all-progress__header__status']}>
-                    {get_status_text(file)}
-                  </span>
+                  <div className={styles['fix-all-progress__bar']}>
+                    {file.apply_progress !== undefined ? (
+                      <div
+                        className={styles['fix-all-progress__bar__fill']}
+                        style={{ width: `${file.apply_progress}%` }}
+                      />
+                    ) : (
+                      <div
+                        className={
+                          styles['fix-all-progress__bar__fill--indeterminate']
+                        }
+                      />
+                    )}
+                  </div>
                 </div>
-                <div className={styles['fix-all-progress__bar']}>
-                  {file.apply_progress !== undefined ? (
-                    <div
-                      className={styles['fix-all-progress__bar__fill']}
-                      style={{ width: `${file.apply_progress}%` }}
-                    />
-                  ) : (
-                    <div
-                      className={
-                        styles['fix-all-progress__bar__fill--indeterminate']
-                      }
-                    />
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
 
-        {error_count > 0 && (
-          <StatusBar
-            theme="error"
-            icon="codicon-error"
-            label={
-              files_in_changes_review.length > 1
-                ? props.translations.files_failed_to_apply_changes
-                    .replace('{error_count}', String(error_count))
-                    .replace(
-                      '{total_count}',
-                      String(files_in_changes_review.length)
-                    )
-                : props.translations.failed_to_apply_changes_to_file
-            }
-            actions={
-              !props.is_from_agentic_cli &&
-              !props.is_from_review_changes_command
-                ? [
-                    {
-                      id: 'fix',
-                      icon: 'codicon-sparkle',
-                      label:
-                        error_count > 1
-                          ? props.translations.fix_all
-                          : props.translations.fix,
-                      on_click: () => {
-                        set_is_fixing_all(true)
-                        const files_to_fix = files_in_changes_review
-                          .filter(
-                            (f) =>
-                              f.type === 'file' &&
-                              f.file_state !== 'deleted' &&
-                              f.is_apply_failed &&
-                              !f.is_applied_with_patch_repair &&
-                              !f.is_applying
-                          )
-                          .map((f) => ({
-                            file_path: f.file_path,
-                            workspace_name: f.workspace_name
-                          }))
-                        props.on_fix_all_failed(files_to_fix, false)
-                      }
-                    }
-                  ]
-                : undefined
-            }
-          />
-        )}
-
-        {aggressive_fallback_count > 1 && (
-          <div className={styles.status}>
+          {error_count > 0 && (
             <StatusBar
-              theme="warning"
-              icon="codicon-warning"
-              label={props.translations.files_applied_with_fallback
-                .replace('{count}', String(aggressive_fallback_count))
-                .replace(
-                  '{total_count}',
-                  String(files_in_changes_review.length)
-                )}
-            />
-          </div>
-        )}
-
-        {props.items.length > 0 && (
-          <div className={styles.list}>
-            {props.items.map((item, index) => {
-              if (item.type === 'file') {
-                const file = item
-                return (
-                  <FileItem
-                    key={index}
-                    file={file}
-                    is_selected={index === last_clicked_file_index}
-                    has_multiple_workspaces={props.has_multiple_workspaces}
-                    is_from_agentic_cli={props.is_from_agentic_cli}
-                    is_from_review_changes_command={
-                      props.is_from_review_changes_command
-                    }
-                    on_click={() => {
-                      set_last_clicked_file_index(index)
-                      props.on_focus_file({
-                        file_path: file.file_path,
-                        workspace_name: file.workspace_name
-                      })
-                    }}
-                    on_toggle={(checked) =>
-                      props.on_toggle_file({
-                        file_path: file.file_path,
-                        workspace_name: file.workspace_name,
-                        is_checked: checked
-                      })
-                    }
-                    on_discard_user_changes={() =>
-                      props.on_discard_user_changes({
-                        file_path: file.file_path,
-                        workspace_name: file.workspace_name
-                      })
-                    }
-                    on_preview_generated_code={() =>
-                      props.on_preview_generated_code({
-                        file_path: file.file_path,
-                        workspace_name: file.workspace_name,
-                        content: file.ai_content!
-                      })
-                    }
-                    on_patch_repair={(force_model_selection) =>
-                      props.on_patch_repair({
-                        file_path: file.file_path,
-                        workspace_name: file.workspace_name,
-                        force_model_selection
-                      })
-                    }
-                    on_cancel_patch_repair={() =>
-                      props.on_cancel_patch_repair({
-                        file_path: file.file_path,
-                        workspace_name: file.workspace_name
-                      })
-                    }
-                    on_go_to_file={() =>
-                      props.on_go_to_file({
-                        file_path: file.file_path,
-                        workspace_name: file.workspace_name
-                      })
-                    }
-                  />
-                )
-              } else if (item.type === 'inline-file') {
-                return (
-                  <InlineFileItem
-                    key={index}
-                    content={item.content}
-                    language={item.language}
-                    is_expanded={expanded_text_items.has(index)}
-                    on_toggle={(element) =>
-                      toggle_expanded_text_item({ index, element })
-                    }
-                  />
-                )
-              } else if (item.type === 'text') {
-                return (
-                  <TextItem
-                    key={index}
-                    content={item.content}
-                    is_expanded={expanded_text_items.has(index)}
-                    on_toggle={(element) =>
-                      toggle_expanded_text_item({ index, element })
-                    }
-                  />
-                )
+              theme="error"
+              icon="codicon-error"
+              label={
+                files_in_changes_review.length > 1
+                  ? props.translations.files_failed_to_apply_changes
+                      .replace('{error_count}', String(error_count))
+                      .replace(
+                        '{total_count}',
+                        String(files_in_changes_review.length)
+                      )
+                  : props.translations.failed_to_apply_changes_to_file
               }
-            })}
-          </div>
-        )}
-        {files_in_changes_review.length === 0 && (
-          <div className={styles.empty}>
-            {props.translations.no_changes_to_review_yet}
-          </div>
-        )}
-        {props.api_configuration_details && (
-          <div className={styles.configuration}>
-            {[
-              props.api_configuration_details.provider,
-              props.api_configuration_details.model,
-              props.api_configuration_details.reasoning_effort
-            ]
-              .filter(Boolean)
-              .map((item, i) => (
-                <div key={i} title={item!}>
-                  {item}
-                </div>
-              ))}
-          </div>
-        )}
-        {props.cli_configuration_details && (
-          <div className={styles.configuration}>
-            {[
-              props.cli_configuration_details.agent,
-              props.cli_configuration_details.flags
-            ]
-              .filter(Boolean)
-              .map((item, i) => (
-                <div key={i} title={item!}>
-                  {item}
-                </div>
-              ))}
-          </div>
-        )}
-        {props.web_configuration_details && (
-          <div className={styles.configuration}>
-            {[
-              props.web_configuration_details.chatbot,
-              props.web_configuration_details.model,
-              props.web_configuration_details.reasoning_effort
-            ]
-              .filter(Boolean)
-              .map((item, i) => (
-                <div key={i} title={item!}>
-                  {item}
-                </div>
-              ))}
+              actions={
+                !props.is_from_agentic_cli &&
+                !props.is_from_review_changes_command
+                  ? [
+                      {
+                        id: 'fix',
+                        icon: 'codicon-sparkle',
+                        label:
+                          error_count > 1
+                            ? props.translations.fix_all
+                            : props.translations.fix,
+                        on_click: () => {
+                          set_is_fixing_all(true)
+                          const files_to_fix = files_in_changes_review
+                            .filter(
+                              (f) =>
+                                f.type === 'file' &&
+                                f.file_state !== 'deleted' &&
+                                f.is_apply_failed &&
+                                !f.is_applied_with_patch_repair &&
+                                !f.is_applying
+                            )
+                            .map((f) => ({
+                              file_path: f.file_path,
+                              workspace_name: f.workspace_name
+                            }))
+                          props.on_fix_all_failed(files_to_fix, false)
+                        }
+                      }
+                    ]
+                  : undefined
+              }
+            />
+          )}
+
+          {aggressive_fallback_count > 1 && (
+            <div className={styles.status}>
+              <StatusBar
+                theme="warning"
+                icon="codicon-warning"
+                label={props.translations.files_applied_with_fallback
+                  .replace('{count}', String(aggressive_fallback_count))
+                  .replace(
+                    '{total_count}',
+                    String(files_in_changes_review.length)
+                  )}
+              />
+            </div>
+          )}
+
+          {props.items.length > 0 && (
+            <div className={styles.list}>
+              {props.items.map((item, index) => {
+                if (item.type === 'file') {
+                  const file = item
+                  return (
+                    <FileItem
+                      key={index}
+                      file={file}
+                      is_selected={index === last_clicked_file_index}
+                      has_multiple_workspaces={props.has_multiple_workspaces}
+                      is_from_agentic_cli={props.is_from_agentic_cli}
+                      is_from_review_changes_command={
+                        props.is_from_review_changes_command
+                      }
+                      on_click={() => {
+                        set_last_clicked_file_index(index)
+                        props.on_focus_file({
+                          file_path: file.file_path,
+                          workspace_name: file.workspace_name
+                        })
+                      }}
+                      on_toggle={(checked) =>
+                        props.on_toggle_file({
+                          file_path: file.file_path,
+                          workspace_name: file.workspace_name,
+                          is_checked: checked
+                        })
+                      }
+                      on_discard_user_changes={() =>
+                        props.on_discard_user_changes({
+                          file_path: file.file_path,
+                          workspace_name: file.workspace_name
+                        })
+                      }
+                      on_preview_generated_code={() =>
+                        props.on_preview_generated_code({
+                          file_path: file.file_path,
+                          workspace_name: file.workspace_name,
+                          content: file.ai_content!
+                        })
+                      }
+                      on_patch_repair={(force_model_selection) =>
+                        props.on_patch_repair({
+                          file_path: file.file_path,
+                          workspace_name: file.workspace_name,
+                          force_model_selection
+                        })
+                      }
+                      on_cancel_patch_repair={() =>
+                        props.on_cancel_patch_repair({
+                          file_path: file.file_path,
+                          workspace_name: file.workspace_name
+                        })
+                      }
+                      on_go_to_file={() =>
+                        props.on_go_to_file({
+                          file_path: file.file_path,
+                          workspace_name: file.workspace_name
+                        })
+                      }
+                    />
+                  )
+                } else if (item.type === 'inline-file') {
+                  return (
+                    <InlineFileItem
+                      key={index}
+                      content={item.content}
+                      language={item.language}
+                      is_expanded={expanded_text_items.has(index)}
+                      on_toggle={(element) =>
+                        toggle_expanded_text_item({ index, element })
+                      }
+                    />
+                  )
+                } else if (item.type === 'text') {
+                  return (
+                    <TextItem
+                      key={index}
+                      content={item.content}
+                      is_expanded={expanded_text_items.has(index)}
+                      on_toggle={(element) =>
+                        toggle_expanded_text_item({ index, element })
+                      }
+                    />
+                  )
+                }
+              })}
+            </div>
+          )}
+          {files_in_changes_review.length === 0 && (
+            <div className={styles.empty}>
+              {props.translations.no_changes_to_review_yet}
+            </div>
+          )}
+          {props.api_configuration_details && (
+            <div className={styles.configuration}>
+              {[
+                props.api_configuration_details.provider,
+                props.api_configuration_details.model,
+                props.api_configuration_details.reasoning_effort
+              ]
+                .filter(Boolean)
+                .map((item, i) => (
+                  <div key={i} title={item!}>
+                    {item}
+                  </div>
+                ))}
+            </div>
+          )}
+          {props.cli_configuration_details && (
+            <div className={styles.configuration}>
+              {[
+                props.cli_configuration_details.agent,
+                props.cli_configuration_details.flags
+              ]
+                .filter(Boolean)
+                .map((item, i) => (
+                  <div key={i} title={item!}>
+                    {item}
+                  </div>
+                ))}
+            </div>
+          )}
+          {props.web_configuration_details && (
+            <div className={styles.configuration}>
+              {[
+                props.web_configuration_details.chatbot,
+                props.web_configuration_details.model,
+                props.web_configuration_details.reasoning_effort
+              ]
+                .filter(Boolean)
+                .map((item, i) => (
+                  <div key={i} title={item!}>
+                    {item}
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+        {has_footer && (
+          <div className={styles.footer}>
+            {props.created_at !== undefined && (
+              <span className={styles.footer__date}>
+                {dayjs(props.created_at).fromNow()}
+              </span>
+            )}
+            {has_stats && (
+              <div className={styles.footer__stats}>
+                <span className={styles.footer__stats__added}>
+                  +{total_lines_added}
+                </span>
+                <span className={styles.footer__stats__removed}>
+                  -{total_lines_removed}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>

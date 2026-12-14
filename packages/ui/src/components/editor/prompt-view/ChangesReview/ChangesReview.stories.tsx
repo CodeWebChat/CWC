@@ -97,6 +97,7 @@ const InteractiveChangesReview = (props: any) => {
     <ChangesReview
       {...props}
       items={items}
+      created_at={props.created_at ?? Date.now() - 1000 * 60 * 3}
       translations={{
         failed_to_apply_changes_to_file: 'Failed to apply changes to file',
         files_failed_to_apply_changes:
