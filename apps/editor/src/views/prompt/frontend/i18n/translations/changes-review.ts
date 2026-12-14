@@ -44,7 +44,8 @@ export const changes_review = {
     de: 'Bei {error_count} von {total_count} Dateien konnten Änderungen nicht angewendet werden',
     es: 'No se pudieron aplicar los cambios a {error_count} de {total_count} archivos',
     fr: 'Échec de l’application des modifications sur {error_count} fichiers sur {total_count}',
-    'pt-br': 'Falha ao aplicar alterações em {error_count} de {total_count} arquivos',
+    'pt-br':
+      'Falha ao aplicar alterações em {error_count} de {total_count} arquivos',
     ru: 'Не удалось применить изменения в {error_count} из {total_count} файлов',
     ko: '{total_count}개 파일 중 {error_count}개에 변경 사항을 적용하지 못했습니다',
     it: 'Impossibile applicare le modifiche a {error_count} di {total_count} file',
@@ -62,7 +63,8 @@ export const changes_review = {
     de: '{count} von {total_count} Dateien mit Fallback-Methode angewendet',
     es: '{count} de {total_count} archivos aplicados con método alternativo',
     fr: '{count} fichiers sur {total_count} appliqués avec la méthode de secours',
-    'pt-br': '{count} de {total_count} arquivos aplicados com método alternativo',
+    'pt-br':
+      '{count} de {total_count} arquivos aplicados com método alternativo',
     ru: '{count} из {total_count} файлов применено резервным методом',
     ko: '{total_count}개 파일 중 {count}개가 대체 방식으로 적용되었습니다',
     it: '{count} di {total_count} file applicati con metodo alternativo',
@@ -232,5 +234,41 @@ export const changes_review = {
     cs: 'Popsat změny',
     hu: 'Változtatások leírása',
     bg: 'Описание на промените'
+  },
+  'changes-review.describe-changes-placeholder': {
+    en: 'e.g. Add login form',
+    pl: 'np. Dodaj formularz logowania',
+    'zh-cn': '例如：添加登录表单',
+    ja: '例：ログインフォームを追加',
+    'zh-tw': '例如：新增登入表單',
+    de: 'z.B. Anmeldeformular hinzufügen',
+    es: 'p. ej. Agregar formulario de inicio de sesión',
+    fr: 'ex. Ajouter un formulaire de connexion',
+    'pt-br': 'ex. Adicionar formulário de login',
+    ru: 'например, Добавить форму входа',
+    ko: '예: 로그인 양식 추가',
+    it: 'es. Aggiungi modulo di login',
+    tr: 'örn. Giriş formu ekle',
+    cs: 'např. Přidat přihlašovací formulář',
+    hu: 'pl. Adj hozzá bejelentkezési űrlapot',
+    bg: 'напр. Добави форма за вход'
+  },
+  'changes-review.restore-original': {
+    en: 'Restore original',
+    pl: 'Przywróć oryginał',
+    'zh-cn': '恢复原始',
+    ja: '元に戻す',
+    'zh-tw': '恢復原始',
+    de: 'Original wiederherstellen',
+    es: 'Restaurar original',
+    fr: 'Restaurer l’original',
+    'pt-br': 'Restaurar original',
+    ru: 'Восстановить оригинал',
+    ko: '원본 복원',
+    it: 'Ripristina originale',
+    tr: 'Orijinali geri yükle',
+    cs: 'Obnovit originál',
+    hu: 'Eredeti visszaállítása',
+    bg: 'Възстановяване на оригинала'
   }
 } as const

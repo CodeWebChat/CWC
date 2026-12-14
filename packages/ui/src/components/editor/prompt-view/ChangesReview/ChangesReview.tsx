@@ -16,6 +16,8 @@ import styles from './ChangesReview.module.scss'
 import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
 import { DimmedTextButton } from '../../common/DimmedTextButton'
+import { Textarea } from '../../common/Textarea'
+import { Button } from '../../common/Button'
 import { StatusBar } from '../StatusBar'
 import { use_periodic_re_render } from '@ui/hooks/use-periodic-re-render'
 import { use_dayjs_locale } from '@ui/hooks/use-dayjs-locale'
@@ -57,7 +59,7 @@ type Props = {
   instructions?: string
   overridden_instructions?: string
   created_at?: number
-  on_edit_overridden_instructions: (current_value?: string) => void
+  on_edit_overridden_instructions: (value: string) => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -72,6 +74,10 @@ type Props = {
     no_changes_to_review_yet: string
     edit: string
     describe_changes: string
+    describe_changes_placeholder: string
+    restore_original: string
+    cancel: string
+    save: string
   }
 }
 
@@ -96,6 +102,8 @@ export const ChangesReview: FC<Props> = (props) => {
   const [is_fixing_all, set_is_fixing_all] = useState(false)
   const [has_attempted_auto_fix, set_has_attempted_auto_fix] = useState(false)
   const [instructions_expanded, set_instructions_expanded] = useState(false)
+  const [is_editing_instructions, set_is_editing_instructions] = useState(false)
+  const [edited_instructions, set_edited_instructions] = useState('')
   const scroll_top_ref = useRef(0)
   const scrollable_ref = useRef<any>(null)
 
@@ -253,6 +261,19 @@ export const ChangesReview: FC<Props> = (props) => {
   const displayed_instructions =
     props.overridden_instructions || simplified_instructions
 
+  useEffect(() => {
+    set_is_editing_instructions(false)
+  }, [props.created_at])
+
+  const handle_save_instructions = () => {
+    set_is_editing_instructions(false)
+    props.on_edit_overridden_instructions(edited_instructions)
+  }
+
+  const handle_cancel_edit_instructions = () => {
+    set_is_editing_instructions(false)
+  }
+
   const { total_lines_added, total_lines_removed } = useMemo(() => {
     const checked_files = files_in_changes_review.filter((f) => f.is_checked)
     return {
@@ -286,42 +307,94 @@ export const ChangesReview: FC<Props> = (props) => {
         <div className={styles.content}>
           {(displayed_instructions || files_in_changes_review.length > 0) && (
             <div className={styles['instructions-section']}>
-              {displayed_instructions && (
-                <div
-                  className={cn(
-                    styles.instructions,
-                    get_instructions_font_size_class(displayed_instructions),
-                    {
-                      [styles['instructions--expanded']]: instructions_expanded
+              {is_editing_instructions ? (
+                <div className={styles['instructions-editor']}>
+                  <Textarea
+                    value={edited_instructions}
+                    on_change={set_edited_instructions}
+                    placeholder={
+                      props.translations.describe_changes_placeholder
                     }
+                    autofocus
+                    min_rows={1}
+                    max_rows={6}
+                    on_key_down={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault()
+                        handle_save_instructions()
+                      } else if (e.key === 'Escape') {
+                        e.preventDefault()
+                        handle_cancel_edit_instructions()
+                      }
+                    }}
+                    action_icon={
+                      simplified_instructions &&
+                      edited_instructions !== simplified_instructions
+                        ? 'discard'
+                        : undefined
+                    }
+                    action_title={props.translations.restore_original}
+                    on_action_click={() =>
+                      set_edited_instructions(simplified_instructions)
+                    }
+                  />
+                  <div className={styles['instructions-editor__actions']}>
+                    <Button is_small on_click={handle_save_instructions}>
+                      {props.translations.save}
+                    </Button>
+                    <Button
+                      is_small
+                      is_secondary
+                      on_click={handle_cancel_edit_instructions}
+                    >
+                      {props.translations.cancel}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {displayed_instructions && (
+                    <div
+                      className={cn(
+                        styles.instructions,
+                        get_instructions_font_size_class(
+                          displayed_instructions
+                        ),
+                        {
+                          [styles['instructions--expanded']]:
+                            instructions_expanded
+                        }
+                      )}
+                      title={
+                        props.overridden_instructions || props.instructions
+                      }
+                      onClick={() => {
+                        if (
+                          typeof window !== 'undefined' &&
+                          window.getSelection()?.toString()
+                        )
+                          return
+                        set_instructions_expanded(!instructions_expanded)
+                      }}
+                    >
+                      {displayed_instructions}
+                    </div>
                   )}
-                  title={props.overridden_instructions || props.instructions}
-                  onClick={() => {
-                    if (
-                      typeof window !== 'undefined' &&
-                      window.getSelection()?.toString()
-                    )
-                      return
-                    set_instructions_expanded(!instructions_expanded)
-                  }}
-                >
-                  {displayed_instructions}
-                </div>
-              )}
-              {files_in_changes_review.length > 0 && (
-                <div className={styles['instructions-action']}>
-                  <DimmedTextButton
-                    on_click={() =>
-                      props.on_edit_overridden_instructions(
-                        displayed_instructions || undefined
-                      )
-                    }
-                  >
-                    {displayed_instructions
-                      ? props.translations.edit
-                      : props.translations.describe_changes}
-                  </DimmedTextButton>
-                </div>
+                  {files_in_changes_review.length > 0 && (
+                    <div className={styles['instructions-action']}>
+                      <DimmedTextButton
+                        on_click={() => {
+                          set_edited_instructions(displayed_instructions)
+                          set_is_editing_instructions(true)
+                        }}
+                      >
+                        {displayed_instructions
+                          ? props.translations.edit
+                          : props.translations.describe_changes}
+                      </DimmedTextButton>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}

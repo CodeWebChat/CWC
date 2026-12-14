@@ -71,6 +71,9 @@ const InteractiveChangesReview = (props: any) => {
       f.type === 'file' ? { ...f, is_checked: true } : f
     )
   )
+  const [overridden_instructions, set_overridden_instructions] = useState<
+    string | undefined
+  >(props.overridden_instructions)
 
   const handle_toggle_file = ({
     file_path,
@@ -97,6 +100,7 @@ const InteractiveChangesReview = (props: any) => {
     <ChangesReview
       {...props}
       items={items}
+      overridden_instructions={overridden_instructions}
       created_at={props.created_at ?? Date.now() - 1000 * 60 * 3}
       translations={{
         failed_to_apply_changes_to_file: 'Failed to apply changes to file',
@@ -109,11 +113,21 @@ const InteractiveChangesReview = (props: any) => {
         no_changes_to_review_yet: 'No changes to review yet...',
         edit: 'Edit',
         describe_changes: 'Describe changes',
+        describe_changes_placeholder: 'e.g. Add login form',
+        restore_original: 'Restore original',
+        cancel: 'Cancel',
+        save: 'Save',
         ...props.translations
       }}
-      on_edit_overridden_instructions={log_action(
-        'on_edit_overridden_instructions'
-      )}
+      on_edit_overridden_instructions={(value) => {
+        const trimmed = value.trim()
+        set_overridden_instructions(
+          trimmed && trimmed !== props.instructions?.trim()
+            ? trimmed
+            : undefined
+        )
+        log_action('on_edit_overridden_instructions')(value)
+      }}
       on_toggle_file={handle_toggle_file}
       on_focus_file={log_action('on_focus_file')}
       on_go_to_file={log_action('on_go_to_file')}

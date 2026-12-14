@@ -349,7 +349,7 @@ export interface ReviewChangesMessage extends BaseMessage {
 
 export interface EditOverriddenInstructionsMessage extends BaseMessage {
   command: 'EDIT_OVERRIDDEN_INSTRUCTIONS'
-  current_value?: string
+  value: string
   original_instructions?: string
   created_at?: number
 }

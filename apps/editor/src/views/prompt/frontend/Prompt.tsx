@@ -679,10 +679,10 @@ export const Prompt = () => {
                 instructions={instructions}
                 overridden_instructions={overridden_instructions}
                 created_at={changes_review_item_created_at}
-                on_edit_overridden_instructions={(current_value) => {
+                on_edit_overridden_instructions={(value) => {
                   post_message(vscode, {
                     command: 'EDIT_OVERRIDDEN_INSTRUCTIONS',
-                    current_value,
+                    value,
                     original_instructions: instructions,
                     created_at: changes_review_item_created_at
                   })
@@ -703,7 +703,13 @@ export const Prompt = () => {
                     'changes-review.no-changes-to-review-yet'
                   ),
                   edit: t('action.edit'),
-                  describe_changes: t('changes-review.describe-changes')
+                  describe_changes: t('changes-review.describe-changes'),
+                  describe_changes_placeholder: t(
+                    'changes-review.describe-changes-placeholder'
+                  ),
+                  restore_original: t('changes-review.restore-original'),
+                  cancel: t('action.cancel'),
+                  save: t('action.save')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}

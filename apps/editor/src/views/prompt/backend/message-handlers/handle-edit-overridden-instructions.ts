@@ -1,5 +1,3 @@
-import * as vscode from 'vscode'
-import { t } from '@/i18n'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { EditOverriddenInstructionsMessage } from '@/views/prompt/types/messages'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
@@ -8,22 +6,7 @@ export const handle_edit_overridden_instructions = async (
   prompt_view_provider: PromptViewProvider,
   message: EditOverriddenInstructionsMessage
 ): Promise<void> => {
-  const input = await vscode.window.showInputBox({
-    title: t('views.prompt.handlers.handle-edit-overridden-instructions.title'),
-    prompt: t(
-      'views.prompt.handlers.handle-edit-overridden-instructions.prompt'
-    ),
-    value: message.current_value || '',
-    placeHolder: t(
-      'views.prompt.handlers.handle-edit-overridden-instructions.placeholder'
-    )
-  })
-
-  if (input === undefined) {
-    return
-  }
-
-  const trimmed = input.trim()
+  const trimmed = message.value.trim()
   const simplified_original = message.original_instructions
     ? simplify_prompt_symbols({ prompt: message.original_instructions })
     : undefined

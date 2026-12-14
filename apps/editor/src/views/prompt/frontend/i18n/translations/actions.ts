@@ -178,5 +178,41 @@ export const actions = {
     cs: 'Použít',
     hu: 'Alkalmaz',
     bg: 'Приложи'
+  },
+  'action.save': {
+    en: 'Save',
+    pl: 'Zapisz',
+    'zh-cn': '保存',
+    ja: '保存',
+    'zh-tw': '儲存',
+    de: 'Speichern',
+    es: 'Guardar',
+    fr: 'Enregistrer',
+    'pt-br': 'Salvar',
+    ru: 'Сохранить',
+    ko: '저장',
+    it: 'Salva',
+    tr: 'Kaydet',
+    cs: 'Uložit',
+    hu: 'Mentés',
+    bg: 'Запази'
+  },
+  'action.cancel': {
+    en: 'Cancel',
+    pl: 'Anuluj',
+    'zh-cn': '取消',
+    ja: 'キャンセル',
+    'zh-tw': '取消',
+    de: 'Abbrechen',
+    es: 'Cancelar',
+    fr: 'Annuler',
+    'pt-br': 'Cancelar',
+    ru: 'Отмена',
+    ko: '취소',
+    it: 'Annulla',
+    tr: 'İptal',
+    cs: 'Zrušit',
+    hu: 'Mégse',
+    bg: 'Отказ'
   }
 } as const
