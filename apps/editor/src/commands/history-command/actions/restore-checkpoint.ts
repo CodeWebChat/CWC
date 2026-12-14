@@ -102,10 +102,10 @@ export const restore_checkpoint = async (params: {
             )
           if (old_temp_checkpoint) {
             try {
-              const checkpoint_path = get_checkpoint_path(
-                old_temp_checkpoint.timestamp,
-                params.extension_context
-              )
+              const checkpoint_path = get_checkpoint_path({
+                timestamp: old_temp_checkpoint.timestamp,
+                extension_context: params.extension_context
+              })
               await vscode.workspace.fs.delete(
                 vscode.Uri.file(checkpoint_path),
                 {
@@ -121,10 +121,10 @@ export const restore_checkpoint = async (params: {
             }
           }
 
-          temp_checkpoint = await create_temporary_checkpoint(
-            params.workspace_provider,
-            params.extension_context
-          )
+          temp_checkpoint = await create_temporary_checkpoint({
+            workspace_provider: params.workspace_provider,
+            extension_context: params.extension_context
+          })
           await params.extension_context.workspaceState.update(
             TEMPORARY_CHECKPOINT_STATE_KEY,
             temp_checkpoint
@@ -149,20 +149,20 @@ export const restore_checkpoint = async (params: {
           Date.now()
         )
 
-        const checkpoint_dir_path = get_checkpoint_path(
-          params.checkpoint.timestamp,
-          params.extension_context
-        )
+        const checkpoint_dir_path = get_checkpoint_path({
+          timestamp: params.checkpoint.timestamp,
+          extension_context: params.extension_context
+        })
 
-        await restore_workspace_snapshot(
-          checkpoint_dir_path,
-          {
+        await restore_workspace_snapshot({
+          source_dir_path: checkpoint_dir_path,
+          snapshot_data: {
             uses_git: params.checkpoint.uses_git ?? false,
             git_data: params.checkpoint.git_data
           },
-          params.workspace_provider,
+          workspace_provider: params.workspace_provider,
           progress
-        )
+        })
 
         let loaded_history: StashedChangesItem[] = []
         try {

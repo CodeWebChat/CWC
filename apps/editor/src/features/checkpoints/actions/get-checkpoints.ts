@@ -8,17 +8,17 @@ import {
   save_checkpoints_metadata
 } from '../utils/checkpoints-metadata'
 
-export const remove_old_checkpoints = async (
-  checkpoints: Checkpoint[],
+export const remove_old_checkpoints = async (params: {
+  checkpoints: Checkpoint[]
   extension_context: vscode.ExtensionContext
-): Promise<Checkpoint[]> => {
+}): Promise<Checkpoint[]> => {
   const now = Date.now()
   const cutoff_time = now - CHECKPOINT_LIFESPAN
 
   const checkpoints_to_keep: Checkpoint[] = []
   const checkpoints_to_remove: Checkpoint[] = []
 
-  for (const checkpoint of checkpoints) {
+  for (const checkpoint of params.checkpoints) {
     if (
       checkpoint.timestamp < cutoff_time ||
       checkpoints_to_keep.length >= MAX_CHECKPOINTS
@@ -31,10 +31,10 @@ export const remove_old_checkpoints = async (
 
   for (const checkpoint of checkpoints_to_remove) {
     try {
-      const checkpoint_path = get_checkpoint_path(
-        checkpoint.timestamp,
-        extension_context
-      )
+      const checkpoint_path = get_checkpoint_path({
+        timestamp: checkpoint.timestamp,
+        extension_context: params.extension_context
+      })
       await vscode.workspace.fs.delete(vscode.Uri.file(checkpoint_path), {
         recursive: true
       })
@@ -64,10 +64,10 @@ export const get_checkpoints = async (
   let state_updated = false
   for (const checkpoint of checkpoints) {
     try {
-      const checkpoint_path = get_checkpoint_path(
-        checkpoint.timestamp,
+      const checkpoint_path = get_checkpoint_path({
+        timestamp: checkpoint.timestamp,
         extension_context
-      )
+      })
       await vscode.workspace.fs.stat(vscode.Uri.file(checkpoint_path))
       if (checkpoint.trigger !== 'temporary') valid_checkpoints.push(checkpoint)
     } catch {
@@ -76,7 +76,10 @@ export const get_checkpoints = async (
   }
 
   if (state_updated) {
-    await save_checkpoints_metadata(extension_context, valid_checkpoints)
+    await save_checkpoints_metadata({
+      extension_context,
+      checkpoints: valid_checkpoints
+    })
   }
 
   return valid_checkpoints

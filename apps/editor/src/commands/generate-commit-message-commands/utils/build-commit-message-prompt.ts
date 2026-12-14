@@ -112,11 +112,14 @@ export const build_commit_message_prompt = async (params: {
             ? path.relative(workspace_root, absolute_path)
             : file_path
           if (
-            params.workspace_provider.is_ignored_by_patterns(
-              absolute_path,
-              false
-            ) ||
-            params.workspace_provider.is_excluded(relative_path, workspace_root)
+            params.workspace_provider.is_ignored_by_patterns({
+              file_path: absolute_path,
+              is_directory: false
+            }) ||
+            params.workspace_provider.is_excluded({
+              relative_path,
+              workspace_root
+            })
           ) {
             is_ignored = true
           }
@@ -215,11 +218,14 @@ export const build_commit_message_prompt = async (params: {
           ? path.relative(workspace_root, absolute_path)
           : file_path
         if (
-          params.workspace_provider.is_ignored_by_patterns(
-            absolute_path,
-            false
-          ) ||
-          params.workspace_provider.is_excluded(relative_path, workspace_root)
+          params.workspace_provider.is_ignored_by_patterns({
+            file_path: absolute_path,
+            is_directory: false
+          }) ||
+          params.workspace_provider.is_excluded({
+            relative_path,
+            workspace_root
+          })
         ) {
           return ''
         }

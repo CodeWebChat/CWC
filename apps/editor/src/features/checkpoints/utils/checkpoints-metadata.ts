@@ -83,11 +83,11 @@ export const checkpoints_cleanup = async (
   }
 }
 
-export const save_checkpoints_metadata = async (
-  extension_context: vscode.ExtensionContext,
+export const save_checkpoints_metadata = async (params: {
+  extension_context: vscode.ExtensionContext
   checkpoints: Checkpoint[]
-): Promise<void> => {
-  const metadata_path = get_checkpoints_metadata_path(extension_context)
+}): Promise<void> => {
+  const metadata_path = get_checkpoints_metadata_path(params.extension_context)
   try {
     const uri = vscode.Uri.file(metadata_path)
     const temp_uri = vscode.Uri.file(metadata_path + '.tmp')
@@ -95,7 +95,7 @@ export const save_checkpoints_metadata = async (
     await vscode.workspace.fs.createDirectory(dir_uri)
     await vscode.workspace.fs.writeFile(
       temp_uri,
-      new TextEncoder().encode(JSON.stringify(checkpoints, null, 2))
+      new TextEncoder().encode(JSON.stringify(params.checkpoints, null, 2))
     )
     await vscode.workspace.fs.rename(temp_uri, uri, { overwrite: true })
   } catch (error) {

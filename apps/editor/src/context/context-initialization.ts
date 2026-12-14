@@ -145,7 +145,10 @@ export const context_initialization = async (
     }
   })
 
-  shared_context_state.set_providers(workspace_provider, open_editors_provider)
+  shared_context_state.set_providers({
+    workspace_provider,
+    open_editors_provider
+  })
 
   extension_context.subscriptions.push({
     dispose: () => shared_context_state.dispose()
@@ -156,7 +159,7 @@ export const context_initialization = async (
   ) => {
     view.onDidChangeCheckboxState(async (e) => {
       for (const [item, state] of e.items) {
-        await workspace_provider!.update_checkbox_state(item, state)
+        await workspace_provider!.update_checkbox_state({ item, state })
       }
     })
 
@@ -197,16 +200,16 @@ export const context_initialization = async (
     open_editors_view
   )
 
-  const recreate_tree_view = async (
-    view_id: string,
-    provider: vscode.TreeDataProvider<FileItem>,
+  const recreate_tree_view = async (params: {
+    view_id: string
+    provider: vscode.TreeDataProvider<FileItem>
     current_view: vscode.TreeView<FileItem>
-  ): Promise<vscode.TreeView<FileItem>> => {
-    current_view.dispose()
+  }): Promise<vscode.TreeView<FileItem>> => {
+    params.current_view.dispose()
     await new Promise((resolve) => setTimeout(resolve, 0))
 
-    const new_view = vscode.window.createTreeView(view_id, {
-      treeDataProvider: provider,
+    const new_view = vscode.window.createTreeView(params.view_id, {
+      treeDataProvider: params.provider,
       manageCheckboxStateManually: true
     })
 
@@ -222,11 +225,11 @@ export const context_initialization = async (
         workspace_provider.set_selected_files_view_collapsible_state(
           vscode.TreeItemCollapsibleState.Expanded
         )
-        selected_files_view = await recreate_tree_view(
-          'codeWebChatViewSelectedFiles',
-          selected_files_provider,
-          selected_files_view
-        )
+        selected_files_view = await recreate_tree_view({
+          view_id: 'codeWebChatViewSelectedFiles',
+          provider: selected_files_provider,
+          current_view: selected_files_view
+        })
       }
     ),
     vscode.commands.registerCommand(
@@ -235,11 +238,11 @@ export const context_initialization = async (
         workspace_provider.set_selected_files_view_collapsible_state(
           vscode.TreeItemCollapsibleState.Collapsed
         )
-        selected_files_view = await recreate_tree_view(
-          'codeWebChatViewSelectedFiles',
-          selected_files_provider,
-          selected_files_view
-        )
+        selected_files_view = await recreate_tree_view({
+          view_id: 'codeWebChatViewSelectedFiles',
+          provider: selected_files_provider,
+          current_view: selected_files_view
+        })
       }
     ),
     vscode.commands.registerCommand(
@@ -248,11 +251,11 @@ export const context_initialization = async (
         workspace_provider.set_workspace_view_collapsible_state(
           vscode.TreeItemCollapsibleState.Collapsed
         )
-        workspace_view = await recreate_tree_view(
-          'codeWebChatViewWorkspace',
-          workspace_provider,
-          workspace_view
-        )
+        workspace_view = await recreate_tree_view({
+          view_id: 'codeWebChatViewWorkspace',
+          provider: workspace_provider,
+          current_view: workspace_view
+        })
       }
     ),
     vscode.commands.registerCommand('codeWebChat.clearContext', async () => {
@@ -283,7 +286,7 @@ export const context_initialization = async (
 
   open_editors_view.onDidChangeCheckboxState(async (e) => {
     for (const [item, state] of e.items) {
-      await open_editors_provider!.update_checkbox_state(item, state)
+      await open_editors_provider!.update_checkbox_state({ item, state })
     }
   })
 

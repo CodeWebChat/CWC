@@ -12,6 +12,7 @@ import {
 } from '@/context/helpers/walk-ancestors'
 import { is_directory_path } from '@/context/helpers/fs-path-checks'
 import { IgnoreManager, to_ignore_target } from './ignore-manager'
+import { Ignore } from '@/context/utils/ignore'
 import { RangeManager } from './range-manager'
 import { SelectionState, type PathStat } from './selection-state'
 
@@ -41,9 +42,23 @@ export interface IWorkspaceProvider {
   get_workspace_root_for_file(file_path: string): string | undefined
   get_workspace_name(root_path: string): string
   get_range(filePath: string): string | undefined
-  is_excluded(relative_path: string, workspace_root?: string): boolean
-  is_ignored_by_patterns(file_path: string, is_directory?: boolean): boolean
-  is_path_ignored(file_path: string, is_directory?: boolean): boolean
+  is_excluded(params: {
+    relative_path: string
+    workspace_root?: string
+  }): boolean
+  is_ignored_by_patterns(params: {
+    file_path: string
+    is_directory?: boolean
+  }): boolean
+  is_path_ignored(params: {
+    file_path: string
+    is_directory?: boolean
+  }): boolean
+  is_directory_excluded_when_empty(params: {
+    relative_path: string
+    workspace_root: string
+  }): boolean
+  get_allow_patterns(workspace_root: string): Ignore
   get_filtered_directory_entries(
     dir_path: string
   ): Promise<FilteredDirectoryEntry[]>
@@ -165,10 +180,8 @@ export class WorkspaceProvider
     this._selection_state = new SelectionState({
       get_workspace_root_for_file: (file_path) =>
         this.get_workspace_root_for_file(file_path),
-      is_path_ignored: (file_path, is_directory) =>
-        this.is_path_ignored(file_path, is_directory),
-      is_excluded: (relative_path, workspace_root) =>
-        this.is_excluded(relative_path, workspace_root),
+      is_path_ignored: (p) => this.is_path_ignored(p),
+      is_excluded: (p) => this.is_excluded(p),
       get_filtered_directory_entries: (dir_path) =>
         this.get_filtered_directory_entries(dir_path),
       get_directory_file_count: async (dir_path) => {
@@ -278,8 +291,11 @@ export class WorkspaceProvider
     await this.gitignore_initialization
 
     if (reg_paths && reg_paths.length > 0) {
-      await this._selection_state.set_selected_files(reg_paths, {
-        record_history: false
+      await this._selection_state.set_selected_files({
+        file_paths: reg_paths,
+        options: {
+          record_history: false
+        }
       })
     }
   }
@@ -296,7 +312,7 @@ export class WorkspaceProvider
     let matching_root: string | undefined
 
     for (const root of this._workspace_roots) {
-      if (is_within_root(file_path, root)) {
+      if (is_within_root({ dir_path: file_path, workspace_root: root })) {
         if (!matching_root || root.length > matching_root.length) {
           matching_root = root
         }
@@ -403,8 +419,12 @@ export class WorkspaceProvider
     const is_directory = is_directory_path(changed_file_path)
 
     if (
-      this.is_path_ignored(changed_file_path, is_directory) ||
-      (!is_directory && this.is_path_ignored(changed_file_path, true))
+      this.is_path_ignored({ file_path: changed_file_path, is_directory }) ||
+      (!is_directory &&
+        this.is_path_ignored({
+          file_path: changed_file_path,
+          is_directory: true
+        }))
     ) {
       return
     }
@@ -413,10 +433,10 @@ export class WorkspaceProvider
 
     if (!fs.existsSync(changed_file_path)) {
       this._file_workspace_map.delete(changed_file_path)
-      await this._selection_state.handle_file_deleted(
-        changed_file_path,
+      await this._selection_state.handle_file_deleted({
+        deleted_path: changed_file_path,
         workspace_root
-      )
+      })
     }
 
     this._schedule_refresh()
@@ -439,7 +459,7 @@ export class WorkspaceProvider
 
     const is_directory = is_directory_path(created_file_path)
 
-    if (this.is_path_ignored(created_file_path, is_directory)) {
+    if (this.is_path_ignored({ file_path: created_file_path, is_directory })) {
       return
     }
 
@@ -459,15 +479,18 @@ export class WorkspaceProvider
       if (this._is_disposed) return
     }
 
-    for (const dir_path of walk_ancestors(created_file_path, workspace_root)) {
+    for (const dir_path of walk_ancestors({
+      target_path: created_file_path,
+      workspace_root
+    })) {
       this._token_calculator.invalidate_directory_counts(dir_path)
     }
 
-    await this._selection_state.handle_file_created(
-      created_file_path,
+    await this._selection_state.handle_file_created({
+      created_path: created_file_path,
       is_directory,
       workspace_root
-    )
+    })
   }
 
   refresh() {
@@ -571,24 +594,26 @@ export class WorkspaceProvider
   }
 
   async getChildren(element?: FileItem): Promise<FileItem[]> {
-    return this._get_children(element, false)
+    return this._get_children({ element, is_selected_files_view: false })
   }
 
   async getSelectedFilesViewChildren(element?: FileItem): Promise<FileItem[]> {
-    return this._get_children(element, true)
+    return this._get_children({ element, is_selected_files_view: true })
   }
 
-  private async _get_children(
-    element?: FileItem,
-    is_selected_files_view = false
-  ): Promise<FileItem[]> {
+  private async _get_children(params?: {
+    element?: FileItem
+    is_selected_files_view?: boolean
+  }): Promise<FileItem[]> {
     await this.initialization
 
-    if (element) {
-      return this._get_files_and_directories(
-        element.resourceUri.fsPath,
+    const is_selected_files_view = params?.is_selected_files_view ?? false
+
+    if (params?.element) {
+      return this._get_files_and_directories({
+        dir_path: params.element.resourceUri.fsPath,
         is_selected_files_view
-      )
+      })
     }
 
     if (this._workspace_roots.length === 0) {
@@ -600,10 +625,10 @@ export class WorkspaceProvider
       if (!fs.existsSync(single_root)) {
         return []
       }
-      return this._get_files_and_directories(
-        single_root,
+      return this._get_files_and_directories({
+        dir_path: single_root,
         is_selected_files_view
-      )
+      })
     }
 
     return this._get_workspace_folder_items(is_selected_files_view)
@@ -647,21 +672,20 @@ export class WorkspaceProvider
       }
 
       items.push(
-        new FileItem(
-          name,
-          uri,
-          is_selected_files_view
+        new FileItem({
+          label: name,
+          resourceUri: uri,
+          collapsibleState: is_selected_files_view
             ? this._selected_files_view_collapsible_state
             : this._workspace_view_collapsible_state,
-          true,
-          checkbox_state,
-          false,
-          false,
-          total_tokens.total,
-          selected_tokens,
-          undefined,
-          true
-        )
+          isDirectory: true,
+          checkboxState: checkbox_state,
+          isSymbolicLink: false,
+          isOpenFile: false,
+          tokenCount: total_tokens.total,
+          selectedTokenCount: selected_tokens,
+          isWorkspaceRoot: true
+        })
       )
       if (is_selected_files_view) {
         const last_item = items[items.length - 1]
@@ -714,7 +738,7 @@ export class WorkspaceProvider
       }
 
       const is_directory = entry.isDirectory()
-      if (this.is_path_ignored(full_path, is_directory)) {
+      if (this.is_path_ignored({ file_path: full_path, is_directory })) {
         continue
       }
 
@@ -730,29 +754,33 @@ export class WorkspaceProvider
     return filtered
   }
 
-  private async _get_files_and_directories(
-    dir_path: string,
-    is_selected_files_view = false
-  ): Promise<FileItem[]> {
+  private async _get_files_and_directories(params: {
+    dir_path: string
+    is_selected_files_view?: boolean
+  }): Promise<FileItem[]> {
+    const is_selected_files_view = params.is_selected_files_view ?? false
     const items: FileItem[] = []
     try {
-      const workspace_root = this.get_workspace_root_for_file(dir_path)
+      const workspace_root = this.get_workspace_root_for_file(params.dir_path)
       if (!workspace_root) {
         return []
       }
 
-      const relative_dir_path = path.relative(workspace_root, dir_path)
+      const relative_dir_path = path.relative(workspace_root, params.dir_path)
       if (
-        dir_path !== workspace_root &&
-        this.is_excluded(
-          to_ignore_target(relative_dir_path, true),
+        params.dir_path !== workspace_root &&
+        this.is_excluded({
+          relative_path: to_ignore_target({
+            target_path: relative_dir_path,
+            is_directory: true
+          }),
           workspace_root
-        )
+        })
       ) {
         return []
       }
 
-      const entries = await this.get_filtered_directory_entries(dir_path)
+      const entries = await this.get_filtered_directory_entries(params.dir_path)
 
       entries.sort((a, b) => {
         if (a.is_directory && !b.is_directory) return -1
@@ -792,10 +820,10 @@ export class WorkspaceProvider
 
         if (
           is_empty_directory &&
-          this._ignore_manager.is_directory_excluded_when_empty(
+          this._ignore_manager.is_directory_excluded_when_empty({
             relative_path,
             workspace_root
-          )
+          })
         ) {
           continue
         }
@@ -811,24 +839,23 @@ export class WorkspaceProvider
         const final_checkbox_state: vscode.TreeItemCheckboxState | undefined =
           is_empty_directory ? undefined : checkbox_state
 
-        const item = new FileItem(
-          entry.name,
-          uri,
-          is_directory
+        const item = new FileItem({
+          label: entry.name,
+          resourceUri: uri,
+          collapsibleState: is_directory
             ? is_selected_files_view
               ? this._selected_files_view_collapsible_state
               : this._workspace_view_collapsible_state
             : vscode.TreeItemCollapsibleState.None,
-          is_directory,
-          final_checkbox_state,
-          false,
-          false,
-          token_count,
-          selected_tokens,
-          undefined,
-          false,
+          isDirectory: is_directory,
+          checkboxState: final_checkbox_state,
+          isSymbolicLink: false,
+          isOpenFile: false,
+          tokenCount: token_count,
+          selectedTokenCount: selected_tokens,
+          isWorkspaceRoot: false,
           range
-        )
+        })
 
         if (is_selected_files_view) {
           item.contextValue = item.isDirectory
@@ -841,33 +868,36 @@ export class WorkspaceProvider
     } catch (error) {
       Logger.error({
         function_name: '_get_files_and_directories',
-        message: `Error reading directory ${dir_path}`,
+        message: `Error reading directory ${params.dir_path}`,
         data: error
       })
     }
     return items
   }
 
-  async update_checkbox_state(
-    item: Pick<FileItem, 'resourceUri' | 'isDirectory'>,
+  async update_checkbox_state(params: {
+    item: Pick<FileItem, 'resourceUri' | 'isDirectory'>
     state: vscode.TreeItemCheckboxState
-  ): Promise<void> {
+  }): Promise<void> {
     await this.initialization
     if (this._is_disposed) return
-    await this._selection_state.update_checkbox_state(
-      item.resourceUri.fsPath,
-      item.isDirectory,
-      state
-    )
+    await this._selection_state.update_checkbox_state({
+      target_path: params.item.resourceUri.fsPath,
+      is_directory: params.item.isDirectory,
+      state: params.state
+    })
   }
 
-  async update_files_checkbox_state(
-    file_paths: string[],
+  async update_files_checkbox_state(params: {
+    file_paths: string[]
     state: vscode.TreeItemCheckboxState
-  ): Promise<void> {
+  }): Promise<void> {
     await this.initialization
     if (this._is_disposed) return
-    await this._selection_state.update_files_checkbox_state(file_paths, state)
+    await this._selection_state.update_files_checkbox_state({
+      file_paths: params.file_paths,
+      state: params.state
+    })
   }
 
   get_checkbox_state(target_path: string): vscode.TreeItemCheckboxState {
@@ -885,19 +915,39 @@ export class WorkspaceProvider
   async set_selected_files(file_paths: string[]): Promise<void> {
     await this.initialization
     if (this._is_disposed) return
-    await this._selection_state.set_selected_files(file_paths)
+    await this._selection_state.set_selected_files({ file_paths })
   }
 
-  is_excluded(relative_path: string, workspace_root?: string): boolean {
-    return this._ignore_manager.is_excluded(relative_path, workspace_root)
+  is_excluded(params: {
+    relative_path: string
+    workspace_root?: string
+  }): boolean {
+    return this._ignore_manager.is_excluded(params)
   }
 
-  is_path_ignored(file_path: string, is_directory = false): boolean {
-    return this._ignore_manager.is_path_ignored(file_path, is_directory)
+  is_path_ignored(params: {
+    file_path: string
+    is_directory?: boolean
+  }): boolean {
+    return this._ignore_manager.is_path_ignored(params)
   }
 
-  is_ignored_by_patterns(file_path: string, is_directory = false): boolean {
-    return this._ignore_manager.is_ignored_by_patterns(file_path, is_directory)
+  is_ignored_by_patterns(params: {
+    file_path: string
+    is_directory?: boolean
+  }): boolean {
+    return this._ignore_manager.is_ignored_by_patterns(params)
+  }
+
+  is_directory_excluded_when_empty(params: {
+    relative_path: string
+    workspace_root: string
+  }): boolean {
+    return this._ignore_manager.is_directory_excluded_when_empty(params)
+  }
+
+  get_allow_patterns(workspace_root: string): Ignore {
+    return this._ignore_manager.get_allow_patterns(workspace_root)
   }
 
   is_partially_selected(target_path: string): boolean {
@@ -938,10 +988,13 @@ export class WorkspaceProvider
       const relative_dir_path = path.relative(workspace_root, dir_path)
       if (
         dir_path !== workspace_root &&
-        this.is_excluded(
-          to_ignore_target(relative_dir_path, true),
+        this.is_excluded({
+          relative_path: to_ignore_target({
+            target_path: relative_dir_path,
+            is_directory: true
+          }),
           workspace_root
-        )
+        })
       ) {
         return
       }
@@ -984,7 +1037,7 @@ export class WorkspaceProvider
 
           if (workspace_root) {
             const is_directory = !!(type & vscode.FileType.Directory)
-            if (this.is_path_ignored(file_path, is_directory)) {
+            if (this.is_path_ignored({ file_path, is_directory })) {
               continue
             }
           }
@@ -1040,31 +1093,57 @@ export class WorkspaceProvider
       if (this._is_disposed) return
 
       this._needs_deferred_reconcile = false
-      await this._selection_state.set_selected_files(selected_paths, {
-        record_history: false
+      await this._selection_state.set_selected_files({
+        file_paths: selected_paths,
+        options: {
+          record_history: false
+        }
       })
     })
   }
 }
 
 export class FileItem extends vscode.TreeItem {
-  constructor(
-    public readonly label: string,
-    public readonly resourceUri: vscode.Uri,
-    public collapsibleState: vscode.TreeItemCollapsibleState,
-    public isDirectory: boolean,
-    public checkboxState: vscode.TreeItemCheckboxState | undefined,
-    public isSymbolicLink: boolean = false,
-    public isOpenFile: boolean = false,
-    public tokenCount?: number,
-    public selectedTokenCount?: number,
-    description?: string,
-    public isWorkspaceRoot: boolean = false,
-    public range?: string
-  ) {
-    super(label, collapsibleState)
+  public readonly label: string
+  public readonly resourceUri: vscode.Uri
+  public collapsibleState: vscode.TreeItemCollapsibleState
+  public isDirectory: boolean
+  public checkboxState: vscode.TreeItemCheckboxState | undefined
+  public isSymbolicLink: boolean
+  public isOpenFile: boolean
+  public tokenCount?: number
+  public selectedTokenCount?: number
+  public isWorkspaceRoot: boolean
+  public range?: string
+
+  constructor(params: {
+    label: string
+    resourceUri: vscode.Uri
+    collapsibleState: vscode.TreeItemCollapsibleState
+    isDirectory: boolean
+    checkboxState: vscode.TreeItemCheckboxState | undefined
+    isSymbolicLink?: boolean
+    isOpenFile?: boolean
+    tokenCount?: number
+    selectedTokenCount?: number
+    description?: string
+    isWorkspaceRoot?: boolean
+    range?: string
+  }) {
+    super(params.label, params.collapsibleState)
+    this.label = params.label
+    this.resourceUri = params.resourceUri
+    this.collapsibleState = params.collapsibleState
+    this.isDirectory = params.isDirectory
+    this.checkboxState = params.checkboxState
+    this.isSymbolicLink = params.isSymbolicLink ?? false
+    this.isOpenFile = params.isOpenFile ?? false
+    this.tokenCount = params.tokenCount
+    this.selectedTokenCount = params.selectedTokenCount
+    this.isWorkspaceRoot = params.isWorkspaceRoot ?? false
+    this.range = params.range
     this.tooltip = this.resourceUri.fsPath
-    this.description = description
+    this.description = params.description
 
     if (this.isWorkspaceRoot) {
       this.contextValue = 'workspaceRoot'

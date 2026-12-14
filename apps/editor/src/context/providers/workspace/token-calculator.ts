@@ -11,8 +11,8 @@ import { format_workspace_display_path } from '../../helpers/format-workspace-di
 const format_binary_wrapper = (display_path: string) =>
   `### File: \`${display_path}\`\n\nBinary file\n\n`
 
-const format_text_wrapper = (display_path: string, text = '') =>
-  `### File: \`${display_path}\`\n\n\`\`\`\n${text}\n\`\`\`\n\n`
+const format_text_wrapper = (params: { display_path: string; text?: string }) =>
+  `### File: \`${params.display_path}\`\n\n\`\`\`\n${params.text ?? ''}\n\`\`\`\n\n`
 
 export class TokenCalculator {
   private _file_token_counts: Map<string, number> = new Map()
@@ -31,7 +31,10 @@ export class TokenCalculator {
       return
     }
 
-    for (const dir_path of walk_ancestors(changed_file_path, workspace_root)) {
+    for (const dir_path of walk_ancestors({
+      target_path: changed_file_path,
+      workspace_root
+    })) {
       this.invalidate_directory_counts(dir_path)
     }
   }
@@ -70,10 +73,10 @@ export class TokenCalculator {
     }
 
     const range = this._provider.get_range(file_path)
-    const display_path = format_workspace_display_path(
+    const display_path = format_workspace_display_path({
       file_path,
-      this._provider
-    )
+      workspace_provider: this._provider
+    })
 
     if (!range) {
       let estimated_tokens = 0
@@ -94,7 +97,7 @@ export class TokenCalculator {
             format_binary_wrapper(display_path).length / 4
           )
         } else {
-          const wrapper_len = format_text_wrapper(display_path).length
+          const wrapper_len = format_text_wrapper({ display_path }).length
           estimated_tokens = Math.floor((file_size + wrapper_len) / 4)
         }
       }
@@ -109,10 +112,13 @@ export class TokenCalculator {
 
       const wrapped = is_binary
         ? format_binary_wrapper(display_path)
-        : format_text_wrapper(
+        : format_text_wrapper({
             display_path,
-            apply_range_to_content(buffer.toString('utf8'), range)
-          )
+            text: apply_range_to_content({
+              content: buffer.toString('utf8'),
+              range_string: range
+            })
+          })
 
       const token_count = Math.floor(wrapped.length / 4)
       this._file_token_counts.set(file_path, token_count)
@@ -147,7 +153,12 @@ export class TokenCalculator {
         return { total: 0, file_count: 0 }
       }
 
-      if (this._provider.is_path_ignored(dir_path, true)) {
+      if (
+        this._provider.is_path_ignored({
+          file_path: dir_path,
+          is_directory: true
+        })
+      ) {
         this._directory_token_counts.set(dir_path, 0)
         this._directory_file_counts.set(dir_path, 0)
         return { total: 0, file_count: 0 }
@@ -205,7 +216,12 @@ export class TokenCalculator {
         return 0
       }
 
-      if (this._provider.is_path_ignored(dir_path, true)) {
+      if (
+        this._provider.is_path_ignored({
+          file_path: dir_path,
+          is_directory: true
+        })
+      ) {
         this._directory_selected_token_counts.set(dir_path, 0)
         return 0
       }

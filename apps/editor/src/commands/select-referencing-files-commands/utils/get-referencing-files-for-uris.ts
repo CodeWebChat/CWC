@@ -110,7 +110,7 @@ export const get_referencing_files_for_uris = async (params: {
               params.workspace_provider.get_workspace_root_for_file(
                 file_path
               ) &&
-              !params.workspace_provider.is_ignored_by_patterns(file_path)
+              !params.workspace_provider.is_ignored_by_patterns({ file_path })
             ) {
               if (!file_map.has(file_path)) {
                 let imports = cached_imports.get(file_path)

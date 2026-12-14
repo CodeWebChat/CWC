@@ -1,12 +1,12 @@
-export const apply_range_to_content = (
-  content: string,
+export const apply_range_to_content = (params: {
+  content: string
   range_string: string
-): string => {
-  const lines = content.split(/\r?\n/)
+}): string => {
+  const lines = params.content.split(/\r?\n/)
   const total_lines = lines.length
   const included_lines = new Set<number>()
 
-  const parts = range_string.trim().split(/\s+/)
+  const parts = params.range_string.trim().split(/\s+/)
   for (const part of parts) {
     const match = part.match(/^(\d+)?-(\d+)?$/)
     if (!match) continue

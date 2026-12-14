@@ -57,7 +57,7 @@ export const select_definition_file_command = (
           return
         }
 
-        if (workspace_provider.is_ignored_by_patterns(file_path)) {
+        if (workspace_provider.is_ignored_by_patterns({ file_path })) {
           vscode.window.showWarningMessage(
             t('command.select-definition-file-command.ignored')
           )

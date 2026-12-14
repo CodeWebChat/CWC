@@ -2,6 +2,119 @@ import * as path from 'path'
 import * as vscode from 'vscode'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 
+const count_non_excluded_in_directory = async (params: {
+  dir_uri: vscode.Uri
+  root_path: string
+  workspace_provider: WorkspaceProvider
+}): Promise<number> => {
+  let count = 0
+  const entries = await vscode.workspace.fs.readDirectory(params.dir_uri)
+
+  for (const [name, type] of entries) {
+    const child_uri = vscode.Uri.joinPath(params.dir_uri, name)
+    const workspace_root =
+      params.workspace_provider.get_workspace_root_for_file(child_uri.fsPath) ||
+      params.root_path
+    const relative_path = path.relative(workspace_root, child_uri.fsPath)
+    const is_symlink = (type & vscode.FileType.SymbolicLink) !== 0
+    const is_directory = !is_symlink && (type & vscode.FileType.Directory) !== 0
+
+    if (
+      params.workspace_provider.is_excluded({
+        relative_path: is_directory ? `${relative_path}/` : relative_path,
+        workspace_root
+      }) ||
+      params.workspace_provider.is_ignored_by_patterns({
+        file_path: child_uri.fsPath,
+        is_directory
+      })
+    ) {
+      continue
+    }
+
+    if (is_directory) {
+      count += await count_non_excluded_in_directory({
+        ...params,
+        dir_uri: child_uri
+      })
+    } else {
+      count++
+    }
+  }
+
+  return count
+}
+
+const delete_non_excluded_in_directory = async (params: {
+  dir_uri: vscode.Uri
+  root_path: string
+  workspace_provider: WorkspaceProvider
+  progress?: vscode.Progress<{ message?: string; increment?: number }>
+  _increment?: number
+}): Promise<boolean> => {
+  const entries = await vscode.workspace.fs.readDirectory(params.dir_uri)
+  let deleted_any = false
+
+  for (const [name, type] of entries) {
+    const child_uri = vscode.Uri.joinPath(params.dir_uri, name)
+    const workspace_root =
+      params.workspace_provider.get_workspace_root_for_file(child_uri.fsPath) ||
+      params.root_path
+    const relative_path = path.relative(workspace_root, child_uri.fsPath)
+    const is_symlink = (type & vscode.FileType.SymbolicLink) !== 0
+    const is_directory = !is_symlink && (type & vscode.FileType.Directory) !== 0
+
+    if (
+      params.workspace_provider.is_excluded({
+        relative_path: is_directory ? `${relative_path}/` : relative_path,
+        workspace_root
+      }) ||
+      params.workspace_provider.is_ignored_by_patterns({
+        file_path: child_uri.fsPath,
+        is_directory
+      })
+    ) {
+      continue
+    }
+
+    if (is_directory) {
+      const child_deleted = await delete_non_excluded_in_directory({
+        ...params,
+        dir_uri: child_uri
+      })
+      if (child_deleted) {
+        deleted_any = true
+      }
+    } else {
+      await vscode.workspace.fs.delete(child_uri, { recursive: true })
+      deleted_any = true
+      if (params.progress && params._increment) {
+        params.progress.report({ increment: params._increment })
+      }
+    }
+  }
+
+  const workspace_root =
+    params.workspace_provider.get_workspace_root_for_file(
+      params.dir_uri.fsPath
+    ) || params.root_path
+  const relative_path = path.relative(workspace_root, params.dir_uri.fsPath)
+  const remaining = await vscode.workspace.fs.readDirectory(params.dir_uri)
+  if (
+    remaining.length === 0 &&
+    (deleted_any ||
+      !params.workspace_provider.is_directory_excluded_when_empty({
+        relative_path,
+        workspace_root
+      }))
+  ) {
+    await vscode.workspace.fs.delete(params.dir_uri, { recursive: false })
+    return true
+  }
+
+  return deleted_any
+}
+
 const count_sync_operations = async (params: {
   source_dir: vscode.Uri
   dest_dir: vscode.Uri
@@ -30,21 +143,31 @@ const count_sync_operations = async (params: {
           dest_uri.fsPath
         ) || params.root_path
       const relative_path = path.relative(workspace_root, dest_uri.fsPath)
-      const is_directory = (type & vscode.FileType.Directory) !== 0
+      const is_symlink = (type & vscode.FileType.SymbolicLink) !== 0
+      const is_directory =
+        !is_symlink && (type & vscode.FileType.Directory) !== 0
 
       if (
-        params.workspace_provider.is_excluded(
-          is_directory ? `${relative_path}/` : relative_path,
+        params.workspace_provider.is_excluded({
+          relative_path: is_directory ? `${relative_path}/` : relative_path,
           workspace_root
-        ) ||
-        params.workspace_provider.is_ignored_by_patterns(
-          dest_uri.fsPath,
+        }) ||
+        params.workspace_provider.is_ignored_by_patterns({
+          file_path: dest_uri.fsPath,
           is_directory
-        )
+        })
       ) {
         continue
       }
-      count++
+      if (is_directory) {
+        count += await count_non_excluded_in_directory({
+          dir_uri: dest_uri,
+          root_path: params.root_path,
+          workspace_provider: params.workspace_provider
+        })
+      } else {
+        count++
+      }
     }
   }
 
@@ -120,24 +243,36 @@ export const sync_directory = async (params: {
           dest_uri.fsPath
         ) || params.root_path
       const relative_path = path.relative(workspace_root, dest_uri.fsPath)
-      const is_directory = (type & vscode.FileType.Directory) !== 0
+      const is_symlink = (type & vscode.FileType.SymbolicLink) !== 0
+      const is_directory =
+        !is_symlink && (type & vscode.FileType.Directory) !== 0
 
       if (
-        params.workspace_provider.is_excluded(
-          is_directory ? `${relative_path}/` : relative_path,
+        params.workspace_provider.is_excluded({
+          relative_path: is_directory ? `${relative_path}/` : relative_path,
           workspace_root
-        ) ||
-        params.workspace_provider.is_ignored_by_patterns(
-          dest_uri.fsPath,
+        }) ||
+        params.workspace_provider.is_ignored_by_patterns({
+          file_path: dest_uri.fsPath,
           is_directory
-        )
+        })
       ) {
         continue
       }
 
-      await vscode.workspace.fs.delete(dest_uri, { recursive: true })
-      if (params.progress && params._increment) {
-        params.progress.report({ increment: params._increment })
+      if (is_directory) {
+        await delete_non_excluded_in_directory({
+          dir_uri: dest_uri,
+          root_path: params.root_path,
+          workspace_provider: params.workspace_provider,
+          progress: params.progress,
+          _increment: params._increment
+        })
+      } else {
+        await vscode.workspace.fs.delete(dest_uri, { recursive: true })
+        if (params.progress && params._increment) {
+          params.progress.report({ increment: params._increment })
+        }
       }
     }
   }

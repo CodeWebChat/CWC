@@ -35,16 +35,19 @@ export const delete_checkpoint_with_undo = async (params: {
     (c) => c.timestamp !== params.checkpoint.timestamp
   )
 
-  await save_checkpoints_metadata(params.extension_context, updated_checkpoints)
+  await save_checkpoints_metadata({
+    extension_context: params.extension_context,
+    checkpoints: updated_checkpoints
+  })
 
   params.on_did_update_checkpoints?.(updated_checkpoints)
 
   const finalize = async () => {
     try {
-      const checkpoint_path = get_checkpoint_path(
-        params.checkpoint.timestamp,
-        params.extension_context
-      )
+      const checkpoint_path = get_checkpoint_path({
+        timestamp: params.checkpoint.timestamp,
+        extension_context: params.extension_context
+      })
       await vscode.workspace.fs.delete(vscode.Uri.file(checkpoint_path), {
         recursive: true
       })
@@ -82,10 +85,10 @@ export const delete_checkpoint_with_undo = async (params: {
       current_checkpoints.push(params.checkpoint)
       current_checkpoints.sort((a, b) => b.timestamp - a.timestamp)
 
-      await save_checkpoints_metadata(
-        params.extension_context,
-        current_checkpoints
-      )
+      await save_checkpoints_metadata({
+        extension_context: params.extension_context,
+        checkpoints: current_checkpoints
+      })
 
       params.on_did_update_checkpoints?.(current_checkpoints)
 

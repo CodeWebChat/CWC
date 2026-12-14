@@ -67,7 +67,10 @@ export namespace FilesCollector {
             if (!is_binary) {
               content = buffer.toString('utf8')
               if (range) {
-                content = apply_range_to_content(content, range)
+                content = apply_range_to_content({
+                  content,
+                  range_string: range
+                })
               }
             }
           }

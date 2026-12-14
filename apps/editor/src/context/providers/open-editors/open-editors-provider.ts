@@ -66,7 +66,10 @@ export class OpenEditorsProvider
     return (
       !!this._workspace_provider.get_workspace_root_for_file(file_path) &&
       is_existing_file(file_path) &&
-      !this._workspace_provider.is_path_ignored(file_path, false)
+      !this._workspace_provider.is_path_ignored({
+        file_path,
+        is_directory: false
+      })
     )
   }
 
@@ -214,20 +217,19 @@ export class OpenEditorsProvider
           (await this._workspace_provider.calculate_file_tokens(file_path)))
         : undefined
 
-      const item = new FileItem(
-        file_name,
-        file_uri,
-        vscode.TreeItemCollapsibleState.None,
-        false,
-        checkbox_state,
-        false,
-        true,
-        tokens,
-        undefined,
+      const item = new FileItem({
+        label: file_name,
+        resourceUri: file_uri,
+        collapsibleState: vscode.TreeItemCollapsibleState.None,
+        isDirectory: false,
+        checkboxState: checkbox_state,
+        isSymbolicLink: false,
+        isOpenFile: true,
+        tokenCount: tokens,
         description,
-        false,
+        isWorkspaceRoot: false,
         range
-      )
+      })
 
       items.push(item)
     }
@@ -254,26 +256,26 @@ export class OpenEditorsProvider
     }
   }
 
-  async update_checkbox_state(
-    item: Pick<FileItem, 'resourceUri'>,
+  async update_checkbox_state(params: {
+    item: Pick<FileItem, 'resourceUri'>
     state: vscode.TreeItemCheckboxState
-  ): Promise<void> {
+  }): Promise<void> {
     await this._workspace_provider.initialization
 
-    const key = item.resourceUri.fsPath
+    const key = params.item.resourceUri.fsPath
 
     if (
-      state === vscode.TreeItemCheckboxState.Checked &&
+      params.state === vscode.TreeItemCheckboxState.Checked &&
       this._preview_tabs.get(key) === true &&
       this._is_selectable_file(key)
     ) {
-      await this._open_file_in_non_preview_mode(item.resourceUri)
+      await this._open_file_in_non_preview_mode(params.item.resourceUri)
     }
 
-    await this._workspace_provider.update_checkbox_state(
-      { resourceUri: item.resourceUri, isDirectory: false },
-      state
-    )
+    await this._workspace_provider.update_checkbox_state({
+      item: { resourceUri: params.item.resourceUri, isDirectory: false },
+      state: params.state
+    })
   }
 
   async clear_selected_files(): Promise<void> {
@@ -286,10 +288,10 @@ export class OpenEditorsProvider
           !!this._workspace_provider.get_workspace_root_for_file(file_path)
       )
 
-    await this._workspace_provider.update_files_checkbox_state(
-      open_editor_paths,
-      vscode.TreeItemCheckboxState.Unchecked
-    )
+    await this._workspace_provider.update_files_checkbox_state({
+      file_paths: open_editor_paths,
+      state: vscode.TreeItemCheckboxState.Unchecked
+    })
   }
 
   async select_all(): Promise<void> {
@@ -312,10 +314,10 @@ export class OpenEditorsProvider
       }
     }
 
-    await this._workspace_provider.update_files_checkbox_state(
-      files_to_select,
-      vscode.TreeItemCheckboxState.Checked
-    )
+    await this._workspace_provider.update_files_checkbox_state({
+      file_paths: files_to_select,
+      state: vscode.TreeItemCheckboxState.Checked
+    })
   }
 
   get_selected_files(): string[] {

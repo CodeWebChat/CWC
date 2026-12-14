@@ -18,6 +18,9 @@ export const update_checkpoint_description = async (params: {
   )
   if (checkpoint_to_update) {
     checkpoint_to_update.description = params.description
-    await save_checkpoints_metadata(params.extension_context, checkpoints)
+    await save_checkpoints_metadata({
+      extension_context: params.extension_context,
+      checkpoints
+    })
   }
 }

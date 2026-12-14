@@ -118,7 +118,7 @@ export const copy_markdown_commands = (
             let content = new TextDecoder().decode(content_uint8_array)
 
             if (range) {
-              content = apply_range_to_content(content, range)
+              content = apply_range_to_content({ content, range_string: range })
             }
 
             context_text += PromptBuilder.build_file_context({

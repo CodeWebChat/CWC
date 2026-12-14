@@ -1,12 +1,12 @@
 import { normalize_path } from '@/utils/normalize-path'
 
-export const prefix_gitignore_rules = (
-  gitignore_content: string,
+export const prefix_gitignore_rules = (params: {
+  gitignore_content: string
   relative_dir_path: string
-): string[] => {
-  const normalized_dir = normalize_path(relative_dir_path)
+}): string[] => {
+  const normalized_dir = normalize_path(params.relative_dir_path)
 
-  return gitignore_content
+  return params.gitignore_content
     .split(/\r?\n/)
     .map((rule) => rule.trim())
     .filter((rule) => rule && !rule.startsWith('#'))

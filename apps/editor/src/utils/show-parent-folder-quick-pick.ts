@@ -86,25 +86,18 @@ export const show_parent_folder_quick_pick = async (params: {
       const selected = folder_quick_pick.selectedItems[0]
       if (selected) {
         folder_accepted = true
-        const file_item = new FileItem(
-          path.basename(selected.full_path),
-          vscode.Uri.file(selected.full_path),
-          vscode.TreeItemCollapsibleState.Collapsed,
-          true,
-          vscode.TreeItemCheckboxState.Unchecked,
-          false,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        const file_item = new FileItem({
+          label: path.basename(selected.full_path),
+          resourceUri: vscode.Uri.file(selected.full_path),
+          collapsibleState: vscode.TreeItemCollapsibleState.Collapsed,
+          isDirectory: true,
+          checkboxState: vscode.TreeItemCheckboxState.Unchecked
+        })
 
-        await params.workspace_provider.update_checkbox_state(
-          file_item,
-          vscode.TreeItemCheckboxState.Checked
-        )
+        await params.workspace_provider.update_checkbox_state({
+          item: file_item,
+          state: vscode.TreeItemCheckboxState.Checked
+        })
         folder_quick_pick.hide()
       }
     })

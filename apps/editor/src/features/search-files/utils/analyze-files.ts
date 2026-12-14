@@ -62,7 +62,7 @@ export const analyze_files = async (params: {
 
           const range = params.workspace_provider.get_range(file_path)
           if (range) {
-            content = apply_range_to_content(content, range)
+            content = apply_range_to_content({ content, range_string: range })
           }
 
           const shrunk_content = shrink_file(content, path.extname(file_path))

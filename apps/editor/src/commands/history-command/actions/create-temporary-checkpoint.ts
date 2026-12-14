@@ -5,21 +5,27 @@ import { get_checkpoint_path } from '@/features/checkpoints/utils'
 import { create_workspace_snapshot } from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
 
-export const create_temporary_checkpoint = async (
-  workspace_provider: WorkspaceProvider,
+export const create_temporary_checkpoint = async (params: {
+  workspace_provider: WorkspaceProvider
   extension_context: vscode.ExtensionContext
-): Promise<Checkpoint | undefined> => {
+}): Promise<Checkpoint | undefined> => {
   const workspace_folders = vscode.workspace.workspaceFolders
   if (!workspace_folders || !(await has_git_repository(workspace_folders))) {
     return undefined
   }
 
   const timestamp = Date.now()
-  const checkpoint_dir_path = get_checkpoint_path(timestamp, extension_context)
+  const checkpoint_dir_path = get_checkpoint_path({
+    timestamp,
+    extension_context: params.extension_context
+  })
   const checkpoint_dir_uri = vscode.Uri.file(checkpoint_dir_path)
   await vscode.workspace.fs.createDirectory(checkpoint_dir_uri)
 
-  const snapshot_data = await create_workspace_snapshot(checkpoint_dir_path)
+  const snapshot_data = await create_workspace_snapshot({
+    dest_dir_path: checkpoint_dir_path,
+    workspace_provider: params.workspace_provider
+  })
 
   if (!snapshot_data.uses_git || !snapshot_data.git_data) {
     await vscode.workspace.fs.delete(checkpoint_dir_uri, {
@@ -48,7 +54,7 @@ export const create_temporary_checkpoint = async (
     trigger: 'temporary',
     uses_git: snapshot_data.uses_git,
     git_data: snapshot_data.git_data,
-    selected_files: workspace_provider.get_all_selected_paths(),
+    selected_files: params.workspace_provider.get_all_selected_paths(),
     active_tabs
   }
   return new_checkpoint

@@ -54,10 +54,10 @@ export const create_checkpoint = async (params: {
       )
     if (old_temp_checkpoint) {
       try {
-        const checkpoint_path = get_checkpoint_path(
-          old_temp_checkpoint.timestamp,
-          params.extension_context
-        )
+        const checkpoint_path = get_checkpoint_path({
+          timestamp: old_temp_checkpoint.timestamp,
+          extension_context: params.extension_context
+        })
         await vscode.workspace.fs.delete(vscode.Uri.file(checkpoint_path), {
           recursive: true
         })
@@ -83,18 +83,19 @@ export const create_checkpoint = async (params: {
         Date.now()
       )
 
-      const checkpoint_dir_path = get_checkpoint_path(
+      const checkpoint_dir_path = get_checkpoint_path({
         timestamp,
-        params.extension_context
-      )
+        extension_context: params.extension_context
+      })
       const checkpoint_dir_uri = vscode.Uri.file(checkpoint_dir_path)
       await vscode.workspace.fs.createDirectory(checkpoint_dir_uri)
 
-      const snapshot_data = await create_workspace_snapshot(
-        checkpoint_dir_path,
-        params.exclude_paths,
-        params.override_contents
-      )
+      const snapshot_data = await create_workspace_snapshot({
+        dest_dir_path: checkpoint_dir_path,
+        exclude_paths: params.exclude_paths,
+        override_contents: params.override_contents,
+        workspace_provider: params.workspace_provider
+      })
 
       if (
         trigger === 'manual' &&
@@ -119,16 +120,16 @@ export const create_checkpoint = async (params: {
 
       let checkpoints = await get_checkpoints(params.extension_context)
 
-      checkpoints = await remove_old_checkpoints(
+      checkpoints = await remove_old_checkpoints({
         checkpoints,
-        params.extension_context
-      )
+        extension_context: params.extension_context
+      })
 
-      const final_description = get_incremented_description(
+      const final_description = get_incremented_description({
         trigger,
-        params.description,
+        description: params.description,
         checkpoints
-      )
+      })
 
       const active_tabs: CheckpointTab[] = []
       const tab_groups = vscode.window.tabGroups.all
@@ -197,7 +198,10 @@ export const create_checkpoint = async (params: {
 
       checkpoints.unshift(checkpoint_object)
 
-      await save_checkpoints_metadata(params.extension_context, checkpoints)
+      await save_checkpoints_metadata({
+        extension_context: params.extension_context,
+        checkpoints
+      })
 
       await params.extension_context.workspaceState.update(
         CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY,

@@ -244,10 +244,10 @@ export const history_command = (params: {
             const three_hours_in_ms = 3 * 60 * 60 * 1000
             if (Date.now() - temp_checkpoint.timestamp < three_hours_in_ms) {
               try {
-                const checkpoint_path = get_checkpoint_path(
-                  temp_checkpoint.timestamp,
-                  params.extension_context
-                )
+                const checkpoint_path = get_checkpoint_path({
+                  timestamp: temp_checkpoint.timestamp,
+                  extension_context: params.extension_context
+                })
                 await vscode.workspace.fs.stat(vscode.Uri.file(checkpoint_path))
                 temp_checkpoint_is_valid = true
               } catch {

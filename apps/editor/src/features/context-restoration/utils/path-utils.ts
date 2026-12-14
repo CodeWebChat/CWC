@@ -84,19 +84,21 @@ export const condense_paths = (params: {
           abs_entry_path
         )
         if (
-          params.workspace_provider.is_excluded(
-            is_directory ? `${relative_entry_path}/` : relative_entry_path,
-            current_workspace_root
-          )
+          params.workspace_provider.is_excluded({
+            relative_path: is_directory
+              ? `${relative_entry_path}/`
+              : relative_entry_path,
+            workspace_root: current_workspace_root
+          })
         ) {
           continue
         }
 
         if (
-          params.workspace_provider.is_ignored_by_patterns(
-            abs_entry_path,
+          params.workspace_provider.is_ignored_by_patterns({
+            file_path: abs_entry_path,
             is_directory
-          )
+          })
         ) {
           continue
         }

@@ -15,10 +15,10 @@ export const clear_all_checkpoints = async (
 
     for (const checkpoint of checkpoints) {
       try {
-        const checkpoint_path = get_checkpoint_path(
-          checkpoint.timestamp,
+        const checkpoint_path = get_checkpoint_path({
+          timestamp: checkpoint.timestamp,
           extension_context
-        )
+        })
         await vscode.workspace.fs.delete(vscode.Uri.file(checkpoint_path), {
           recursive: true
         })
@@ -35,10 +35,10 @@ export const clear_all_checkpoints = async (
     )
     if (temp_checkpoint) {
       try {
-        const checkpoint_path = get_checkpoint_path(
-          temp_checkpoint.timestamp,
+        const checkpoint_path = get_checkpoint_path({
+          timestamp: temp_checkpoint.timestamp,
           extension_context
-        )
+        })
         await vscode.workspace.fs.delete(vscode.Uri.file(checkpoint_path), {
           recursive: true
         })
@@ -55,7 +55,10 @@ export const clear_all_checkpoints = async (
       undefined
     )
 
-    await save_checkpoints_metadata(extension_context, [])
+    await save_checkpoints_metadata({
+      extension_context,
+      checkpoints: []
+    })
   }
   await vscode.window.withProgress(
     {

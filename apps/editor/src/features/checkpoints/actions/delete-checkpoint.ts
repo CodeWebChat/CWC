@@ -18,13 +18,16 @@ export const delete_checkpoint = async (params: {
   const updated_checkpoints = checkpoints.filter(
     (c) => c.timestamp !== params.checkpoint_to_delete.timestamp
   )
-  await save_checkpoints_metadata(params.extension_context, updated_checkpoints)
+  await save_checkpoints_metadata({
+    extension_context: params.extension_context,
+    checkpoints: updated_checkpoints
+  })
 
   try {
-    const checkpoint_path = get_checkpoint_path(
-      params.checkpoint_to_delete.timestamp,
-      params.extension_context
-    )
+    const checkpoint_path = get_checkpoint_path({
+      timestamp: params.checkpoint_to_delete.timestamp,
+      extension_context: params.extension_context
+    })
     await vscode.workspace.fs.delete(vscode.Uri.file(checkpoint_path), {
       recursive: true
     })

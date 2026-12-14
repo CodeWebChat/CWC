@@ -23,14 +23,14 @@ export const accept_checkpoint = async (params: {
     const checkpoint_to_update = checkpoints[checkpoint_index]
     const old_timestamp = checkpoint_to_update.timestamp
     const new_timestamp = Math.max(Date.now(), old_timestamp + 1)
-    const old_path = get_checkpoint_path(
-      old_timestamp,
-      params.extension_context
-    )
-    const new_path = get_checkpoint_path(
-      new_timestamp,
-      params.extension_context
-    )
+    const old_path = get_checkpoint_path({
+      timestamp: old_timestamp,
+      extension_context: params.extension_context
+    })
+    const new_path = get_checkpoint_path({
+      timestamp: new_timestamp,
+      extension_context: params.extension_context
+    })
     try {
       await vscode.workspace.fs.rename(
         vscode.Uri.file(old_path),
@@ -51,11 +51,11 @@ export const accept_checkpoint = async (params: {
       const other_checkpoints = checkpoints
         .filter((_, i) => i !== checkpoint_index)
         .sort((a, b) => b.timestamp - a.timestamp)
-      checkpoint_to_update.description = get_incremented_description(
-        'changes-reviewed',
-        params.description,
-        other_checkpoints
-      )
+      checkpoint_to_update.description = get_incremented_description({
+        trigger: 'changes-reviewed',
+        description: params.description,
+        checkpoints: other_checkpoints
+      })
     }
 
     try {
@@ -73,6 +73,9 @@ export const accept_checkpoint = async (params: {
 
     checkpoints.sort((a, b) => b.timestamp - a.timestamp)
 
-    await save_checkpoints_metadata(params.extension_context, checkpoints)
+    await save_checkpoints_metadata({
+      extension_context: params.extension_context,
+      checkpoints
+    })
   }
 }

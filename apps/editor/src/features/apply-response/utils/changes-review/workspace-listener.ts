@@ -210,8 +210,14 @@ export const setup_workspace_listeners = async (params: {
       return true
     }
     return (
-      params.workspace_provider.is_ignored_by_patterns(abs_path, false) ||
-      params.workspace_provider.is_excluded(relative_path, workspace_root)
+      params.workspace_provider.is_ignored_by_patterns({
+        file_path: abs_path,
+        is_directory: false
+      }) ||
+      params.workspace_provider.is_excluded({
+        relative_path,
+        workspace_root
+      })
     )
   }
 
@@ -1258,14 +1264,14 @@ export const setup_workspace_listeners = async (params: {
                     old_relative,
                     old_workspace_folder.uri.fsPath
                   )
-                : params.workspace_provider.is_ignored_by_patterns(
-                    oldUri.fsPath,
-                    false
-                  ) ||
-                  params.workspace_provider.is_excluded(
-                    old_relative,
-                    undefined
-                  ))
+                : params.workspace_provider.is_ignored_by_patterns({
+                    file_path: oldUri.fsPath,
+                    is_directory: false
+                  }) ||
+                  params.workspace_provider.is_excluded({
+                    relative_path: old_relative,
+                    workspace_root: undefined
+                  }))
             ) {
               return
             }

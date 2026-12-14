@@ -6,7 +6,8 @@ import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provi
 import {
   write_git_diff_to_file,
   get_git_info,
-  is_git_repository
+  is_git_repository,
+  remove_allowed_ignored_files
 } from './git-utils'
 import { sync_directory } from './sync-directory'
 import { Logger } from '@shared/utils/logger'
@@ -18,11 +19,12 @@ export interface WorkspaceSnapshotData {
   skipped_folders?: string[]
 }
 
-export const create_workspace_snapshot = async (
-  dest_dir_path: string,
-  exclude_paths?: Set<string>,
+export const create_workspace_snapshot = async (params: {
+  dest_dir_path: string
+  workspace_provider: WorkspaceProvider
+  exclude_paths?: Set<string>
   override_contents?: Map<string, string | null>
-): Promise<WorkspaceSnapshotData> => {
+}): Promise<WorkspaceSnapshotData> => {
   await vscode.workspace.saveAll()
 
   const workspace_folders = vscode.workspace.workspaceFolders!
@@ -44,14 +46,21 @@ export const create_workspace_snapshot = async (
 
       const folder_key = `${index}-${folder.name}`
       const git_info = await get_git_info(folder)
-      const diff_file_path = path.join(dest_dir_path, `${folder_key}.diff`)
+      const diff_file_path = path.join(
+        params.dest_dir_path,
+        `${folder_key}.diff`
+      )
+      const allow_patterns = params.workspace_provider.get_allow_patterns(
+        folder.uri.fsPath
+      )
       const diff_written = git_info
-        ? await write_git_diff_to_file(
-            folder,
-            diff_file_path,
-            exclude_paths,
-            override_contents
-          )
+        ? await write_git_diff_to_file({
+            workspace_folder: folder,
+            dest_file_path: diff_file_path,
+            exclude_paths: params.exclude_paths,
+            override_contents: params.override_contents,
+            allow_patterns
+          })
         : false
 
       if (git_info && diff_written) {
@@ -77,13 +86,13 @@ export const create_workspace_snapshot = async (
   }
 }
 
-export const restore_workspace_snapshot = async (
-  source_dir_path: string,
-  snapshot_data: WorkspaceSnapshotData,
-  workspace_provider: WorkspaceProvider,
+export const restore_workspace_snapshot = async (params: {
+  source_dir_path: string
+  snapshot_data: WorkspaceSnapshotData
+  workspace_provider: WorkspaceProvider
   progress?: vscode.Progress<{ message?: string; increment?: number }>
-) => {
-  if (!snapshot_data.uses_git || !snapshot_data.git_data) {
+}) => {
+  if (!params.snapshot_data.uses_git || !params.snapshot_data.git_data) {
     return
   }
 
@@ -92,7 +101,7 @@ export const restore_workspace_snapshot = async (
   for (let index = 0; index < workspace_folders.length; index++) {
     const folder = workspace_folders[index]
     const folder_key = `${index}-${folder.name}`
-    const git_info = snapshot_data.git_data[folder_key]
+    const git_info = params.snapshot_data.git_data[folder_key]
 
     if (!git_info || !(await is_git_repository(folder))) {
       continue
@@ -150,7 +159,17 @@ export const restore_workspace_snapshot = async (
           }
         }
 
-        const diff_file_path = path.join(source_dir_path, `${folder_key}.diff`)
+        await remove_allowed_ignored_files({
+          workspace_folder: folder,
+          allow_patterns: params.workspace_provider.get_allow_patterns(
+            folder.uri.fsPath
+          )
+        })
+
+        const diff_file_path = path.join(
+          params.source_dir_path,
+          `${folder_key}.diff`
+        )
 
         let diff = ''
         try {
@@ -173,6 +192,64 @@ export const restore_workspace_snapshot = async (
             new Uint8Array(Buffer.from(diff, 'utf8'))
           )
           try {
+            try {
+              const summary = execFileSync(
+                'git',
+                [
+                  '-c',
+                  'core.quotePath=false',
+                  'apply',
+                  '--summary',
+                  temp_diff_path
+                ],
+                {
+                  cwd: folder.uri.fsPath,
+                  encoding: 'utf8',
+                  stdio: 'pipe'
+                }
+              )
+              let root_dir = path.resolve(folder.uri.fsPath)
+              try {
+                root_dir = path.resolve(
+                  execFileSync('git', ['rev-parse', '--show-toplevel'], {
+                    cwd: folder.uri.fsPath,
+                    encoding: 'utf8',
+                    stdio: 'pipe'
+                  }).trim()
+                )
+              } catch {
+                // Fall back to workspace folder path
+              }
+              for (const line of summary.split(/\r?\n/)) {
+                const match = line.match(/^\s+create mode \d+ (.+)$/)
+                if (!match) continue
+                let rel_path = match[1]
+                if (rel_path.startsWith('"') && rel_path.endsWith('"')) {
+                  try {
+                    rel_path = JSON.parse(rel_path)
+                  } catch {
+                    continue
+                  }
+                }
+                const target_path = path.resolve(root_dir, rel_path)
+                if (
+                  target_path !== root_dir &&
+                  target_path.startsWith(root_dir + path.sep)
+                ) {
+                  try {
+                    await vscode.workspace.fs.delete(
+                      vscode.Uri.file(target_path),
+                      { recursive: true }
+                    )
+                  } catch {
+                    // Ignore if file does not exist
+                  }
+                }
+              }
+            } catch {
+              // Ignore summary errors and let git apply handle the diff
+            }
+
             execFileSync(
               'git',
               ['apply', '--whitespace=nowarn', temp_diff_path],
@@ -250,7 +327,10 @@ export const restore_workspace_snapshot = async (
           stdio: 'pipe'
         })
 
-        const diff_file_path = path.join(source_dir_path, `${folder_key}.diff`)
+        const diff_file_path = path.join(
+          params.source_dir_path,
+          `${folder_key}.diff`
+        )
 
         let diff = ''
         try {
@@ -317,8 +397,8 @@ export const restore_workspace_snapshot = async (
           source_dir: temp_git_dir_uri,
           dest_dir: folder.uri,
           root_path: folder.uri.fsPath,
-          workspace_provider,
-          progress
+          workspace_provider: params.workspace_provider,
+          progress: params.progress
         })
       } catch (err) {
         Logger.error({

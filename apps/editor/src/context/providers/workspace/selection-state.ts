@@ -16,8 +16,14 @@ export type PathStat = {
 
 export interface SelectionStateDeps {
   get_workspace_root_for_file: (file_path: string) => string | undefined
-  is_path_ignored: (file_path: string, is_directory?: boolean) => boolean
-  is_excluded: (relative_path: string, workspace_root?: string) => boolean
+  is_path_ignored: (params: {
+    file_path: string
+    is_directory?: boolean
+  }) => boolean
+  is_excluded: (params: {
+    relative_path: string
+    workspace_root?: string
+  }) => boolean
   get_filtered_directory_entries: (
     dir_path: string
   ) => Promise<FilteredDirectoryEntry[]>
@@ -30,10 +36,13 @@ export interface SelectionStateDeps {
 
 const MAX_UNDO_HISTORY = 50
 
-const are_sorted_arrays_equal = (a: string[], b: string[]): boolean => {
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return false
+const are_sorted_arrays_equal = (params: {
+  a: string[]
+  b: string[]
+}): boolean => {
+  if (params.a.length !== params.b.length) return false
+  for (let i = 0; i < params.a.length; i++) {
+    if (params.a[i] !== params.b[i]) return false
   }
   return true
 }
@@ -87,7 +96,7 @@ export class SelectionState implements vscode.Disposable {
     if (!prev_files || !this._is_initialized || this._is_undoing_redoing) return
 
     const curr_files = this.get_selected_files().sort()
-    if (are_sorted_arrays_equal(prev_files, curr_files)) return
+    if (are_sorted_arrays_equal({ a: prev_files, b: curr_files })) return
 
     this._undo_stack.push(prev_files)
     if (this._undo_stack.length > MAX_UNDO_HISTORY) {
@@ -124,7 +133,7 @@ export class SelectionState implements vscode.Disposable {
           state === vscode.TreeItemCheckboxState.Checked &&
           !!this._deps.get_path_stat(file_path)?.is_file &&
           !!this._deps.get_workspace_root_for_file(file_path) &&
-          !this._deps.is_path_ignored(file_path, false)
+          !this._deps.is_path_ignored({ file_path, is_directory: false })
       )
       .map(([file_path]) => file_path)
   }
@@ -141,25 +150,28 @@ export class SelectionState implements vscode.Disposable {
     }
   }
 
-  private async _apply_history(
-    from_stack: string[][],
+  private async _apply_history(params: {
+    from_stack: string[][]
     to_stack: string[][]
-  ): Promise<boolean> {
+  }): Promise<boolean> {
     if (
       this._is_disposed ||
       this._is_undoing_redoing ||
-      from_stack.length === 0
+      params.from_stack.length === 0
     ) {
       return false
     }
 
     const current_files = this.get_selected_files().sort()
-    const target_files = from_stack.pop()!
-    to_stack.push(current_files)
+    const target_files = params.from_stack.pop()!
+    params.to_stack.push(current_files)
 
     this._is_undoing_redoing = true
     try {
-      await this.set_selected_files(target_files, { record_history: false })
+      await this.set_selected_files({
+        file_paths: target_files,
+        options: { record_history: false }
+      })
     } finally {
       this._is_undoing_redoing = false
     }
@@ -167,41 +179,57 @@ export class SelectionState implements vscode.Disposable {
   }
 
   async undo(): Promise<boolean> {
-    return this._apply_history(this._undo_stack, this._redo_stack)
+    return this._apply_history({
+      from_stack: this._undo_stack,
+      to_stack: this._redo_stack
+    })
   }
 
   async redo(): Promise<boolean> {
-    return this._apply_history(this._redo_stack, this._undo_stack)
+    return this._apply_history({
+      from_stack: this._redo_stack,
+      to_stack: this._undo_stack
+    })
   }
 
-  private _get_selectable_kind(
-    target_path: string,
+  private _get_selectable_kind(params: {
+    target_path: string
     workspace_root: string | undefined
-  ): 'file' | 'directory' | undefined {
-    if (!workspace_root) return undefined
+  }): 'file' | 'directory' | undefined {
+    if (!params.workspace_root) return undefined
 
-    const stat = this._deps.get_path_stat(target_path)
+    const stat = this._deps.get_path_stat(params.target_path)
     if (!stat) return undefined
 
     const is_root_symlink =
-      stat.is_symbolic_link && target_path === workspace_root
+      stat.is_symbolic_link && params.target_path === params.workspace_root
     if (stat.is_symbolic_link && !is_root_symlink) return undefined
 
     const is_directory = stat.is_directory || is_root_symlink
     if (!is_directory && !stat.is_file) return undefined
-    if (this._deps.is_path_ignored(target_path, is_directory)) return undefined
+    if (
+      this._deps.is_path_ignored({
+        file_path: params.target_path,
+        is_directory
+      })
+    ) {
+      return undefined
+    }
 
     return is_directory ? 'directory' : 'file'
   }
 
-  private _add_ancestors(
-    target_path: string,
-    workspace_root: string | undefined,
+  private _add_ancestors(params: {
+    target_path: string
+    workspace_root: string | undefined
     dirs: Set<string>
-  ) {
-    if (!workspace_root) return
-    for (const dir_path of walk_ancestors(target_path, workspace_root)) {
-      dirs.add(dir_path)
+  }) {
+    if (!params.workspace_root) return
+    for (const dir_path of walk_ancestors({
+      target_path: params.target_path,
+      workspace_root: params.workspace_root
+    })) {
+      params.dirs.add(dir_path)
     }
   }
 
@@ -226,40 +254,56 @@ export class SelectionState implements vscode.Disposable {
     return changed
   }
 
-  async update_checkbox_state(
-    target_path: string,
-    is_directory: boolean,
-    state: vscode.TreeItemCheckboxState,
+  async update_checkbox_state(params: {
+    target_path: string
+    is_directory: boolean
+    state: vscode.TreeItemCheckboxState
     options?: { record_history?: boolean }
-  ): Promise<void> {
-    const workspace_root = this._deps.get_workspace_root_for_file(target_path)
+  }): Promise<void> {
+    const workspace_root = this._deps.get_workspace_root_for_file(
+      params.target_path
+    )
 
-    if (state === vscode.TreeItemCheckboxState.Checked) {
-      const expected_kind = is_directory ? 'directory' : 'file'
+    if (params.state === vscode.TreeItemCheckboxState.Checked) {
+      const expected_kind = params.is_directory ? 'directory' : 'file'
       if (
-        this._get_selectable_kind(target_path, workspace_root) !== expected_kind
+        this._get_selectable_kind({
+          target_path: params.target_path,
+          workspace_root
+        }) !== expected_kind
       ) {
         this._deps.on_selection_changed?.()
         return
       }
-    } else if (!workspace_root && !this._checked_items.has(target_path)) {
+    } else if (
+      !workspace_root &&
+      !this._checked_items.has(params.target_path)
+    ) {
       return
     }
 
-    const prev_files = this._capture_history_snapshot(options?.record_history)
+    const prev_files = this._capture_history_snapshot(
+      params.options?.record_history
+    )
 
-    if (is_directory) {
-      this._partially_selected_dirs.delete(target_path)
+    if (params.is_directory) {
+      this._partially_selected_dirs.delete(params.target_path)
     }
 
-    this._checked_items.set(target_path, state)
+    this._checked_items.set(params.target_path, params.state)
 
-    if (is_directory) {
-      await this._update_directory_checkbox_state(target_path, state)
+    if (params.is_directory) {
+      await this._update_directory_checkbox_state({
+        dir_path: params.target_path,
+        state: params.state
+      })
     }
 
     if (workspace_root) {
-      for (const dir_path of walk_ancestors(target_path, workspace_root)) {
+      for (const dir_path of walk_ancestors({
+        target_path: params.target_path,
+        workspace_root
+      })) {
         await this._update_parent_state(dir_path)
       }
     }
@@ -268,29 +312,38 @@ export class SelectionState implements vscode.Disposable {
     this._emit_change()
   }
 
-  async update_files_checkbox_state(
-    file_paths: string[],
-    state: vscode.TreeItemCheckboxState,
+  async update_files_checkbox_state(params: {
+    file_paths: string[]
+    state: vscode.TreeItemCheckboxState
     options?: { record_history?: boolean }
-  ): Promise<void> {
-    const prev_files = this._capture_history_snapshot(options?.record_history)
+  }): Promise<void> {
+    const prev_files = this._capture_history_snapshot(
+      params.options?.record_history
+    )
     const dirs_to_update = new Set<string>()
     let any_updated = false
 
-    for (const file_path of file_paths) {
+    for (const file_path of params.file_paths) {
       const workspace_root = this._deps.get_workspace_root_for_file(file_path)
       if (!workspace_root) continue
       if (
-        state === vscode.TreeItemCheckboxState.Checked &&
-        this._get_selectable_kind(file_path, workspace_root) !== 'file'
+        params.state === vscode.TreeItemCheckboxState.Checked &&
+        this._get_selectable_kind({
+          target_path: file_path,
+          workspace_root
+        }) !== 'file'
       ) {
         continue
       }
 
-      if (this.get_checkbox_state(file_path) !== state) {
-        this._checked_items.set(file_path, state)
+      if (this.get_checkbox_state(file_path) !== params.state) {
+        this._checked_items.set(file_path, params.state)
         any_updated = true
-        this._add_ancestors(file_path, workspace_root, dirs_to_update)
+        this._add_ancestors({
+          target_path: file_path,
+          workspace_root,
+          dirs: dirs_to_update
+        })
       }
     }
 
@@ -315,11 +368,13 @@ export class SelectionState implements vscode.Disposable {
     this._emit_change()
   }
 
-  async set_selected_files(
-    file_paths: string[],
+  async set_selected_files(params: {
+    file_paths: string[]
     options?: { record_history?: boolean }
-  ): Promise<void> {
-    const prev_files = this._capture_history_snapshot(options?.record_history)
+  }): Promise<void> {
+    const prev_files = this._capture_history_snapshot(
+      params.options?.record_history
+    )
 
     this._checked_items.clear()
     this._partially_selected_dirs.clear()
@@ -327,20 +382,27 @@ export class SelectionState implements vscode.Disposable {
 
     const dirs_to_update = new Set<string>()
 
-    for (const file_path of file_paths) {
+    for (const file_path of params.file_paths) {
       const workspace_root = this._deps.get_workspace_root_for_file(file_path)
-      const kind = this._get_selectable_kind(file_path, workspace_root)
+      const kind = this._get_selectable_kind({
+        target_path: file_path,
+        workspace_root
+      })
       if (!kind) continue
 
       this._checked_items.set(file_path, vscode.TreeItemCheckboxState.Checked)
       if (kind === 'directory') {
-        await this._update_directory_checkbox_state(
-          file_path,
-          vscode.TreeItemCheckboxState.Checked
-        )
+        await this._update_directory_checkbox_state({
+          dir_path: file_path,
+          state: vscode.TreeItemCheckboxState.Checked
+        })
       }
 
-      this._add_ancestors(file_path, workspace_root, dirs_to_update)
+      this._add_ancestors({
+        target_path: file_path,
+        workspace_root,
+        dirs: dirs_to_update
+      })
     }
 
     await this._update_directories_bottom_up(dirs_to_update)
@@ -349,24 +411,27 @@ export class SelectionState implements vscode.Disposable {
     this._emit_change()
   }
 
-  async handle_file_created(
-    created_path: string,
-    is_directory: boolean,
+  async handle_file_created(params: {
+    created_path: string
+    is_directory: boolean
     workspace_root: string
-  ): Promise<void> {
+  }): Promise<void> {
     this._checked_items.set(
-      created_path,
+      params.created_path,
       vscode.TreeItemCheckboxState.Unchecked
     )
 
-    if (is_directory) {
-      await this._update_directory_checkbox_state(
-        created_path,
-        vscode.TreeItemCheckboxState.Unchecked
-      )
+    if (params.is_directory) {
+      await this._update_directory_checkbox_state({
+        dir_path: params.created_path,
+        state: vscode.TreeItemCheckboxState.Unchecked
+      })
     }
 
-    for (const dir_path of walk_ancestors(created_path, workspace_root)) {
+    for (const dir_path of walk_ancestors({
+      target_path: params.created_path,
+      workspace_root: params.workspace_root
+    })) {
       await this._update_parent_state(dir_path)
     }
 
@@ -375,25 +440,30 @@ export class SelectionState implements vscode.Disposable {
 
   private _delete_path_and_descendants(target_path: string) {
     for (const tracked_path of this._checked_items.keys()) {
-      if (is_within_root(tracked_path, target_path)) {
+      if (
+        is_within_root({ dir_path: tracked_path, workspace_root: target_path })
+      ) {
         this._checked_items.delete(tracked_path)
       }
     }
 
     for (const dir_path of this._partially_selected_dirs) {
-      if (is_within_root(dir_path, target_path)) {
+      if (is_within_root({ dir_path, workspace_root: target_path })) {
         this._partially_selected_dirs.delete(dir_path)
       }
     }
   }
 
-  async handle_file_deleted(
-    deleted_path: string,
+  async handle_file_deleted(params: {
+    deleted_path: string
     workspace_root: string
-  ): Promise<void> {
-    this._delete_path_and_descendants(deleted_path)
+  }): Promise<void> {
+    this._delete_path_and_descendants(params.deleted_path)
 
-    for (const parent_dir of walk_ancestors(deleted_path, workspace_root)) {
+    for (const parent_dir of walk_ancestors({
+      target_path: params.deleted_path,
+      workspace_root: params.workspace_root
+    })) {
       await this._update_parent_state(parent_dir)
     }
 
@@ -413,7 +483,10 @@ export class SelectionState implements vscode.Disposable {
       if (stat) {
         if (
           stat.is_symbolic_link ||
-          this._deps.is_path_ignored(file_path, stat.is_directory)
+          this._deps.is_path_ignored({
+            file_path,
+            is_directory: stat.is_directory
+          })
         ) {
           continue
         }
@@ -428,7 +501,11 @@ export class SelectionState implements vscode.Disposable {
         this._delete_path_and_descendants(file_path)
       }
 
-      this._add_ancestors(file_path, workspace_root, dirs_to_update)
+      this._add_ancestors({
+        target_path: file_path,
+        workspace_root,
+        dirs: dirs_to_update
+      })
       changed = true
     }
 
@@ -447,11 +524,11 @@ export class SelectionState implements vscode.Disposable {
 
     for (const dir_path of this._partially_selected_dirs) {
       dirs_to_update.add(dir_path)
-      this._add_ancestors(
-        dir_path,
-        this._deps.get_workspace_root_for_file(dir_path),
-        dirs_to_update
-      )
+      this._add_ancestors({
+        target_path: dir_path,
+        workspace_root: this._deps.get_workspace_root_for_file(dir_path),
+        dirs: dirs_to_update
+      })
     }
 
     for (const selected_path of selected_paths) {
@@ -461,10 +538,10 @@ export class SelectionState implements vscode.Disposable {
         selected_path === workspace_root ||
         !!this._deps.get_path_stat(selected_path)?.is_directory
 
-      const is_now_hidden = this._deps.is_path_ignored(
-        selected_path,
+      const is_now_hidden = this._deps.is_path_ignored({
+        file_path: selected_path,
         is_directory
-      )
+      })
 
       if (is_now_hidden) {
         this._checked_items.set(
@@ -473,10 +550,18 @@ export class SelectionState implements vscode.Disposable {
         )
         this._partially_selected_dirs.delete(selected_path)
         selection_changed = true
-        this._add_ancestors(selected_path, workspace_root, dirs_to_update)
+        this._add_ancestors({
+          target_path: selected_path,
+          workspace_root,
+          dirs: dirs_to_update
+        })
       } else if (is_directory) {
         dirs_to_update.add(selected_path)
-        this._add_ancestors(selected_path, workspace_root, dirs_to_update)
+        this._add_ancestors({
+          target_path: selected_path,
+          workspace_root,
+          dirs: dirs_to_update
+        })
       }
     }
 
@@ -499,10 +584,13 @@ export class SelectionState implements vscode.Disposable {
 
       const relative_dir_path = path.relative(workspace_root, dir_path)
       if (
-        this._deps.is_excluded(
-          to_ignore_target(relative_dir_path, true),
+        this._deps.is_excluded({
+          relative_path: to_ignore_target({
+            target_path: relative_dir_path,
+            is_directory: true
+          }),
           workspace_root
-        )
+        })
       ) {
         this._checked_items.set(
           dir_path,
@@ -572,41 +660,51 @@ export class SelectionState implements vscode.Disposable {
     }
   }
 
-  private async _update_directory_checkbox_state(
-    dir_path: string,
+  private async _update_directory_checkbox_state(params: {
+    dir_path: string
     state: vscode.TreeItemCheckboxState
-  ): Promise<void> {
+  }): Promise<void> {
     try {
-      const workspace_root = this._deps.get_workspace_root_for_file(dir_path)
+      const workspace_root = this._deps.get_workspace_root_for_file(
+        params.dir_path
+      )
       if (!workspace_root) return
 
-      this._deps.invalidate_directory_selected_count?.(dir_path)
+      this._deps.invalidate_directory_selected_count?.(params.dir_path)
 
-      const relative_dir_path = path.relative(workspace_root, dir_path)
+      const relative_dir_path = path.relative(workspace_root, params.dir_path)
       if (
-        this._deps.is_excluded(
-          to_ignore_target(relative_dir_path, true),
+        this._deps.is_excluded({
+          relative_path: to_ignore_target({
+            target_path: relative_dir_path,
+            is_directory: true
+          }),
           workspace_root
-        )
+        })
       ) {
         return
       }
 
-      this._partially_selected_dirs.delete(dir_path)
+      this._partially_selected_dirs.delete(params.dir_path)
 
-      const entries = await this._deps.get_filtered_directory_entries(dir_path)
+      const entries = await this._deps.get_filtered_directory_entries(
+        params.dir_path
+      )
 
       for (const entry of entries) {
-        this._checked_items.set(entry.full_path, state)
+        this._checked_items.set(entry.full_path, params.state)
 
         if (entry.is_directory) {
-          await this._update_directory_checkbox_state(entry.full_path, state)
+          await this._update_directory_checkbox_state({
+            dir_path: entry.full_path,
+            state: params.state
+          })
         }
       }
     } catch (error) {
       Logger.error({
         function_name: '_update_directory_checkbox_state',
-        message: `Error updating directory check state for ${dir_path}`,
+        message: `Error updating directory check state for ${params.dir_path}`,
         data: error
       })
     }

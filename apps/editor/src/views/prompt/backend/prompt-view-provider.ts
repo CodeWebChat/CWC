@@ -628,7 +628,10 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     const selected_files = this.shared_context_state
       .get_selected_files()
       .map((file_path) =>
-        format_workspace_display_path(file_path, this.workspace_provider)
+        format_workspace_display_path({
+          file_path,
+          workspace_provider: this.workspace_provider
+        })
       )
 
     this.send_message({

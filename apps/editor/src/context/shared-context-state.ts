@@ -11,17 +11,17 @@ export class SharedContextState implements vscode.Disposable {
   private _selection_change_handler?: vscode.Disposable
   private _is_disposed = false
 
-  set_providers(
-    workspace_provider: WorkspaceProvider,
+  set_providers(params: {
+    workspace_provider: WorkspaceProvider
     open_editors_provider: OpenEditorsProvider
-  ) {
+  }) {
     this._selection_change_handler?.dispose()
 
-    this._workspace_provider = workspace_provider
-    this._open_editors_provider = open_editors_provider
+    this._workspace_provider = params.workspace_provider
+    this._open_editors_provider = params.open_editors_provider
 
     this._selection_change_handler =
-      workspace_provider.onDidChangeSelectedFiles(() => {
+      params.workspace_provider.onDidChangeSelectedFiles(() => {
         this._on_did_change_selected_files.fire()
       })
   }
@@ -54,20 +54,23 @@ export class SharedContextState implements vscode.Disposable {
     return this._workspace_provider.get_selected_files()
   }
 
-  async update_checked_file(
-    file_path: string,
+  async update_checked_file(params: {
+    file_path: string
     is_checked: boolean
-  ): Promise<void> {
+  }): Promise<void> {
     if (!this._workspace_provider || this._is_disposed) return
 
-    const state = is_checked
+    const state = params.is_checked
       ? vscode.TreeItemCheckboxState.Checked
       : vscode.TreeItemCheckboxState.Unchecked
 
-    await this._workspace_provider.update_checkbox_state(
-      { resourceUri: vscode.Uri.file(file_path), isDirectory: false },
+    await this._workspace_provider.update_checkbox_state({
+      item: {
+        resourceUri: vscode.Uri.file(params.file_path),
+        isDirectory: false
+      },
       state
-    )
+    })
   }
 
   dispose() {

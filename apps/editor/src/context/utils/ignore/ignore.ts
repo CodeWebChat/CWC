@@ -36,14 +36,14 @@ const trim_trailing_spaces = (line: string): string => {
   return line.slice(0, end)
 }
 
-const parse_bracket = (
-  glob: string,
+const parse_bracket = (params: {
+  glob: string
   start: number
-): { source: string; end: number } | undefined => {
-  let i = start + 1
+}): { source: string; end: number } | undefined => {
+  let i = params.start + 1
   let negated = false
 
-  if (glob[i] === '!' || glob[i] === '^') {
+  if (params.glob[i] === '!' || params.glob[i] === '^') {
     negated = true
     i++
   }
@@ -51,8 +51,8 @@ const parse_bracket = (
   let members = ''
   let is_first = true
 
-  while (i < glob.length) {
-    let char = glob[i]
+  while (i < params.glob.length) {
+    let char = params.glob[i]
 
     if (char === ']' && !is_first) {
       const source = negated
@@ -66,15 +66,19 @@ const parse_bracket = (
 
     if (char === '\\') {
       i++
-      if (i >= glob.length) return undefined
-      char = glob[i]
+      if (i >= params.glob.length) return undefined
+      char = params.glob[i]
     }
 
-    if (glob[i + 1] === '-' && i + 2 < glob.length && glob[i + 2] !== ']') {
-      let to = glob[i + 2]
+    if (
+      params.glob[i + 1] === '-' &&
+      i + 2 < params.glob.length &&
+      params.glob[i + 2] !== ']'
+    ) {
+      let to = params.glob[i + 2]
       i += 3
       if (to === '\\') {
-        to = glob[i]
+        to = params.glob[i]
         i++
         if (to === undefined) return undefined
       }
@@ -124,7 +128,7 @@ const glob_to_source = (glob: string): string | undefined => {
       source += '[^/]'
       i++
     } else if (char === '[') {
-      const bracket = parse_bracket(glob, i)
+      const bracket = parse_bracket({ glob, start: i })
       if (!bracket) return undefined
       source += bracket.source
       i = bracket.end + 1
@@ -147,7 +151,7 @@ const split_segments = (glob: string): string[] => {
     if (char === '\\') {
       i += 2
     } else if (char === '[') {
-      const bracket = parse_bracket(glob, i)
+      const bracket = parse_bracket({ glob, start: i })
       i = bracket ? bracket.end + 1 : i + 1
     } else if (char === '/') {
       segments.push(glob.slice(start, i))
@@ -162,8 +166,11 @@ const split_segments = (glob: string): string[] => {
   return segments
 }
 
-const parse_rule = (raw: string, ignore_case: boolean): Rule | undefined => {
-  let body = trim_trailing_spaces(raw)
+const parse_rule = (params: {
+  raw: string
+  ignore_case: boolean
+}): Rule | undefined => {
+  let body = trim_trailing_spaces(params.raw)
   if (!body || body.startsWith('#')) return undefined
 
   const negative = body.startsWith('!')
@@ -183,7 +190,7 @@ const parse_rule = (raw: string, ignore_case: boolean): Rule | undefined => {
   const source = glob_to_source(body)
   if (source === undefined) return undefined
 
-  const flags = ignore_case ? 'i' : ''
+  const flags = params.ignore_case ? 'i' : ''
   const prefix = anchored ? '' : `(?:${ANY}*/)?`
 
   let segment_matchers: SegmentMatcher[] | undefined
@@ -228,7 +235,10 @@ export class Ignore {
 
     for (const entry of entries) {
       for (const line of entry.split(/\r?\n/)) {
-        const rule = parse_rule(line, this._ignore_case)
+        const rule = parse_rule({
+          raw: line,
+          ignore_case: this._ignore_case
+        })
         if (rule) this._rules.push(rule)
       }
     }
@@ -239,11 +249,15 @@ export class Ignore {
     return this
   }
 
+  has_rules(): boolean {
+    return this._rules.some((rule) => !rule.negative)
+  }
+
   ignores(pathname: string): boolean {
     const { segments, is_dir } = this._parse_path(pathname)
 
-    for (const prefix of this._build_prefixes(segments, is_dir)) {
-      if (this._test(prefix.path, prefix.is_dir)) return true
+    for (const prefix of this._build_prefixes({ segments, is_dir })) {
+      if (this._test({ path: prefix.path, is_dir: prefix.is_dir })) return true
     }
 
     return false
@@ -259,12 +273,12 @@ export class Ignore {
     const cached = this._matches_cache.get(key)
     if (cached !== undefined) return cached
 
-    const prefixes = this._build_prefixes(segments, is_dir)
+    const prefixes = this._build_prefixes({ segments, is_dir })
 
     let result = false
     for (let i = this._rules.length - 1; i >= 0; i--) {
       const rule = this._rules[i]
-      if (this._rule_matches_prefixes(rule, prefixes)) {
+      if (this._rule_matches_prefixes({ rule, prefixes })) {
         result = !rule.negative
         break
       }
@@ -274,40 +288,53 @@ export class Ignore {
     return result
   }
 
-  could_match_in_dir(dir_path: string): boolean {
+  could_match_in_dir(params: {
+    dir_path: string
+    options?: { anchored_only?: boolean; anchored_until_index?: number }
+  }): boolean {
     if (this._rules.length === 0) return false
 
-    const { segments } = this._parse_path(dir_path)
+    const { segments } = this._parse_path(params.dir_path)
     if (segments.length === 0) return false
 
-    const key = segments.join('/')
+    const anchored_only = params.options?.anchored_only ?? false
+    const disallow_globstar_until =
+      params.options?.anchored_until_index ?? (anchored_only ? Infinity : -1)
+    const key = `${anchored_only ? 'a:' : ''}${disallow_globstar_until}:${segments.join('/')}`
     const cached = this._dir_cache.get(key)
     if (cached !== undefined) return cached
 
-    const prefixes = this._build_prefixes(segments, true)
+    const prefixes = this._build_prefixes({ segments, is_dir: true })
 
     let result = false
     for (let i = this._rules.length - 1; i >= 0; i--) {
       const rule = this._rules[i]
       if (rule.negative) {
-        if (this._rule_matches_prefixes(rule, prefixes)) {
+        if (this._rule_matches_prefixes({ rule, prefixes })) {
           result = false
           break
         }
         continue
       }
 
-      if (this._rule_matches_prefixes(rule, prefixes)) {
+      if (this._rule_matches_prefixes({ rule, prefixes })) {
         result = true
         break
       }
 
       if (!rule.anchored || !rule.segment_matchers) {
+        if (anchored_only) continue
         result = true
         break
       }
 
-      if (this._segments_match_prefix(rule.segment_matchers, segments)) {
+      if (
+        this._segments_match_prefix({
+          matchers: rule.segment_matchers,
+          dir_segments: segments,
+          disallow_globstar_until
+        })
+      ) {
         result = true
         break
       }
@@ -328,58 +355,62 @@ export class Ignore {
     }
   }
 
-  private _build_prefixes(
-    segments: string[],
+  private _build_prefixes(params: {
+    segments: string[]
     is_dir: boolean
-  ): { path: string; is_dir: boolean }[] {
+  }): { path: string; is_dir: boolean }[] {
     const prefixes: { path: string; is_dir: boolean }[] = []
     let current = ''
-    for (let i = 0; i < segments.length; i++) {
-      current = current ? `${current}/${segments[i]}` : segments[i]
+    for (let i = 0; i < params.segments.length; i++) {
+      current = current
+        ? `${current}/${params.segments[i]}`
+        : params.segments[i]
       prefixes.push({
         path: current,
-        is_dir: is_dir || i < segments.length - 1
+        is_dir: params.is_dir || i < params.segments.length - 1
       })
     }
     return prefixes
   }
 
-  private _rule_matches_prefixes(
-    rule: Rule,
+  private _rule_matches_prefixes(params: {
+    rule: Rule
     prefixes: { path: string; is_dir: boolean }[]
-  ): boolean {
-    for (const prefix of prefixes) {
-      if (rule.dir_only && !prefix.is_dir) continue
-      if (rule.regex.test(prefix.path)) {
+  }): boolean {
+    for (const prefix of params.prefixes) {
+      if (params.rule.dir_only && !prefix.is_dir) continue
+      if (params.rule.regex.test(prefix.path)) {
         return true
       }
     }
     return false
   }
 
-  private _segments_match_prefix(
-    matchers: SegmentMatcher[],
+  private _segments_match_prefix(params: {
+    matchers: SegmentMatcher[]
     dir_segments: string[]
-  ): boolean {
-    for (let i = 0; i < dir_segments.length; i++) {
-      if (i >= matchers.length) return false
-      const matcher = matchers[i]
-      if (matcher === 'GLOBSTAR') return true
-      if (!matcher.test(dir_segments[i])) return false
+    disallow_globstar_until?: number
+  }): boolean {
+    const disallow_globstar_until = params.disallow_globstar_until ?? -1
+    for (let i = 0; i < params.dir_segments.length; i++) {
+      if (i >= params.matchers.length) return false
+      const matcher = params.matchers[i]
+      if (matcher === 'GLOBSTAR') return i > disallow_globstar_until
+      if (!matcher.test(params.dir_segments[i])) return false
     }
     return true
   }
 
-  private _test(path: string, is_dir: boolean): boolean {
-    const key = is_dir ? `${path}/` : path
+  private _test(params: { path: string; is_dir: boolean }): boolean {
+    const key = params.is_dir ? `${params.path}/` : params.path
     const cached = this._cache.get(key)
     if (cached !== undefined) return cached
 
     let result = false
     for (let i = this._rules.length - 1; i >= 0; i--) {
       const rule = this._rules[i]
-      if (rule.dir_only && !is_dir) continue
-      if (rule.regex.test(path)) {
+      if (rule.dir_only && !params.is_dir) continue
+      if (rule.regex.test(params.path)) {
         result = !rule.negative
         break
       }

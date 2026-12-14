@@ -1,22 +1,22 @@
 import type { Checkpoint, CheckpointTrigger } from '../types'
 
-export const get_incremented_description = (
-  trigger: CheckpointTrigger,
-  description: string | undefined,
+export const get_incremented_description = (params: {
+  trigger: CheckpointTrigger
+  description: string | undefined
   checkpoints: Checkpoint[]
-): string | undefined => {
-  if (checkpoints.length === 0) {
-    return description
+}): string | undefined => {
+  if (params.checkpoints.length === 0) {
+    return params.description
   }
 
-  const most_recent = checkpoints[0]
+  const most_recent = params.checkpoints[0]
 
-  if (most_recent.trigger !== trigger) {
-    return description
+  if (most_recent.trigger !== params.trigger) {
+    return params.description
   }
 
   const most_recent_desc = most_recent.description || ''
-  const normalized_desc = description || ''
+  const normalized_desc = params.description || ''
 
   const counter_pattern = /^\((\d+)\)(?:\s+(.*))?$/
   const match = most_recent_desc.match(counter_pattern)
@@ -42,5 +42,5 @@ export const get_incremented_description = (
     return `(${next_counter}) ${normalized_desc}`
   }
 
-  return description
+  return params.description
 }

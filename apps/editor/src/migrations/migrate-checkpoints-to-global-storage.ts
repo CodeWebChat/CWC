@@ -36,10 +36,10 @@ export async function migrate_checkpoints_to_global_storage(
           'checkpoints',
           `cwc-checkpoint-${checkpoint.timestamp}`
         )
-        const new_checkpoint_path = get_checkpoint_path(
-          checkpoint.timestamp,
+        const new_checkpoint_path = get_checkpoint_path({
+          timestamp: checkpoint.timestamp,
           extension_context
-        )
+        })
 
         try {
           await vscode.workspace.fs.createDirectory(
@@ -96,7 +96,10 @@ export async function migrate_checkpoints_to_global_storage(
       )
       unique.sort((a, b) => b.timestamp - a.timestamp)
 
-      await save_checkpoints_metadata(extension_context, unique)
+      await save_checkpoints_metadata({
+        extension_context,
+        checkpoints: unique
+      })
     }
 
     const temp_checkpoint = extension_context.workspaceState.get<Checkpoint>(
@@ -109,10 +112,10 @@ export async function migrate_checkpoints_to_global_storage(
         'checkpoints',
         `cwc-checkpoint-${temp_checkpoint.timestamp}`
       )
-      const new_temp_path = get_checkpoint_path(
-        temp_checkpoint.timestamp,
+      const new_temp_path = get_checkpoint_path({
+        timestamp: temp_checkpoint.timestamp,
         extension_context
-      )
+      })
 
       try {
         await vscode.workspace.fs.createDirectory(

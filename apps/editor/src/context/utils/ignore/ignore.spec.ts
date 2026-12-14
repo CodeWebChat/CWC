@@ -193,65 +193,177 @@ describe('Ignore', () => {
 
   describe('could_match_in_dir', () => {
     it('should return false when no rules are configured', () => {
-      expect(new Ignore().could_match_in_dir('dist')).toBe(false)
+      expect(new Ignore().could_match_in_dir({ dir_path: 'dist' })).toBe(false)
     })
 
     it('should match ancestor directories of specific allowed files', () => {
       const allow = make('dist/types.d.ts')
-      expect(allow.could_match_in_dir('dist')).toBe(true)
-      expect(allow.could_match_in_dir('dist/')).toBe(true)
-      expect(allow.could_match_in_dir('src')).toBe(false)
-      expect(allow.could_match_in_dir('dist/sub')).toBe(false)
+      expect(allow.could_match_in_dir({ dir_path: 'dist' })).toBe(true)
+      expect(allow.could_match_in_dir({ dir_path: 'dist/' })).toBe(true)
+      expect(allow.could_match_in_dir({ dir_path: 'src' })).toBe(false)
+      expect(allow.could_match_in_dir({ dir_path: 'dist/sub' })).toBe(false)
     })
 
     it('should handle globstar and wildcard patterns inside ignored dirs', () => {
       const globstar = make('dist/**')
-      expect(globstar.could_match_in_dir('dist')).toBe(true)
-      expect(globstar.could_match_in_dir('dist/nested/sub')).toBe(true)
-      expect(globstar.could_match_in_dir('other')).toBe(false)
+      expect(globstar.could_match_in_dir({ dir_path: 'dist' })).toBe(true)
+      expect(globstar.could_match_in_dir({ dir_path: 'dist/nested/sub' })).toBe(
+        true
+      )
+      expect(globstar.could_match_in_dir({ dir_path: 'other' })).toBe(false)
 
       const leading_globstar = make('**/*.d.ts')
-      expect(leading_globstar.could_match_in_dir('dist')).toBe(true)
-      expect(leading_globstar.could_match_in_dir('a/b')).toBe(true)
+      expect(leading_globstar.could_match_in_dir({ dir_path: 'dist' })).toBe(
+        true
+      )
+      expect(leading_globstar.could_match_in_dir({ dir_path: 'a/b' })).toBe(
+        true
+      )
 
       const middle_globstar = make('a/**/b.ts')
-      expect(middle_globstar.could_match_in_dir('a')).toBe(true)
-      expect(middle_globstar.could_match_in_dir('a/x/y')).toBe(true)
-      expect(middle_globstar.could_match_in_dir('other')).toBe(false)
+      expect(middle_globstar.could_match_in_dir({ dir_path: 'a' })).toBe(true)
+      expect(middle_globstar.could_match_in_dir({ dir_path: 'a/x/y' })).toBe(
+        true
+      )
+      expect(middle_globstar.could_match_in_dir({ dir_path: 'other' })).toBe(
+        false
+      )
 
       const single_wildcard = make('src/*/types.d.ts')
-      expect(single_wildcard.could_match_in_dir('src')).toBe(true)
-      expect(single_wildcard.could_match_in_dir('src/pkg')).toBe(true)
-      expect(single_wildcard.could_match_in_dir('src/pkg/deep')).toBe(false)
+      expect(single_wildcard.could_match_in_dir({ dir_path: 'src' })).toBe(true)
+      expect(single_wildcard.could_match_in_dir({ dir_path: 'src/pkg' })).toBe(
+        true
+      )
+      expect(
+        single_wildcard.could_match_in_dir({ dir_path: 'src/pkg/deep' })
+      ).toBe(false)
     })
 
     it('should match any directory for unanchored patterns', () => {
       const allow = make('*.d.ts')
-      expect(allow.could_match_in_dir('dist')).toBe(true)
-      expect(allow.could_match_in_dir('a/b/c')).toBe(true)
+      expect(allow.could_match_in_dir({ dir_path: 'dist' })).toBe(true)
+      expect(allow.could_match_in_dir({ dir_path: 'a/b/c' })).toBe(true)
     })
 
     it('should match ancestor directories for nested directory rules', () => {
       const allow = make('out/dist/')
-      expect(allow.could_match_in_dir('out')).toBe(true)
-      expect(allow.could_match_in_dir('out/dist')).toBe(true)
-      expect(allow.could_match_in_dir('out/other')).toBe(false)
+      expect(allow.could_match_in_dir({ dir_path: 'out' })).toBe(true)
+      expect(allow.could_match_in_dir({ dir_path: 'out/dist' })).toBe(true)
+      expect(allow.could_match_in_dir({ dir_path: 'out/other' })).toBe(false)
     })
 
     it('should stop descent for negated directories unless a later rule matches inside', () => {
       const negated = make('dist/', '!dist/secret/')
-      expect(negated.could_match_in_dir('dist')).toBe(true)
-      expect(negated.could_match_in_dir('dist/secret')).toBe(false)
-      expect(negated.could_match_in_dir('dist/secret/deep')).toBe(false)
+      expect(negated.could_match_in_dir({ dir_path: 'dist' })).toBe(true)
+      expect(negated.could_match_in_dir({ dir_path: 'dist/secret' })).toBe(
+        false
+      )
+      expect(negated.could_match_in_dir({ dir_path: 'dist/secret/deep' })).toBe(
+        false
+      )
 
       const reincluded = make('dist/', '!dist/secret/', 'dist/secret/keep.js')
-      expect(reincluded.could_match_in_dir('dist/secret')).toBe(true)
+      expect(reincluded.could_match_in_dir({ dir_path: 'dist/secret' })).toBe(
+        true
+      )
     })
 
     it('should handle bracket expressions containing a slash', () => {
       const allow = make('a[/x]b/c.ts')
-      expect(allow.could_match_in_dir('axb')).toBe(true)
-      expect(allow.could_match_in_dir('ayb')).toBe(false)
+      expect(allow.could_match_in_dir({ dir_path: 'axb' })).toBe(true)
+      expect(allow.could_match_in_dir({ dir_path: 'ayb' })).toBe(false)
+    })
+
+    it('should ignore unanchored and globstar rules when anchored_only is set', () => {
+      expect(
+        make('.env', '*.d.ts', '**/*.d.ts').could_match_in_dir({
+          dir_path: 'node_modules',
+          options: {
+            anchored_only: true
+          }
+        })
+      ).toBe(false)
+
+      expect(
+        make('packages/**/node_modules/pkg/index.d.ts').could_match_in_dir({
+          dir_path: 'packages/app/node_modules',
+          options: {
+            anchored_only: true
+          }
+        })
+      ).toBe(false)
+
+      expect(
+        make('node_modules/pkg/index.d.ts').could_match_in_dir({
+          dir_path: 'node_modules',
+          options: {
+            anchored_only: true
+          }
+        })
+      ).toBe(true)
+
+      expect(
+        make('node_modules/').could_match_in_dir({
+          dir_path: 'node_modules',
+          options: {
+            anchored_only: true
+          }
+        })
+      ).toBe(true)
+    })
+
+    it('should allow globstars after anchored_until_index while blocking them at or before it', () => {
+      const allow = make('node_modules/pkg/**/*.d.ts')
+      expect(
+        allow.could_match_in_dir({
+          dir_path: 'node_modules/pkg/sub/',
+          options: {
+            anchored_only: true,
+            anchored_until_index: 0
+          }
+        })
+      ).toBe(true)
+      expect(
+        allow.could_match_in_dir({
+          dir_path: 'node_modules/pkg/node_modules/sub/',
+          options: {
+            anchored_only: true,
+            anchored_until_index: 2
+          }
+        })
+      ).toBe(false)
+
+      expect(
+        make('packages/**/node_modules/pkg/index.d.ts').could_match_in_dir({
+          dir_path: 'packages/app/node_modules',
+          options: {
+            anchored_only: true,
+            anchored_until_index: 2
+          }
+        })
+      ).toBe(false)
+
+      expect(
+        make('packages/app/node_modules/pkg/**/*.d.ts').could_match_in_dir({
+          dir_path: 'packages/app/node_modules/pkg/sub',
+          options: {
+            anchored_only: true,
+            anchored_until_index: 2
+          }
+        })
+      ).toBe(true)
+    })
+  })
+
+  describe('has_rules', () => {
+    it('should return false when empty or only negative rules exist', () => {
+      expect(new Ignore().has_rules()).toBe(false)
+      expect(make('# comment', '', '!foo').has_rules()).toBe(false)
+    })
+
+    it('should return true when at least one positive rule exists', () => {
+      expect(make('.env').has_rules()).toBe(true)
+      expect(make('!foo', 'bar').has_rules()).toBe(true)
     })
   })
 })

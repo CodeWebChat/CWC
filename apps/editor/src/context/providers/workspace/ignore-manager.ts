@@ -5,14 +5,18 @@ import { IGNORED_LOCK_FILES } from '@/constants/ignored-lock-files'
 import { Logger } from '@shared/utils/logger'
 import { Ignore, prefix_gitignore_rules } from '@/context/utils/ignore'
 
-export const to_ignore_target = (
-  target_path: string,
+export const to_ignore_target = (params: {
+  target_path: string
   is_directory: boolean
-): string => {
-  if (!is_directory || !target_path || target_path.endsWith('/')) {
-    return target_path
+}): string => {
+  if (
+    !params.is_directory ||
+    !params.target_path ||
+    params.target_path.endsWith('/')
+  ) {
+    return params.target_path
   }
-  return `${target_path}/`
+  return `${params.target_path}/`
 }
 
 export interface IgnoreManagerDeps {
@@ -184,10 +188,10 @@ export class IgnoreManager implements vscode.Disposable {
             gitignore_path,
             'utf-8'
           )
-          const rules_with_prefix = prefix_gitignore_rules(
+          const rules_with_prefix = prefix_gitignore_rules({
             gitignore_content,
-            relative_gitignore_path
-          )
+            relative_dir_path: relative_gitignore_path
+          })
 
           root_gitignore.add(rules_with_prefix)
         } catch (error) {
@@ -216,7 +220,7 @@ export class IgnoreManager implements vscode.Disposable {
     this._deps.on_ignore_rules_changed(should_reconcile)
   }
 
-  private _get_allow_patterns(workspace_root: string): Ignore {
+  get_allow_patterns(workspace_root: string): Ignore {
     return (
       this._workspace_allow_patterns.get(workspace_root) ??
       this._user_allow_patterns
@@ -230,57 +234,78 @@ export class IgnoreManager implements vscode.Disposable {
     )
   }
 
-  private _is_allowed(
-    allow_patterns: Ignore,
-    target: string,
+  private _is_allowed(params: {
+    allow_patterns: Ignore
+    target: string
     is_directory: boolean
-  ): boolean {
-    return (
-      allow_patterns.matches(target) ||
-      (is_directory && allow_patterns.could_match_in_dir(target))
-    )
+  }): boolean {
+    if (params.allow_patterns.matches(params.target)) {
+      return true
+    }
+    if (!params.is_directory) {
+      return false
+    }
+    const node_modules_index = params.target
+      .split(/[/\\]/)
+      .filter(Boolean)
+      .lastIndexOf('node_modules')
+    return params.allow_patterns.could_match_in_dir({
+      dir_path: params.target,
+      options:
+        node_modules_index !== -1
+          ? { anchored_only: true, anchored_until_index: node_modules_index }
+          : undefined
+    })
   }
 
-  is_directory_excluded_when_empty(
-    relative_path: string,
+  is_directory_excluded_when_empty(params: {
+    relative_path: string
     workspace_root: string
-  ): boolean {
-    const dir_rel = to_ignore_target(relative_path, true)
-    if (this._get_allow_patterns(workspace_root).matches(dir_rel)) {
+  }): boolean {
+    const dir_rel = to_ignore_target({
+      target_path: params.relative_path,
+      is_directory: true
+    })
+    if (this.get_allow_patterns(params.workspace_root).matches(dir_rel)) {
       return false
     }
     return (
-      (this._workspace_gitignores.get(workspace_root)?.ignores(dir_rel) ??
+      (this._workspace_gitignores
+        .get(params.workspace_root)
+        ?.ignores(dir_rel) ??
         false) ||
-      this._get_ignore_patterns(workspace_root).ignores(dir_rel)
+      this._get_ignore_patterns(params.workspace_root).ignores(dir_rel)
     )
   }
 
-  is_excluded(relative_path: string, workspace_root?: string): boolean {
-    if (!relative_path || relative_path.trim() === '') {
+  is_excluded(params: {
+    relative_path: string
+    workspace_root?: string
+  }): boolean {
+    if (!params.relative_path || params.relative_path.trim() === '') {
       return false
     }
 
-    if (relative_path.split(/[/\\]/).some((part) => part === '.git')) {
+    if (params.relative_path.split(/[/\\]/).some((part) => part === '.git')) {
       return true
     }
 
-    const is_directory = relative_path.endsWith('/')
-    const roots_to_check = workspace_root
-      ? [workspace_root]
+    const is_directory = params.relative_path.endsWith('/')
+    const roots_to_check = params.workspace_root
+      ? [params.workspace_root]
       : this._deps.get_workspace_roots()
 
     for (const root of roots_to_check) {
       if (
-        this._is_allowed(
-          this._get_allow_patterns(root),
-          relative_path,
+        this._is_allowed({
+          allow_patterns: this.get_allow_patterns(root),
+          target: params.relative_path,
           is_directory
-        )
+        })
       ) {
         continue
       }
-      if (this._workspace_gitignores.get(root)?.ignores(relative_path)) {
+      if (this._workspace_gitignores.get(root)?.ignores(params.relative_path)) {
         return true
       }
     }
@@ -288,39 +313,59 @@ export class IgnoreManager implements vscode.Disposable {
     return false
   }
 
-  private _check_path_ignored(
-    file_path: string,
-    is_directory: boolean,
+  private _check_path_ignored(params: {
+    file_path: string
+    is_directory: boolean
     include_gitignore: boolean
-  ): boolean {
-    const workspace_root = this._deps.get_workspace_root_for_file(file_path)
+  }): boolean {
+    const workspace_root = this._deps.get_workspace_root_for_file(
+      params.file_path
+    )
     if (!workspace_root) {
-      const basename = path.basename(file_path)
+      const basename = path.basename(params.file_path)
       if (!basename || basename.trim() === '') return false
-      const target = to_ignore_target(basename, is_directory)
-      if (this._is_allowed(this._user_allow_patterns, target, is_directory)) {
+      const target = to_ignore_target({
+        target_path: basename,
+        is_directory: params.is_directory
+      })
+      if (
+        this._is_allowed({
+          allow_patterns: this._user_allow_patterns,
+          target,
+          is_directory: params.is_directory
+        })
+      ) {
         return false
       }
       return this._user_ignore_patterns.ignores(target)
     }
 
-    const relative_path = path.relative(workspace_root, file_path)
+    const relative_path = path.relative(workspace_root, params.file_path)
     if (!relative_path || relative_path.trim() === '') return false
 
     if (
-      include_gitignore &&
+      params.include_gitignore &&
       relative_path.split(/[/\\]/).some((part) => part === '.git')
     ) {
       return true
     }
 
-    const target = to_ignore_target(relative_path, is_directory)
-    const allow_patterns = this._get_allow_patterns(workspace_root)
-    if (this._is_allowed(allow_patterns, target, is_directory)) {
+    const target = to_ignore_target({
+      target_path: relative_path,
+      is_directory: params.is_directory
+    })
+    const allow_patterns = this.get_allow_patterns(workspace_root)
+    if (
+      this._is_allowed({
+        allow_patterns,
+        target,
+        is_directory: params.is_directory
+      })
+    ) {
       return false
     }
 
-    const gitignore = include_gitignore
+    const gitignore = params.include_gitignore
       ? this._workspace_gitignores.get(workspace_root)
       : undefined
     return (
@@ -329,11 +374,25 @@ export class IgnoreManager implements vscode.Disposable {
     )
   }
 
-  is_path_ignored(file_path: string, is_directory = false): boolean {
-    return this._check_path_ignored(file_path, is_directory, true)
+  is_path_ignored(params: {
+    file_path: string
+    is_directory?: boolean
+  }): boolean {
+    return this._check_path_ignored({
+      file_path: params.file_path,
+      is_directory: params.is_directory ?? false,
+      include_gitignore: true
+    })
   }
 
-  is_ignored_by_patterns(file_path: string, is_directory = false): boolean {
-    return this._check_path_ignored(file_path, is_directory, false)
+  is_ignored_by_patterns(params: {
+    file_path: string
+    is_directory?: boolean
+  }): boolean {
+    return this._check_path_ignored({
+      file_path: params.file_path,
+      is_directory: params.is_directory ?? false,
+      include_gitignore: false
+    })
   }
 }

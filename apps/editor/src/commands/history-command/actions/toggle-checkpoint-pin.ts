@@ -17,6 +17,9 @@ export const toggle_checkpoint_pin = async (params: {
   )
   if (checkpoint_to_update) {
     checkpoint_to_update.is_pinned = !checkpoint_to_update.is_pinned
-    await save_checkpoints_metadata(params.extension_context, checkpoints)
+    await save_checkpoints_metadata({
+      extension_context: params.extension_context,
+      checkpoints
+    })
   }
 }
