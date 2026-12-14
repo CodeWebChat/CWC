@@ -331,6 +331,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
         onKeyDown={handle_container_key_down}
         onClick={() => input_ref.current?.focus()}
       >
+        <div className={styles['target-watermark']}>{props.target}</div>
         <div className={styles['input-wrapper']}>
           <div className={styles['input-row']}>
             <div className={styles['input-content']}>
