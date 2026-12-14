@@ -7,6 +7,7 @@ export type PageAction = {
   on_click: () => void
   disabled?: boolean
   title?: string
+  is_focused?: boolean
 }
 
 type Props = {
@@ -49,6 +50,7 @@ export const Page: React.FC<Props> = (props) => {
               on_click={action.on_click}
               disabled={action.disabled}
               title={action.title}
+              is_focused={action.is_focused}
             />
           ))}
         </div>
@@ -60,6 +62,7 @@ export const Page: React.FC<Props> = (props) => {
               on_click={action.on_click}
               disabled={action.disabled}
               title={action.title}
+              is_focused={action.is_focused}
             />
           ))}
         </div>

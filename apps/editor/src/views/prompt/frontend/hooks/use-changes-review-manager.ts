@@ -26,6 +26,28 @@ export const use_changes_review_manager = (vscode: any) => {
     useState<boolean>(false)
   const [is_from_review_changes_command, set_is_from_review_changes_command] =
     useState<boolean>(false)
+  const [is_keep_focused, set_is_keep_focused] = useState<boolean>(false)
+
+  const has_changes_to_review = !!items_in_changes_review?.some(
+    (f) => f.type === 'file'
+  )
+  const is_keep_disabled =
+    !items_in_changes_review ||
+    items_in_changes_review.filter((f) => f.type === 'file' && f.is_checked)
+      .length === 0 ||
+    items_in_changes_review.some((f) => f.type === 'file' && f.is_applying)
+
+  useEffect(() => {
+    if (is_keep_disabled || !has_changes_to_review) {
+      set_is_keep_focused(false)
+      return
+    }
+
+    const timeout = setTimeout(() => {
+      set_is_keep_focused(true)
+    }, 500)
+    return () => clearTimeout(timeout)
+  }, [is_keep_disabled, has_changes_to_review])
 
   const handle_discard_user_changes_in_changes_review = (file: {
     file_path: string
@@ -154,6 +176,9 @@ export const use_changes_review_manager = (vscode: any) => {
     cli_configuration_details,
     web_configuration_details,
     is_from_agentic_cli,
-    is_from_review_changes_command
+    is_from_review_changes_command,
+    has_changes_to_review,
+    is_keep_disabled,
+    is_keep_focused
   }
 }

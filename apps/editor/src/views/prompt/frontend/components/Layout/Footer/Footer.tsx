@@ -10,7 +10,6 @@ import { use_dimmed_icons } from './hooks/use-dimmed-icons'
 
 type Props = {
   on_history_click?: () => void
-  on_donate_click?: () => void
   is_home_active?: boolean
 }
 
@@ -60,16 +59,17 @@ export const Footer: React.FC<Props> = (props) => {
         >
           <UiIcon variant="DISCORD" />
         </a>
-        <button
-          type="button"
+        <a
+          href="https://buymeacoffee.com/robertpiosik"
           className={get_icon_button_class(
             styles['footer__icon-button--donate']
           )}
-          onClick={props.on_donate_click}
           title={t('header.buy-me-a-coffee')}
+          target="_blank"
+          rel="noopener noreferrer"
         >
           <span className={cn('codicon', 'codicon-coffee')} />
-        </button>
+        </a>
       </div>
 
       <div className={styles.footer__actions}>

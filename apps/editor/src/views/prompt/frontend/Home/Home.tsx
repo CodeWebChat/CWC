@@ -36,7 +36,6 @@ type Props = {
   version: string
   is_setup_complete: boolean
   is_connected: boolean
-  on_donate_click: () => void
   web_prompt_type: WebPromptType
   api_prompt_type: ApiPromptType
   cli_prompt_type: CliPromptType
@@ -160,18 +159,6 @@ export const Home: React.FC<Props> = (props) => {
           <span className="codicon codicon-home" />
         </div>
         <div className={styles.header__links}>
-          {/* <CompactableActionButton
-            label={discord_label}
-            href="https://discord.gg/KJySXsrSX5"
-            icon="DISCORD"
-            is_compact={is_landscape || compact_step >= 1}
-          />
-          <CompactableActionButton
-            label={coffee_label}
-            on_click={props.on_donate_click}
-            codicon="coffee"
-            is_compact={is_landscape || compact_step >= 2}
-          /> */}
           {is_landscape && (
             <div
               style={{

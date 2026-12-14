@@ -1040,8 +1040,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             message.command === 'GET_CLIPBOARD_HAS_APPLICABLE_RESPONSE'
           ) {
             this.check_clipboard_for_applicable_response()
-          } else if (message.command === 'GET_DONATIONS') {
-            await handlers.handle_get_donations(this, message)
           }
         } catch (error) {
           Logger.error({

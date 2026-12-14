@@ -1,6 +1,6 @@
 export const translations = {
   'views.prompt.handlers.handle-edit-overridden-instructions.title': {
-    en: 'Changes description',
+    en: 'Changes Description',
     pl: 'Opis zmian',
     'zh-cn': '更改描述',
     ja: '変更の説明',

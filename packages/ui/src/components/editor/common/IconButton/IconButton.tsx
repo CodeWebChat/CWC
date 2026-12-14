@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import styles from './IconButton.module.scss'
 import cn from '@shared/utils/classnames'
 import { Icon as UiIcon } from '../Icon'
@@ -12,9 +13,28 @@ type Props = {
   label?: string
   style?: React.CSSProperties
   disabled?: boolean
+  is_focused?: boolean
 }
 
 export const IconButton: React.FC<Props> = (props) => {
+  const button_ref = useRef<HTMLButtonElement | HTMLAnchorElement>(null)
+
+  useEffect(() => {
+    if (props.is_focused && !props.disabled) {
+      const interval = setInterval(() => {
+        if (
+          button_ref.current &&
+          document.activeElement !== button_ref.current
+        ) {
+          button_ref.current.focus()
+        } else {
+          clearInterval(interval)
+        }
+      }, 10)
+      return () => clearInterval(interval)
+    }
+  }, [props.is_focused, props.disabled])
+
   const icon_element = (
     <span className={styles['icon-wrapper']}>
       {props.codicon_icon && (
@@ -29,6 +49,7 @@ export const IconButton: React.FC<Props> = (props) => {
   if (props.href) {
     return (
       <a
+        ref={button_ref as React.RefObject<HTMLAnchorElement>}
         href={props.href}
         className={cn(styles['icon-button'], {
           [styles['with-label']]: !!props.label
@@ -46,6 +67,7 @@ export const IconButton: React.FC<Props> = (props) => {
   } else {
     return (
       <button
+        ref={button_ref as React.RefObject<HTMLButtonElement>}
         className={cn(styles['icon-button'], {
           [styles['with-label']]: !!props.label
         })}

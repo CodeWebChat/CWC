@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Main } from './Main'
 import { Button as UiButton } from '@ui/components/editor/common/Button'
 import { Page as UiPage } from '@ui/components/editor/prompt-view/Page'
@@ -10,14 +9,11 @@ import { post_message } from './utils/post-message'
 import { ChangesReview as UiChangesReview } from '@ui/components/editor/prompt-view/ChangesReview'
 import { Modal as UiModal } from '@ui/components/editor/prompt-view/modals/Modal'
 import { ProgressModal as UiProgressModal } from '@ui/components/editor/prompt-view/modals/ProgressModal'
-import { QRCodeModal as UiQRCodeModal } from '@ui/components/editor/prompt-view/modals/QRCodeModal'
 import { AutoClosingModal as UiAutoClosingModal } from '@ui/components/editor/prompt-view/modals/AutoClosingModal'
 import { use_panel } from './hooks/use-prompt'
 import { LayoutContext } from './contexts/LayoutContext'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { Layout } from './components/Layout/Layout'
-import { RecentDonations as UiRecentDonations } from '@ui/components/editor/prompt-view/RecentDonations/RecentDonations'
-import { use_recent_donations } from './hooks/use-recent-donations'
 import { use_modal_manager } from './hooks/use-modal-manager'
 import { use_stashed_changes } from './hooks/use-stashed-changes'
 import { use_changes_review_manager } from './hooks/use-changes-review-manager'
@@ -109,7 +105,10 @@ export const Prompt = () => {
     cli_configuration_details,
     web_configuration_details,
     is_from_agentic_cli,
-    is_from_review_changes_command
+    is_from_review_changes_command,
+    has_changes_to_review,
+    is_keep_disabled,
+    is_keep_focused
   } = use_changes_review_manager(vscode)
 
   const {
@@ -161,14 +160,6 @@ export const Prompt = () => {
     is_changes_review_ongoing_modal_visible,
     set_is_changes_review_ongoing_modal_visible
   } = use_modal_manager()
-
-  const [active_qr_wallet, set_active_qr_wallet] = useState<{
-    name: string
-    address: string
-  }>()
-
-  const { viewing_donations, set_viewing_donations, ...donations_state } =
-    use_recent_donations(vscode)
 
   if (
     ask_about_context_instructions === undefined ||
@@ -297,7 +288,6 @@ export const Prompt = () => {
     !!updating_web_configuration ||
     !!updating_api_configuration ||
     !!updating_cli_configuration ||
-    viewing_donations ||
     !!items_in_changes_review
 
   return (
@@ -310,7 +300,6 @@ export const Prompt = () => {
         >
           <Layout
             on_history_click={handle_history_click}
-            on_donate_click={() => set_viewing_donations(true)}
             is_home_active={active_view === 'home'}
           >
             <div
@@ -460,7 +449,6 @@ export const Prompt = () => {
                 }}
                 version={version}
                 is_setup_complete={is_setup_complete}
-                on_donate_click={() => set_viewing_donations(true)}
                 update_info={update_info}
                 stashed_changes={stashed_changes}
                 on_stashed_changes_item_click={
@@ -495,7 +483,7 @@ export const Prompt = () => {
               ]}
               right_actions={[
                 {
-                  icon: 'link-external',
+                  icon: 'send',
                   title: t('configurations.preview'),
                   on_click: handle_preview_web_configuration,
                   disabled:
@@ -622,34 +610,6 @@ export const Prompt = () => {
           </div>
         )}
 
-        {viewing_donations && (
-          <div className={styles.slot}>
-            <UiPage
-              title={t('recent-donations.title')}
-              left_actions={[
-                {
-                  icon: 'chevron-left',
-                  on_click: () => set_viewing_donations(false)
-                }
-              ]}
-            >
-              <UiRecentDonations
-                donations={donations_state.donations}
-                is_fetching={donations_state.is_fetching}
-                on_fetch_next_page={donations_state.on_fetch_next_page}
-                has_more={donations_state.has_more}
-                on_show_qr_code={set_active_qr_wallet}
-                translations={{
-                  about: t('recent-donations.about'),
-                  scan_qr: t('recent-donations.scan-qr'),
-                  show_more: t('recent-donations.show-more'),
-                  show_less: t('recent-donations.show-less')
-                }}
-              />
-            </UiPage>
-          </div>
-        )}
-
         {items_in_changes_review && (
           <div className={styles.slot}>
             <UiPage
@@ -666,7 +626,7 @@ export const Prompt = () => {
                 }
               ]}
               right_actions={
-                items_in_changes_review.some((f) => f.type === 'file')
+                has_changes_to_review
                   ? [
                       {
                         icon: 'close',
@@ -691,13 +651,8 @@ export const Prompt = () => {
                       },
                       {
                         icon: 'check',
-                        disabled:
-                          items_in_changes_review.filter(
-                            (f) => f.type === 'file' && f.is_checked
-                          ).length === 0 ||
-                          items_in_changes_review.some(
-                            (f) => f.type === 'file' && f.is_applying
-                          ),
+                        disabled: is_keep_disabled,
+                        is_focused: is_keep_focused,
                         on_click: () => {
                           const kept_files = items_in_changes_review.filter(
                             (f) => f.type === 'file' && f.is_checked
@@ -878,16 +833,6 @@ export const Prompt = () => {
                     }
                   : undefined
               }
-            />
-          </div>
-        )}
-
-        {active_qr_wallet && (
-          <div className={styles.slot}>
-            <UiQRCodeModal
-              title={active_qr_wallet.name}
-              value={active_qr_wallet.address}
-              on_close={() => set_active_qr_wallet(undefined)}
             />
           </div>
         )}
