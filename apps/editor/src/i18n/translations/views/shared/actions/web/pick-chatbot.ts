@@ -1,7 +1,7 @@
 export const translations = {
   'views.shared.actions.web.pick-chatbot.placeholder': {
     en: 'Choose a chatbot',
-    pl: 'Wybierz chatbota',
+    pl: 'Wybierz czatbota',
     'zh-cn': '选择一个聊天机器人',
     ja: 'チャットボットを選択',
     'zh-tw': '選擇一個聊天機器人',

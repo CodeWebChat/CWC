@@ -2,7 +2,7 @@ export const translations = {
   'views.settings.handlers.handle-select-default-web-configuration.placeholder.select-chatbot':
     {
       en: 'Select chatbot',
-      pl: 'Wybierz chatbota',
+      pl: 'Wybierz czatbota',
       'zh-cn': '选择聊天机器人',
       ja: 'チャットボットを選択',
       'zh-tw': '選擇聊天機器人',

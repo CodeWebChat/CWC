@@ -294,7 +294,7 @@ export const translations = {
   },
   'web.subtitle': {
     en: 'Autofill chatbots.',
-    pl: 'Autouzupełniaj chatboty.',
+    pl: 'Autouzupełniaj czatboty.',
     'zh-cn': '自动填充聊天机器人。',
     ja: 'チャットボットを自動入力。',
     'zh-tw': '自動填寫聊天機器人。',
@@ -331,7 +331,7 @@ export const translations = {
   },
   'chatbots.configurations.title': {
     en: 'Chatbots',
-    pl: 'Chatboty',
+    pl: 'Czatboty',
     'zh-cn': '聊天机器人',
     ja: 'チャットボット',
     'zh-tw': '聊天機器人',
@@ -349,7 +349,7 @@ export const translations = {
   },
   'chatbots.configurations.missing-chatbot': {
     en: 'Missing chatbot.',
-    pl: 'Brak chatbota.',
+    pl: 'Brak czatbota.',
     'zh-cn': '缺少聊天机器人。',
     ja: 'チャットボットが不足しています。',
     'zh-tw': '缺少聊天機器人。',
@@ -367,7 +367,7 @@ export const translations = {
   },
   'chatbots.configurations.action.edit': {
     en: 'Edit Chatbot',
-    pl: 'Edytuj chatbota',
+    pl: 'Edytuj czatbota',
     'zh-cn': '编辑聊天机器人',
     ja: 'チャットボットを編集',
     'zh-tw': '編輯聊天機器人',
@@ -385,7 +385,7 @@ export const translations = {
   },
   'chatbots.configurations.action.duplicate': {
     en: 'Duplicate Chatbot',
-    pl: 'Duplikuj chatbota',
+    pl: 'Duplikuj czatbota',
     'zh-cn': '复制聊天机器人',
     ja: 'チャットボットを複製',
     'zh-tw': '複製聊天機器人',
@@ -403,7 +403,7 @@ export const translations = {
   },
   'chatbots.configurations.action.delete': {
     en: 'Delete Chatbot',
-    pl: 'Usuń chatbota',
+    pl: 'Usuń czatbota',
     'zh-cn': '删除聊天机器人',
     ja: 'チャットボットを削除',
     'zh-tw': '刪除聊天機器人',
@@ -421,7 +421,7 @@ export const translations = {
   },
   'chatbots.configurations.item': {
     en: 'chatbot',
-    pl: 'chatbot',
+    pl: 'czatbot',
     'zh-cn': '聊天机器人',
     ja: 'チャットボット',
     'zh-tw': '聊天機器人',
@@ -439,7 +439,7 @@ export const translations = {
   },
   'chatbots.configurations.items': {
     en: 'chatbots',
-    pl: 'chatboty',
+    pl: 'czatboty',
     'zh-cn': '聊天机器人',
     ja: 'チャットボット',
     'zh-tw': '聊天機器人',
@@ -457,7 +457,7 @@ export const translations = {
   },
   'chatbots.configurations.items-many': {
     en: 'chatbots',
-    pl: 'chatbotów',
+    pl: 'czatbotów',
     'zh-cn': '聊天机器人',
     ja: 'チャットボット',
     'zh-tw': '聊天機器人',
@@ -493,7 +493,7 @@ export const translations = {
   },
   'chatbots.configurations.gemini-user-id.description': {
     en: 'Run Gemini chatbot as non-default user. Check URL for the numeric ID.',
-    pl: 'Uruchom chatbota Gemini jako użytkownik niedomyślny. Sprawdź URL pod kątem numerycznego ID.',
+    pl: 'Uruchom czatbota Gemini jako użytkownik niedomyślny. Sprawdź URL pod kątem numerycznego ID.',
     'zh-cn': '以非默认用户身份运行 Gemini 聊天机器人。检查 URL 以获取数字 ID。',
     ja: 'Gemini チャットボットを非デフォルトユーザーとして実行します。数値 ID については URL を確認してください。',
     'zh-tw':
@@ -531,7 +531,7 @@ export const translations = {
   },
   'chatbots.configurations.ai-studio-user-id.description': {
     en: 'Run AI Studio chatbot as non-default user. Check URL for the numeric ID.',
-    pl: 'Uruchom chatbota AI Studio jako użytkownik niedomyślny. Sprawdź URL pod kątem numerycznego ID.',
+    pl: 'Uruchom czatbota AI Studio jako użytkownik niedomyślny. Sprawdź URL pod kątem numerycznego ID.',
     'zh-cn':
       '以非默认用户身份运行 AI Studio 聊天机器人。检查 URL 以获取数字 ID。',
     ja: 'AI Studio チャットボットを非デフォルトユーザーとして実行します。数値 ID については URL を確認してください。',
@@ -552,7 +552,7 @@ export const translations = {
   },
   'chatbots.configurations.action.select-default': {
     en: 'Select Default Chatbot',
-    pl: 'Wybierz domyślnego chatbota',
+    pl: 'Wybierz domyślnego czatbota',
     'zh-cn': '选择默认聊天机器人',
     ja: 'デフォルトチャットボットを選択',
     'zh-tw': '選擇預設聊天機器人',
@@ -570,7 +570,7 @@ export const translations = {
   },
   'web.edit-chatbot': {
     en: 'Edit Chatbot',
-    pl: 'Edycja chatbota',
+    pl: 'Edycja czatbota',
     'zh-cn': '编辑聊天机器人',
     ja: 'チャットボットを編集',
     'zh-tw': '編輯聊天機器人',

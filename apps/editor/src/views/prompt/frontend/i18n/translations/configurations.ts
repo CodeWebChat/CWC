@@ -37,7 +37,7 @@ export const configurations = {
   },
   'chatbots.empty': {
     en: 'No chatbots configured yet',
-    pl: 'Nie skonfigurowano jeszcze żadnych chatbotów',
+    pl: 'Nie skonfigurowano jeszcze żadnych czatbotów',
     'zh-cn': '尚未配置任何聊天机器人',
     ja: 'チャットボットがまだ設定されていません',
     'zh-tw': '尚未設定任何聊天機器人',
@@ -73,7 +73,7 @@ export const configurations = {
   },
   'configurations.edit-chatbot': {
     en: 'Edit Chatbot',
-    pl: 'Edycja chatbota',
+    pl: 'Edycja czatbota',
     'zh-cn': '编辑聊天机器人',
     ja: 'チャットボットを編集',
     'zh-tw': '編輯聊天機器人',

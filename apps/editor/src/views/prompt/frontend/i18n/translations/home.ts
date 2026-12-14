@@ -163,7 +163,7 @@ export const home = {
   },
   'home.target.web.description-connected': {
     en: 'Autofill chatbots',
-    pl: 'Autouzupełniaj chatboty',
+    pl: 'Autouzupełniaj czatboty',
     'zh-cn': '自动填充聊天机器人',
     ja: 'チャットボットを自動入力',
     'zh-tw': '自動填寫聊天機器人',

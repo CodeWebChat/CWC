@@ -1,7 +1,7 @@
 export const translations = {
   'views.shared.actions.web.create.chatbots.placeholder': {
     en: 'Choose a chatbot from the supported list',
-    pl: 'Wybierz chatbota z listy obsługiwanych',
+    pl: 'Wybierz czatbota z listy obsługiwanych',
     'zh-cn': '从支持的列表中选择一个聊天机器人',
     ja: 'サポートされているリストからチャットボットを選択してください',
     'zh-tw': '從支援的清單中選擇一個聊天機器人',

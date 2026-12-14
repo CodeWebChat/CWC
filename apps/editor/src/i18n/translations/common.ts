@@ -361,7 +361,7 @@ export const translations = {
   },
   'common.title.chatbots': {
     en: 'Chatbots',
-    pl: 'Chatboty',
+    pl: 'Czatboty',
     'zh-cn': '聊天机器人',
     ja: 'チャットボット',
     'zh-tw': '聊天機器人',
@@ -1081,7 +1081,7 @@ export const translations = {
   },
   'common.action.autofill-chatbot': {
     en: 'Autofill chatbot',
-    pl: 'Autouzupełnij chatbota',
+    pl: 'Autouzupełnij czatbota',
     'zh-cn': '自动填充聊天机器人',
     ja: 'チャットボットを自動入力',
     'zh-tw': '自動填入聊天機器人',

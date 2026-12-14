@@ -1,7 +1,7 @@
 export const translations = {
   'edit-web-configuration-form.chatbot': {
     en: 'Chatbot',
-    pl: 'Chatbot',
+    pl: 'Czatbot',
     'zh-cn': '聊天机器人',
     ja: 'チャットボット',
     'zh-tw': '聊天機器人',
