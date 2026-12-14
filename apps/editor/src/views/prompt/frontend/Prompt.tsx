@@ -132,20 +132,24 @@ export const Prompt = () => {
 
   const {
     updating_api_configuration,
+    updated_api_configuration,
     set_updating_api_configuration,
     set_updated_api_configuration,
     edit_api_configuration_back_click_handler,
     edit_api_configuration_save_handler,
+    handle_preview_api_configuration,
     set_is_new_api_configuration,
     set_api_configuration_insertion_index
   } = use_api_configuration_editing(vscode)
 
   const {
     updating_cli_configuration,
+    updated_cli_configuration,
     set_updating_cli_configuration,
     set_updated_cli_configuration,
     edit_cli_configuration_back_click_handler,
     edit_cli_configuration_save_handler,
+    handle_preview_cli_configuration,
     set_is_new_cli_configuration,
     set_cli_configuration_insertion_index
   } = use_cli_configuration_editing(vscode)
@@ -538,6 +542,15 @@ export const Prompt = () => {
               ]}
               right_actions={[
                 {
+                  icon: 'send',
+                  title: t('configurations.preview'),
+                  on_click: handle_preview_api_configuration,
+                  disabled:
+                    !updated_api_configuration?.provider_name ||
+                    !updated_api_configuration?.model ||
+                    (api_prompt_type === 'edit' && selected_files.length === 0)
+                },
+                {
                   icon: 'save',
                   title: t('configurations.save'),
                   on_click: edit_api_configuration_save_handler
@@ -588,6 +601,14 @@ export const Prompt = () => {
                 }
               ]}
               right_actions={[
+                {
+                  icon: 'send',
+                  title: t('configurations.preview'),
+                  on_click: handle_preview_cli_configuration,
+                  disabled:
+                    !updated_cli_configuration?.agent ||
+                    (cli_prompt_type === 'edit' && selected_files.length === 0)
+                },
                 {
                   icon: 'save',
                   title: t('configurations.save'),

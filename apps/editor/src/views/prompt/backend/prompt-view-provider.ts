@@ -757,6 +757,18 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             })
           } else if (message.command === 'PREVIEW_WEB_CONFIGURATION') {
             await handlers.handle_preview_web_configuration(this, message)
+          } else if (message.command === 'PREVIEW_API_CONFIGURATION') {
+            await handlers.handle_make_api_call(this, {
+              command: 'MAKE_API_CALL',
+              use_quick_pick: false,
+              api_configuration: message.api_configuration
+            })
+          } else if (message.command === 'PREVIEW_CLI_CONFIGURATION') {
+            await handlers.handle_invoke_agentic_cli(this, {
+              command: 'INVOKE_AGENTIC_CLI',
+              use_quick_pick: false,
+              cli_configuration: message.cli_configuration
+            })
           } else if (message.command === 'COPY_PROMPT') {
             await handlers.handle_copy_prompt({
               prompt_view_provider: this

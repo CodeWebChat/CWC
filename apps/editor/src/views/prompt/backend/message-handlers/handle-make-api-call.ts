@@ -2,7 +2,11 @@ import * as vscode from 'vscode'
 import { t } from '@/i18n'
 import { build_prompt_payload } from './utils/build-prompt-payload'
 import { Logger } from '@shared/utils/logger'
-import { ProvidersManager } from '@/services/providers-manager'
+import {
+  ApiConfiguration,
+  Provider,
+  ProvidersManager
+} from '@/services/providers-manager'
 import axios from 'axios'
 import { LAST_USED_EDIT_FILES_CONFIG_ID_STATE_KEY } from '@/constants/state-keys'
 import { EditFormat } from '@shared/types/edit-format'
@@ -35,11 +39,13 @@ export const handle_make_api_call = async (
     prompt_view_provider.extension_context
   )
 
-  const api_configurations = await providers_manager.get_api_configurations()
+  if (!message.api_configuration) {
+    const api_configurations = await providers_manager.get_api_configurations()
 
-  if (!api_configurations.length) {
-    show_incomplete_setup_warning('api')
-    return
+    if (!api_configurations.length) {
+      show_incomplete_setup_warning('api')
+      return
+    }
   }
 
   const current_instructions = prompt_view_provider.current_instructions.trim()
@@ -72,24 +78,48 @@ export const handle_make_api_call = async (
   let show_quick_pick = message.use_quick_pick
 
   while (true) {
-    const api_configuration_result = await get_api_configuration({
-      providers_manager,
-      show_quick_pick,
-      extension_context: prompt_view_provider.extension_context,
-      prompt_view_provider,
-      api_configuration_id: current_api_configuration_id,
-      prompt_type,
-      last_used_state_key: LAST_USED_EDIT_FILES_CONFIG_ID_STATE_KEY,
-      caller_name: 'handle_make_api_call'
-    })
+    let provider: Provider
+    let api_configuration: ApiConfiguration
 
-    if (!api_configuration_result || api_configuration_result === 'back') {
-      return
+    if (message.api_configuration) {
+      const resolved_provider = await providers_manager.get_provider(
+        message.api_configuration.provider_name
+      )
+      if (!resolved_provider) {
+        vscode.window.showErrorMessage(
+          t('common.error.provider-not-found', {
+            name: message.api_configuration.provider_name
+          })
+        )
+        Logger.warn({
+          function_name: 'handle_make_api_call',
+          message: 'API provider not found.'
+        })
+        return
+      }
+      provider = resolved_provider
+      api_configuration = message.api_configuration
+    } else {
+      const api_configuration_result = await get_api_configuration({
+        providers_manager,
+        show_quick_pick,
+        extension_context: prompt_view_provider.extension_context,
+        prompt_view_provider,
+        api_configuration_id: current_api_configuration_id,
+        prompt_type,
+        last_used_state_key: LAST_USED_EDIT_FILES_CONFIG_ID_STATE_KEY,
+        caller_name: 'handle_make_api_call'
+      })
+
+      if (!api_configuration_result || api_configuration_result === 'back') {
+        return
+      }
+
+      prompt_view_provider.send_message({ command: 'FOCUS_PROMPT_FIELD' })
+
+      provider = api_configuration_result.provider
+      api_configuration = api_configuration_result.api_configuration
     }
-
-    prompt_view_provider.send_message({ command: 'FOCUS_PROMPT_FIELD' })
-
-    const { provider, api_configuration } = api_configuration_result
 
     let edit_format: EditFormat = 'whole'
     let system_instructions = ''
@@ -190,6 +220,8 @@ export const handle_make_api_call = async (
             api_configuration_details
           })
         }
+        return
+      } else if (message.api_configuration) {
         return
       } else {
         show_quick_pick = true

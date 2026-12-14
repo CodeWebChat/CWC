@@ -36,6 +36,13 @@ export const use_cli_configuration_editing = (vscode: any) => {
     })
   }
 
+  const handle_preview_cli_configuration = () => {
+    post_message(vscode, {
+      command: 'PREVIEW_CLI_CONFIGURATION',
+      cli_configuration: updated_cli_configuration!
+    })
+  }
+
   useEffect(() => {
     const handle_message = (event: MessageEvent<BackendMessage>) => {
       const message = event.data
@@ -59,10 +66,12 @@ export const use_cli_configuration_editing = (vscode: any) => {
 
   return {
     updating_cli_configuration,
+    updated_cli_configuration,
     set_updating_cli_configuration,
     set_updated_cli_configuration,
     edit_cli_configuration_back_click_handler,
     edit_cli_configuration_save_handler,
+    handle_preview_cli_configuration,
     set_is_new_cli_configuration,
     set_cli_configuration_insertion_index
   }

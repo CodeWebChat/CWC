@@ -57,6 +57,7 @@ export const handle_invoke_agentic_cli = async (
         : 'headless',
     cli_prompt_type: prompt_type,
     cli_configuration_name: message.cli_configuration_name,
+    cli_configuration: message.cli_configuration,
     use_quick_pick: message.use_quick_pick,
     on_agent_selected: (name: string) => {
       prompt_view_provider.send_message({

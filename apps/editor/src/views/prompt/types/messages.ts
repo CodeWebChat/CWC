@@ -245,6 +245,16 @@ export interface PreviewWebConfigurationMessage extends BaseMessage {
   web_configuration: WebConfiguration
 }
 
+export interface PreviewApiConfigurationMessage extends BaseMessage {
+  command: 'PREVIEW_API_CONFIGURATION'
+  api_configuration: ApiConfiguration
+}
+
+export interface PreviewCliConfigurationMessage extends BaseMessage {
+  command: 'PREVIEW_CLI_CONFIGURATION'
+  cli_configuration: CliConfiguration
+}
+
 export interface CaretPositionChangedWebviewMessage extends BaseMessage {
   command: 'CARET_POSITION_CHANGED'
   caret_position: number
@@ -280,6 +290,7 @@ export interface MakeApiCallMessage extends BaseMessage {
   command: 'MAKE_API_CALL'
   use_quick_pick: boolean
   api_configuration_id?: string
+  api_configuration?: ApiConfiguration
 }
 
 export interface ShowAtSignQuickPickMessage extends BaseMessage {
@@ -307,6 +318,7 @@ export interface InvokeAgenticCliMessage extends BaseMessage {
   command: 'INVOKE_AGENTIC_CLI'
   use_quick_pick?: boolean
   cli_configuration_name?: string
+  cli_configuration?: CliConfiguration
 }
 
 export interface GetWebPromptTypeMessage extends BaseMessage {
@@ -754,6 +766,8 @@ export type FrontendMessage =
   | ShowTemplateQuickPickMessage
   | ApplyMessage
   | PreviewWebConfigurationMessage
+  | PreviewApiConfigurationMessage
+  | PreviewCliConfigurationMessage
   | CaretPositionChangedWebviewMessage
   | PickModelMessage
   | PickChatbotMessage

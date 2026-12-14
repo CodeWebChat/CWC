@@ -16,6 +16,7 @@ import { apply_response } from '@/features/apply-response/apply-response'
 import { get_active_changes_review_sandbox_dir } from '@/features/apply-response/utils/changes-review/vscode-ui'
 import { update_changes_review_from_sandbox } from '@/features/apply-response/utils/changes-review/workspace-listener'
 import { ConfigAgentConfigurationFormat } from '@/utils/cli-configuration-format-converters'
+import { CliConfiguration } from '@/types/cli-configuration'
 import { AGENTS } from '@/constants/agents'
 import { MIN_PROMPT_CHARS_FOR_CLI_QUEUEING } from '@/constants/values'
 import { WaitingChain } from '@/utils/waiting-chain'
@@ -258,6 +259,7 @@ export const invoke_agentic_cli = async (params: {
   execution_mode: 'headless' | 'interactive-terminal'
   cli_prompt_type?: 'edit' | 'ask'
   cli_configuration_name?: string
+  cli_configuration?: CliConfiguration
   use_quick_pick?: boolean
   default_agent_key?: keyof ConfigAgentConfigurationFormat
   invocation_count?: number
@@ -294,7 +296,7 @@ export const invoke_agentic_cli = async (params: {
     const agents_config =
       config.get<ConfigAgentConfigurationFormat[]>('agents') ?? default_agents
 
-    if (agents_config.length === 0) {
+    if (!params.cli_configuration && agents_config.length === 0) {
       show_no_agents_warning()
       return undefined
     }
@@ -324,7 +326,17 @@ export const invoke_agentic_cli = async (params: {
     let flags_string: string | undefined
     let selected_config_name: string | undefined
 
-    if (current_agent_config_name !== undefined) {
+    if (params.cli_configuration) {
+      const agent_info = CLI_AGENTS.find(
+        (a) => a.label === params.cli_configuration!.agent
+      )
+      if (!agent_info) {
+        return undefined
+      }
+      selected_agent_cmd = agent_info.cmd
+      flags_string = params.cli_configuration.flags || ''
+      selected_config_name = params.cli_configuration.name
+    } else if (current_agent_config_name !== undefined) {
       const config_item = agents_config.find(
         (c) => c.name === current_agent_config_name
       )
@@ -411,12 +423,15 @@ export const invoke_agentic_cli = async (params: {
       selected_agent_info &&
       !(await ensure_agent_installed(selected_agent_info))
     ) {
+      if (params.cli_configuration) {
+        return undefined
+      }
       show_quick_pick = true
       current_agent_config_name = undefined
       continue
     }
 
-    if (selected_config_name) {
+    if (selected_config_name && !params.cli_configuration) {
       if (params.agent_state_key) {
         params.extension_context.workspaceState.update(
           params.agent_state_key,

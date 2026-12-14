@@ -41,6 +41,13 @@ export const use_api_configuration_editing = (vscode: any) => {
     })
   }
 
+  const handle_preview_api_configuration = () => {
+    post_message(vscode, {
+      command: 'PREVIEW_API_CONFIGURATION',
+      api_configuration: updated_api_configuration!
+    })
+  }
+
   useEffect(() => {
     const handle_message = (event: MessageEvent<BackendMessage>) => {
       const message = event.data
@@ -65,10 +72,12 @@ export const use_api_configuration_editing = (vscode: any) => {
 
   return {
     updating_api_configuration,
+    updated_api_configuration,
     set_updating_api_configuration,
     set_updated_api_configuration,
     edit_api_configuration_back_click_handler,
     edit_api_configuration_save_handler,
+    handle_preview_api_configuration,
     set_is_new_api_configuration,
     set_api_configuration_insertion_index
   }
