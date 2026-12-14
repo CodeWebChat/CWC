@@ -34,9 +34,7 @@ export const DUPLICATE_WORKSPACE_CONTEXT_STATE_KEY =
 
 export const EDIT_FORMAT_STATE_KEY = 'edit-format'
 export const TERMINAL_INTERACTIVITY_STATE_KEY = 'terminal-interactivity'
-export const WEB_TARGET_STATE_KEY = 'web-target'
-export const API_TARGET_STATE_KEY = 'api-target'
-export const CLI_TARGET_STATE_KEY = 'cli-target'
+export const PROMPT_TYPE_STATE_KEY = 'prompt-type'
 export const PROMPT_VIEW_TARGET_STATE_KEY = 'prompt-view-target'
 
 export const INSTRUCTIONS_EDIT_FILES_STATE_KEY = 'instructions-edit-files'
@@ -82,8 +80,8 @@ export const LAST_SELECTED_WORKSPACE_FOR_VOICE_INPUT_STATE_KEY =
 export const LAST_USED_AGENT_FOR_VOICE_INPUT_STATE_KEY =
   'last-used-agent-for-voice-input'
 
-export const get_last_used_web_configuration_key = (web_prompt_type: string) =>
-  `last-used-web-configuration-${web_prompt_type}`
+export const get_last_used_web_configuration_key = (prompt_type: string) =>
+  `last-used-web-configuration-${prompt_type}`
 
 export const get_last_used_cli_configuration_key = (prompt_type: string) =>
   `last-used-agent-configuration-${prompt_type}`

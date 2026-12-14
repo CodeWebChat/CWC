@@ -38,14 +38,14 @@ export const handle_update_web_configuration = async (
   if (result.success) {
     provider.send_message({
       command: 'WEB_CONFIGURATION_UPDATED',
-      prompt_type: provider.web_prompt_type,
+      prompt_type: provider.prompt_type,
       new_name: message.origin === 'save' ? result.new_name : undefined
     })
 
     if (message.is_new && message.origin === 'save' && result.new_name) {
       provider.send_message({
         command: 'SELECTED_WEB_CONFIGURATION_CHANGED',
-        prompt_type: provider.web_prompt_type,
+        prompt_type: provider.prompt_type,
         name: result.new_name
       })
     }

@@ -9,7 +9,7 @@ export const update_last_used_web_configuration = (params: {
 
   if (name_to_save) {
     const recents_key = get_last_used_web_configuration_key(
-      params.prompt_view_provider.web_prompt_type
+      params.prompt_view_provider.prompt_type
     )
 
     const new_recents = name_to_save
@@ -25,7 +25,7 @@ export const update_last_used_web_configuration = (params: {
 
     params.prompt_view_provider.send_message({
       command: 'SELECTED_WEB_CONFIGURATION_CHANGED',
-      prompt_type: params.prompt_view_provider.web_prompt_type,
+      prompt_type: params.prompt_view_provider.prompt_type,
       name: name_to_save
     })
   }

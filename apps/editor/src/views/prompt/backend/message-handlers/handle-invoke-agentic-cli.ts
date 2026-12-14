@@ -27,14 +27,14 @@ export const handle_invoke_agentic_cli = async (
   }
 
   if (
-    prompt_view_provider.cli_prompt_type === 'edit' &&
+    prompt_view_provider.prompt_type === 'edit' &&
     !prompt_view_provider.workspace_provider.get_selected_files().length
   ) {
     show_context_cannot_be_empty_warning()
     return
   }
 
-  const prompt_type = prompt_view_provider.cli_prompt_type
+  const prompt_type = prompt_view_provider.prompt_type
   const last_used_key = get_last_used_cli_configuration_key(prompt_type)
 
   const result = await invoke_agentic_cli({
@@ -51,7 +51,7 @@ export const handle_invoke_agentic_cli = async (
     copy_selected_files: prompt_type === 'edit',
     generate_diff_for_temp_dir: prompt_type === 'edit',
     execution_mode:
-      prompt_view_provider.cli_prompt_type === 'ask' ||
+      prompt_type === 'ask' ||
       prompt_view_provider.terminal_interactivity === 'interactive'
         ? 'interactive-terminal'
         : 'headless',
@@ -81,10 +81,7 @@ export const handle_invoke_agentic_cli = async (
 
   const { agent_output, cli_configuration_details, selected_root } = result
 
-  if (
-    agent_output !== undefined &&
-    prompt_view_provider.cli_prompt_type === 'edit'
-  ) {
+  if (agent_output !== undefined && prompt_type === 'edit') {
     if (!fs.existsSync(selected_root)) {
       return
     }

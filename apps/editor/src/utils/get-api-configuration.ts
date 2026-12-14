@@ -10,7 +10,7 @@ import { t } from '@/i18n'
 import { show_configurations_quick_pick } from '@/utils/show-configurations-quick-pick'
 import { show_incomplete_setup_warning } from '@/utils/show-missing-configuration-notification'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { ApiPromptType } from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 
 export const get_api_configuration = async (params: {
   providers_manager: ProvidersManager
@@ -18,7 +18,7 @@ export const get_api_configuration = async (params: {
   extension_context: vscode.ExtensionContext
   prompt_view_provider?: PromptViewProvider
   api_configuration_id?: string
-  prompt_type?: ApiPromptType
+  prompt_type?: PromptType
   last_used_state_key?: string
   default_api_configuration?: ApiConfiguration | null
   show_back_button?: boolean

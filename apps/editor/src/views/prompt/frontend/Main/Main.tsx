@@ -5,11 +5,7 @@ import { EditFormat } from '@shared/types/edit-format'
 import { TerminalInteractivity } from '@shared/types/terminal-interactivity'
 import { CliConfiguration } from '@/types/cli-configuration'
 import { Target } from '@shared/types/target'
-import {
-  ApiPromptType,
-  WebPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 import {
   BackendMessage,
   WebConfigurationsMessage,
@@ -40,14 +36,10 @@ type Props = {
   is_connected: boolean
   ask_instructions: string
   edit_instructions: string
-  set_instructions: (value: string, prompt_type: 'ask' | 'edit') => void
+  set_instructions: (value: string, prompt_type: PromptType) => void
   target: Target
-  web_prompt_type: WebPromptType
-  api_prompt_type: ApiPromptType
-  cli_prompt_type: CliPromptType
-  on_web_prompt_type_change: (prompt_type: WebPromptType) => void
-  on_api_prompt_type_change: (prompt_type: ApiPromptType) => void
-  on_cli_prompt_type_change: (prompt_type: CliPromptType) => void
+  prompt_type: PromptType
+  on_prompt_type_change: (prompt_type: PromptType) => void
   currently_open_file_path?: string
   current_selection?: SelectionState | null
   chat_input_focus_and_select_key: number
@@ -101,29 +93,29 @@ export const Main: React.FC<Props> = (props) => {
   const [
     selected_web_configuration_name_by_mode,
     set_selected_web_configuration_name_by_mode
-  ] = useState<{ [T in WebPromptType]?: string }>()
+  ] = useState<{ [T in PromptType]?: string }>()
   const [
     highlighted_web_configuration_name_by_mode,
     set_highlighted_web_configuration_name_by_mode
-  ] = useState<{ [T in WebPromptType]?: string }>()
+  ] = useState<{ [T in PromptType]?: string }>()
   const [
     selected_api_configuration_id_by_prompt_type,
     set_selected_api_configuration_id_by_prompt_type
-  ] = useState<{ [T in ApiPromptType]?: string }>()
+  ] = useState<{ [T in PromptType]?: string }>()
   const [
     highlighted_api_configuration_id_by_prompt_type,
     set_highlighted_api_configuration_id_by_prompt_type
-  ] = useState<{ [T in ApiPromptType]?: string }>()
+  ] = useState<{ [T in PromptType]?: string }>()
   const [cli_configurations, set_cli_configurations] =
     useState<CliConfiguration[]>()
   const [
     selected_cli_configuration_name_by_mode,
     set_selected_cli_configuration_name_by_mode
-  ] = useState<{ [T in CliPromptType]?: string }>()
+  ] = useState<{ [T in PromptType]?: string }>()
   const [
     highlighted_cli_configuration_name_by_mode,
     set_highlighted_cli_configuration_name_by_mode
-  ] = useState<{ [T in CliPromptType]?: string }>()
+  ] = useState<{ [T in PromptType]?: string }>()
   const [ask_about_files_history, set_ask_about_files_history] =
     useState<string[]>()
   const [edit_files_history, set_edit_files_history] = useState<string[]>()
@@ -254,28 +246,19 @@ export const Main: React.FC<Props> = (props) => {
     return () => window.removeEventListener('message', handle_message)
   }, [])
 
-  const current_prompt_type =
-    props.target === 'WEB'
-      ? props.web_prompt_type
-      : props.target === 'API'
-        ? props.api_prompt_type
-        : props.cli_prompt_type
-
   const update_chat_history = (instruction: string) => {
     const trimmed_instruction = instruction.trim()
     if (!trimmed_instruction) {
       return
     }
 
-    if (!current_prompt_type) return
-
     let history: string[] | undefined
     let set_history: React.Dispatch<React.SetStateAction<string[] | undefined>>
 
-    if (current_prompt_type === 'ask') {
+    if (props.prompt_type === 'ask') {
       history = ask_about_files_history
       set_history = set_ask_about_files_history
-    } else if (current_prompt_type === 'edit') {
+    } else if (props.prompt_type === 'edit') {
       history = edit_files_history
       set_history = set_edit_files_history
     } else {
@@ -292,7 +275,7 @@ export const Main: React.FC<Props> = (props) => {
       post_message(props.vscode, {
         command: 'SAVE_HISTORY',
         messages: new_history,
-        prompt_type: current_prompt_type
+        prompt_type: props.prompt_type
       })
     }
   }
@@ -366,7 +349,7 @@ export const Main: React.FC<Props> = (props) => {
   }) => {
     post_message(props.vscode, {
       command: 'CREATE_API_CONFIGURATION',
-      api_prompt_type: props.api_prompt_type,
+      prompt_type: props.prompt_type,
       insertion_index: params?.insertion_index,
       exact_insertion: params?.exact_insertion
     })
@@ -398,7 +381,7 @@ export const Main: React.FC<Props> = (props) => {
   const handle_edit_api_configuration = (id: string) => {
     set_highlighted_api_configuration_id_by_prompt_type((prev) => ({
       ...prev,
-      [props.api_prompt_type]: id
+      [props.prompt_type]: id
     }))
     const config = props.api_configurations?.find((c) => c.id === id)
     if (config) props.on_api_configuration_edit(config)
@@ -456,7 +439,7 @@ export const Main: React.FC<Props> = (props) => {
   const handle_web_configuration_edit = (name: string) => {
     set_highlighted_web_configuration_name_by_mode((prev) => ({
       ...prev,
-      [props.web_prompt_type]: name
+      [props.prompt_type]: name
     }))
     const web_configuration = web_configurations?.find(
       (config) => config.name === name
@@ -498,7 +481,7 @@ export const Main: React.FC<Props> = (props) => {
   const handle_edit_cli_configuration = (name: string) => {
     set_highlighted_cli_configuration_name_by_mode((prev) => ({
       ...prev,
-      [props.cli_prompt_type]: name
+      [props.prompt_type]: name
     }))
     const config = cli_configurations?.find((c) => c.name === name)
     if (config && props.on_cli_configuration_edit) {
@@ -578,8 +561,8 @@ export const Main: React.FC<Props> = (props) => {
   }
 
   const get_current_instructions = () => {
-    if (current_prompt_type === 'ask') return props.ask_instructions
-    if (current_prompt_type === 'edit') return props.edit_instructions
+    if (props.prompt_type === 'ask') return props.ask_instructions
+    if (props.prompt_type === 'edit') return props.edit_instructions
     return ''
   }
 
@@ -660,14 +643,14 @@ export const Main: React.FC<Props> = (props) => {
   }
 
   const instructions =
-    current_prompt_type === 'ask'
+    props.prompt_type === 'ask'
       ? props.ask_instructions
-      : current_prompt_type === 'edit'
+      : props.prompt_type === 'edit'
         ? props.edit_instructions
         : ''
 
   const set_instructions = (value: string) => {
-    props.set_instructions(value, current_prompt_type)
+    props.set_instructions(value, props.prompt_type)
   }
 
   const handle_task_completed = () => {
@@ -692,14 +675,14 @@ export const Main: React.FC<Props> = (props) => {
   }
 
   let current_history: string[] | undefined
-  if (current_prompt_type === 'ask') {
+  if (props.prompt_type === 'ask') {
     current_history = ask_about_files_history
-  } else if (current_prompt_type === 'edit') {
+  } else if (props.prompt_type === 'edit') {
     current_history = edit_files_history
   }
 
   const selected_cli_configuration_name =
-    selected_cli_configuration_name_by_mode?.[props.cli_prompt_type]
+    selected_cli_configuration_name_by_mode?.[props.prompt_type]
 
   if (
     web_configurations === undefined ||
@@ -715,36 +698,34 @@ export const Main: React.FC<Props> = (props) => {
   }
 
   const selected_web_configuration_name =
-    selected_web_configuration_name_by_mode?.[props.web_prompt_type]
+    selected_web_configuration_name_by_mode?.[props.prompt_type]
 
   const highlighted_web_configuration_name =
-    highlighted_web_configuration_name_by_mode?.[props.web_prompt_type] &&
+    highlighted_web_configuration_name_by_mode?.[props.prompt_type] &&
     web_configurations.some(
       (c) =>
-        c.name ===
-        highlighted_web_configuration_name_by_mode[props.web_prompt_type]
+        c.name === highlighted_web_configuration_name_by_mode[props.prompt_type]
     )
-      ? highlighted_web_configuration_name_by_mode[props.web_prompt_type]
+      ? highlighted_web_configuration_name_by_mode[props.prompt_type]
       : undefined
 
   const highlighted_api_configuration_id =
-    highlighted_api_configuration_id_by_prompt_type?.[props.api_prompt_type] &&
+    highlighted_api_configuration_id_by_prompt_type?.[props.prompt_type] &&
     props.api_configurations.some(
       (c) =>
         c.id ===
-        highlighted_api_configuration_id_by_prompt_type[props.api_prompt_type]
+        highlighted_api_configuration_id_by_prompt_type[props.prompt_type]
     )
-      ? highlighted_api_configuration_id_by_prompt_type[props.api_prompt_type]
+      ? highlighted_api_configuration_id_by_prompt_type[props.prompt_type]
       : undefined
 
   const highlighted_cli_configuration_name =
-    highlighted_cli_configuration_name_by_mode?.[props.cli_prompt_type] &&
+    highlighted_cli_configuration_name_by_mode?.[props.prompt_type] &&
     cli_configurations.some(
       (c) =>
-        c.name ===
-        highlighted_cli_configuration_name_by_mode[props.cli_prompt_type]
+        c.name === highlighted_cli_configuration_name_by_mode[props.prompt_type]
     )
-      ? highlighted_cli_configuration_name_by_mode[props.cli_prompt_type]
+      ? highlighted_cli_configuration_name_by_mode[props.prompt_type]
       : undefined
 
   return (
@@ -788,12 +769,8 @@ export const Main: React.FC<Props> = (props) => {
       selected_files_token_count={props.selected_files_token_count}
       edit_instructions_token_count={props.edit_instructions_token_count}
       ask_instructions_token_count={props.ask_instructions_token_count}
-      web_prompt_type={props.web_prompt_type}
-      api_prompt_type={props.api_prompt_type}
-      cli_prompt_type={props.cli_prompt_type}
-      on_web_prompt_type_change={props.on_web_prompt_type_change}
-      on_api_prompt_type_change={props.on_api_prompt_type_change}
-      on_cli_prompt_type_change={props.on_cli_prompt_type_change}
+      prompt_type={props.prompt_type}
+      on_prompt_type_change={props.on_prompt_type_change}
       edit_format={edit_format}
       on_edit_format_change={handle_edit_format_change}
       terminal_interactivity={terminal_interactivity}
@@ -807,7 +784,7 @@ export const Main: React.FC<Props> = (props) => {
       selected_web_configuration_name={selected_web_configuration_name}
       highlighted_web_configuration_name={highlighted_web_configuration_name}
       selected_api_configuration_id={
-        selected_api_configuration_id_by_prompt_type?.[props.api_prompt_type]
+        selected_api_configuration_id_by_prompt_type?.[props.prompt_type]
       }
       highlighted_api_configuration_id={highlighted_api_configuration_id}
       selected_cli_configuration_name={selected_cli_configuration_name}

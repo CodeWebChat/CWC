@@ -23,11 +23,7 @@ import {
   ConfigAgentConfigurationFormat
 } from '@/utils/cli-configuration-format-converters'
 import { Target } from '@shared/types/target'
-import {
-  ApiPromptType,
-  WebPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
 import { StashedChangesItem } from '@shared/types/stashed-changes-item'
@@ -73,11 +69,9 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     instructions: [''],
     active_index: 0
   }
-  public web_prompt_type: WebPromptType
+  public prompt_type: PromptType
   public edit_format: EditFormat
   public terminal_interactivity: TerminalInteractivity
-  public api_prompt_type: ApiPromptType
-  public cli_prompt_type: CliPromptType
   public target: Target = 'WEB'
   public patch_repair_abort_controllers: {
     controller: AbortController
@@ -129,14 +123,6 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         this.edit_files_instructions.active_index
       ] || ''
     )
-  }
-
-  get prompt_type(): WebPromptType | ApiPromptType | CliPromptType {
-    return this.target === 'WEB'
-      ? this.web_prompt_type
-      : this.target === 'API'
-        ? this.api_prompt_type
-        : this.cli_prompt_type
   }
 
   get active_instructions_state(): InstructionsState {
@@ -320,21 +306,14 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       ) ??
       'WEB'
 
-    this.web_prompt_type =
-      this.extension_context.workspaceState.get<WebPromptType>(
-        state_keys.WEB_TARGET_STATE_KEY,
-        'edit'
-      )
-    this.api_prompt_type =
-      this.extension_context.workspaceState.get<ApiPromptType>(
-        state_keys.API_TARGET_STATE_KEY,
-        'edit'
-      )
-    this.cli_prompt_type =
-      this.extension_context.workspaceState.get<CliPromptType>(
-        state_keys.CLI_TARGET_STATE_KEY,
-        'edit'
-      )
+    this.prompt_type =
+      this.extension_context.workspaceState.get<PromptType>(
+        state_keys.PROMPT_TYPE_STATE_KEY
+      ) ??
+      this.extension_context.globalState.get<PromptType>(
+        state_keys.PROMPT_TYPE_STATE_KEY
+      ) ??
+      'edit'
 
     const tasks_file_path = TasksStorage.get_file_path(this.extension_context)
     const tasks_watcher = vscode.workspace.createFileSystemWatcher(
@@ -805,8 +784,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             await handlers.handle_make_api_call(this, message)
           } else if (message.command === 'SHOW_TEMPLATE_QUICK_PICK') {
             await handlers.handle_template_quick_pick(this)
-          } else if (message.command === 'GET_WEB_PROMPT_TYPE') {
-            handlers.handle_get_web_prompt_type(this)
+          } else if (message.command === 'GET_PROMPT_TYPE') {
+            handlers.handle_get_prompt_type(this)
           } else if (message.command === 'CANCEL_API_REQUEST') {
             if (this.api_call_abort_controller) {
               this.api_call_abort_controller.abort('Cancelled by user.')
@@ -818,25 +797,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             await handlers.handle_reorder_api_configurations(this, message)
           } else if (message.command === 'TOGGLE_PINNED_API_CONFIGURATION') {
             await handlers.handle_toggle_pinned_api_configuration(this, message)
-          } else if (message.command === 'SAVE_WEB_PROMPT_TYPE') {
-            await handlers.handle_save_web_prompt_type(
-              this,
-              message.prompt_type
-            )
-          } else if (message.command === 'GET_API_PROMPT_TYPE') {
-            handlers.handle_get_api_prompt_type(this)
-          } else if (message.command === 'SAVE_API_PROMPT_TYPE') {
-            await handlers.handle_save_api_prompt_type(
-              this,
-              message.prompt_type
-            )
-          } else if (message.command === 'GET_CLI_PROMPT_TYPE') {
-            handlers.handle_get_cli_prompt_type(this)
-          } else if (message.command === 'SAVE_CLI_PROMPT_TYPE') {
-            await handlers.handle_save_cli_prompt_type(
-              this,
-              message.prompt_type
-            )
+          } else if (message.command === 'SAVE_PROMPT_TYPE') {
+            await handlers.handle_save_prompt_type(this, message.prompt_type)
           } else if (message.command === 'INVOKE_AGENTIC_CLI') {
             await handlers.handle_invoke_agentic_cli(this, message as any)
           } else if (message.command === 'GET_EDIT_FORMAT_INSTRUCTIONS') {
@@ -1084,13 +1046,13 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       config_cli_configuration_to_ui_format
     )
 
-    const cli_prompt_types: CliPromptType[] = ['ask', 'edit']
+    const prompt_types: PromptType[] = ['ask', 'edit']
 
     this.send_message({
       command: 'CLI_CONFIGURATIONS',
       cli_configurations: cli_configurations_ui,
       selected_cli_configuration_name_by_mode: Object.fromEntries(
-        cli_prompt_types.map((prompt_type) => {
+        prompt_types.map((prompt_type) => {
           let selected_name: string | undefined = undefined
           const key =
             state_keys.get_last_used_cli_configuration_key(prompt_type)
@@ -1120,13 +1082,13 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       web_configurations_config
     )
 
-    const web_prompt_types: WebPromptType[] = ['ask', 'edit']
+    const prompt_types: PromptType[] = ['ask', 'edit']
 
     this.send_message({
       command: 'WEB_CONFIGURATIONS',
       web_configurations: web_configurations_ui,
       selected_web_configuration_name_by_mode: Object.fromEntries(
-        web_prompt_types.map((prompt_type) => {
+        prompt_types.map((prompt_type) => {
           let selected_name: string | undefined = undefined
           const key =
             state_keys.get_last_used_web_configuration_key(prompt_type)

@@ -1,19 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { BackendMessage, InstructionsState } from '../../../../types/messages'
 import { post_message } from '../../../utils/post-message'
-import { Target } from '@shared/types/target'
-import {
-  WebPromptType,
-  ApiPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 
 export const use_instructions = (
   vscode: any,
-  target: Target | undefined,
-  web_prompt_type: WebPromptType | undefined,
-  api_prompt_type: ApiPromptType | undefined,
-  cli_prompt_type: CliPromptType | undefined
+  prompt_type: PromptType | undefined
 ) => {
   const [ask_about_context_instructions, set_ask_about_context_instructions] =
     useState<InstructionsState | undefined>()
@@ -26,7 +18,7 @@ export const use_instructions = (
 
   const handle_instructions_change = (
     value: string,
-    prompt_type: 'ask' | 'edit'
+    prompt_type: PromptType
   ) => {
     const update_state = (
       current_state: InstructionsState | undefined,
@@ -60,13 +52,7 @@ export const use_instructions = (
   }
 
   const handle_tab_change = (index: number) => {
-    const prompt_type = (
-      target === 'WEB'
-        ? web_prompt_type
-        : target === 'API'
-          ? api_prompt_type
-          : cli_prompt_type
-    ) as any
+    if (!prompt_type) return
     const update = (
       state: InstructionsState | undefined,
       setter: React.Dispatch<
@@ -91,13 +77,7 @@ export const use_instructions = (
   }
 
   const handle_new_tab = () => {
-    const prompt_type = (
-      target === 'WEB'
-        ? web_prompt_type
-        : target === 'API'
-          ? api_prompt_type
-          : cli_prompt_type
-    ) as any
+    if (!prompt_type) return
     const update = (
       state: InstructionsState | undefined,
       setter: React.Dispatch<
@@ -125,13 +105,7 @@ export const use_instructions = (
   }
 
   const handle_tab_delete = (index: number) => {
-    const prompt_type = (
-      target === 'WEB'
-        ? web_prompt_type
-        : target === 'API'
-          ? api_prompt_type
-          : cli_prompt_type
-    ) as any
+    if (!prompt_type) return
     const update = (
       state: InstructionsState | undefined,
       setter: React.Dispatch<
@@ -179,13 +153,7 @@ export const use_instructions = (
   }
 
   const handle_tab_restore = () => {
-    const prompt_type = (
-      target === 'WEB'
-        ? web_prompt_type
-        : target === 'API'
-          ? api_prompt_type
-          : cli_prompt_type
-    ) as any
+    if (!prompt_type) return
 
     const update = (
       state: InstructionsState | undefined,
@@ -226,13 +194,7 @@ export const use_instructions = (
   }
 
   const handle_tabs_reorder = (new_order: number[]) => {
-    const prompt_type = (
-      target === 'WEB'
-        ? web_prompt_type
-        : target === 'API'
-          ? api_prompt_type
-          : cli_prompt_type
-    ) as any
+    if (!prompt_type) return
     const update = (
       state: InstructionsState | undefined,
       setter: React.Dispatch<

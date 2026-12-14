@@ -1,19 +1,11 @@
 import { Target } from '@shared/types/target'
 import { use_compacting } from '@shared/hooks'
-import {
-  ApiPromptType,
-  WebPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 import { IconAccentButton as UiIconAccentButton } from '@ui/components/editor/prompt-view/IconAccentButton'
 import { KeycapWrapper as UiKeycapWrapper } from '@ui/components/editor/common/KeycapWrapper'
 import { IconButton as UiIconButton } from '@ui/components/editor/common/IconButton'
 import styles from './Header.module.scss'
-import {
-  api_prompt_type_labels,
-  web_prompt_type_labels,
-  cli_prompt_type_labels
-} from '../../prompt-type-labels'
+import { prompt_type_labels } from '../../prompt-type-labels'
 import { use_translation } from '@/views/prompt/frontend/i18n/use-translation'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
 import { Spacer as UiSpacer } from '@ui/components/editor/prompt-view/Spacer'
@@ -23,12 +15,8 @@ import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 type Props = {
   target: Target
   on_show_home: () => void
-  web_prompt_type: WebPromptType
-  api_prompt_type: ApiPromptType
-  cli_prompt_type: CliPromptType
-  on_web_prompt_type_change: (prompt_type: WebPromptType) => void
-  on_api_prompt_type_change: (prompt_type: ApiPromptType) => void
-  on_cli_prompt_type_change: (prompt_type: CliPromptType) => void
+  prompt_type: PromptType
+  on_prompt_type_change: (prompt_type: PromptType) => void
   is_alt_pressed: boolean
   is_landscape: boolean
   is_browser_connection_status_bar_closed: boolean
@@ -218,90 +206,38 @@ export const Header: React.FC<Props> = (props) => {
                 </div>
               </>
             )}
-          {props.target === 'WEB' && (
-            <>
-              <div className={styles.header__types__inner}>
-                <UiKeycapWrapper char={props.is_alt_pressed ? 'E' : undefined}>
-                  <UiIconAccentButton
-                    label={web_prompt_type_labels['edit']}
-                    icon="edit-sparkle"
-                    is_active={props.web_prompt_type === 'edit'}
-                    active_color="blue"
-                    is_compact={
-                      !props.is_landscape &&
-                      (props.web_prompt_type === 'edit'
-                        ? compact_step >= 2
-                        : compact_step >= 1)
-                    }
-                    on_click={() => props.on_web_prompt_type_change('edit')}
-                  />
-                </UiKeycapWrapper>
-                <UiKeycapWrapper char={props.is_alt_pressed ? 'A' : undefined}>
-                  <UiIconAccentButton
-                    label={web_prompt_type_labels['ask']}
-                    icon="chat-sparkle"
-                    is_active={props.web_prompt_type === 'ask'}
-                    active_color="purple"
-                    is_compact={
-                      !props.is_landscape &&
-                      (props.web_prompt_type === 'ask'
-                        ? compact_step >= 2
-                        : compact_step >= 1)
-                    }
-                    on_click={() => props.on_web_prompt_type_change('ask')}
-                  />
-                </UiKeycapWrapper>
-              </div>
-            </>
-          )}
-          {props.target === 'API' && (
-            <>
+          <div className={styles.header__types__inner}>
+            <UiKeycapWrapper char={props.is_alt_pressed ? 'E' : undefined}>
               <UiIconAccentButton
-                label={api_prompt_type_labels['edit']}
+                label={prompt_type_labels['edit']}
                 icon="edit-sparkle"
-                is_active={props.api_prompt_type === 'edit'}
+                is_active={props.prompt_type === 'edit'}
                 active_color="blue"
-                is_compact={!props.is_landscape && compact_step >= 1}
-                on_click={() => props.on_api_prompt_type_change('edit')}
+                is_compact={
+                  !props.is_landscape &&
+                  (props.prompt_type === 'edit'
+                    ? compact_step >= 2
+                    : compact_step >= 1)
+                }
+                on_click={() => props.on_prompt_type_change('edit')}
               />
-            </>
-          )}
-          {props.target === 'CLI' && (
-            <>
-              <div className={styles.header__types__inner}>
-                <UiKeycapWrapper char={props.is_alt_pressed ? 'E' : undefined}>
-                  <UiIconAccentButton
-                    label={cli_prompt_type_labels['edit']}
-                    icon="edit-sparkle"
-                    is_active={props.cli_prompt_type === 'edit'}
-                    active_color="blue"
-                    is_compact={
-                      !props.is_landscape &&
-                      (props.cli_prompt_type === 'edit'
-                        ? compact_step >= 2
-                        : compact_step >= 1)
-                    }
-                    on_click={() => props.on_cli_prompt_type_change('edit')}
-                  />
-                </UiKeycapWrapper>
-                <UiKeycapWrapper char={props.is_alt_pressed ? 'A' : undefined}>
-                  <UiIconAccentButton
-                    label={cli_prompt_type_labels['ask']}
-                    icon="chat-sparkle"
-                    is_active={props.cli_prompt_type === 'ask'}
-                    active_color="purple"
-                    is_compact={
-                      !props.is_landscape &&
-                      (props.cli_prompt_type === 'ask'
-                        ? compact_step >= 2
-                        : compact_step >= 1)
-                    }
-                    on_click={() => props.on_cli_prompt_type_change('ask')}
-                  />
-                </UiKeycapWrapper>
-              </div>
-            </>
-          )}
+            </UiKeycapWrapper>
+            <UiKeycapWrapper char={props.is_alt_pressed ? 'A' : undefined}>
+              <UiIconAccentButton
+                label={prompt_type_labels['ask']}
+                icon="chat-sparkle"
+                is_active={props.prompt_type === 'ask'}
+                active_color="purple"
+                is_compact={
+                  !props.is_landscape &&
+                  (props.prompt_type === 'ask'
+                    ? compact_step >= 2
+                    : compact_step >= 1)
+                }
+                on_click={() => props.on_prompt_type_change('ask')}
+              />
+            </UiKeycapWrapper>
+          </div>
           {props.is_landscape && (
             <div
               style={{

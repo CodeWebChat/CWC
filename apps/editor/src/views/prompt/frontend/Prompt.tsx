@@ -39,9 +39,7 @@ export const Prompt = () => {
     ask_about_context_instructions,
     edit_files_instructions,
     target,
-    web_prompt_type,
-    api_prompt_type,
-    cli_prompt_type,
+    prompt_type,
     chat_input_focus_key,
     set_chat_input_focus_key,
     chat_input_focus_and_select_key,
@@ -49,9 +47,7 @@ export const Prompt = () => {
     can_undo,
     send_with_shift_enter,
     handle_instructions_change,
-    handle_web_prompt_type_change,
-    handle_api_prompt_type_change,
-    handle_cli_prompt_type_change,
+    handle_prompt_type_change,
     handle_target_change,
     handle_paste_image,
     handle_open_image,
@@ -170,10 +166,8 @@ export const Prompt = () => {
     edit_files_instructions === undefined ||
     !version ||
     target === undefined ||
-    web_prompt_type === undefined ||
+    prompt_type === undefined ||
     is_connected === undefined ||
-    api_prompt_type === undefined ||
-    cli_prompt_type === undefined ||
     current_selection === undefined ||
     workspace_folder_count === undefined
   ) {
@@ -193,12 +187,6 @@ export const Prompt = () => {
   }
 
   const get_current_instructions_state = () => {
-    const prompt_type =
-      target === 'WEB'
-        ? web_prompt_type
-        : target === 'API'
-          ? api_prompt_type
-          : cli_prompt_type
     if (prompt_type === 'ask') return ask_about_context_instructions
     if (prompt_type === 'edit') return edit_files_instructions
     return undefined
@@ -358,14 +346,10 @@ export const Prompt = () => {
                 }
                 set_instructions={handle_instructions_change}
                 target={target}
-                web_prompt_type={web_prompt_type}
-                api_prompt_type={api_prompt_type}
-                cli_prompt_type={cli_prompt_type}
+                prompt_type={prompt_type}
                 currently_open_file_path={currently_open_file_path}
                 current_selection={current_selection}
-                on_web_prompt_type_change={handle_web_prompt_type_change}
-                on_api_prompt_type_change={handle_api_prompt_type_change}
-                on_cli_prompt_type_change={handle_cli_prompt_type_change}
+                on_prompt_type_change={handle_prompt_type_change}
                 stashed_changes={stashed_changes}
                 on_stashed_changes_item_click={
                   handle_stashed_changes_item_click
@@ -430,9 +414,7 @@ export const Prompt = () => {
                 is_connected={is_connected}
                 targets_order={targets_order}
                 on_targets_reorder={handle_targets_reorder}
-                web_prompt_type={web_prompt_type}
-                api_prompt_type={api_prompt_type}
-                cli_prompt_type={cli_prompt_type}
+                prompt_type={prompt_type}
                 on_web_click={() => {
                   set_active_view('main')
                   set_main_view_scroll_reset_key((k) => k + 1)
@@ -492,7 +474,7 @@ export const Prompt = () => {
                   on_click: handle_preview_web_configuration,
                   disabled:
                     !is_connected ||
-                    (web_prompt_type === 'edit' && selected_files.length === 0)
+                    (prompt_type === 'edit' && selected_files.length === 0)
                 },
                 {
                   icon: 'save',
@@ -548,7 +530,7 @@ export const Prompt = () => {
                   disabled:
                     !updated_api_configuration?.provider_name ||
                     !updated_api_configuration?.model ||
-                    (api_prompt_type === 'edit' && selected_files.length === 0)
+                    (prompt_type === 'edit' && selected_files.length === 0)
                 },
                 {
                   icon: 'save',
@@ -607,7 +589,7 @@ export const Prompt = () => {
                   on_click: handle_preview_cli_configuration,
                   disabled:
                     !updated_cli_configuration?.agent ||
-                    (cli_prompt_type === 'edit' && selected_files.length === 0)
+                    (prompt_type === 'edit' && selected_files.length === 0)
                 },
                 {
                   icon: 'save',

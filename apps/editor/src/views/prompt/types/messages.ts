@@ -12,11 +12,7 @@ import {
 import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
 import { Task } from '@shared/types/task'
-import {
-  ApiPromptType,
-  WebPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 import { Target } from '@shared/types/target'
 import { TerminalInteractivity } from '@shared/types/terminal-interactivity'
 
@@ -34,7 +30,7 @@ export interface StartApiConfigurationCreationMessage extends BaseMessage {
   command: 'START_API_CONFIGURATION_CREATION'
   api_configuration: ApiConfiguration
   insertion_index?: number
-  api_prompt_type?: ApiPromptType
+  prompt_type?: PromptType
 }
 
 export type InstructionsState = {
@@ -80,7 +76,7 @@ export interface GetInstructionsMessage extends BaseMessage {
 export interface SaveInstructionsMessage extends BaseMessage {
   command: 'SAVE_INSTRUCTIONS'
   instruction: InstructionsState
-  prompt_type: 'ask' | 'edit'
+  prompt_type: PromptType
 }
 
 export interface GetEditFormat extends BaseMessage {
@@ -160,7 +156,7 @@ export interface GetStashedChangesMessage extends BaseMessage {
 export interface SaveHistoryMessage extends BaseMessage {
   command: 'SAVE_HISTORY'
   messages: string[]
-  prompt_type: 'ask' | 'edit'
+  prompt_type: PromptType
 }
 
 export interface CreateWebConfigurationMessage extends BaseMessage {
@@ -305,13 +301,13 @@ export interface CancelApiRequestMessage extends BaseMessage {
   command: 'CANCEL_API_REQUEST'
 }
 
-export interface GetCliPromptTypeMessage extends BaseMessage {
-  command: 'GET_CLI_PROMPT_TYPE'
+export interface GetPromptTypeMessage extends BaseMessage {
+  command: 'GET_PROMPT_TYPE'
 }
 
-export interface SaveCliPromptTypeMessage extends BaseMessage {
-  command: 'SAVE_CLI_PROMPT_TYPE'
-  prompt_type: CliPromptType
+export interface SavePromptTypeMessage extends BaseMessage {
+  command: 'SAVE_PROMPT_TYPE'
+  prompt_type: PromptType
 }
 
 export interface InvokeAgenticCliMessage extends BaseMessage {
@@ -319,24 +315,6 @@ export interface InvokeAgenticCliMessage extends BaseMessage {
   use_quick_pick?: boolean
   cli_configuration_name?: string
   cli_configuration?: CliConfiguration
-}
-
-export interface GetWebPromptTypeMessage extends BaseMessage {
-  command: 'GET_WEB_PROMPT_TYPE'
-}
-
-export interface SaveWebPromptTypeMessage extends BaseMessage {
-  command: 'SAVE_WEB_PROMPT_TYPE'
-  prompt_type: WebPromptType
-}
-
-export interface GetApiPromptTypeMessage extends BaseMessage {
-  command: 'GET_API_PROMPT_TYPE'
-}
-
-export interface SaveApiPromptTypeMessage extends BaseMessage {
-  command: 'SAVE_API_PROMPT_TYPE'
-  prompt_type: ApiPromptType
 }
 
 export interface GetApiConfigurationsMessage extends BaseMessage {
@@ -552,7 +530,7 @@ export interface OpenWebsiteMessage extends BaseMessage {
 
 export interface CreateApiConfigurationMessage extends BaseMessage {
   command: 'CREATE_API_CONFIGURATION'
-  api_prompt_type?: ApiPromptType
+  prompt_type?: PromptType
   insertion_index?: number
   exact_insertion?: boolean
 }
@@ -616,7 +594,7 @@ export interface UpdateApiConfigurationMessage extends BaseMessage {
   origin?: 'cancel' | 'save'
   is_new?: boolean
   insertion_index?: number
-  api_prompt_type?: ApiPromptType
+  prompt_type?: PromptType
 }
 
 export interface PickProviderMessage extends BaseMessage {
@@ -778,12 +756,8 @@ export type FrontendMessage =
   | CancelApiRequestMessage
   | ShowAtSignQuickPickMessage
   | ShowHashSignQuickPickMessage
-  | SaveWebPromptTypeMessage
-  | GetWebPromptTypeMessage
-  | GetApiPromptTypeMessage
-  | SaveApiPromptTypeMessage
-  | GetCliPromptTypeMessage
-  | SaveCliPromptTypeMessage
+  | SavePromptTypeMessage
+  | GetPromptTypeMessage
   | InvokeAgenticCliMessage
   | GetApiConfigurationsMessage
   | ReorderApiConfigurationsMessage
@@ -894,9 +868,9 @@ export interface EditFormatInstructionsMessage extends BaseMessage {
 export interface WebConfigurationsMessage extends BaseMessage {
   command: 'WEB_CONFIGURATIONS'
   web_configurations: WebConfiguration[]
-  selected_web_configuration_name_by_mode?: { [T in WebPromptType]?: string }
+  selected_web_configuration_name_by_mode?: { [T in PromptType]?: string }
   selected_api_configuration_id_by_prompt_type?: {
-    [T in ApiPromptType]?: string
+    [T in PromptType]?: string
   }
 }
 
@@ -908,7 +882,7 @@ export interface ApiConfigurationsMessage extends BaseMessage {
 export interface AgentConfigurationsMessage extends BaseMessage {
   command: 'CLI_CONFIGURATIONS'
   cli_configurations: CliConfiguration[]
-  selected_cli_configuration_name_by_mode?: { [T in CliPromptType]?: string }
+  selected_cli_configuration_name_by_mode?: { [T in PromptType]?: string }
 }
 export interface AgentConfigurationUpdatedMessage extends BaseMessage {
   command: 'CLI_CONFIGURATION_UPDATED'
@@ -930,7 +904,7 @@ export interface NewlyPickedExampleFlagMessage extends BaseMessage {
 
 export interface SelectedAgentConfigurationChangedMessage extends BaseMessage {
   command: 'SELECTED_CLI_CONFIGURATION_CHANGED'
-  prompt_type: CliPromptType
+  prompt_type: PromptType
   name: string
 }
 
@@ -965,7 +939,7 @@ export interface TokenCountMessage extends BaseMessage {
 
 export interface WebConfigurationUpdatedMessage extends BaseMessage {
   command: 'WEB_CONFIGURATION_UPDATED'
-  prompt_type?: WebPromptType
+  prompt_type?: PromptType
   new_name?: string
 }
 
@@ -989,19 +963,9 @@ export interface TargetMessage extends BaseMessage {
   target: Target
 }
 
-export interface WebPromptTypeMessage extends BaseMessage {
-  command: 'WEB_PROMPT_TYPE'
-  prompt_type: WebPromptType
-}
-
-export interface ApiPromptTypeMessage extends BaseMessage {
-  command: 'API_PROMPT_TYPE'
-  prompt_type: ApiPromptType
-}
-
-export interface CliPromptTypeMessage extends BaseMessage {
-  command: 'CLI_PROMPT_TYPE'
-  prompt_type: CliPromptType
+export interface PromptTypeMessage extends BaseMessage {
+  command: 'PROMPT_TYPE'
+  prompt_type: PromptType
 }
 
 export interface VersionMessage extends BaseMessage {
@@ -1050,13 +1014,13 @@ export interface WorkspaceStateMessage extends BaseMessage {
 
 export interface SelectedWebConfigurationChangedMessage extends BaseMessage {
   command: 'SELECTED_WEB_CONFIGURATION_CHANGED'
-  prompt_type: WebPromptType
+  prompt_type: PromptType
   name: string
 }
 
 export interface SelectedApiConfigurationChangedMessage extends BaseMessage {
   command: 'SELECTED_API_CONFIGURATION_CHANGED'
-  prompt_type: ApiPromptType
+  prompt_type: PromptType
   id: string
 }
 
@@ -1146,7 +1110,7 @@ export interface NewlyPickedApiReasoningEffortMessage extends BaseMessage {
 
 export interface ApiConfigurationUpdatedMessage extends BaseMessage {
   command: 'API_CONFIGURATION_UPDATED'
-  prompt_type?: ApiPromptType
+  prompt_type?: PromptType
   new_id?: string
 }
 
@@ -1184,9 +1148,7 @@ export type BackendMessage =
   | NewlyPickedChatbotMessage
   | NewlyPickedReasoningEffortMessage
   | TargetMessage
-  | WebPromptTypeMessage
-  | ApiPromptTypeMessage
-  | CliPromptTypeMessage
+  | PromptTypeMessage
   | VersionMessage
   | SendWithShiftEnterMessage
   | CanUndoChangedMessage

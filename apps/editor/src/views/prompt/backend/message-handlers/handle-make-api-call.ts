@@ -15,7 +15,6 @@ import { apply_reasoning_effort } from '@/utils/apply-reasoning-effort'
 import { MakeApiCallMessage } from '@/views/prompt/types/messages'
 import { build_user_content } from '@/utils/build-user-content'
 import { PromptBuilder } from '@/utils/prompt-builder'
-import { ApiPromptType } from '@shared/types/prompt-types'
 import {
   EDIT_FORMAT_INSTRUCTIONS_DIFF,
   EDIT_FORMAT_INSTRUCTIONS_SEARCH_REPLACE,
@@ -34,7 +33,8 @@ export const handle_make_api_call = async (
 ): Promise<void> => {
   await vscode.workspace.saveAll()
 
-  const prompt_type = prompt_view_provider.prompt_type as ApiPromptType
+  const prompt_type = prompt_view_provider.prompt_type
+  if (prompt_type !== 'edit') return
   const providers_manager = new ProvidersManager(
     prompt_view_provider.extension_context
   )

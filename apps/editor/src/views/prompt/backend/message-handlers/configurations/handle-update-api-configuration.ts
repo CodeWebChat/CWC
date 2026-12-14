@@ -17,7 +17,7 @@ export const handle_update_api_configuration = async (
   if (result.success) {
     provider.send_message({
       command: 'API_CONFIGURATION_UPDATED',
-      prompt_type: provider.api_prompt_type,
+      prompt_type: provider.prompt_type,
       new_id: message.origin === 'save' ? result.new_id : undefined
     })
 
@@ -25,11 +25,11 @@ export const handle_update_api_configuration = async (
       message.is_new &&
       message.origin === 'save' &&
       result.new_id &&
-      message.api_prompt_type
+      message.prompt_type
     ) {
       provider.send_message({
         command: 'SELECTED_API_CONFIGURATION_CHANGED',
-        prompt_type: message.api_prompt_type,
+        prompt_type: message.prompt_type,
         id: result.new_id
       })
     }

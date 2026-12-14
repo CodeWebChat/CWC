@@ -1,16 +1,10 @@
 import { useState } from 'react'
 import { Target } from '@shared/types/target'
-import {
-  ApiPromptType,
-  WebPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 
 type Params = {
   target: Target
-  web_prompt_type: WebPromptType
-  api_prompt_type: ApiPromptType
-  cli_prompt_type: CliPromptType
+  prompt_type: PromptType
 }
 
 export const use_invocation_counts = (params: Params) => {
@@ -18,12 +12,7 @@ export const use_invocation_counts = (params: Params) => {
     Record<string, number>
   >({})
 
-  const current_invocation_key =
-    params.target === 'WEB'
-      ? `${params.target}:${params.web_prompt_type}`
-      : params.target === 'API'
-        ? `${params.target}:${params.api_prompt_type}`
-        : `${params.target}:${params.cli_prompt_type}`
+  const current_invocation_key = `${params.target}:${params.prompt_type}`
 
   const current_invocation_count =
     invocation_counts[current_invocation_key] ?? 1

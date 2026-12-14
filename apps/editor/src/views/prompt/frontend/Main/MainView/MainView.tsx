@@ -12,11 +12,7 @@ import { StashedChangesItem } from '@shared/types/stashed-changes-item'
 import { EditFormat } from '@shared/types/edit-format'
 import { Target } from '@shared/types/target'
 import { TerminalInteractivity } from '@shared/types/terminal-interactivity'
-import {
-  ApiPromptType,
-  WebPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 import { Scrollable as UiScrollable } from '@ui/components/editor/common/Scrollable'
 import { BrowserConnectionStatus } from './components/BrowserConnectionStatus'
 import { ApiConfiguration, SetupProgress } from '@/views/prompt/types/messages'
@@ -82,12 +78,8 @@ type Props = {
   selected_files_token_count: number
   edit_instructions_token_count: number
   ask_instructions_token_count: number
-  web_prompt_type: WebPromptType
-  api_prompt_type: ApiPromptType
-  cli_prompt_type: CliPromptType
-  on_web_prompt_type_change: (prompt_type: WebPromptType) => void
-  on_api_prompt_type_change: (prompt_type: ApiPromptType) => void
-  on_cli_prompt_type_change: (prompt_type: CliPromptType) => void
+  prompt_type: PromptType
+  on_prompt_type_change: (prompt_type: PromptType) => void
   edit_format: EditFormat
   on_edit_format_change: (format?: EditFormat) => void
   terminal_interactivity: TerminalInteractivity
@@ -195,19 +187,13 @@ export const MainView: React.FC<Props> = (props) => {
   const is_landscape = use_is_landscape()
   const [is_content_scrollable, set_is_content_scrollable] = useState(false)
 
-  const is_edit_prompt_type =
-    (props.target === 'WEB'
-      ? props.web_prompt_type
-      : props.target === 'API'
-        ? props.api_prompt_type
-        : props.cli_prompt_type) === 'edit'
+  const is_edit_prompt_type = props.prompt_type === 'edit'
 
   const is_context_missing =
     is_edit_prompt_type && props.selected_files.length === 0
 
   const show_edit_format_selector =
-    (props.target === 'WEB' && props.web_prompt_type === 'edit') ||
-    (props.target === 'API' && props.api_prompt_type === 'edit')
+    (props.target === 'WEB' || props.target === 'API') && is_edit_prompt_type
 
   const show_terminal_interactivity_selector = props.target === 'CLI'
 
@@ -250,10 +236,7 @@ export const MainView: React.FC<Props> = (props) => {
   const browser_connection = use_browser_connection_status(props.is_connected)
 
   const { is_alt_pressed } = use_keyboard_shortcuts({
-    target: props.target,
-    on_web_prompt_type_change: props.on_web_prompt_type_change,
-    on_api_prompt_type_change: props.on_api_prompt_type_change,
-    on_cli_prompt_type_change: props.on_cli_prompt_type_change,
+    on_prompt_type_change: props.on_prompt_type_change,
     on_show_home: props.on_show_home,
     on_agentic_search: props.on_agentic_search,
     is_disabled: props.are_keyboard_shortcuts_disabled
@@ -363,12 +346,8 @@ export const MainView: React.FC<Props> = (props) => {
     <Header
       target={props.target}
       on_show_home={props.on_show_home}
-      web_prompt_type={props.web_prompt_type}
-      on_web_prompt_type_change={props.on_web_prompt_type_change}
-      api_prompt_type={props.api_prompt_type}
-      on_api_prompt_type_change={props.on_api_prompt_type_change}
-      cli_prompt_type={props.cli_prompt_type}
-      on_cli_prompt_type_change={props.on_cli_prompt_type_change}
+      prompt_type={props.prompt_type}
+      on_prompt_type_change={props.on_prompt_type_change}
       is_alt_pressed={is_alt_pressed}
       is_landscape={is_landscape}
       is_browser_connection_status_bar_closed={
@@ -902,6 +881,8 @@ export const MainView: React.FC<Props> = (props) => {
     </>
   )
 
+  const is_api_ask_wip = props.target === 'API' && props.prompt_type === 'ask'
+
   if (is_landscape) {
     return (
       <div className={styles.landscape}>
@@ -910,28 +891,37 @@ export const MainView: React.FC<Props> = (props) => {
         >
           {header}
         </div>
-        <div
-          className={`${styles.landscape__column} ${styles['landscape__column--prompt']}`}
-        >
-          <UiScrollable
-            scroll_to_top_key={props.scroll_reset_key}
-            top_shadow
-            on_scrollable_change={set_is_content_scrollable}
-          >
-            <div className={styles.content}>{prompt_section}</div>
-          </UiScrollable>
-        </div>
-        <div
-          className={`${styles.landscape__column} ${styles['landscape__column--configurations']}`}
-        >
-          <UiScrollable scroll_to_top_key={props.scroll_reset_key} top_shadow>
-            <div className={styles.content}>
-              <UiSpacer height={6} />
-              {configurations_section}
-              <UiSpacer height={12} />
+        {is_api_ask_wip ? (
+          <div className={styles.wip}>WIP</div>
+        ) : (
+          <>
+            <div
+              className={`${styles.landscape__column} ${styles['landscape__column--prompt']}`}
+            >
+              <UiScrollable
+                scroll_to_top_key={props.scroll_reset_key}
+                top_shadow
+                on_scrollable_change={set_is_content_scrollable}
+              >
+                <div className={styles.content}>{prompt_section}</div>
+              </UiScrollable>
             </div>
-          </UiScrollable>
-        </div>
+            <div
+              className={`${styles.landscape__column} ${styles['landscape__column--configurations']}`}
+            >
+              <UiScrollable
+                scroll_to_top_key={props.scroll_reset_key}
+                top_shadow
+              >
+                <div className={styles.content}>
+                  <UiSpacer height={6} />
+                  {configurations_section}
+                  <UiSpacer height={12} />
+                </div>
+              </UiScrollable>
+            </div>
+          </>
+        )}
       </div>
     )
   }
@@ -939,20 +929,24 @@ export const MainView: React.FC<Props> = (props) => {
   return (
     <>
       {header}
-      <UiScrollable
-        scroll_to_top_key={props.scroll_reset_key}
-        top_shadow
-        on_scrollable_change={set_is_content_scrollable}
-      >
-        <div className={styles.content}>
-          {prompt_section}
+      {is_api_ask_wip ? (
+        <div className={styles.wip}>WIP</div>
+      ) : (
+        <UiScrollable
+          scroll_to_top_key={props.scroll_reset_key}
+          top_shadow
+          on_scrollable_change={set_is_content_scrollable}
+        >
+          <div className={styles.content}>
+            {prompt_section}
 
-          <UiSpacer height={6} />
+            <UiSpacer height={6} />
 
-          {configurations_section}
-          <UiSpacer height={12} />
-        </div>
-      </UiScrollable>
+            {configurations_section}
+            <UiSpacer height={12} />
+          </div>
+        </UiScrollable>
+      )}
     </>
   )
 }

@@ -16,11 +16,7 @@ import { use_notes } from './hooks/use-notes'
 import { use_has_scrolled_past_target_button } from './hooks/use-has-scrolled-past-mode-button'
 import { Notes as UiNotes } from '@ui/components/editor/prompt-view/Notes'
 import { use_keyboard_shortcuts } from './hooks/use-keyboard-shortcuts'
-import {
-  ApiPromptType,
-  WebPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 import { use_is_landscape } from '../hooks/use-is-landscape'
 import { UpdateInfo } from '@/views/prompt/types/messages'
 import { UpdateAvailable as UiUpdateAvailable } from '@ui/components/editor/prompt-view/UpdateAvailable'
@@ -36,9 +32,7 @@ type Props = {
   version: string
   is_setup_complete: boolean
   is_connected: boolean
-  web_prompt_type: WebPromptType
-  api_prompt_type: ApiPromptType
-  cli_prompt_type: CliPromptType
+  prompt_type: PromptType
   update_info: UpdateInfo
   targets_order: Target[]
   on_targets_reorder: (new_order: Target[]) => void
@@ -104,6 +98,8 @@ export const Home: React.FC<Props> = (props) => {
     return () => window.removeEventListener('message', handle_message)
   }, [])
 
+  const hover_color = props.prompt_type === 'edit' ? 'blue' : 'purple'
+
   const target_items: Record<
     Target,
     Omit<UiTargetButtons.Item<Target>, 'keycap_char'>
@@ -118,7 +114,7 @@ export const Home: React.FC<Props> = (props) => {
         clear_keys()
         props.on_web_click()
       },
-      hover_color: props.web_prompt_type === 'edit' ? 'blue' : 'purple'
+      hover_color
     },
     API: {
       id: 'API',
@@ -128,7 +124,7 @@ export const Home: React.FC<Props> = (props) => {
         clear_keys()
         props.on_api_click()
       },
-      hover_color: props.api_prompt_type === 'edit' ? 'blue' : 'purple'
+      hover_color
     },
     CLI: {
       id: 'CLI',
@@ -138,7 +134,7 @@ export const Home: React.FC<Props> = (props) => {
         clear_keys()
         props.on_cli_click()
       },
-      hover_color: props.cli_prompt_type === 'edit' ? 'blue' : 'purple'
+      hover_color
     }
   }
 

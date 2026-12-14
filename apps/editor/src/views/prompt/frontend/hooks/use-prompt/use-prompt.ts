@@ -7,11 +7,7 @@ import {
   UpdateInfo
 } from '../../../types/messages'
 import { TARGET, Target } from '@shared/types/target'
-import {
-  ApiPromptType,
-  WebPromptType,
-  CliPromptType
-} from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 import { post_message } from '../../utils/post-message'
 import { use_instructions } from './hooks/use-instructions'
 
@@ -22,9 +18,7 @@ export const use_prompt = (vscode: any) => {
   const [version, set_version] = useState<string>('')
   const [is_connected, set_is_connected] = useState<boolean>()
   const [target, set_target] = useState<Target>()
-  const [web_prompt_type, set_web_mode] = useState<WebPromptType>()
-  const [api_prompt_type, set_api_mode] = useState<ApiPromptType>()
-  const [cli_prompt_type, set_cli_mode] = useState<CliPromptType>()
+  const [prompt_type, set_prompt_type] = useState<PromptType>()
   const [chat_input_focus_key, set_chat_input_focus_key] = useState(0)
   const [chat_input_focus_and_select_key, set_chat_input_focus_and_select_key] =
     useState(0)
@@ -58,13 +52,7 @@ export const use_prompt = (vscode: any) => {
     handle_tab_delete,
     handle_tabs_reorder,
     handle_tab_restore
-  } = use_instructions(
-    vscode,
-    target,
-    web_prompt_type,
-    api_prompt_type,
-    cli_prompt_type
-  )
+  } = use_instructions(vscode, prompt_type)
 
   const [can_undo, set_can_undo] = useState<boolean>(false)
   const [send_with_shift_enter, set_send_with_shift_enter] = useState(false)
@@ -172,12 +160,8 @@ export const use_prompt = (vscode: any) => {
         set_version(message.version)
       } else if (message.command === 'TARGET') {
         set_target(message.target)
-      } else if (message.command === 'WEB_PROMPT_TYPE') {
-        set_web_mode(message.prompt_type)
-      } else if (message.command === 'API_PROMPT_TYPE') {
-        set_api_mode(message.prompt_type)
-      } else if (message.command === 'CLI_PROMPT_TYPE') {
-        set_cli_mode(message.prompt_type)
+      } else if (message.command === 'PROMPT_TYPE') {
+        set_prompt_type(message.prompt_type)
       } else if (message.command === 'SEND_WITH_SHIFT_ENTER') {
         set_send_with_shift_enter(message.enabled)
       } else if (message.command === 'FOCUS_PROMPT_FIELD') {
@@ -215,9 +199,7 @@ export const use_prompt = (vscode: any) => {
     const initial_messages: FrontendMessage[] = [
       { command: 'GET_VERSION' },
       { command: 'GET_TARGET' },
-      { command: 'GET_WEB_PROMPT_TYPE' },
-      { command: 'GET_API_PROMPT_TYPE' },
-      { command: 'GET_CLI_PROMPT_TYPE' },
+      { command: 'GET_PROMPT_TYPE' },
       { command: 'GET_CONNECTION_STATUS' },
       { command: 'GET_SEND_WITH_SHIFT_ENTER' },
       { command: 'REQUEST_CAN_UNDO' },
@@ -234,71 +216,18 @@ export const use_prompt = (vscode: any) => {
     return () => window.removeEventListener('message', handle_message)
   }, [])
 
-  const handle_web_prompt_type_change = (
-    prompt_type: WebPromptType,
-    prevent_selection?: boolean
-  ) => {
-    set_web_mode(prompt_type)
-    if (!prevent_selection) {
-      set_chat_input_focus_and_select_key((k) => k + 1)
-    }
+  const handle_prompt_type_change = (prompt_type: PromptType) => {
+    set_prompt_type(prompt_type)
+    set_chat_input_focus_and_select_key((k) => k + 1)
     set_main_view_scroll_reset_key((k) => k + 1)
     post_message(vscode, {
-      command: 'SAVE_WEB_PROMPT_TYPE',
-      prompt_type: prompt_type
+      command: 'SAVE_PROMPT_TYPE',
+      prompt_type
     })
   }
 
-  const handle_api_prompt_type_change = (
-    prompt_type: ApiPromptType,
-    prevent_selection?: boolean
-  ) => {
-    set_api_mode(prompt_type)
-    if (!prevent_selection) {
-      set_chat_input_focus_and_select_key((k) => k + 1)
-    }
-    set_main_view_scroll_reset_key((k) => k + 1)
-    post_message(vscode, {
-      command: 'SAVE_API_PROMPT_TYPE',
-      prompt_type: prompt_type
-    })
-  }
-
-  const handle_cli_prompt_type_change = (
-    prompt_type: CliPromptType,
-    prevent_selection?: boolean
-  ) => {
-    set_cli_mode(prompt_type)
-    if (!prevent_selection) {
-      set_chat_input_focus_and_select_key((k) => k + 1)
-    }
-    set_main_view_scroll_reset_key((k) => k + 1)
-    post_message(vscode, {
-      command: 'SAVE_CLI_PROMPT_TYPE',
-      prompt_type: prompt_type
-    })
-  }
-
-  const handle_target_change = (
-    new_target: Target,
-    sync_prompt_type?: boolean
-  ) => {
+  const handle_target_change = (new_target: Target) => {
     if (target === new_target) return
-
-    if (sync_prompt_type) {
-      if ((new_target === 'API' || new_target === 'CLI') && web_prompt_type) {
-        if (web_prompt_type === 'edit') {
-          if (new_target === 'API')
-            handle_api_prompt_type_change(web_prompt_type, true)
-          else handle_cli_prompt_type_change(web_prompt_type, true)
-        }
-      } else if (new_target === 'WEB' && (api_prompt_type || cli_prompt_type)) {
-        const type_to_sync =
-          target === 'API' ? api_prompt_type : cli_prompt_type
-        if (type_to_sync)
-          handle_web_prompt_type_change(type_to_sync as any, true)
-      }
-    }
 
     set_target(new_target)
     set_chat_input_focus_key((k) => k + 1)
@@ -323,9 +252,7 @@ export const use_prompt = (vscode: any) => {
     ask_about_context_instructions,
     edit_files_instructions,
     target,
-    web_prompt_type,
-    api_prompt_type,
-    cli_prompt_type,
+    prompt_type,
     chat_input_focus_key,
     set_chat_input_focus_key,
     chat_input_focus_and_select_key,
@@ -333,9 +260,7 @@ export const use_prompt = (vscode: any) => {
     can_undo,
     send_with_shift_enter,
     handle_instructions_change,
-    handle_web_prompt_type_change,
-    handle_api_prompt_type_change,
-    handle_cli_prompt_type_change,
+    handle_prompt_type_change,
     handle_target_change,
     handle_paste_image,
     handle_open_image,

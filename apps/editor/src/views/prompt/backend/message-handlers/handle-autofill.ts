@@ -3,7 +3,7 @@ import * as vscode from 'vscode'
 import { build_prompt_payload } from './utils/build-prompt-payload'
 import { get_last_used_web_configuration_key } from '@/constants/state-keys'
 import { ConfigWebConfigurationFormat } from '@/utils/web-configuration-format-converters'
-import { WebPromptType } from '@shared/types/prompt-types'
+import { PromptType } from '@shared/types/prompt-type'
 import {
   EDIT_FORMAT_INSTRUCTIONS_WHOLE,
   EDIT_FORMAT_INSTRUCTIONS_TRUNCATED,
@@ -47,10 +47,7 @@ export const handle_autofill = async (params: {
     remove_images: true
   })
 
-  if (
-    params.prompt_view_provider.web_prompt_type === 'edit' &&
-    !collected_files
-  ) {
+  if (params.prompt_view_provider.prompt_type === 'edit' && !collected_files) {
     show_context_cannot_be_empty_warning()
     return
   }
@@ -82,7 +79,7 @@ export const handle_autofill = async (params: {
   let output_formatting: string | undefined = undefined
   let completed_tasks: string[] | undefined = undefined
   const user_instructions = processed_instructions
-  if (params.prompt_view_provider.web_prompt_type === 'edit') {
+  if (params.prompt_view_provider.prompt_type === 'edit') {
     completed_tasks = processed_completed_tasks
     output_formatting = {
       whole: EDIT_FORMAT_INSTRUCTIONS_WHOLE,
@@ -102,7 +99,7 @@ export const handle_autofill = async (params: {
     accuracy_boost
   })
 
-  const prompt_type = params.prompt_view_provider.web_prompt_type
+  const prompt_type = params.prompt_view_provider.prompt_type
   const inject_apply_response_button = prompt_type === 'edit'
 
   sent =
@@ -134,7 +131,7 @@ export const handle_autofill = async (params: {
 const show_web_configuration_quick_pick = async (params: {
   web_configurations: ConfigWebConfigurationFormat[]
   extension_context: vscode.ExtensionContext
-  prompt_type: WebPromptType
+  prompt_type: PromptType
   prompt_view_provider: PromptViewProvider
 }): Promise<{ web_configuration_name: string | undefined } | undefined> => {
   const valid_web_configurations = params.web_configurations.filter(
@@ -180,7 +177,7 @@ const resolve_web_configuration = async (params: {
   extension_context: vscode.ExtensionContext
 }): Promise<{ web_configuration_name: string | undefined }> => {
   const recents_key = get_last_used_web_configuration_key(
-    params.prompt_view_provider.web_prompt_type
+    params.prompt_view_provider.prompt_type
   )
   const config = vscode.workspace.getConfiguration('codeWebChat')
   const default_web_configurations =
@@ -233,7 +230,7 @@ const resolve_web_configuration = async (params: {
   const resolution = await show_web_configuration_quick_pick({
     web_configurations: all_web_configurations,
     extension_context: params.extension_context,
-    prompt_type: params.prompt_view_provider.web_prompt_type,
+    prompt_type: params.prompt_view_provider.prompt_type,
     prompt_view_provider: params.prompt_view_provider
   })
 
