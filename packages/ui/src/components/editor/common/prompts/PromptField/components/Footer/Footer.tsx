@@ -70,12 +70,8 @@ export const Footer: React.FC<Props> = (props) => {
     props.prompt_field_props.is_connected
   ])
 
-  const has_context = (props.prompt_field_props.selected_files?.length ?? 0) > 0
-
   const primary_dropdown_items = [
-    ...(!props.prompt_field_props.value &&
-    props.prompt_field_props.target === 'WEB' &&
-    has_context
+    ...(!props.prompt_field_props.value
       ? [
           {
             label: props.prompt_field_props.translations.send,
@@ -95,24 +91,18 @@ export const Footer: React.FC<Props> = (props) => {
           }
         ]
       : []),
-    ...(props.prompt_field_props.value ||
-    (props.prompt_field_props.target === 'WEB' && has_context)
-      ? [
-          {
-            label: props.prompt_field_props.translations.send_with_ellipsis,
-            shortcut: props.is_mac
-              ? props.prompt_field_props.send_with_shift_enter
-                ? '⇧⌘↩'
-                : '⌘↩'
-              : props.prompt_field_props.send_with_shift_enter
-                ? 'Ctrl+Shift+Enter'
-                : 'Ctrl+Enter',
-            on_click: props.handle_select_click
-          }
-        ]
-      : []),
-    ...(props.prompt_field_props.target === 'WEB' &&
-    (props.prompt_field_props.value || has_context)
+    {
+      label: props.prompt_field_props.translations.send_with_ellipsis,
+      shortcut: props.is_mac
+        ? props.prompt_field_props.send_with_shift_enter
+          ? '⇧⌘↩'
+          : '⌘↩'
+        : props.prompt_field_props.send_with_shift_enter
+          ? 'Ctrl+Shift+Enter'
+          : 'Ctrl+Enter',
+      on_click: props.handle_select_click
+    },
+    ...(props.prompt_field_props.target === 'WEB'
       ? [
           {
             label: props.prompt_field_props.translations.copy_prompt,
@@ -145,7 +135,7 @@ export const Footer: React.FC<Props> = (props) => {
   ]
 
   const disconnected_dropdown_items = [
-    ...(!props.prompt_field_props.value && has_context
+    ...(!props.prompt_field_props.value
       ? [
           {
             label: props.prompt_field_props.translations.copy_prompt,
