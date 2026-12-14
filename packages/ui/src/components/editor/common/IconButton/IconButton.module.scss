@@ -14,8 +14,10 @@
     outline: none;
   }
 
-  &:focus-visible {
-    outline: 1px solid var(--vscode-focusBorder);
+  &:focus-visible,
+  &--focused:focus {
+    outline: 1px solid
+      color-mix(in srgb, var(--vscode-button-background) 50%, transparent);
     outline-offset: 2px;
   }
 

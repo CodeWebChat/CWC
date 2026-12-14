@@ -52,7 +52,8 @@ export const IconButton: React.FC<Props> = (props) => {
         ref={button_ref as React.RefObject<HTMLAnchorElement>}
         href={props.href}
         className={cn(styles['icon-button'], {
-          [styles['with-label']]: !!props.label
+          [styles['with-label']]: !!props.label,
+          [styles['icon-button--focused']]: props.is_focused
         })}
         onMouseDown={props.on_mouse_down}
         title={props.title}
@@ -69,7 +70,8 @@ export const IconButton: React.FC<Props> = (props) => {
       <button
         ref={button_ref as React.RefObject<HTMLButtonElement>}
         className={cn(styles['icon-button'], {
-          [styles['with-label']]: !!props.label
+          [styles['with-label']]: !!props.label,
+          [styles['icon-button--focused']]: props.is_focused
         })}
         onMouseDown={props.on_mouse_down}
         onClick={props.on_click}

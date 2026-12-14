@@ -39,7 +39,8 @@ export const Button: FC<Props> = (props) => {
   const className = cn(styles.button, {
     [styles['button--secondary']]: props.is_secondary,
     [styles['button--small']]: props.is_small,
-    [styles['button--danger']]: props.is_danger
+    [styles['button--danger']]: props.is_danger,
+    [styles['button--focused']]: props.is_focused
   })
 
   const children = (
