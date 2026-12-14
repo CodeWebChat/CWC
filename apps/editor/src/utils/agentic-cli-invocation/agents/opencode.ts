@@ -24,6 +24,7 @@ export const opencode_agent: CodingAgent = {
   get_integrated_terminal_edit_args: (params) => ['run', '--auto', params.cwd],
   get_integrated_terminal_ask_args: (params) => ['run', '--auto', params.cwd],
   get_post_integrated_terminal_args: () => ['--continue'],
+  get_run_in_terminal_args: () => [],
   parse_stream_line: (parsed, report_progress) => {
     let action_name = ''
     if (parsed.type === 'tool_use' && parsed.part?.tool) {

@@ -1514,7 +1514,10 @@ export const open_agentic_cli_in_terminal = async (params: {
     }
 
     const custom_args = parse_flags(agent_selection_result.flag_value)
-    const command = [agent_info.cmd, ...custom_args.map(quote_arg)].join(' ')
+    const args = agent_info.get_run_in_terminal_args
+      ? agent_info.get_run_in_terminal_args({ custom_args })
+      : custom_args
+    const command = [agent_info.cmd, ...args.map(quote_arg)].join(' ')
 
     const terminal = vscode.window.createTerminal({
       name: agent_info.label,
