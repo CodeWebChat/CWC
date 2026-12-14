@@ -268,7 +268,9 @@ export const ChangesReview: FC<Props> = (props) => {
   }, [files_in_changes_review])
 
   const has_stats = total_lines_added > 0 || total_lines_removed > 0
-  const has_footer = props.created_at !== undefined || has_stats
+  const has_footer =
+    files_in_changes_review.length > 0 &&
+    (props.created_at !== undefined || has_stats)
 
   return (
     <Scrollable

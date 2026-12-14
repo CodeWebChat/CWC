@@ -195,7 +195,11 @@
   gap: 8px;
   flex-shrink: 0;
   padding: 8px 12px;
-  background-color: var(--vscode-sideBar-background);
+  background-color: color-mix(
+    in srgb,
+    var(--vscode-sideBar-background) 80%,
+    transparent
+  );
 
   &::before {
     content: '';
