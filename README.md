@@ -16,8 +16,8 @@
 
 Get started building with CWC in VS Code, Antigravity, Grok Build, etc. by running the installation script.
 
-> ![NOTE]
-> The installation script builds the extension locally from this public repository protecting against compromised pre-built packages.
+> [!NOTE]
+> The installation script builds the extension locally from this public repository, protecting against compromised pre-built packages.
 
 **macOS/Linux/WSL**
 
