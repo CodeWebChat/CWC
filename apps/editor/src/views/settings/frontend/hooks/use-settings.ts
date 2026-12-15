@@ -5,7 +5,8 @@ import {
   Provider,
   PromptInstruction,
   PromptInstructionKey,
-  DefaultActionForCommitMessage
+  DefaultActionForCommitMessage,
+  DefaultActionForChangesDescription
 } from '@/views/settings/types/messages'
 import { ApiFeature } from '@/views/shared/types/api-features'
 import { post_message } from '../utils/post-message'
@@ -44,6 +45,14 @@ export const use_settings = (vscode: any) => {
     default_commit_message_instructions,
     set_default_commit_message_instructions
   ] = useState<string | undefined>(undefined)
+  const [
+    changes_description_instructions,
+    set_changes_description_instructions
+  ] = useState<string | undefined>(undefined)
+  const [
+    default_changes_description_instructions,
+    set_default_changes_description_instructions
+  ] = useState<string | undefined>(undefined)
   const [voice_input_instructions, set_voice_input_instructions] = useState<
     string | undefined
   >(undefined)
@@ -76,13 +85,17 @@ export const use_settings = (vscode: any) => {
   const [attach_ascii_tree_of_context, set_attach_ascii_tree_of_context] =
     useState<'ask' | 'always' | 'never' | undefined>(undefined)
   const [
-    select_all_prompts_in_commit_messages_by_default,
-    set_select_all_prompts_in_commit_messages_by_default
+    select_all_changes_descriptions_by_default,
+    set_select_all_changes_descriptions_by_default
   ] = useState<boolean | undefined>(undefined)
   const [
     default_action_for_commit_message,
     set_default_action_for_commit_message
   ] = useState<DefaultActionForCommitMessage | undefined>(undefined)
+  const [
+    default_action_for_changes_description,
+    set_default_action_for_changes_description
+  ] = useState<DefaultActionForChangesDescription | undefined>(undefined)
   const [edit_files_system_instructions, set_edit_files_system_instructions] =
     useState<string | undefined>(undefined)
   const [
@@ -114,6 +127,7 @@ export const use_settings = (vscode: any) => {
     post_message(vscode, { command: 'GET_CLI_CONFIGURATIONS' })
     post_message(vscode, { command: 'GET_EDIT_FILES_SYSTEM_INSTRUCTIONS' })
     post_message(vscode, { command: 'GET_COMMIT_MESSAGE_INSTRUCTIONS' })
+    post_message(vscode, { command: 'GET_CHANGES_DESCRIPTION_INSTRUCTIONS' })
     post_message(vscode, { command: 'GET_UPDATE_CHECK_FREQUENCY' })
     post_message(vscode, { command: 'GET_MINIMUM_RELEASE_AGE' })
     post_message(vscode, { command: 'GET_VOICE_INPUT_INSTRUCTIONS' })
@@ -129,10 +143,13 @@ export const use_settings = (vscode: any) => {
       command: 'GET_ATTACH_ASCII_TREE_OF_CONTEXT'
     })
     post_message(vscode, {
-      command: 'GET_SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
+      command: 'GET_SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
     })
     post_message(vscode, {
       command: 'GET_DEFAULT_ACTION_FOR_COMMIT_MESSAGE'
+    })
+    post_message(vscode, {
+      command: 'GET_DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
     })
     post_message(vscode, { command: 'GET_GEMINI_USER_ID' })
     post_message(vscode, { command: 'GET_AI_STUDIO_USER_ID' })
@@ -165,6 +182,11 @@ export const use_settings = (vscode: any) => {
       } else if (message.command === 'COMMIT_MESSAGE_INSTRUCTIONS') {
         set_commit_message_instructions(message.instructions)
         set_default_commit_message_instructions(message.default_instructions)
+      } else if (message.command === 'CHANGES_DESCRIPTION_INSTRUCTIONS') {
+        set_changes_description_instructions(message.instructions)
+        set_default_changes_description_instructions(
+          message.default_instructions
+        )
       } else if (message.command === 'UPDATE_CHECK_FREQUENCY') {
         set_update_check_frequency(message.value)
       } else if (message.command === 'MINIMUM_RELEASE_AGE') {
@@ -189,11 +211,13 @@ export const use_settings = (vscode: any) => {
       } else if (message.command === 'ATTACH_ASCII_TREE_OF_CONTEXT') {
         set_attach_ascii_tree_of_context(message.value)
       } else if (
-        message.command === 'SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
+        message.command === 'SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
       ) {
-        set_select_all_prompts_in_commit_messages_by_default(message.enabled)
+        set_select_all_changes_descriptions_by_default(message.enabled)
       } else if (message.command === 'DEFAULT_ACTION_FOR_COMMIT_MESSAGE') {
         set_default_action_for_commit_message(message.value)
+      } else if (message.command === 'DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION') {
+        set_default_action_for_changes_description(message.value)
       } else if (message.command === 'GEMINI_USER_ID') {
         set_gemini_user_id(message.geminiUserId)
       } else if (message.command === 'AI_STUDIO_USER_ID') {
@@ -385,6 +409,14 @@ export const use_settings = (vscode: any) => {
       instructions
     })
 
+  const handle_changes_description_instructions_change = (
+    instructions: string
+  ) =>
+    post_message(vscode, {
+      command: 'UPDATE_CHANGES_DESCRIPTION_INSTRUCTIONS',
+      instructions
+    })
+
   const handle_voice_input_instructions_change = (instructions: string) =>
     post_message(vscode, {
       command: 'UPDATE_VOICE_INPUT_INSTRUCTIONS',
@@ -435,12 +467,12 @@ export const use_settings = (vscode: any) => {
     })
   }
 
-  const handle_select_all_prompts_in_commit_messages_by_default_change = (
+  const handle_select_all_changes_descriptions_by_default_change = (
     enabled: boolean
   ) => {
-    set_select_all_prompts_in_commit_messages_by_default(enabled)
+    set_select_all_changes_descriptions_by_default(enabled)
     post_message(vscode, {
-      command: 'UPDATE_SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT',
+      command: 'UPDATE_SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT',
       enabled
     })
   }
@@ -451,6 +483,16 @@ export const use_settings = (vscode: any) => {
     set_default_action_for_commit_message(value)
     post_message(vscode, {
       command: 'UPDATE_DEFAULT_ACTION_FOR_COMMIT_MESSAGE',
+      value
+    })
+  }
+
+  const handle_default_action_for_changes_description_change = (
+    value: DefaultActionForChangesDescription
+  ) => {
+    set_default_action_for_changes_description(value)
+    post_message(vscode, {
+      command: 'UPDATE_DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION',
       value
     })
   }
@@ -584,6 +626,8 @@ export const use_settings = (vscode: any) => {
     defaults,
     commit_message_instructions,
     default_commit_message_instructions,
+    changes_description_instructions,
+    default_changes_description_instructions,
     voice_input_instructions,
     update_check_frequency,
     handle_update_check_frequency_change,
@@ -596,8 +640,9 @@ export const use_settings = (vscode: any) => {
     agentic_search_auto_context_confirmation,
     agentic_search_auto_context_additional_instructions,
     attach_ascii_tree_of_context,
-    select_all_prompts_in_commit_messages_by_default,
+    select_all_changes_descriptions_by_default,
     default_action_for_commit_message,
+    default_action_for_changes_description,
     edit_files_system_instructions,
     default_edit_files_system_instructions,
     gemini_user_id,
@@ -625,14 +670,16 @@ export const use_settings = (vscode: any) => {
     handle_toggle_pinned_api_configuration,
     handle_toggle_pinned_web_configuration,
     handle_commit_instructions_change,
+    handle_changes_description_instructions_change,
     handle_voice_input_instructions_change,
     handle_agentic_search_instructions_change,
     handle_agentic_search_invocation_count_change,
     handle_agentic_search_auto_context_confirmation_change,
     handle_agentic_search_auto_context_additional_instructions_change,
     handle_attach_ascii_tree_of_context_change,
-    handle_select_all_prompts_in_commit_messages_by_default_change,
+    handle_select_all_changes_descriptions_by_default_change,
     handle_default_action_for_commit_message_change,
+    handle_default_action_for_changes_description_change,
     handle_edit_files_system_instructions_change,
     handle_open_editor_settings,
     handle_open_ignore_patterns_settings,

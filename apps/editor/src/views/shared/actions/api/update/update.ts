@@ -131,6 +131,10 @@ export const update = async (params: {
       await providers_manager.set_default_commit_message_api_configuration(
         new_config as any
       )
+    } else if (params.api_feature === 'changes-description') {
+      await providers_manager.set_default_changes_description_api_configuration(
+        new_config as any
+      )
     }
   }
 

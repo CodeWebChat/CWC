@@ -1,4 +1,22 @@
 export const translations = {
+  'actions.add': {
+    en: 'Add',
+    pl: 'Dodaj',
+    'zh-cn': '添加',
+    ja: '追加',
+    'zh-tw': '新增',
+    de: 'Hinzufügen',
+    es: 'Añadir',
+    fr: 'Ajouter',
+    'pt-br': 'Adicionar',
+    ru: 'Добавить',
+    ko: '추가',
+    it: 'Aggiungi',
+    tr: 'Ekle',
+    cs: 'Přidat',
+    hu: 'Hozzáadás',
+    bg: 'Добавяне'
+  },
   'actions.add-new': {
     en: 'Add New',
     pl: 'Dodaj...',

@@ -349,6 +349,24 @@ export const ApiSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
           is_disabled={props.api_configurations.length === 0}
         >
           <DefaultConfigurationSelector
+            title={t('common.changes-description')}
+            value={props.defaults['changes-description'] || null}
+            configurations={selector_configurations}
+            on_unset={() =>
+              props.on_set_default_api_configuration(
+                'changes-description',
+                null
+              )
+            }
+            on_select={() =>
+              props.on_select_default_api_configuration('changes-description')
+            }
+            translations={{
+              select: t('api.configurations.action.select-default'),
+              unset: t('common.unset-default')
+            }}
+          />
+          <DefaultConfigurationSelector
             title={t('common.code-at-cursor')}
             value={props.defaults['code-at-cursor'] || null}
             configurations={selector_configurations}

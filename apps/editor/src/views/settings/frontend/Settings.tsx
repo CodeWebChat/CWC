@@ -101,10 +101,12 @@ export const Settings = () => {
         undefined &&
       settings_hook.commit_message_instructions !== undefined &&
       settings_hook.default_commit_message_instructions !== undefined &&
+      settings_hook.changes_description_instructions !== undefined &&
+      settings_hook.default_changes_description_instructions !== undefined &&
       settings_hook.attach_ascii_tree_of_context !== undefined &&
-      settings_hook.select_all_prompts_in_commit_messages_by_default !==
-        undefined &&
+      settings_hook.select_all_changes_descriptions_by_default !== undefined &&
       settings_hook.default_action_for_commit_message !== undefined &&
+      settings_hook.default_action_for_changes_description !== undefined &&
       settings_hook.update_check_frequency !== undefined &&
       settings_hook.minimum_release_age !== undefined &&
       default_option_for_voice_input !== undefined &&
@@ -154,11 +156,14 @@ export const Settings = () => {
         attach_ascii_tree_of_context={
           settings_hook.attach_ascii_tree_of_context!
         }
-        select_all_prompts_in_commit_messages_by_default={
-          settings_hook.select_all_prompts_in_commit_messages_by_default!
+        select_all_changes_descriptions_by_default={
+          settings_hook.select_all_changes_descriptions_by_default!
         }
         default_action_for_commit_message={
           settings_hook.default_action_for_commit_message!
+        }
+        default_action_for_changes_description={
+          settings_hook.default_action_for_changes_description!
         }
         update_check_frequency={settings_hook.update_check_frequency!}
         on_update_check_frequency_change={
@@ -212,6 +217,12 @@ export const Settings = () => {
         default_commit_message_instructions={
           settings_hook.default_commit_message_instructions!
         }
+        changes_description_instructions={
+          settings_hook.changes_description_instructions!
+        }
+        default_changes_description_instructions={
+          settings_hook.default_changes_description_instructions!
+        }
         gemini_user_id={settings_hook.gemini_user_id!}
         ai_studio_user_id={settings_hook.ai_studio_user_id!}
         send_with_shift_enter={settings_hook.send_with_shift_enter!}
@@ -229,14 +240,20 @@ export const Settings = () => {
         on_commit_instructions_change={
           settings_hook.handle_commit_instructions_change
         }
+        on_changes_description_instructions_change={
+          settings_hook.handle_changes_description_instructions_change
+        }
         on_attach_ascii_tree_of_context_change={
           settings_hook.handle_attach_ascii_tree_of_context_change
         }
-        on_select_all_prompts_in_commit_messages_by_default_change={
-          settings_hook.handle_select_all_prompts_in_commit_messages_by_default_change
+        on_select_all_changes_descriptions_by_default_change={
+          settings_hook.handle_select_all_changes_descriptions_by_default_change
         }
         on_default_action_for_commit_message_change={
           settings_hook.handle_default_action_for_commit_message_change
+        }
+        on_default_action_for_changes_description_change={
+          settings_hook.handle_default_action_for_changes_description_change
         }
         on_edit_files_system_instructions_change={
           settings_hook.handle_edit_files_system_instructions_change

@@ -63,7 +63,7 @@ export const restore_checkpoint = async (params: {
       ) {
         CommitMessageDetails.remove({
           extension_context: params.extension_context,
-          prompt: params.checkpoint.description
+          changes_description: params.checkpoint.description
         })
       }
 

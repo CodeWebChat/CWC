@@ -33,6 +33,12 @@ export const handle_set_default_web_configuration = async (
       } else {
         delete new_c.isDefaultForCommitMessage
       }
+    } else if (message.web_feature === 'changes-description') {
+      if (c.name === message.web_configuration_name) {
+        new_c.isDefaultForChangesDescription = true
+      } else {
+        delete new_c.isDefaultForChangesDescription
+      }
     }
     return new_c
   })

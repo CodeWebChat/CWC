@@ -213,7 +213,7 @@ export const CliSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
         }
       >
         <UiGroup
-          title={t('cli.agentic-search.title')}
+          title={t('common.agentic-search')}
           is_disabled={props.cli_configurations.length === 0}
         >
           <UiItem
@@ -313,6 +313,24 @@ export const CliSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
             }
             on_select={() =>
               props.on_select_default_cli_configuration('agentic-search')
+            }
+            translations={{
+              select: t('agents.configurations.action.select-default'),
+              unset: t('common.unset-default')
+            }}
+          />
+          <DefaultConfigurationSelector
+            title={t('common.changes-description')}
+            value={props.agent_defaults['changes-description'] || null}
+            configurations={selector_configurations}
+            on_unset={() =>
+              props.on_set_default_cli_configuration(
+                'changes-description',
+                null
+              )
+            }
+            on_select={() =>
+              props.on_select_default_cli_configuration('changes-description')
             }
             translations={{
               select: t('agents.configurations.action.select-default'),

@@ -103,9 +103,9 @@ export const process_response = async (params: {
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
         states: params.args.original_states,
-        applied_content: params.response,
+        reviewed_content: params.response,
         original_editor_state: params.args?.original_editor_state,
-        instructions: params.args?.instructions
+        changes_description: params.args?.instructions
       })
     }
     return {
@@ -152,9 +152,9 @@ export const process_response = async (params: {
           extension_context: params.extension_context,
           prompt_view_provider: params.prompt_view_provider,
           states: augmented_states,
-          applied_content: params.response,
+          reviewed_content: params.response,
           original_editor_state: params.args?.original_editor_state,
-          instructions: params.args?.instructions
+          changes_description: params.args?.instructions
         })
         return {
           original_states: augmented_states,
@@ -406,9 +406,9 @@ export const process_response = async (params: {
           extension_context: params.extension_context,
           prompt_view_provider: params.prompt_view_provider,
           states: all_original_states,
-          applied_content: params.response,
+          reviewed_content: params.response,
           original_editor_state: params.args?.original_editor_state,
-          instructions: params.args?.instructions
+          changes_description: params.args?.instructions
         })
       }
 
@@ -560,9 +560,9 @@ export const process_response = async (params: {
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
         states: final_original_states,
-        applied_content: params.response,
+        reviewed_content: params.response,
         original_editor_state: params.args?.original_editor_state,
-        instructions: params.args?.instructions
+        changes_description: params.args?.instructions
       })
 
       return {

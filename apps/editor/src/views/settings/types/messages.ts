@@ -62,6 +62,15 @@ export interface UpdateCommitMessageInstructionsMessage {
   instructions: string
 }
 
+export interface GetChangesDescriptionInstructionsMessage {
+  command: 'GET_CHANGES_DESCRIPTION_INSTRUCTIONS'
+}
+
+export interface UpdateChangesDescriptionInstructionsMessage {
+  command: 'UPDATE_CHANGES_DESCRIPTION_INSTRUCTIONS'
+  instructions: string
+}
+
 export interface GetAttachAsciiTreeOfContextMessage {
   command: 'GET_ATTACH_ASCII_TREE_OF_CONTEXT'
 }
@@ -71,12 +80,12 @@ export interface UpdateAttachAsciiTreeOfContextMessage {
   value: 'ask' | 'always' | 'never'
 }
 
-export interface GetSelectAllPromptsInCommitMessagesByDefaultMessage {
-  command: 'GET_SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
+export interface GetSelectAllChangesDescriptionsByDefaultMessage {
+  command: 'GET_SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
 }
 
-export interface UpdateSelectAllPromptsInCommitMessagesByDefaultMessage {
-  command: 'UPDATE_SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
+export interface UpdateSelectAllChangesDescriptionsByDefaultMessage {
+  command: 'UPDATE_SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
   enabled: boolean
 }
 
@@ -95,6 +104,22 @@ export interface GetDefaultActionForCommitMessageMessage {
 export interface UpdateDefaultActionForCommitMessageMessage {
   command: 'UPDATE_DEFAULT_ACTION_FOR_COMMIT_MESSAGE'
   value: DefaultActionForCommitMessage
+}
+
+export type DefaultActionForChangesDescription =
+  | 'ask'
+  | 'send-request'
+  | 'invoke-agent'
+  | 'autofill-chatbot'
+  | 'copy-prompt'
+
+export interface GetDefaultActionForChangesDescriptionMessage {
+  command: 'GET_DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
+}
+
+export interface UpdateDefaultActionForChangesDescriptionMessage {
+  command: 'UPDATE_DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
+  value: DefaultActionForChangesDescription
 }
 
 export interface GetDefaultOptionForVoiceInputMessage {
@@ -466,12 +491,16 @@ export type FrontendMessage =
   | SelectDefaultApiConfigurationMessage
   | GetCommitMessageInstructionsMessage
   | UpdateCommitMessageInstructionsMessage
+  | GetChangesDescriptionInstructionsMessage
+  | UpdateChangesDescriptionInstructionsMessage
   | GetAttachAsciiTreeOfContextMessage
   | UpdateAttachAsciiTreeOfContextMessage
-  | GetSelectAllPromptsInCommitMessagesByDefaultMessage
-  | UpdateSelectAllPromptsInCommitMessagesByDefaultMessage
+  | GetSelectAllChangesDescriptionsByDefaultMessage
+  | UpdateSelectAllChangesDescriptionsByDefaultMessage
   | GetDefaultActionForCommitMessageMessage
   | UpdateDefaultActionForCommitMessageMessage
+  | GetDefaultActionForChangesDescriptionMessage
+  | UpdateDefaultActionForChangesDescriptionMessage
   | GetDefaultOptionForVoiceInputMessage
   | UpdateDefaultOptionForVoiceInputMessage
   | GetUpdateCheckFrequencyMessage
@@ -560,19 +589,30 @@ export interface CommitMessageInstructionsMessage {
   default_instructions: string
 }
 
+export interface ChangesDescriptionInstructionsMessage {
+  command: 'CHANGES_DESCRIPTION_INSTRUCTIONS'
+  instructions: string
+  default_instructions: string
+}
+
 export interface AttachAsciiTreeOfContextMessage {
   command: 'ATTACH_ASCII_TREE_OF_CONTEXT'
   value: 'ask' | 'always' | 'never'
 }
 
-export interface SelectAllPromptsInCommitMessagesByDefaultMessage {
-  command: 'SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
+export interface SelectAllChangesDescriptionsByDefaultMessage {
+  command: 'SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
   enabled: boolean
 }
 
 export interface DefaultActionForCommitMessageMessage {
   command: 'DEFAULT_ACTION_FOR_COMMIT_MESSAGE'
   value: DefaultActionForCommitMessage
+}
+
+export interface DefaultActionForChangesDescriptionMessage {
+  command: 'DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
+  value: DefaultActionForChangesDescription
 }
 
 export interface DefaultOptionForVoiceInputMessage {
@@ -786,9 +826,11 @@ export type BackendMessage =
   | ProvidersMessage
   | ApiConfigurationsMessage
   | CommitMessageInstructionsMessage
+  | ChangesDescriptionInstructionsMessage
   | AttachAsciiTreeOfContextMessage
-  | SelectAllPromptsInCommitMessagesByDefaultMessage
+  | SelectAllChangesDescriptionsByDefaultMessage
   | DefaultActionForCommitMessageMessage
+  | DefaultActionForChangesDescriptionMessage
   | DefaultOptionForVoiceInputMessage
   | UpdateCheckFrequencyMessage
   | MinimumReleaseAgeMessage

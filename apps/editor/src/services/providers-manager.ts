@@ -25,6 +25,7 @@ export type ConfigApiConfigurationFormat = {
   isDefaultForVoiceInput?: boolean
   isDefaultForIntelligentSearch?: boolean
   isDefaultForCommitMessage?: boolean
+  isDefaultForChangesDescription?: boolean
 }
 
 export const get_api_configuration_id = (
@@ -202,6 +203,8 @@ export class ProvidersManager {
         new_config.isDefaultForIntelligentSearch = true
       if (old_config?.isDefaultForCommitMessage)
         new_config.isDefaultForCommitMessage = true
+      if (old_config?.isDefaultForChangesDescription)
+        new_config.isDefaultForChangesDescription = true
       if (c.reasoning_effort !== undefined)
         new_config.reasoningEffort = c.reasoning_effort
       if (c.is_pinned !== undefined) new_config.isPinned = c.is_pinned
@@ -370,6 +373,24 @@ export class ProvidersManager {
   ) {
     await this._set_default_api_configuration_in_settings(
       'isDefaultForCommitMessage',
+      api_configuration
+    )
+  }
+
+  async get_default_changes_description_api_configuration(): Promise<
+    ApiConfiguration | undefined
+  > {
+    await this._load_promise
+    return this._get_default_api_configuration_from_settings(
+      'isDefaultForChangesDescription'
+    )
+  }
+
+  async set_default_changes_description_api_configuration(
+    api_configuration: ApiConfiguration | null
+  ) {
+    await this._set_default_api_configuration_in_settings(
+      'isDefaultForChangesDescription',
       api_configuration
     )
   }

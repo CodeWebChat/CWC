@@ -110,20 +110,26 @@ export class SettingsViewProvider {
           await handlers.handle_get_commit_message_instructions(this)
         } else if (message.command === 'UPDATE_COMMIT_MESSAGE_INSTRUCTIONS') {
           await handlers.handle_update_commit_message_instructions(message)
+        } else if (message.command === 'GET_CHANGES_DESCRIPTION_INSTRUCTIONS') {
+          await handlers.handle_get_changes_description_instructions(this)
+        } else if (
+          message.command === 'UPDATE_CHANGES_DESCRIPTION_INSTRUCTIONS'
+        ) {
+          await handlers.handle_update_changes_description_instructions(message)
         } else if (message.command === 'GET_ATTACH_ASCII_TREE_OF_CONTEXT') {
           await handlers.handle_get_attach_ascii_tree_of_context(this)
         } else if (message.command === 'UPDATE_ATTACH_ASCII_TREE_OF_CONTEXT') {
           await handlers.handle_update_attach_ascii_tree_of_context(message)
         } else if (
-          message.command ==
-          'GET_SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
+          message.command == 'GET_SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
         ) {
-          await handlers.handle_get_include_prompts_in_commit_messages(this)
+          await handlers.handle_get_select_all_changes_descriptions_by_default(
+            this
+          )
         } else if (
-          message.command ==
-          'UPDATE_SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
+          message.command == 'UPDATE_SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
         ) {
-          await handlers.handle_update_include_prompts_in_commit_messages(
+          await handlers.handle_update_select_all_changes_descriptions_by_default(
             message
           )
         } else if (
@@ -134,6 +140,16 @@ export class SettingsViewProvider {
           message.command === 'UPDATE_DEFAULT_ACTION_FOR_COMMIT_MESSAGE'
         ) {
           await handlers.handle_update_default_action_for_commit_message(
+            message
+          )
+        } else if (
+          message.command === 'GET_DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
+        ) {
+          await handlers.handle_get_default_action_for_changes_description(this)
+        } else if (
+          message.command === 'UPDATE_DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
+        ) {
+          await handlers.handle_update_default_action_for_changes_description(
             message
           )
         } else if (message.command === 'GET_UPDATE_CHECK_FREQUENCY') {
@@ -287,9 +303,13 @@ export class SettingsViewProvider {
           void handlers.handle_get_api_configurations(this)
           void handlers.handle_get_edit_files_system_instructions(this)
           void handlers.handle_get_commit_message_instructions(this)
+          void handlers.handle_get_changes_description_instructions(this)
           void handlers.handle_get_attach_ascii_tree_of_context(this)
-          void handlers.handle_get_include_prompts_in_commit_messages(this)
+          void handlers.handle_get_select_all_changes_descriptions_by_default(
+            this
+          )
           void handlers.handle_get_default_action_for_commit_message(this)
+          void handlers.handle_get_default_action_for_changes_description(this)
           void handlers.handle_get_update_check_frequency(this)
           void handlers.handle_get_minimum_release_age(this)
           void handlers.handle_get_default_option_for_voice_input(this)

@@ -680,6 +680,18 @@ export const Prompt = () => {
                 changes_description={changes_description}
                 created_at={changes_review_item_created_at}
                 on_edit_changes_description={handle_edit_changes_description}
+                on_generate_changes_description={() => {
+                  const checked_files = items_in_changes_review
+                    .filter((f) => f.type === 'file' && f.is_checked)
+                    .map((f) => ({
+                      file_path: (f as any).file_path,
+                      workspace_name: (f as any).workspace_name
+                    }))
+                  post_message(vscode, {
+                    command: 'GENERATE_CHANGES_DESCRIPTION',
+                    checked_files
+                  })
+                }}
                 translations={{
                   failed_to_apply_changes_to_file: t(
                     'changes-review.failed-to-apply-changes-to-file'
@@ -696,7 +708,8 @@ export const Prompt = () => {
                     'changes-review.no-changes-to-review-yet'
                   ),
                   describe_changes: t('changes-review.describe-changes'),
-                  restore_original: t('changes-review.restore-original')
+                  restore_original: t('changes-review.restore-original'),
+                  generate: t('changes-review.generate')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}

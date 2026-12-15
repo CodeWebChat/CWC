@@ -1,5 +1,5 @@
 import { PromptViewProvider } from '../prompt-view-provider'
-import { LAST_APPLIED_CHANGES_STATE_KEY } from '@/constants/state-keys'
+import { LAST_REVIEWED_CHANGES_STATE_KEY } from '@/constants/state-keys'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
 
 export const handle_request_can_undo = (
@@ -8,7 +8,7 @@ export const handle_request_can_undo = (
   const original_states =
     prompt_view_provider.extension_context.workspaceState.get<
       OriginalFileState[]
-    >(LAST_APPLIED_CHANGES_STATE_KEY)
+    >(LAST_REVIEWED_CHANGES_STATE_KEY)
   const can_undo = !!original_states && original_states.length > 0
 
   prompt_view_provider.send_message({

@@ -12,6 +12,7 @@ export type ConfigAgentConfigurationFormat = {
   isDefaultForPatchRepair?: boolean
   isDefaultForVoiceInput?: boolean
   isDefaultForCommitMessage?: boolean
+  isDefaultForChangesDescription?: boolean
 }
 
 export const config_cli_configuration_to_ui_format = (

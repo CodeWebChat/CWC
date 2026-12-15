@@ -277,12 +277,13 @@ export const prepare_staged_changes = async (params: {
         params.selection_state.files = files_to_stage
       }
     } else {
-      let prompts_for_repo: CommitMessageDetails.Prompt[] = []
+      let changes_reviews_for_repo: CommitMessageDetails.ChangesReview[] = []
       if (params.extension_context) {
-        const all_prompts = CommitMessageDetails.load_all(
+        const all_changes_reviews = CommitMessageDetails.load_all(
           params.extension_context
         )
-        prompts_for_repo = all_prompts[params.repository.rootUri.fsPath] || []
+        changes_reviews_for_repo =
+          all_changes_reviews[params.repository.rootUri.fsPath] || []
       }
 
       let bulk_diff_output = ''
@@ -324,11 +325,13 @@ export const prepare_staged_changes = async (params: {
             change.uri.fsPath
           )
           const normalized_path = normalize_path(relative_path)
-          const file_prompts = prompts_for_repo.filter(
-            (p) =>
-              !is_prompt_empty_or_only_symbols({ prompt: p.prompt }) &&
-              (p.files.includes(normalized_path) ||
-                p.files.includes(change.uri.fsPath))
+          const file_changes_reviews = changes_reviews_for_repo.filter(
+            (cr) =>
+              !is_prompt_empty_or_only_symbols({
+                prompt: cr.changes_description
+              }) &&
+              (cr.files.includes(normalized_path) ||
+                cr.files.includes(change.uri.fsPath))
           )
           const dir_name = path.dirname(relative_path)
 
@@ -414,15 +417,15 @@ export const prepare_staged_changes = async (params: {
                 : undefined
           })
 
-          let prompts_content = ''
-          if (file_prompts.length > 0) {
-            prompts_content = file_prompts
-              .map((p) => `- ${p.prompt}`)
+          let changes_descriptions_content = ''
+          if (file_changes_reviews.length > 0) {
+            changes_descriptions_content = file_changes_reviews
+              .map((cr) => `- ${cr.changes_description}`)
               .join('\n')
           }
 
           const file_content = [
-            prompts_content,
+            changes_descriptions_content,
             final_diff_content ? final_diff_content : '',
             !is_deleted && full_content && !is_too_large ? full_content : ''
           ]

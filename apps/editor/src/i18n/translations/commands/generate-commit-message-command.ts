@@ -379,5 +379,43 @@ export const translations = {
     cs: 'Vyberte, co zahrnout pro zlepšení přesnosti',
     hu: 'Válassza ki, mit foglaljon bele a pontosság javítása érdekében',
     bg: 'Изберете какво да включите, за да подобрите точността'
-  }
+  },
+  'command.generate-commit-message-command.select-changes-descriptions.title': {
+    en: 'Changes Descriptions',
+    pl: 'Opisy zmian',
+    'zh-cn': '变更描述',
+    ja: '変更の説明',
+    'zh-tw': '變更描述',
+    de: 'Änderungsbeschreibungen',
+    es: 'Descripciones de cambios',
+    fr: 'Descriptions des modifications',
+    'pt-br': 'Descrições das alterações',
+    ru: 'Описания изменений',
+    ko: '변경 설명',
+    it: 'Descrizioni delle modifiche',
+    tr: 'Değişiklik açıklamaları',
+    cs: 'Popisy změn',
+    hu: 'Változások leírásai',
+    bg: 'Описания на промените'
+  },
+  'command.generate-commit-message-command.select-changes-descriptions.placeholder':
+    {
+      en: 'Choose changes descriptions to include in the commit message',
+      pl: 'Wybierz opisy zmian do dołączenia do wiadomości commita',
+      'zh-cn': '选择要包含在提交信息中的变更描述',
+      ja: 'コミットメッセージに含める変更の説明を選択してください',
+      'zh-tw': '選擇要包含在提交訊息中的變更描述',
+      de: 'Wählen Sie Änderungsbeschreibungen für die Commit-Nachricht aus',
+      es: 'Elige descripciones de cambios para incluir en el mensaje de commit',
+      fr: 'Choisissez les descriptions des modifications à inclure dans le message de commit',
+      'pt-br':
+        'Escolha descrições das alterações para incluir na mensagem de commit',
+      ru: 'Выберите описания изменений для включения в сообщение коммита',
+      ko: '커밋 메시지에 포함할 변경 설명 선택',
+      it: 'Scegli le descrizioni delle modifiche da includere nel messaggio di commit',
+      tr: 'İşleme mesajına dahil edilecek değişiklik açıklamalarını seçin',
+      cs: 'Vyberte popisy změn, které chcete zahrnout do zprávy commitu',
+      hu: 'Válassza ki a commit üzenetbe belefoglalandó változások leírásait',
+      bg: 'Изберете описания на промените, които да включите в commit съобщението'
+    }
 } as const

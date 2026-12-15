@@ -29,7 +29,12 @@ import {
 } from './utils/changes-review/virtual-document-provider'
 import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-files'
 import { is_response_applicable } from '@/utils/is-response-applicable'
-import { parse_response, PatchRepairItem } from './utils/response-parser'
+import {
+  parse_response,
+  PatchRepairItem,
+  ChangesDescriptionItem
+} from './utils/response-parser'
+import { parse_changes_description } from './utils/response-parser/parsers'
 import { Checkpoint } from '@/features/checkpoints/types'
 import { get_invalid_file_path } from './utils/file-checks'
 import { WebSocketManager } from '@/services/websocket-manager'
@@ -278,6 +283,25 @@ export const setup_apply_response = (params: {
         return true
       }
 
+      const changes_description_item = response_items.find(
+        (i): i is ChangesDescriptionItem => i.type === 'changes-description'
+      )
+
+      if (changes_description_item) {
+        params.prompt_view_provider.send_message({ command: 'HIDE_PROGRESS' })
+        const applied =
+          await params.prompt_view_provider.handle_clipboard_changes_description(
+            {
+              description: changes_description_item.description,
+              should_clear_clipboard: false
+            }
+          )
+        if (applied && args?.tab_id !== undefined) {
+          params.websocket_manager.send_changes_review_accepted(args.tab_id)
+        }
+        return applied
+      }
+
       is_intelligent_file_search_results = response_items.some(
         (i) => i.type === 'intelligent-file-search-results'
       )
@@ -341,6 +365,7 @@ export const setup_apply_response = (params: {
         !is_intelligent_file_search_results &&
         !is_code_at_cursor &&
         !commit_message_item &&
+        !changes_description_item &&
         patch_repair_items.length === 0
       ) {
         if ((args as any)?.is_from_agentic_cli) {
@@ -831,6 +856,19 @@ export const setup_apply_response = (params: {
         t('command.apply-response-command.warning.no-valid-response')
       )
       return false
+    }
+
+    const changes_description_item = parse_changes_description(clipboard_text)
+    if (changes_description_item) {
+      const applied =
+        await params.prompt_view_provider.handle_clipboard_changes_description({
+          description: changes_description_item.description,
+          should_clear_clipboard: true
+        })
+      if (applied && args?.tab_id !== undefined) {
+        params.websocket_manager.send_changes_review_accepted(args.tab_id)
+      }
+      return applied
     }
 
     await vscode.env.clipboard.writeText('')

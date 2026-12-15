@@ -65,6 +65,7 @@
     content: attr(data-placeholder);
     position: absolute;
     color: var(--vscode-input-placeholderForeground);
+    font-weight: 400;
     pointer-events: none;
   }
 }

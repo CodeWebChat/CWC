@@ -16,7 +16,8 @@ import { NavItem } from '../Home'
 import {
   PromptInstruction,
   PromptInstructionKey,
-  DefaultActionForCommitMessage
+  DefaultActionForCommitMessage,
+  DefaultActionForChangesDescription
 } from '@/views/settings/types/messages'
 import { TemplatesForm } from '../../forms/TemplatesForm'
 import { SnippetsForm } from '../../forms/SnippetsForm'
@@ -39,13 +40,17 @@ type Props = {
   on_attach_ascii_tree_of_context_change: (
     value: 'ask' | 'always' | 'never'
   ) => void
-  select_all_prompts_in_commit_messages_by_default: boolean
-  on_select_all_prompts_in_commit_messages_by_default_change: (
+  select_all_changes_descriptions_by_default: boolean
+  on_select_all_changes_descriptions_by_default_change: (
     enabled: boolean
   ) => void
   default_action_for_commit_message: DefaultActionForCommitMessage
   on_default_action_for_commit_message_change: (
     value: DefaultActionForCommitMessage
+  ) => void
+  default_action_for_changes_description: DefaultActionForChangesDescription
+  on_default_action_for_changes_description_change: (
+    value: DefaultActionForChangesDescription
   ) => void
   default_option_for_voice_input: 'ask' | 'send-request' | 'invoke-agent'
   on_default_option_for_voice_input_change: (
@@ -61,6 +66,11 @@ type Props = {
   on_commit_instructions_blur: () => void
   default_commit_instructions: string
   on_restore_commit_instructions: () => void
+  changes_description_instructions: string
+  set_changes_description_instructions: (instructions: string) => void
+  on_changes_description_instructions_blur: () => void
+  default_changes_description_instructions: string
+  on_restore_changes_description_instructions: () => void
   prompt_instructions: Partial<
     Record<PromptInstructionKey, PromptInstruction[]>
   >
@@ -102,7 +112,7 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
               )}
               slot_right={
                 <UiTextButton on_click={props.on_open_editor_settings}>
-                  {t('general.open-links.open-editor-settings.action')}
+                  {t('general.open-links.open-editor-settings.title')}
                 </UiTextButton>
               }
             />
@@ -111,7 +121,7 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
               description={t('general.open-links.ignore-patterns.description')}
               slot_right={
                 <UiTextButton on_click={props.on_open_ignore_patterns_settings}>
-                  {t('general.open-links.ignore-patterns.action')}
+                  {t('general.open-links.open-settings-file')}
                 </UiTextButton>
               }
             />
@@ -120,7 +130,7 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
               description={t('general.open-links.allow-patterns.description')}
               slot_right={
                 <UiTextButton on_click={props.on_open_allow_patterns_settings}>
-                  {t('general.open-links.allow-patterns.action')}
+                  {t('general.open-links.open-settings-file')}
                 </UiTextButton>
               }
             />
@@ -290,7 +300,7 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
             props.set_section_ref('section:general:group:voice-input', el)
           }
         >
-          <UiGroup title={t('general.voice-input.title')}>
+          <UiGroup title={t('common.voice-input')}>
             <UiItem
               title={t('common.instructions')}
               description={t('general.voice-input.instructions.description')}
@@ -319,7 +329,7 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
             </UiItem>
             <UiItem
               title={t('general.voice-input.default-option.title')}
-              description={t('general.voice-input.default-action.description')}
+              description={t('general.commits.default-action.description')}
               slot_right={
                 <UiDropdown
                   options={[
@@ -329,15 +339,11 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
                     },
                     {
                       value: 'send-request',
-                      label: t(
-                        'general.voice-input.default-action.send-request'
-                      )
+                      label: t('general.commits.default-action.send-request')
                     },
                     {
                       value: 'invoke-agent',
-                      label: t(
-                        'general.voice-input.default-action.invoke-agent'
-                      )
+                      label: t('general.commits.default-action.invoke-agent')
                     }
                   ]}
                   value={props.default_option_for_voice_input}
@@ -448,16 +454,94 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
             />
             <UiItem
               title={t(
-                'general.commits.select-all-prompts-in-commit-messages-by-default.title'
+                'general.commits.select-all-changes-descriptions-by-default.title'
               )}
               description={t(
-                'general.commits.select-all-prompts-in-commit-messages-by-default.description'
+                'general.commits.select-all-changes-descriptions-by-default.description'
               )}
               slot_right={
                 <UiToggler
-                  is_on={props.select_all_prompts_in_commit_messages_by_default}
+                  is_on={props.select_all_changes_descriptions_by_default}
                   on_toggle={
-                    props.on_select_all_prompts_in_commit_messages_by_default_change
+                    props.on_select_all_changes_descriptions_by_default_change
+                  }
+                />
+              }
+            />
+          </UiGroup>
+        </div>
+
+        <div
+          ref={(el) =>
+            props.set_section_ref(
+              'section:general:group:changes-description',
+              el
+            )
+          }
+        >
+          <UiGroup title={t('common.changes-description')}>
+            <UiItem
+              title={t('common.instructions')}
+              description={t(
+                'general.changes-description.instructions.description'
+              )}
+              is_toggleable
+              translations={{
+                expand: t('common.expand'),
+                collapse: t('common.collapse')
+              }}
+            >
+              <UiTextarea
+                value={props.changes_description_instructions}
+                min_rows={3}
+                on_change={props.set_changes_description_instructions}
+                on_blur={props.on_changes_description_instructions_blur}
+                action={
+                  props.changes_description_instructions !==
+                  props.default_changes_description_instructions ? (
+                    <UiTextareaActionButton
+                      codicon_icon="discard"
+                      title={t('general.action.restore-default')}
+                      on_click={
+                        props.on_restore_changes_description_instructions
+                      }
+                    />
+                  ) : undefined
+                }
+              />
+            </UiItem>
+            <UiItem
+              title={t('general.commits.default-action.title')}
+              description={t('general.commits.default-action.description')}
+              slot_right={
+                <UiDropdown
+                  options={[
+                    {
+                      value: 'ask',
+                      label: t('common.ask')
+                    },
+                    {
+                      value: 'send-request',
+                      label: t('general.commits.default-action.send-request')
+                    },
+                    {
+                      value: 'invoke-agent',
+                      label: t('general.commits.default-action.invoke-agent')
+                    },
+                    {
+                      value: 'autofill-chatbot',
+                      label: t(
+                        'general.commits.default-action.autofill-chatbot'
+                      )
+                    },
+                    {
+                      value: 'copy-prompt',
+                      label: t('general.commits.default-action.copy-prompt')
+                    }
+                  ]}
+                  value={props.default_action_for_changes_description}
+                  onChange={
+                    props.on_default_action_for_changes_description_change
                   }
                 />
               }

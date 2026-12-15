@@ -54,6 +54,7 @@ type Props = {
   changes_description?: string
   created_at?: number
   on_edit_changes_description: (value: string) => void
+  on_generate_changes_description: () => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -68,6 +69,7 @@ type Props = {
     no_changes_to_review_yet: string
     describe_changes: string
     restore_original: string
+    generate: string
   }
 }
 
@@ -247,8 +249,10 @@ export const ChangesReview: FC<Props> = (props) => {
   const [description, set_description] = useState(displayed_description)
 
   useEffect(() => {
-    set_description(displayed_description)
-  }, [props.created_at, simplified_instructions])
+    set_description((current) =>
+      current.trim() === displayed_description ? current : displayed_description
+    )
+  }, [props.created_at, simplified_instructions, displayed_description])
 
   const handle_description_change = (value: string) => {
     set_description(value)
@@ -351,16 +355,30 @@ export const ChangesReview: FC<Props> = (props) => {
                 placeholder={props.translations.describe_changes}
                 min_rows={1}
                 action={
-                  simplified_instructions &&
-                  description !== simplified_instructions ? (
-                    <TextareaActionButton
-                      codicon_icon="discard"
-                      title={props.translations.restore_original}
-                      on_click={() =>
-                        handle_description_change(simplified_instructions)
-                      }
-                      style={{ marginTop: description ? '3px' : '1px' }}
-                    />
+                  (simplified_instructions &&
+                    description !== simplified_instructions) ||
+                  files_in_changes_review.length > 0 ? (
+                    <>
+                      {simplified_instructions &&
+                        description !== simplified_instructions && (
+                          <TextareaActionButton
+                            codicon_icon="discard"
+                            title={props.translations.restore_original}
+                            on_click={() =>
+                              handle_description_change(simplified_instructions)
+                            }
+                            style={{ marginTop: description ? '3px' : '1px' }}
+                          />
+                        )}
+                      {files_in_changes_review.length > 0 && (
+                        <TextareaActionButton
+                          codicon_icon="sparkle"
+                          title={props.translations.generate}
+                          on_click={props.on_generate_changes_description}
+                          style={{ marginTop: description ? '3px' : '1px' }}
+                        />
+                      )}
+                    </>
                   ) : undefined
                 }
               />

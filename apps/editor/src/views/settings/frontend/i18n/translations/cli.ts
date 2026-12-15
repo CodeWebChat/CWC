@@ -198,24 +198,6 @@ export const translations = {
     hu: 'ügynökök',
     bg: 'агенти'
   },
-  'cli.agentic-search.title': {
-    en: 'Agentic Search',
-    pl: 'Wyszukiwanie agentowe',
-    'zh-cn': '代理搜索',
-    ja: 'エージェント検索',
-    'zh-tw': '代理搜尋',
-    de: 'Agentische Suche',
-    es: 'Búsqueda agéntica',
-    fr: 'Recherche agentique',
-    'pt-br': 'Busca agêntica',
-    ru: 'Агентный поиск',
-    ko: '에이전트 검색',
-    it: 'Ricerca agentica',
-    tr: 'Aracı Arama',
-    cs: 'Agentní vyhledávání',
-    hu: 'Ügynökös keresés',
-    bg: 'Агентско търсене'
-  },
   'cli.agentic-search.instructions.description': {
     en: 'Instructions used to direct the agentic search behavior.',
     pl: 'Instrukcje używane do kierowania zachowaniem wyszukiwania agentowego.',

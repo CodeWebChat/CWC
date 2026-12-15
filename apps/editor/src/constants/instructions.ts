@@ -41,6 +41,10 @@ export const commit_message_format = `Your response must begin with "**Commit me
 
 **Commit message:** Bump version to 1.0.1`
 
+export const changes_description_format = `Your response must begin with "**Changes description:**", then proceed with the description. Example:
+
+**Changes description:** Updated the authentication middleware to validate token expiration and added unit tests covering expired and malformed tokens.`
+
 export const ai_file_search_format_instructions = `Output strictly as a bulleted list of file paths without explanations or any other text. Example:
   
 - \`src/index.ts\`

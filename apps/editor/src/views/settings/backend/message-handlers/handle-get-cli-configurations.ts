@@ -38,7 +38,11 @@ export const handle_get_cli_configurations = async (
           ?.name || null,
       'commit-message':
         cli_configurations_config.find((c: any) => c.isDefaultForCommitMessage)
-          ?.name || null
+          ?.name || null,
+      'changes-description':
+        cli_configurations_config.find(
+          (c: any) => c.isDefaultForChangesDescription
+        )?.name || null
     }
   })
 }

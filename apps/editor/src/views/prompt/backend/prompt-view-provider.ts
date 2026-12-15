@@ -46,6 +46,9 @@ import {
 } from './utils'
 import { is_response_applicable } from '@/utils/is-response-applicable'
 import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-files'
+import { parse_changes_description } from '@/features/apply-response/utils/response-parser/parsers'
+import { get_changes_review_promise_resolve } from '@/features/apply-response/utils/changes-review'
+import { PreparedFile } from '@/features/apply-response/utils/changes-review/types'
 import * as path from 'path'
 import { TasksStorage, NotesStorage } from '@/utils/global-workspace-storage'
 
@@ -142,6 +145,18 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   public changes_review_switch_choice_resolver:
     | ((choice: 'Switch' | undefined) => void)
     | undefined = undefined
+
+  public active_changes_review_context:
+    | {
+        created_at?: number
+        instructions?: string
+        prepared_files: PreparedFile[]
+        is_from_review_changes_command?: boolean
+      }
+    | undefined = undefined
+
+  private _last_handled_clipboard_changes_description: string | undefined =
+    undefined
 
   set_prompt_view_api_calls_manager(
     prompt_view_api_calls_manager: PromptViewApiCallsManager
@@ -242,7 +257,9 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     this.extension_context.subscriptions.push(
       vscode.window.onDidChangeWindowState(async (state) => {
         if (state.focused) {
-          await this.check_clipboard_for_applicable_response()
+          await this.check_clipboard_for_applicable_response({
+            on_window_focus: true
+          })
         }
       })
     )
@@ -558,10 +575,13 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     )
   }
 
-  async check_clipboard_for_applicable_response() {
+  async check_clipboard_for_applicable_response(options?: {
+    on_window_focus?: boolean
+  }) {
     try {
       const clipboard_text = await vscode.env.clipboard.readText()
       if (!clipboard_text) {
+        this._last_handled_clipboard_changes_description = undefined
         if (this.clipboard_has_applicable_response) {
           this.clipboard_has_applicable_response = false
           this.send_message({
@@ -570,6 +590,28 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           })
         }
         return
+      }
+
+      if (options?.on_window_focus) {
+        const parsed_changes_description =
+          parse_changes_description(clipboard_text)
+        if (parsed_changes_description) {
+          if (
+            clipboard_text !== this._last_handled_clipboard_changes_description
+          ) {
+            this._last_handled_clipboard_changes_description = clipboard_text
+            const applied = await this.handle_clipboard_changes_description({
+              description: parsed_changes_description.description,
+              should_clear_clipboard: true
+            })
+            if (applied) {
+              this._last_handled_clipboard_changes_description = undefined
+              return
+            }
+          }
+        } else {
+          this._last_handled_clipboard_changes_description = undefined
+        }
       }
 
       const is_single_root_folder_workspace =
@@ -683,6 +725,34 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         command: 'SHOW_CHANGES_REVIEW_ONGOING_MODAL'
       })
     }
+  }
+
+  async apply_changes_description(description: string): Promise<void> {
+    await handlers.handle_edit_changes_description(this, {
+      command: 'EDIT_CHANGES_DESCRIPTION',
+      value: description,
+      instructions: this.active_changes_review_context?.instructions,
+      created_at: this.active_changes_review_context?.created_at
+    })
+  }
+
+  async handle_clipboard_changes_description(params: {
+    description: string
+    should_clear_clipboard?: boolean
+  }): Promise<boolean> {
+    if (!get_changes_review_promise_resolve()) {
+      vscode.window.showWarningMessage(
+        t('command.apply-response-command.warning.no-ongoing-changes-review')
+      )
+      return false
+    }
+
+    await this.apply_changes_description(params.description)
+    if (params.should_clear_clipboard) {
+      await vscode.env.clipboard.writeText('')
+      await this.check_clipboard_for_applicable_response()
+    }
+    return true
   }
 
   async resolveWebviewView(
@@ -875,6 +945,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             await handlers.handle_review_changes(message)
           } else if (message.command === 'EDIT_CHANGES_DESCRIPTION') {
             await handlers.handle_edit_changes_description(this, message)
+          } else if (message.command === 'GENERATE_CHANGES_DESCRIPTION') {
+            await handlers.handle_generate_changes_description(this, message)
           } else if (message.command === 'REMOVE_STASHED_CHANGES_ITEM') {
             this.stashed_changes = this.stashed_changes.filter(
               (item) => item.created_at !== message.created_at

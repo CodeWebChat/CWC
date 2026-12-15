@@ -257,7 +257,7 @@ export const changes_review_handler = async (params: {
           CommitMessageDetails.add({
             extension_context: params.extension_context,
             workspace_root,
-            prompt: changes_description,
+            changes_description,
             files,
             selected_files:
               selected_files_by_workspace.get(workspace_root) || []
@@ -269,9 +269,9 @@ export const changes_review_handler = async (params: {
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
         states: accepted_states,
-        applied_content: params.chat_response,
+        reviewed_content: params.chat_response,
         original_editor_state: params.original_editor_state,
-        instructions: changes_description
+        changes_description
       })
 
       if (changes_review_result.active_editor_state) {

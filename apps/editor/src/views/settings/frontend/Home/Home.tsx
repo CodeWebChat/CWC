@@ -10,7 +10,8 @@ import {
   Provider,
   PromptInstruction,
   PromptInstructionKey,
-  DefaultActionForCommitMessage
+  DefaultActionForCommitMessage,
+  DefaultActionForChangesDescription
 } from '@/views/settings/types/messages'
 import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
@@ -26,6 +27,7 @@ export type NavItem =
   | 'section:general:group:prompt'
   | 'section:general:group:voice-input'
   | 'section:general:group:commits'
+  | 'section:general:group:changes-description'
   | 'section:web'
   | 'section:web:group:chatbots'
   | 'section:web:group:browser'
@@ -62,11 +64,15 @@ export const NAV_ITEMS_CONFIG: NavConfigItem[] = [
   },
   {
     id: 'section:general:group:voice-input',
-    label: 'general.voice-input.title'
+    label: 'common.voice-input'
   },
   {
     id: 'section:general:group:commits',
     label: 'general.commits.title'
+  },
+  {
+    id: 'section:general:group:changes-description',
+    label: 'common.changes-description'
   },
   {
     id: 'section:web',
@@ -118,7 +124,7 @@ export const NAV_ITEMS_CONFIG: NavConfigItem[] = [
   },
   {
     id: 'section:cli:group:agentic-search',
-    label: 'cli.agentic-search.title'
+    label: 'common.agentic-search'
   },
   {
     id: 'section:cli:group:agent-defaults',
@@ -138,9 +144,12 @@ type Props = {
   default_edit_files_system_instructions: string
   commit_message_instructions: string
   default_commit_message_instructions: string
+  changes_description_instructions: string
+  default_changes_description_instructions: string
   attach_ascii_tree_of_context: 'ask' | 'always' | 'never'
-  select_all_prompts_in_commit_messages_by_default: boolean
+  select_all_changes_descriptions_by_default: boolean
   default_action_for_commit_message: DefaultActionForCommitMessage
+  default_action_for_changes_description: DefaultActionForChangesDescription
   update_check_frequency: 'hourly' | 'daily' | 'weekly' | 'monthly'
   on_update_check_frequency_change: (
     value: 'hourly' | 'daily' | 'weekly' | 'monthly'
@@ -203,14 +212,18 @@ type Props = {
   ) => void
   on_select_default_cli_configuration: (cli_feature: string) => void
   on_commit_instructions_change: (instructions: string) => void
+  on_changes_description_instructions_change: (instructions: string) => void
   on_attach_ascii_tree_of_context_change: (
     value: 'ask' | 'always' | 'never'
   ) => void
-  on_select_all_prompts_in_commit_messages_by_default_change: (
+  on_select_all_changes_descriptions_by_default_change: (
     enabled: boolean
   ) => void
   on_default_action_for_commit_message_change: (
     value: DefaultActionForCommitMessage
+  ) => void
+  on_default_action_for_changes_description_change: (
+    value: DefaultActionForChangesDescription
   ) => void
   on_edit_files_system_instructions_change: (instructions: string) => void
   on_gemini_user_id_change: (id: number | null) => void
@@ -275,6 +288,10 @@ export const Home: React.FC<Props> = (props) => {
   })
 
   const [commit_instructions, set_commit_instructions] = useState('')
+  const [
+    changes_description_instructions,
+    set_changes_description_instructions
+  ] = useState('')
   const [edit_files_instructions, set_edit_files_instructions] = useState('')
   const [voice_instructions, set_voice_instructions] = useState('')
   const [agentic_search_instructions, set_agentic_search_instructions] =
@@ -297,6 +314,12 @@ export const Home: React.FC<Props> = (props) => {
   useEffect(() => {
     set_commit_instructions(props.commit_message_instructions || '')
   }, [props.commit_message_instructions])
+
+  useEffect(() => {
+    set_changes_description_instructions(
+      props.changes_description_instructions || ''
+    )
+  }, [props.changes_description_instructions])
 
   useEffect(() => {
     set_edit_files_instructions(props.edit_files_system_instructions || '')
@@ -406,17 +429,23 @@ export const Home: React.FC<Props> = (props) => {
           on_attach_ascii_tree_of_context_change={
             props.on_attach_ascii_tree_of_context_change
           }
-          select_all_prompts_in_commit_messages_by_default={
-            props.select_all_prompts_in_commit_messages_by_default
+          select_all_changes_descriptions_by_default={
+            props.select_all_changes_descriptions_by_default
           }
-          on_select_all_prompts_in_commit_messages_by_default_change={
-            props.on_select_all_prompts_in_commit_messages_by_default_change
+          on_select_all_changes_descriptions_by_default_change={
+            props.on_select_all_changes_descriptions_by_default_change
           }
           default_action_for_commit_message={
             props.default_action_for_commit_message
           }
           on_default_action_for_commit_message_change={
             props.on_default_action_for_commit_message_change
+          }
+          default_action_for_changes_description={
+            props.default_action_for_changes_description
+          }
+          on_default_action_for_changes_description_change={
+            props.on_default_action_for_changes_description_change
           }
           default_option_for_voice_input={props.default_option_for_voice_input}
           on_default_option_for_voice_input_change={
@@ -460,6 +489,35 @@ export const Home: React.FC<Props> = (props) => {
             set_commit_instructions(props.default_commit_message_instructions)
             props.on_commit_instructions_change(
               props.default_commit_message_instructions
+            )
+          }}
+          changes_description_instructions={changes_description_instructions}
+          set_changes_description_instructions={
+            set_changes_description_instructions
+          }
+          on_changes_description_instructions_blur={() => {
+            props.on_changes_description_instructions_change(
+              changes_description_instructions
+            )
+            if (
+              changes_description_instructions === '' &&
+              props.changes_description_instructions ==
+                props.default_changes_description_instructions
+            ) {
+              set_changes_description_instructions(
+                props.default_changes_description_instructions
+              )
+            }
+          }}
+          default_changes_description_instructions={
+            props.default_changes_description_instructions
+          }
+          on_restore_changes_description_instructions={() => {
+            set_changes_description_instructions(
+              props.default_changes_description_instructions
+            )
+            props.on_changes_description_instructions_change(
+              props.default_changes_description_instructions
             )
           }}
           prompt_instructions={props.prompt_instructions}

@@ -165,6 +165,12 @@ export const review_changes = async (params: {
     create_temp_files_with_original_content(prepared_files)
 
     if (params.prompt_view_provider) {
+      params.prompt_view_provider.active_changes_review_context = {
+        created_at: params.created_at,
+        instructions: params.instructions,
+        prepared_files,
+        is_from_review_changes_command: params.is_from_review_changes_command
+      }
       params.prompt_view_provider.send_message({
         command: 'HIDE_PROGRESS'
       })
@@ -356,6 +362,7 @@ export const review_changes = async (params: {
     cleanup_temp_files(prepared_files)
 
     if (params.prompt_view_provider) {
+      params.prompt_view_provider.active_changes_review_context = undefined
       params.prompt_view_provider.cancel_all_patch_repairs()
       if (!params.skip_finish_message) {
         params.prompt_view_provider.send_message({

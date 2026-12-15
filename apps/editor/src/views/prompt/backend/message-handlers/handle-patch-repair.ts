@@ -2,8 +2,8 @@ import * as vscode from 'vscode'
 import axios from 'axios'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import {
-  LAST_APPLIED_CHANGES_STATE_KEY,
-  LAST_APPLIED_CLIPBOARD_CONTENT_STATE_KEY,
+  LAST_REVIEWED_CHANGES_STATE_KEY,
+  LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY,
   LAST_USED_PATCH_REPAIR_ACTION_STATE_KEY,
   LAST_SELECTED_WORKSPACE_FOR_PATCH_REPAIR_STATE_KEY,
   LAST_USED_AGENT_FOR_PATCH_REPAIR_STATE_KEY
@@ -45,10 +45,10 @@ export const handle_patch_repair = async (params: {
   const original_states =
     params.prompt_view_provider.extension_context.workspaceState.get<
       OriginalFileState[]
-    >(LAST_APPLIED_CHANGES_STATE_KEY)
+    >(LAST_REVIEWED_CHANGES_STATE_KEY)
   const last_response =
     params.prompt_view_provider.extension_context.workspaceState.get<string>(
-      LAST_APPLIED_CLIPBOARD_CONTENT_STATE_KEY
+      LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY
     )
 
   if (!original_states || !last_response) {

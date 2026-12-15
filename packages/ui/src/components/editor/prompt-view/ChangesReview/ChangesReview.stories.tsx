@@ -113,6 +113,7 @@ const InteractiveChangesReview = (props: any) => {
         no_changes_to_review_yet: 'No changes to review yet...',
         describe_changes: 'Describe changes',
         restore_original: 'Restore original',
+        generate: 'Generate',
         ...props.translations
       }}
       on_edit_changes_description={(value) => {
@@ -128,6 +129,9 @@ const InteractiveChangesReview = (props: any) => {
         )
         log_action('on_edit_changes_description')(value)
       }}
+      on_generate_changes_description={log_action(
+        'on_generate_changes_description'
+      )}
       on_toggle_file={handle_toggle_file}
       on_focus_file={log_action('on_focus_file')}
       on_go_to_file={log_action('on_go_to_file')}

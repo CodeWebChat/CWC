@@ -9,7 +9,7 @@ import {
   get_workspace_map_and_default,
   resolve_workspace_root
 } from '../../utils/workspace'
-import { LAST_APPLIED_CHANGES_STATE_KEY } from '@/constants/state-keys'
+import { LAST_REVIEWED_CHANGES_STATE_KEY } from '@/constants/state-keys'
 import { OriginalFileState } from '../../types/original-file-state'
 
 export const handle_patch_repair = async (params: {
@@ -22,7 +22,7 @@ export const handle_patch_repair = async (params: {
   const original_states =
     params.prompt_view_provider.extension_context.workspaceState.get<
       OriginalFileState[]
-    >(LAST_APPLIED_CHANGES_STATE_KEY)
+    >(LAST_REVIEWED_CHANGES_STATE_KEY)
 
   params.workspace_provider.pause_file_watcher()
   try {

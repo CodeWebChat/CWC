@@ -1,9 +1,10 @@
-export const LAST_APPLIED_CHANGES_STATE_KEY = 'last-applied-changes-state'
-export const LAST_APPLIED_CHANGES_EDITOR_STATE_STATE_KEY =
-  'last-applied-changes-editor-state'
-export const LAST_APPLIED_CLIPBOARD_CONTENT_STATE_KEY =
-  'last-applied-clipboard-content'
-export const LAST_APPLIED_INSTRUCTIONS_STATE_KEY = 'last-applied-instructions'
+export const LAST_REVIEWED_CHANGES_STATE_KEY = 'last-reviewed-changes-state'
+export const LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY =
+  'last-reviewed-changes-editor-state'
+export const LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY =
+  'last-reviewed-clipboard-content'
+export const LAST_REVIEW_CHANGES_DESCRIPTION_STATE_KEY =
+  'last-review-changes-description'
 export const LAST_RANGES_SAVE_LOCATION_STATE_KEY = 'last-ranges-save-location'
 export const LAST_APPLY_CONTEXT_OPTION_STATE_KEY = 'last-apply-context-option'
 export const CONTEXT_SELECTED_PATHS_STATE_KEY = 'context-selected-paths'
@@ -57,6 +58,10 @@ export const LAST_USED_COMMIT_MESSAGES_CONFIG_ID_STATE_KEY =
   'last-used-commit-messages-config-id'
 export const LAST_USED_COMMIT_MESSAGE_ACTION_STATE_KEY =
   'last-used-commit-message-action'
+export const LAST_USED_CHANGES_DESCRIPTION_CONFIG_ID_STATE_KEY =
+  'last-used-changes-description-config-id'
+export const LAST_USED_CHANGES_DESCRIPTION_ACTION_STATE_KEY =
+  'last-used-changes-description-action'
 export const LAST_USED_INTELLIGENT_SEARCH_ACTION_STATE_KEY =
   'last-used-intelligent-search-action'
 export const LAST_SELECTED_WORKSPACE_FOR_INTELLIGENT_SEARCH_STATE_KEY =
@@ -131,6 +136,10 @@ export const LAST_SELECTED_WORKSPACE_FOR_COMMIT_MESSAGE_STATE_KEY =
   'last-selected-workspace-for-commit-message'
 export const LAST_USED_AGENT_FOR_COMMIT_MESSAGE_STATE_KEY =
   'last-used-agent-for-commit-message'
+export const LAST_SELECTED_WORKSPACE_FOR_CHANGES_DESCRIPTION_STATE_KEY =
+  'last-selected-workspace-for-changes-description'
+export const LAST_USED_AGENT_FOR_CHANGES_DESCRIPTION_STATE_KEY =
+  'last-used-agent-for-changes-description'
 export const LAST_ACCEPTED_COMMIT_MESSAGE_STATE_KEY =
   'last-accepted-commit-message'
 export const LAST_SELECTED_UNSTAGED_FILES_FOR_COMMIT_MESSAGE_STATE_KEY =
@@ -141,6 +150,8 @@ export const LAST_INTELLIGENT_FILE_SEARCH_SHRINK_STATE_KEY =
 
 export const LAST_ATTACH_ASCII_TREE_STATE_KEY = 'last-attach-ascii-tree'
 export const LAST_USE_CONTEXT_FILES_STATE_KEY = 'last-use-context-files'
+export const LAST_USE_CONTEXT_FILES_FOR_CHANGES_DESCRIPTION_STATE_KEY =
+  'last-use-context-files-for-changes-description'
 export const LAST_COPY_PATHS_FORMAT_STATE_KEY = 'last-copy-paths-format'
 
 export type DuplicateWorkspaceContext = {

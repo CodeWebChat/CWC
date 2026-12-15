@@ -252,5 +252,23 @@ export const changes_review = {
     cs: 'Obnovit originál',
     hu: 'Eredeti visszaállítása',
     bg: 'Възстановяване на оригинала'
+  },
+  'changes-review.generate': {
+    en: 'Generate',
+    pl: 'Generuj',
+    'zh-cn': '生成',
+    ja: '生成',
+    'zh-tw': '產生',
+    de: 'Generieren',
+    es: 'Generar',
+    fr: 'Générer',
+    'pt-br': 'Gerar',
+    ru: 'Сгенерировать',
+    ko: '생성',
+    it: 'Genera',
+    tr: 'Oluştur',
+    cs: 'Vygenerovat',
+    hu: 'Generálás',
+    bg: 'Генериране'
   }
 } as const

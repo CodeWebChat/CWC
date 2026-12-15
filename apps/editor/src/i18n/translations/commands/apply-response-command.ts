@@ -17,6 +17,24 @@ export const translations = {
     hu: 'Nincs alkalmazható érvényes vágólap-tartalom.',
     bg: 'Няма валидно съдържание в клипборда за прилагане.'
   },
+  'command.apply-response-command.warning.no-ongoing-changes-review': {
+    en: 'No changes review is currently ongoing.',
+    pl: 'Obecnie nie trwa żaden przegląd zmian.',
+    'zh-cn': '当前没有正在进行的更改审查。',
+    ja: '現在進行中の変更レビューはありません。',
+    'zh-tw': '目前沒有正在進行的變更審查。',
+    de: 'Derzeit läuft keine Änderungsüberprüfung.',
+    es: 'No hay ninguna revisión de cambios en curso.',
+    fr: 'Aucune révision de modifications n’est actuellement en cours.',
+    'pt-br': 'Nenhuma revisão de alterações está em andamento.',
+    ru: 'В данный момент нет активного просмотра изменений.',
+    ko: '현재 진행 중인 변경 사항 검토가 없습니다.',
+    it: 'Nessuna revisione delle modifiche è attualmente in corso.',
+    tr: 'Şu anda devam eden bir değişiklik incelemesi yok.',
+    cs: 'Momentálně neprobíhá žádná kontrola změn.',
+    hu: 'Jelenleg nincs folyamatban lévő változáselemzés.',
+    bg: 'В момента няма активен преглед на промените.'
+  },
   'command.apply-response-command.intelligent-search-results.title': {
     en: 'Intelligent File Search Results',
     pl: 'Pasujące pliki',

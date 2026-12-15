@@ -92,14 +92,14 @@ export const code_at_cursor_commands = (params: {
       'codeWebChat.internal.codeAtCursorAccepted',
       async (args: {
         workspace_root: string
-        prompt?: string
+        changes_description?: string
         file_path: string
         selected_files: string[]
       }) => {
         CommitMessageDetails.add({
           extension_context: params.extension_context,
           workspace_root: args.workspace_root,
-          prompt: args.prompt,
+          changes_description: args.changes_description,
           files: [args.file_path],
           selected_files: args.selected_files
         })

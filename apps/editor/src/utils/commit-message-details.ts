@@ -18,8 +18,8 @@ export namespace CommitMessageDetails {
     }
   }
 
-  export type Prompt = {
-    prompt: string
+  export type ChangesReview = {
+    changes_description: string
     files: string[]
     selected_files: string[]
   }
@@ -33,28 +33,40 @@ export namespace CommitMessageDetails {
 
   export const load_all = (
     extension_context: vscode.ExtensionContext
-  ): Record<string, Prompt[]> => {
+  ): Record<string, ChangesReview[]> => {
     const file_path = get_file_path(extension_context)
     try {
       if (fs.existsSync(file_path)) {
         const content = fs.readFileSync(file_path, 'utf8')
-        return JSON.parse(content)
+        const parsed = JSON.parse(content) as Record<string, any[]>
+        const result: Record<string, ChangesReview[]> = {}
+        for (const root in parsed) {
+          if (Array.isArray(parsed[root])) {
+            result[root] = parsed[root].map((item) => ({
+              changes_description:
+                item.changes_description ?? item.prompt ?? '',
+              files: item.files || [],
+              selected_files: item.selected_files || []
+            }))
+          }
+        }
+        return result
       }
     } catch (error) {
-      console.error('Error loading global commit prompts:', error)
+      console.error('Error loading commit message details:', error)
     }
     return {}
   }
 
   const save_all = (params: {
     extension_context: vscode.ExtensionContext
-    prompts: Record<string, Prompt[]>
+    changes_reviews: Record<string, ChangesReview[]>
   }) => {
-    const filtered_prompts: Record<string, Prompt[]> = {}
+    const filtered_changes_reviews: Record<string, ChangesReview[]> = {}
 
-    for (const root in params.prompts) {
+    for (const root in params.changes_reviews) {
       if (fs.existsSync(root)) {
-        filtered_prompts[root] = params.prompts[root]
+        filtered_changes_reviews[root] = params.changes_reviews[root]
       }
     }
 
@@ -69,30 +81,30 @@ export namespace CommitMessageDetails {
       const temp_path = file_path + '.tmp'
       fs.writeFileSync(
         temp_path,
-        JSON.stringify(filtered_prompts, null, 2),
+        JSON.stringify(filtered_changes_reviews, null, 2),
         'utf8'
       )
       fs.renameSync(temp_path, file_path)
     } catch (error) {
-      console.error('Failed to save commit prompts', error)
+      console.error('Failed to save commit message details', error)
     }
   }
 
   export const add = (params: {
     extension_context: vscode.ExtensionContext
     workspace_root: string
-    prompt?: string
+    changes_description?: string
     files: string[]
     selected_files: string[]
   }) => {
-    const all_prompts = load_all(params.extension_context)
+    const all_changes_reviews = load_all(params.extension_context)
 
-    if (!all_prompts[params.workspace_root]) {
-      all_prompts[params.workspace_root] = []
+    if (!all_changes_reviews[params.workspace_root]) {
+      all_changes_reviews[params.workspace_root] = []
     }
 
-    const simplified_prompt = simplify_prompt_symbols({
-      prompt: params.prompt || ''
+    const simplified_changes_description = simplify_prompt_symbols({
+      prompt: params.changes_description || ''
     }).replace(/\r?\n|\r/g, ' ')
 
     const normalize = (f: string) =>
@@ -103,13 +115,17 @@ export namespace CommitMessageDetails {
     const files_to_add = params.files.map(normalize)
     const selected_files_to_add = params.selected_files.map(normalize)
 
-    const existing = all_prompts[params.workspace_root].find((p) => {
-      if (!is_prompt_empty_or_only_symbols({ prompt: simplified_prompt })) {
-        return p.prompt === simplified_prompt
+    const existing = all_changes_reviews[params.workspace_root].find((cr) => {
+      if (
+        !is_prompt_empty_or_only_symbols({
+          prompt: simplified_changes_description
+        })
+      ) {
+        return cr.changes_description === simplified_changes_description
       }
       return (
-        is_prompt_empty_or_only_symbols({ prompt: p.prompt }) &&
-        p.files.some((f) => files_to_add.includes(f))
+        is_prompt_empty_or_only_symbols({ prompt: cr.changes_description }) &&
+        cr.files.some((f) => files_to_add.includes(f))
       )
     })
 
@@ -119,49 +135,49 @@ export namespace CommitMessageDetails {
         new Set([...(existing.selected_files || []), ...selected_files_to_add])
       )
     } else {
-      const new_prompt: Prompt = {
+      const new_changes_review: ChangesReview = {
         files: files_to_add,
-        prompt: simplified_prompt,
+        changes_description: simplified_changes_description,
         selected_files: selected_files_to_add
       }
-      all_prompts[params.workspace_root].push(new_prompt)
+      all_changes_reviews[params.workspace_root].push(new_changes_review)
     }
 
     save_all({
       extension_context: params.extension_context,
-      prompts: all_prompts
+      changes_reviews: all_changes_reviews
     })
   }
 
   export const remove = (params: {
     extension_context: vscode.ExtensionContext
-    prompt: string
+    changes_description: string
   }) => {
-    const all_prompts = load_all(params.extension_context)
+    const all_changes_reviews = load_all(params.extension_context)
     let changed = false
-    const simplified_prompt = simplify_prompt_symbols({
-      prompt: params.prompt
+    const simplified_changes_description = simplify_prompt_symbols({
+      prompt: params.changes_description
     }).replace(/\r?\n|\r/g, ' ')
 
-    for (const root in all_prompts) {
-      const initial_count = all_prompts[root].length
-      all_prompts[root] = all_prompts[root].filter(
-        (p) => p.prompt !== simplified_prompt
+    for (const root in all_changes_reviews) {
+      const initial_count = all_changes_reviews[root].length
+      all_changes_reviews[root] = all_changes_reviews[root].filter(
+        (cr) => cr.changes_description !== simplified_changes_description
       )
 
-      if (all_prompts[root].length !== initial_count) {
+      if (all_changes_reviews[root].length !== initial_count) {
         changed = true
       }
 
-      if (all_prompts[root].length === 0) {
-        delete all_prompts[root]
+      if (all_changes_reviews[root].length === 0) {
+        delete all_changes_reviews[root]
       }
     }
 
     if (changed) {
       save_all({
         extension_context: params.extension_context,
-        prompts: all_prompts
+        changes_reviews: all_changes_reviews
       })
     }
   }
@@ -171,23 +187,23 @@ export namespace CommitMessageDetails {
     file_path: string
     workspace_root?: string
   }) => {
-    const all_prompts = load_all(params.extension_context)
+    const all_changes_reviews = load_all(params.extension_context)
     let changed = false
 
     const roots = params.workspace_root
       ? [params.workspace_root]
-      : Object.keys(all_prompts)
+      : Object.keys(all_changes_reviews)
 
     for (const root of roots) {
-      if (!all_prompts[root]) continue
+      if (!all_changes_reviews[root]) continue
 
       const normalized_path = path.isAbsolute(params.file_path)
         ? normalize_path(path.relative(root, params.file_path))
         : normalize_path(params.file_path)
 
-      const initial_count = all_prompts[root].length
-      all_prompts[root] = all_prompts[root]
-        .map((p) => {
+      const initial_count = all_changes_reviews[root].length
+      all_changes_reviews[root] = all_changes_reviews[root]
+        .map((cr) => {
           const filter_fn = (f: string) => {
             const rel_path = path.isAbsolute(f)
               ? normalize_path(path.relative(root, f))
@@ -195,8 +211,8 @@ export namespace CommitMessageDetails {
             return rel_path !== normalized_path
           }
 
-          const filtered_files = p.files.filter(filter_fn)
-          const filtered_selected_files = (p.selected_files || []).filter(
+          const filtered_files = cr.files.filter(filter_fn)
+          const filtered_selected_files = (cr.selected_files || []).filter(
             (f) => {
               const abs_path = path.isAbsolute(f) ? f : path.join(root, f)
               return is_existing_file(abs_path)
@@ -204,33 +220,33 @@ export namespace CommitMessageDetails {
           )
 
           if (
-            filtered_files.length !== p.files.length ||
-            filtered_selected_files.length !== (p.selected_files || []).length
+            filtered_files.length !== cr.files.length ||
+            filtered_selected_files.length !== (cr.selected_files || []).length
           ) {
             changed = true
             return {
-              ...p,
+              ...cr,
               files: filtered_files,
               selected_files: filtered_selected_files
             }
           }
-          return p
+          return cr
         })
-        .filter((p) => p.files.length > 0)
+        .filter((cr) => cr.files.length > 0)
 
-      if (all_prompts[root].length !== initial_count) {
+      if (all_changes_reviews[root].length !== initial_count) {
         changed = true
       }
 
-      if (all_prompts[root].length === 0) {
-        delete all_prompts[root]
+      if (all_changes_reviews[root].length === 0) {
+        delete all_changes_reviews[root]
       }
     }
 
     if (changed) {
       save_all({
         extension_context: params.extension_context,
-        prompts: all_prompts
+        changes_reviews: all_changes_reviews
       })
     }
   }
@@ -247,8 +263,8 @@ export namespace CommitMessageDetails {
     }
   }) => {
     const workspace_root = params.repository.rootUri.fsPath
-    const all_prompts = load_all(params.extension_context)
-    if (!all_prompts[workspace_root]) return
+    const all_changes_reviews = load_all(params.extension_context)
+    if (!all_changes_reviews[workspace_root]) return
 
     const current_changes = new Set<string>()
     const all_git_changes = [
@@ -273,50 +289,54 @@ export namespace CommitMessageDetails {
     }
 
     let changed = false
-    const original_length = all_prompts[workspace_root].length
+    const original_length = all_changes_reviews[workspace_root].length
 
-    all_prompts[workspace_root] = all_prompts[workspace_root]
-      .map((p) => {
-        const filtered_files = p.files.filter((f) => {
+    all_changes_reviews[workspace_root] = all_changes_reviews[workspace_root]
+      .map((cr) => {
+        const filtered_files = cr.files.filter((f) => {
           const rel_path = path.isAbsolute(f)
             ? normalize_path(path.relative(workspace_root, f))
             : normalize_path(f)
           return current_changes.has(rel_path)
         })
 
-        const filtered_selected_files = (p.selected_files || []).filter((f) => {
-          const abs_path = path.isAbsolute(f) ? f : path.join(workspace_root, f)
-          return is_existing_file(abs_path)
-        })
+        const filtered_selected_files = (cr.selected_files || []).filter(
+          (f) => {
+            const abs_path = path.isAbsolute(f)
+              ? f
+              : path.join(workspace_root, f)
+            return is_existing_file(abs_path)
+          }
+        )
 
         if (
-          filtered_files.length !== p.files.length ||
-          filtered_selected_files.length !== (p.selected_files || []).length
+          filtered_files.length !== cr.files.length ||
+          filtered_selected_files.length !== (cr.selected_files || []).length
         ) {
           changed = true
           return {
-            ...p,
+            ...cr,
             files: filtered_files,
             selected_files: filtered_selected_files
           }
         }
-        return p
+        return cr
       })
-      .filter((p) => p.files.length > 0)
+      .filter((cr) => cr.files.length > 0)
 
-    if (all_prompts[workspace_root].length !== original_length) {
+    if (all_changes_reviews[workspace_root].length !== original_length) {
       changed = true
     }
 
-    if (all_prompts[workspace_root].length === 0) {
-      delete all_prompts[workspace_root]
+    if (all_changes_reviews[workspace_root].length === 0) {
+      delete all_changes_reviews[workspace_root]
       changed = true
     }
 
     if (changed) {
       save_all({
         extension_context: params.extension_context,
-        prompts: all_prompts
+        changes_reviews: all_changes_reviews
       })
     }
   }
@@ -324,11 +344,11 @@ export namespace CommitMessageDetails {
   export const remove_committed_files = (params: {
     extension_context: vscode.ExtensionContext
     workspace_root: string
-    prompts: string[]
+    changes_descriptions: string[]
     committed_files: string[]
   }) => {
-    const all_prompts = load_all(params.extension_context)
-    if (!all_prompts[params.workspace_root]) return
+    const all_changes_reviews = load_all(params.extension_context)
+    if (!all_changes_reviews[params.workspace_root]) return
 
     let changed = false
     const committed_set = new Set(
@@ -338,49 +358,55 @@ export namespace CommitMessageDetails {
           : normalize_path(f)
       )
     )
-    const prompt_set = new Set(params.prompts)
+    const changes_description_set = new Set(params.changes_descriptions)
 
-    all_prompts[params.workspace_root] = all_prompts[params.workspace_root]
-      .map((p) => {
-        const filtered_files = prompt_set.has(p.prompt)
-          ? p.files.filter((f) => {
+    all_changes_reviews[params.workspace_root] = all_changes_reviews[
+      params.workspace_root
+    ]
+      .map((cr) => {
+        const filtered_files = changes_description_set.has(
+          cr.changes_description
+        )
+          ? cr.files.filter((f) => {
               const rel_path = path.isAbsolute(f)
                 ? normalize_path(path.relative(params.workspace_root, f))
                 : normalize_path(f)
               return !committed_set.has(rel_path)
             })
-          : p.files
+          : cr.files
 
-        const filtered_selected_files = (p.selected_files || []).filter((f) => {
-          const abs_path = path.isAbsolute(f)
-            ? f
-            : path.join(params.workspace_root, f)
-          return is_existing_file(abs_path)
-        })
+        const filtered_selected_files = (cr.selected_files || []).filter(
+          (f) => {
+            const abs_path = path.isAbsolute(f)
+              ? f
+              : path.join(params.workspace_root, f)
+            return is_existing_file(abs_path)
+          }
+        )
 
         if (
-          filtered_files.length !== p.files.length ||
-          filtered_selected_files.length !== (p.selected_files || []).length
+          filtered_files.length !== cr.files.length ||
+          filtered_selected_files.length !== (cr.selected_files || []).length
         ) {
           changed = true
           return {
-            ...p,
+            ...cr,
             files: filtered_files,
             selected_files: filtered_selected_files
           }
         }
-        return p
+        return cr
       })
-      .filter((p) => p.files.length > 0)
+      .filter((cr) => cr.files.length > 0)
 
-    if (all_prompts[params.workspace_root].length === 0) {
-      delete all_prompts[params.workspace_root]
+    if (all_changes_reviews[params.workspace_root].length === 0) {
+      delete all_changes_reviews[params.workspace_root]
     }
 
     if (changed) {
       save_all({
         extension_context: params.extension_context,
-        prompts: all_prompts
+        changes_reviews: all_changes_reviews
       })
     }
   }

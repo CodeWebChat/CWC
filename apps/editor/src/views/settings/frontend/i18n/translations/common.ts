@@ -35,6 +35,24 @@ export const translations = {
     hu: 'Összecsukás',
     bg: 'Свиване'
   },
+  'common.changes-description': {
+    en: 'Changes Descriptions',
+    pl: 'Opisy zmian',
+    'zh-cn': '变更描述',
+    ja: '変更の説明',
+    'zh-tw': '變更描述',
+    de: 'Änderungsbeschreibungen',
+    es: 'Descripciones de cambios',
+    fr: 'Descriptions des modifications',
+    'pt-br': 'Descrições das alterações',
+    ru: 'Описания изменений',
+    ko: '변경 설명',
+    it: 'Descrizioni delle modifiche',
+    tr: 'Değişiklik açıklamaları',
+    cs: 'Popisy změn',
+    hu: 'Változások leírásai',
+    bg: 'Описания на промените'
+  },
   'common.code-at-cursor': {
     en: 'Code at Cursor',
     pl: 'Uzupełnianie na kursorze',

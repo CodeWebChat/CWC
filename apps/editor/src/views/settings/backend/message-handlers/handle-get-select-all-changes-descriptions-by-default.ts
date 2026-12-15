@@ -1,18 +1,18 @@
 import * as vscode from 'vscode'
 import { SettingsViewProvider } from '@/views/settings/backend/settings-view-provider'
 
-export const handle_get_include_prompts_in_commit_messages = async (
+export const handle_get_select_all_changes_descriptions_by_default = async (
   provider: SettingsViewProvider
 ): Promise<void> => {
   const config = vscode.workspace.getConfiguration('codeWebChat')
   const default_enabled = config.inspect<boolean>(
-    'selectAllPromptsInCommitMessagesByDefault'
+    'selectAllChangesDescriptionsByDefault'
   )!.defaultValue!
   const enabled =
-    config.get<boolean>('selectAllPromptsInCommitMessagesByDefault') ??
+    config.get<boolean>('selectAllChangesDescriptionsByDefault') ??
     default_enabled
   provider.postMessage({
-    command: 'SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT',
+    command: 'SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT',
     enabled
   })
 }

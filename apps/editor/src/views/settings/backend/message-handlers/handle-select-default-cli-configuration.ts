@@ -96,6 +96,12 @@ export const handle_select_default_cli_configuration = async (
           } else {
             delete new_c.isDefaultForCommitMessage
           }
+        } else if (message.cli_feature === 'changes-description') {
+          if (c.name === selected.cli_configuration_name) {
+            new_c.isDefaultForChangesDescription = true
+          } else {
+            delete new_c.isDefaultForChangesDescription
+          }
         }
         return new_c
       })

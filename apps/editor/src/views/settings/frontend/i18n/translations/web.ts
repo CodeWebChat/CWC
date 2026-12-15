@@ -74,24 +74,6 @@ export const translations = {
     hu: 'Profil neve',
     bg: 'Име на профил'
   },
-  'web.browser.profiles.add': {
-    en: 'Add',
-    pl: 'Dodaj',
-    'zh-cn': '添加',
-    ja: '追加',
-    'zh-tw': '新增',
-    de: 'Hinzufügen',
-    es: 'Añadir',
-    fr: 'Ajouter',
-    'pt-br': 'Adicionar',
-    ru: 'Добавить',
-    ko: '추가',
-    it: 'Aggiungi',
-    tr: 'Ekle',
-    cs: 'Přidat',
-    hu: 'Hozzáadás',
-    bg: 'Добавяне'
-  },
   'web.browser.profiles.default': {
     en: 'Default',
     pl: 'Domyślny',
@@ -255,24 +237,6 @@ export const translations = {
     cs: 'Číslo portu (např. 55156)',
     hu: 'Portszám (pl. 55156)',
     bg: 'Номер на порт (напр. 55156)'
-  },
-  'forwarded-ports.add.action': {
-    en: 'Add',
-    pl: 'Dodaj',
-    'zh-cn': '添加',
-    ja: '追加',
-    'zh-tw': '新增',
-    de: 'Hinzufügen',
-    es: 'Añadir',
-    fr: 'Ajouter',
-    'pt-br': 'Adicionar',
-    ru: 'Добавить',
-    ko: '추가',
-    it: 'Aggiungi',
-    tr: 'Ekle',
-    cs: 'Přidat',
-    hu: 'Hozzáadás',
-    bg: 'Добавяне'
   },
   'forwarded-ports.delete': {
     en: 'Remove Port',

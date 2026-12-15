@@ -940,7 +940,13 @@
         "codeWebChat.commitMessageInstructions": {
           "type": "string",
           "scope": "resource",
-          "default": "Write a brief and precise summary for the changes, limited to a single sentence. Because the summary will be used for a commit message, don't use any markdown formatting and don't include a trailing dot. Use an imperative tone to ensure clarity and focus on the primary change or purpose.",
+          "default": "Write a brief and precise summary for the changes, limited to a single sentence. Don't use any markdown formatting and don't include a trailing dot. Use an imperative tone to ensure clarity and focus on the primary change or purpose.",
+          "restricted": true
+        },
+        "codeWebChat.changesDescriptionInstructions": {
+          "type": "string",
+          "scope": "resource",
+          "default": "Write a brief and precise summary for the changes, limited to a single sentence. Don't use any markdown formatting and don't include a trailing dot. Use an imperative tone to ensure clarity and focus on the primary change or purpose.",
           "restricted": true
         },
         "codeWebChat.voiceInputInstructions": {
@@ -959,7 +965,7 @@
           ],
           "default": "ask"
         },
-        "codeWebChat.selectAllPromptsInCommitMessagesByDefault": {
+        "codeWebChat.selectAllChangesDescriptionsByDefault": {
           "type": "boolean",
           "scope": "resource",
           "default": true
@@ -973,6 +979,18 @@
             "invoke-agent",
             "autofill-chatbot",
             "enter-manually",
+            "copy-prompt"
+          ],
+          "default": "ask"
+        },
+        "codeWebChat.defaultActionForChangesDescription": {
+          "type": "string",
+          "scope": "resource",
+          "enum": [
+            "ask",
+            "send-request",
+            "invoke-agent",
+            "autofill-chatbot",
             "copy-prompt"
           ],
           "default": "ask"
@@ -1103,6 +1121,9 @@
               },
               "isDefaultForCommitMessage": {
                 "type": "boolean"
+              },
+              "isDefaultForChangesDescription": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -1197,6 +1218,12 @@
                 "type": "boolean"
               },
               "isDefaultForPatchRepair": {
+                "type": "boolean"
+              },
+              "isDefaultForCommitMessage": {
+                "type": "boolean"
+              },
+              "isDefaultForChangesDescription": {
                 "type": "boolean"
               }
             }
@@ -1332,6 +1359,12 @@
                 "type": "boolean"
               },
               "isDefaultForIntelligentSearch": {
+                "type": "boolean"
+              },
+              "isDefaultForCommitMessage": {
+                "type": "boolean"
+              },
+              "isDefaultForChangesDescription": {
                 "type": "boolean"
               }
             },

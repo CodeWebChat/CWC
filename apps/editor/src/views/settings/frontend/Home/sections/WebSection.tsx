@@ -366,7 +366,7 @@ export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
               locked_first_item={t('web.browser.profiles.default')}
               translations={{
                 placeholder: t('web.browser.profiles.placeholder'),
-                add: t('web.browser.profiles.add'),
+                add: t('actions.add'),
                 delete: t('web.browser.profiles.delete')
               }}
             />
@@ -387,7 +387,7 @@ export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
             item_title: t('forwarded-ports.add.title'),
             item_description: t('forwarded-ports.add.description'),
             placeholder: t('forwarded-ports.add.placeholder'),
-            add: t('forwarded-ports.add.action'),
+            add: t('actions.add'),
             delete: t('forwarded-ports.delete')
           }}
           notice_slot={
@@ -426,6 +426,24 @@ export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
           title={t('common.defaults')}
           is_disabled={props.web_configurations.length === 0}
         >
+          <DefaultConfigurationSelector
+            title={t('common.changes-description')}
+            value={props.web_defaults['changes-description'] || null}
+            configurations={selector_configurations}
+            on_unset={() =>
+              props.on_set_default_web_configuration(
+                'changes-description',
+                null
+              )
+            }
+            on_select={() =>
+              props.on_select_default_web_configuration('changes-description')
+            }
+            translations={{
+              select: t('chatbots.configurations.action.select-default'),
+              unset: t('common.unset-default')
+            }}
+          />
           <DefaultConfigurationSelector
             title={t('common.code-at-cursor')}
             value={props.web_defaults['code-at-cursor'] || null}

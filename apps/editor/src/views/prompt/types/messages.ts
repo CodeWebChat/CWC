@@ -472,6 +472,11 @@ export interface ChangesReviewSwitchChoiceMessage extends BaseMessage {
   choice?: 'Switch'
 }
 
+export interface GenerateChangesDescriptionMessage extends BaseMessage {
+  command: 'GENERATE_CHANGES_DESCRIPTION'
+  checked_files: { file_path: string; workspace_name?: string }[]
+}
+
 export interface GetTasksMessage extends BaseMessage {
   command: 'GET_TASKS'
 }
@@ -787,6 +792,7 @@ export type FrontendMessage =
   | RemoveStashedChangesItemMessage
   | RequestCanUndoMessage
   | ChangesReviewSwitchChoiceMessage
+  | GenerateChangesDescriptionMessage
   | GetTasksMessage
   | SaveTasksMessage
   | DeleteTaskMessage

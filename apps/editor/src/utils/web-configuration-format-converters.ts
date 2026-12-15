@@ -15,6 +15,7 @@ export type ConfigWebConfigurationFormat = {
   isDefaultForIntelligentSearch?: boolean
   isDefaultForPatchRepair?: boolean
   isDefaultForCommitMessage?: boolean
+  isDefaultForChangesDescription?: boolean
 }
 
 export const config_web_configuration_to_ui_format = (

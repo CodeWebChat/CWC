@@ -45,7 +45,11 @@ export const handle_get_web_configurations = async (
         )?.name || null,
       'commit-message':
         web_configurations_config.find((c: any) => c.isDefaultForCommitMessage)
-          ?.name || null
+          ?.name || null,
+      'changes-description':
+        web_configurations_config.find(
+          (c: any) => c.isDefaultForChangesDescription
+        )?.name || null
     }
   })
 }
