@@ -17,6 +17,7 @@ type Props = {
   on_selected_history_item_change: (created_at: number) => void
   translations: {
     drop: string
+    no_description: string
   }
 }
 
@@ -65,10 +66,20 @@ export const StashedChanges: React.FC<Props> = (props) => {
                   className={`codicon codicon-circle-filled ${styles['stashed-changes__item__content__description__new-indicator']}`}
                 />
               ) : null}
-              {(item.changes_description ?? item.instructions) && (
+              {item.changes_description || item.instructions ? (
                 <span>
-                  {item.changes_description ??
+                  {item.changes_description ||
                     simplify_prompt_symbols({ prompt: item.instructions! })}
+                </span>
+              ) : (
+                <span
+                  className={
+                    styles[
+                      'stashed-changes__item__content__description__no-description'
+                    ]
+                  }
+                >
+                  {props.translations.no_description}
                 </span>
               )}
             </div>

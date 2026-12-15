@@ -270,5 +270,23 @@ export const changes_review = {
     cs: 'Vygenerovat',
     hu: 'Generálás',
     bg: 'Генериране'
+  },
+  'changes-review.no-description': {
+    en: 'No description',
+    pl: 'Brak opisu',
+    'zh-cn': '无描述',
+    ja: '説明なし',
+    'zh-tw': '無描述',
+    de: 'Keine Beschreibung',
+    es: 'Sin descripción',
+    fr: 'Aucune description',
+    'pt-br': 'Sem descrição',
+    ru: 'Нет описания',
+    ko: '설명 없음',
+    it: 'Nessuna descrizione',
+    tr: 'Açıklama yok',
+    cs: 'Žádný popis',
+    hu: 'Nincs leírás',
+    bg: 'Няма описание'
   }
 } as const

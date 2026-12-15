@@ -258,7 +258,8 @@ export const Home: React.FC<Props> = (props) => {
         }
         on_selected_history_item_change={props.on_selected_history_item_change}
         translations={{
-          drop: t('changes-review.drop')
+          drop: t('changes-review.drop'),
+          no_description: t('changes-review.no-description')
         }}
       />
     ) : null

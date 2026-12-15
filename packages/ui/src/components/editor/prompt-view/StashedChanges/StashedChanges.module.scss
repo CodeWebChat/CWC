@@ -71,6 +71,11 @@
           margin-left: -2px;
           font-size: 12px !important;
         }
+
+        &__no-description {
+          font-style: italic;
+          color: var(--cwc-text-color-dimmed);
+        }
       }
 
       &__right {

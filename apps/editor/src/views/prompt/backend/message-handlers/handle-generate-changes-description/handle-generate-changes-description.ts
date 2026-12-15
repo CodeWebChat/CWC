@@ -223,7 +223,6 @@ export const handle_generate_changes_description = async (
           quick_pick.placeholder = t(
             'command.generate-commit-message-command.attach-context-files.placeholder'
           )
-          quick_pick.ignoreFocusOut = true
           const close_button = {
             iconPath: new vscode.ThemeIcon('close'),
             tooltip: t('common.close')
