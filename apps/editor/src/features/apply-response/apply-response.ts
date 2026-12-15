@@ -576,7 +576,7 @@ export const setup_apply_response = (params: {
             const new_item: StashedChangesItem = {
               response: changes_review_data.response,
               instructions: args?.instructions,
-              overridden_instructions: args?.overridden_instructions,
+              changes_description: args?.changes_description,
               created_at: created_at_for_changes_review,
               lines_added: total_lines_added,
               lines_removed: total_lines_removed,
@@ -628,7 +628,7 @@ export const setup_apply_response = (params: {
           extension_context: params.extension_context,
           original_editor_state: args?.original_editor_state,
           instructions: args?.instructions,
-          overridden_instructions: args?.overridden_instructions,
+          changes_description: args?.changes_description,
           created_at: created_at_for_changes_review,
           api_configuration_details: args?.api_configuration_details,
           cli_configuration_details: args?.cli_configuration_details,
@@ -640,7 +640,7 @@ export const setup_apply_response = (params: {
           on_changes_review_started:
             args?.on_changes_review_started ??
             sandbox_session?.on_changes_review_started,
-          on_kept: async ({ accepted_states, instructions }) => {
+          on_kept: async ({ accepted_states, changes_description }) => {
             if (!before_checkpoint && args?.original_states !== undefined) {
               const { workspace_map, default_workspace } =
                 get_workspace_map_and_default()
@@ -692,7 +692,7 @@ export const setup_apply_response = (params: {
                 extension_context: params.extension_context,
                 prompt_view_provider: params.prompt_view_provider,
                 trigger: 'before-changes-review',
-                description: instructions,
+                description: changes_description,
                 hide_notification: true,
                 exclude_paths,
                 override_contents:
@@ -723,8 +723,8 @@ export const setup_apply_response = (params: {
                     item.created_at === created_at_for_changes_review
                       ? {
                           ...item,
-                          overridden_instructions:
-                            changes_review_result.overridden_instructions
+                          changes_description:
+                            changes_review_result.changes_description
                         }
                       : item
                   )
@@ -735,7 +735,8 @@ export const setup_apply_response = (params: {
               checkpoint: before_checkpoint,
               history_for_checkpoint: updated_history_for_checkpoint,
               created_at_for_changes_review,
-              description: changes_review_result.instructions
+              description:
+                changes_review_result.changes_description ?? args?.instructions
             })
           }
 

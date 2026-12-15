@@ -39,7 +39,7 @@ export const StashedChanges: React.FC<Props> = (props) => {
               props.stashed_changes.length > 1 &&
               props.selected_history_item_created_at === item.created_at
           })}
-          title={item.overridden_instructions ?? item.instructions}
+          title={item.changes_description ?? item.instructions}
         >
           <div
             role="button"
@@ -58,16 +58,16 @@ export const StashedChanges: React.FC<Props> = (props) => {
             }}
           >
             <div
-              className={styles['stashed-changes__item__content__instructions']}
+              className={styles['stashed-changes__item__content__description']}
             >
               {item.is_not_looked_at ? (
                 <span
-                  className={`codicon codicon-circle-filled ${styles['stashed-changes__item__content__instructions__new-indicator']}`}
+                  className={`codicon codicon-circle-filled ${styles['stashed-changes__item__content__description__new-indicator']}`}
                 />
               ) : null}
-              {(item.overridden_instructions ?? item.instructions) ? (
+              {(item.changes_description ?? item.instructions) ? (
                 <span>
-                  {item.overridden_instructions ??
+                  {item.changes_description ??
                     simplify_prompt_symbols({ prompt: item.instructions! })}
                 </span>
               ) : (

@@ -57,9 +57,9 @@ type Props = {
     is_auto_run?: boolean
   ) => void
   instructions?: string
-  overridden_instructions?: string
+  changes_description?: string
   created_at?: number
-  on_edit_overridden_instructions: (value: string) => void
+  on_edit_changes_description: (value: string) => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -74,7 +74,6 @@ type Props = {
     no_changes_to_review_yet: string
     edit: string
     describe_changes: string
-    describe_changes_placeholder: string
     restore_original: string
     cancel: string
     save: string
@@ -101,9 +100,9 @@ export const ChangesReview: FC<Props> = (props) => {
   )
   const [is_fixing_all, set_is_fixing_all] = useState(false)
   const [has_attempted_auto_fix, set_has_attempted_auto_fix] = useState(false)
-  const [instructions_expanded, set_instructions_expanded] = useState(false)
-  const [is_editing_instructions, set_is_editing_instructions] = useState(false)
-  const [edited_instructions, set_edited_instructions] = useState('')
+  const [description_expanded, set_description_expanded] = useState(false)
+  const [is_editing_description, set_is_editing_description] = useState(false)
+  const [edited_description, set_edited_description] = useState('')
   const scroll_top_ref = useRef(0)
   const scrollable_ref = useRef<any>(null)
 
@@ -240,12 +239,12 @@ export const ChangesReview: FC<Props> = (props) => {
     return last_slash_index > -1 ? path.substring(0, last_slash_index) : ''
   }
 
-  const get_instructions_font_size_class = (text: string): string => {
+  const get_description_font_size_class = (text: string): string => {
     const length = text.length
     if (length < 80) {
-      return styles['instructions--large']
+      return styles['description--large']
     } else if (length > 160) {
-      return styles['instructions--small']
+      return styles['description--small']
     }
     return ''
   }
@@ -258,20 +257,20 @@ export const ChangesReview: FC<Props> = (props) => {
     [props.instructions]
   )
 
-  const displayed_instructions =
-    props.overridden_instructions ?? simplified_instructions
+  const displayed_description =
+    props.changes_description ?? simplified_instructions
 
   useEffect(() => {
-    set_is_editing_instructions(false)
+    set_is_editing_description(false)
   }, [props.created_at])
 
-  const handle_save_instructions = () => {
-    set_is_editing_instructions(false)
-    props.on_edit_overridden_instructions(edited_instructions)
+  const handle_save_description = () => {
+    set_is_editing_description(false)
+    props.on_edit_changes_description(edited_description)
   }
 
-  const handle_cancel_edit_instructions = () => {
-    set_is_editing_instructions(false)
+  const handle_cancel_edit_description = () => {
+    set_is_editing_description(false)
   }
 
   const { total_lines_added, total_lines_removed } = useMemo(() => {
@@ -305,47 +304,45 @@ export const ChangesReview: FC<Props> = (props) => {
     >
       <div className={styles.container}>
         <div className={styles.content}>
-          {(displayed_instructions || files_in_changes_review.length > 0) && (
-            <div className={styles['instructions-section']}>
-              {is_editing_instructions ? (
-                <div className={styles['instructions-editor']}>
+          {(displayed_description || files_in_changes_review.length > 0) && (
+            <div className={styles['description-section']}>
+              {is_editing_description ? (
+                <div className={styles['description-editor']}>
                   <Textarea
-                    value={edited_instructions}
-                    on_change={set_edited_instructions}
-                    placeholder={
-                      props.translations.describe_changes_placeholder
-                    }
+                    value={edited_description}
+                    on_change={set_edited_description}
+                    placeholder={props.translations.describe_changes}
                     autofocus
                     min_rows={1}
                     max_rows={6}
                     on_key_down={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault()
-                        handle_save_instructions()
+                        handle_save_description()
                       } else if (e.key === 'Escape') {
                         e.preventDefault()
-                        handle_cancel_edit_instructions()
+                        handle_cancel_edit_description()
                       }
                     }}
                     action_icon={
                       simplified_instructions &&
-                      edited_instructions !== simplified_instructions
+                      edited_description !== simplified_instructions
                         ? 'discard'
                         : undefined
                     }
                     action_title={props.translations.restore_original}
                     on_action_click={() =>
-                      set_edited_instructions(simplified_instructions)
+                      set_edited_description(simplified_instructions)
                     }
                   />
-                  <div className={styles['instructions-editor__actions']}>
-                    <Button is_small on_click={handle_save_instructions}>
+                  <div className={styles['description-editor__actions']}>
+                    <Button is_small on_click={handle_save_description}>
                       {props.translations.save}
                     </Button>
                     <Button
                       is_small
                       is_secondary
-                      on_click={handle_cancel_edit_instructions}
+                      on_click={handle_cancel_edit_description}
                     >
                       {props.translations.cancel}
                     </Button>
@@ -353,42 +350,38 @@ export const ChangesReview: FC<Props> = (props) => {
                 </div>
               ) : (
                 <>
-                  {displayed_instructions && (
+                  {displayed_description && (
                     <div
                       className={cn(
-                        styles.instructions,
-                        get_instructions_font_size_class(
-                          displayed_instructions
-                        ),
+                        styles.description,
+                        get_description_font_size_class(displayed_description),
                         {
-                          [styles['instructions--expanded']]:
-                            instructions_expanded
+                          [styles['description--expanded']]:
+                            description_expanded
                         }
                       )}
-                      title={
-                        props.overridden_instructions ?? props.instructions
-                      }
+                      title={props.changes_description ?? props.instructions}
                       onClick={() => {
                         if (
                           typeof window !== 'undefined' &&
                           window.getSelection()?.toString()
                         )
                           return
-                        set_instructions_expanded(!instructions_expanded)
+                        set_description_expanded(!description_expanded)
                       }}
                     >
-                      {displayed_instructions}
+                      {displayed_description}
                     </div>
                   )}
                   {files_in_changes_review.length > 0 && (
-                    <div className={styles['instructions-action']}>
+                    <div className={styles['description-action']}>
                       <DimmedTextButton
                         on_click={() => {
-                          set_edited_instructions(displayed_instructions)
-                          set_is_editing_instructions(true)
+                          set_edited_description(displayed_description)
+                          set_is_editing_description(true)
                         }}
                       >
-                        {displayed_instructions
+                        {displayed_description
                           ? props.translations.edit
                           : props.translations.describe_changes}
                       </DimmedTextButton>

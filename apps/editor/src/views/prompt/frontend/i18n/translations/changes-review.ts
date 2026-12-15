@@ -235,24 +235,6 @@ export const changes_review = {
     hu: 'Változtatások leírása',
     bg: 'Описание на промените'
   },
-  'changes-review.describe-changes-placeholder': {
-    en: 'Changes description',
-    pl: 'Opis zmian',
-    'zh-cn': '更改描述',
-    ja: '変更の説明',
-    'zh-tw': '變更描述',
-    de: 'Beschreibung der Änderungen',
-    es: 'Descripción de los cambios',
-    fr: 'Description des modifications',
-    'pt-br': 'Descrição das alterações',
-    ru: 'Описание изменений',
-    ko: '변경 사항 설명',
-    it: 'Descrizione delle modifiche',
-    tr: 'Değişiklik açıklaması',
-    cs: 'Popis změn',
-    hu: 'Változások leírása',
-    bg: 'Описание на промените'
-  },
   'changes-review.restore-original': {
     en: 'Restore original',
     pl: 'Przywróć oryginał',

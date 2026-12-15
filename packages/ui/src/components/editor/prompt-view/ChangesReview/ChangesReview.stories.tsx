@@ -71,9 +71,9 @@ const InteractiveChangesReview = (props: any) => {
       f.type === 'file' ? { ...f, is_checked: true } : f
     )
   )
-  const [overridden_instructions, set_overridden_instructions] = useState<
+  const [changes_description, set_changes_description] = useState<
     string | undefined
-  >(props.overridden_instructions)
+  >(props.changes_description)
 
   const handle_toggle_file = ({
     file_path,
@@ -100,7 +100,7 @@ const InteractiveChangesReview = (props: any) => {
     <ChangesReview
       {...props}
       items={items}
-      overridden_instructions={overridden_instructions}
+      changes_description={changes_description}
       created_at={props.created_at ?? Date.now() - 1000 * 60 * 3}
       translations={{
         failed_to_apply_changes_to_file: 'Failed to apply changes to file',
@@ -113,24 +113,23 @@ const InteractiveChangesReview = (props: any) => {
         no_changes_to_review_yet: 'No changes to review yet...',
         edit: 'Edit',
         describe_changes: 'Describe changes',
-        describe_changes_placeholder: 'Changes description',
         restore_original: 'Restore original',
         cancel: 'Cancel',
         save: 'Save',
         ...props.translations
       }}
-      on_edit_overridden_instructions={(value) => {
+      on_edit_changes_description={(value) => {
         const trimmed = value.trim()
         const is_identical =
           props.instructions !== undefined &&
           trimmed === props.instructions.trim()
-        set_overridden_instructions(
+        set_changes_description(
           !is_identical &&
             (trimmed.length > 0 || Boolean(props.instructions?.trim()))
             ? trimmed
             : undefined
         )
-        log_action('on_edit_overridden_instructions')(value)
+        log_action('on_edit_changes_description')(value)
       }}
       on_toggle_file={handle_toggle_file}
       on_focus_file={log_action('on_focus_file')}

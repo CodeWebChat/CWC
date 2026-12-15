@@ -343,14 +343,14 @@ export interface ReviewChangesMessage extends BaseMessage {
   command: 'REVIEW_CHANGES'
   files: FileInChangesReview[]
   created_at?: number
-  overridden_instructions?: string
+  changes_description?: string
   is_dropped?: boolean
 }
 
-export interface EditOverriddenInstructionsMessage extends BaseMessage {
-  command: 'EDIT_OVERRIDDEN_INSTRUCTIONS'
+export interface EditChangesDescriptionMessage extends BaseMessage {
+  command: 'EDIT_CHANGES_DESCRIPTION'
   value: string
-  original_instructions?: string
+  instructions?: string
   created_at?: number
 }
 
@@ -447,7 +447,7 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   command: 'APPLY_RESPONSE_FROM_HISTORY'
   response: string
   instructions?: string
-  overridden_instructions?: string
+  changes_description?: string
   files?: FileInChangesReview[]
   created_at: number
   api_configuration_details?: ApiConfigurationDetails
@@ -783,7 +783,7 @@ export type FrontendMessage =
   | ManageAgentsMessage
   | UndoMessage
   | ApplyResponseFromHistoryMessage
-  | EditOverriddenInstructionsMessage
+  | EditChangesDescriptionMessage
   | RemoveStashedChangesItemMessage
   | RequestCanUndoMessage
   | ChangesReviewSwitchChoiceMessage
@@ -987,7 +987,7 @@ export interface ChangesReviewStartedMessage extends BaseMessage {
   command: 'CHANGES_REVIEW_STARTED'
   items: ItemInChangesReview[]
   instructions?: string
-  overridden_instructions?: string
+  changes_description?: string
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
@@ -996,9 +996,9 @@ export interface ChangesReviewStartedMessage extends BaseMessage {
   is_from_review_changes_command?: boolean
 }
 
-export interface OverriddenInstructionsUpdatedMessage extends BaseMessage {
-  command: 'OVERRIDDEN_INSTRUCTIONS_UPDATED'
-  overridden_instructions?: string
+export interface ChangesDescriptionUpdatedMessage extends BaseMessage {
+  command: 'CHANGES_DESCRIPTION_UPDATED'
+  changes_description?: string
 }
 
 export interface ChangesReviewFinishedMessage extends BaseMessage {
@@ -1191,4 +1191,4 @@ export type BackendMessage =
   | UpdateInfoMessage
   | TargetsOrderMessage
   | ClipboardHasApplicableResponseMessage
-  | OverriddenInstructionsUpdatedMessage
+  | ChangesDescriptionUpdatedMessage

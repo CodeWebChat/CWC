@@ -177,8 +177,10 @@ export const restore_checkpoint = async (params: {
           ).map((item: any) => ({
             ...item,
             instructions: item.instructions ?? item.raw_instructions,
-            overridden_instructions:
-              item.overridden_instructions ?? item.review_summary
+            changes_description:
+              item.changes_description ??
+              item.overridden_instructions ??
+              item.review_summary
           }))
         } catch {
           // Ignore

@@ -8,7 +8,7 @@ export const handle_review_changes = async (
     changes_review_promise_resolve({
       accepted_files: message.files,
       created_at: message.created_at,
-      overridden_instructions: message.overridden_instructions,
+      changes_description: message.changes_description,
       is_dropped: message.is_dropped
     })
   }

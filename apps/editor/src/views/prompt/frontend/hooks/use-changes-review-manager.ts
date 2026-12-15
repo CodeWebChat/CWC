@@ -13,8 +13,7 @@ export const use_changes_review_manager = (vscode: any) => {
   const [items_in_changes_review, set_items_in_changes_review] =
     useState<ItemInChangesReview[]>()
   const [instructions, set_instructions] = useState<string>()
-  const [overridden_instructions, set_overridden_instructions] =
-    useState<string>()
+  const [changes_description, set_changes_description] = useState<string>()
   const [changes_review_item_created_at, set_changes_review_item_created_at] =
     useState<number>()
   const [api_configuration_details, set_api_configuration_details] =
@@ -61,25 +60,25 @@ export const use_changes_review_manager = (vscode: any) => {
     })
   }
 
-  const handle_edit_overridden_instructions = (value: string) => {
+  const handle_edit_changes_description = (value: string) => {
     const trimmed = value.trim()
-    const simplified_original = instructions
+    const simplified_instructions = instructions
       ? simplify_prompt_symbols({ prompt: instructions })
       : undefined
-    const is_identical_to_original =
+    const is_identical_to_instructions =
       instructions !== undefined &&
-      (trimmed === instructions.trim() || trimmed === simplified_original)
-    const next_overridden_instructions =
-      !is_identical_to_original &&
-      (trimmed.length > 0 || Boolean(simplified_original))
+      (trimmed === instructions.trim() || trimmed === simplified_instructions)
+    const next_changes_description =
+      !is_identical_to_instructions &&
+      (trimmed.length > 0 || Boolean(simplified_instructions))
         ? trimmed
         : undefined
 
-    set_overridden_instructions(next_overridden_instructions)
+    set_changes_description(next_changes_description)
     post_message(vscode, {
-      command: 'EDIT_OVERRIDDEN_INSTRUCTIONS',
+      command: 'EDIT_CHANGES_DESCRIPTION',
       value,
-      original_instructions: instructions,
+      instructions,
       created_at: changes_review_item_created_at
     })
   }
@@ -90,7 +89,7 @@ export const use_changes_review_manager = (vscode: any) => {
       if (message.command === 'CHANGES_REVIEW_STARTED') {
         set_items_in_changes_review(message.items)
         set_instructions(message.instructions)
-        set_overridden_instructions(message.overridden_instructions)
+        set_changes_description(message.changes_description)
         set_changes_review_item_created_at(message.created_at)
         set_api_configuration_details(message.api_configuration_details)
         set_cli_configuration_details(message.cli_configuration_details)
@@ -170,12 +169,12 @@ export const use_changes_review_manager = (vscode: any) => {
           }
           return items
         })
-      } else if (message.command === 'OVERRIDDEN_INSTRUCTIONS_UPDATED') {
-        set_overridden_instructions(message.overridden_instructions)
+      } else if (message.command === 'CHANGES_DESCRIPTION_UPDATED') {
+        set_changes_description(message.changes_description)
       } else if (message.command === 'CHANGES_REVIEW_FINISHED') {
         set_items_in_changes_review(undefined)
         set_instructions(undefined)
-        set_overridden_instructions(undefined)
+        set_changes_description(undefined)
         set_changes_review_item_created_at(undefined)
         set_api_configuration_details(undefined)
         set_cli_configuration_details(undefined)
@@ -193,10 +192,10 @@ export const use_changes_review_manager = (vscode: any) => {
     items_in_changes_review,
     set_items_in_changes_review,
     instructions,
-    overridden_instructions,
+    changes_description,
     changes_review_item_created_at,
     handle_discard_user_changes_in_changes_review,
-    handle_edit_overridden_instructions,
+    handle_edit_changes_description,
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,

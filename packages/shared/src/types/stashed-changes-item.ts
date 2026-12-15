@@ -20,7 +20,7 @@ export type WebConfigurationDetails = {
 export type StashedChangesItem = {
   response: string
   instructions?: string
-  overridden_instructions?: string
+  changes_description?: string
   created_at: number
   lines_added?: number
   lines_removed?: number

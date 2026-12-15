@@ -29,7 +29,7 @@ export const review_changes = async (params: {
   original_states: OriginalFileState[]
   prompt_view_provider: PromptViewProvider
   instructions?: string
-  overridden_instructions?: string
+  changes_description?: string
   chat_response: string
   extension_context: vscode.ExtensionContext
   created_at?: number
@@ -46,7 +46,7 @@ export const review_changes = async (params: {
   accepted_files: ChangesReviewFile[]
   rejected_states: OriginalFileState[]
   created_at?: number
-  overridden_instructions?: string
+  changes_description?: string
   is_dropped?: boolean
   active_editor_state?: {
     file_path: string
@@ -172,7 +172,7 @@ export const review_changes = async (params: {
         command: 'CHANGES_REVIEW_STARTED',
         items: items_for_changes_review,
         instructions: params.instructions,
-        overridden_instructions: params.overridden_instructions,
+        changes_description: params.changes_description,
         created_at: params.created_at,
         api_configuration_details: params.api_configuration_details,
         cli_configuration_details: params.cli_configuration_details,
@@ -302,7 +302,7 @@ export const review_changes = async (params: {
           accepted_files,
           rejected_states,
           created_at: decision.created_at,
-          overridden_instructions: decision.overridden_instructions,
+          changes_description: decision.changes_description,
           is_dropped: decision.is_dropped,
           active_editor_state
         }

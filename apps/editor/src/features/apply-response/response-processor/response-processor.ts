@@ -56,7 +56,7 @@ export type ChangesReviewData = {
 export type ApplyResponseArgs = {
   response?: string
   instructions?: string
-  overridden_instructions?: string
+  changes_description?: string
   original_editor_state?: {
     file_path: string
     position: { line: number; character: number }

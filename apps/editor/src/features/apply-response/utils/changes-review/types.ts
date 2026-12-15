@@ -6,7 +6,7 @@ export type ChangesReviewDecision =
   | {
       accepted_files: FileInChangesReview[]
       created_at?: number
-      overridden_instructions?: string
+      changes_description?: string
       is_dropped?: boolean
     }
 

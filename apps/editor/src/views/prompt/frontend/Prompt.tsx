@@ -94,10 +94,10 @@ export const Prompt = () => {
     items_in_changes_review,
     set_items_in_changes_review,
     instructions,
-    overridden_instructions,
+    changes_description,
     changes_review_item_created_at,
     handle_discard_user_changes_in_changes_review,
-    handle_edit_overridden_instructions,
+    handle_edit_changes_description,
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,
@@ -211,7 +211,7 @@ export const Prompt = () => {
       command: 'APPLY_RESPONSE_FROM_HISTORY',
       response: item.response,
       instructions: item.instructions,
-      overridden_instructions: item.overridden_instructions,
+      changes_description: item.changes_description,
       files: item.files,
       created_at: item.created_at,
       api_configuration_details: item.api_configuration_details,
@@ -667,7 +667,7 @@ export const Prompt = () => {
                             command: 'REVIEW_CHANGES',
                             files: kept_files,
                             created_at: changes_review_item_created_at,
-                            overridden_instructions
+                            changes_description
                           })
                         }
                       }
@@ -678,11 +678,9 @@ export const Prompt = () => {
               <UiChangesReview
                 items={items_in_changes_review}
                 instructions={instructions}
-                overridden_instructions={overridden_instructions}
+                changes_description={changes_description}
                 created_at={changes_review_item_created_at}
-                on_edit_overridden_instructions={
-                  handle_edit_overridden_instructions
-                }
+                on_edit_changes_description={handle_edit_changes_description}
                 translations={{
                   failed_to_apply_changes_to_file: t(
                     'changes-review.failed-to-apply-changes-to-file'
@@ -700,9 +698,6 @@ export const Prompt = () => {
                   ),
                   edit: t('action.edit'),
                   describe_changes: t('changes-review.describe-changes'),
-                  describe_changes_placeholder: t(
-                    'changes-review.describe-changes-placeholder'
-                  ),
                   restore_original: t('changes-review.restore-original'),
                   cancel: t('action.cancel'),
                   save: t('action.save')

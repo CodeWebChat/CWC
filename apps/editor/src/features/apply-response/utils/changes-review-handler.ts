@@ -34,7 +34,7 @@ export const changes_review_handler = async (params: {
     position: { line: number; character: number }
   }
   instructions?: string
-  overridden_instructions?: string
+  changes_description?: string
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
@@ -46,13 +46,12 @@ export const changes_review_handler = async (params: {
   on_changes_review_started?: () => void
   on_kept?: (params: {
     accepted_states: OriginalFileState[]
-    instructions?: string
+    changes_description?: string
   }) => Promise<void>
 }): Promise<{
   is_kept: boolean
   is_dropped?: boolean
-  instructions?: string
-  overridden_instructions?: string
+  changes_description?: string
   accepted_states?: OriginalFileState[]
 }> => {
   let resolve_cleanup_promise: () => void
@@ -70,7 +69,7 @@ export const changes_review_handler = async (params: {
       original_states: params.original_states,
       prompt_view_provider: params.prompt_view_provider,
       instructions: params.instructions,
-      overridden_instructions: params.overridden_instructions,
+      changes_description: params.changes_description,
       chat_response: params.chat_response,
       extension_context: params.extension_context,
       created_at: params.created_at,
@@ -250,15 +249,15 @@ export const changes_review_handler = async (params: {
         }
       }
 
-      const effective_instructions =
-        changes_review_result.overridden_instructions ?? params.instructions
+      const changes_description =
+        changes_review_result.changes_description ?? params.instructions
 
       if (!params.is_code_at_cursor) {
         for (const [workspace_root, files] of files_by_workspace.entries()) {
           CommitMessageDetails.add({
             extension_context: params.extension_context,
             workspace_root,
-            prompt: effective_instructions,
+            prompt: changes_description,
             files,
             selected_files:
               selected_files_by_workspace.get(workspace_root) || []
@@ -272,7 +271,7 @@ export const changes_review_handler = async (params: {
         states: accepted_states,
         applied_content: params.chat_response,
         original_editor_state: params.original_editor_state,
-        instructions: effective_instructions
+        instructions: changes_description
       })
 
       if (changes_review_result.active_editor_state) {
@@ -309,14 +308,13 @@ export const changes_review_handler = async (params: {
       if (params.on_kept) {
         await params.on_kept({
           accepted_states,
-          instructions: effective_instructions
+          changes_description
         })
       }
 
       return {
         is_kept: true,
-        instructions: effective_instructions,
-        overridden_instructions: changes_review_result.overridden_instructions,
+        changes_description: changes_review_result.changes_description,
         accepted_states
       }
     } else {

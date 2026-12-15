@@ -17,13 +17,13 @@
   }
 }
 
-.instructions-section {
+.description-section {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.instructions {
+.description {
   position: relative;
   margin: 0 12px;
   word-wrap: break-word;
@@ -163,7 +163,7 @@
   }
 }
 
-.instructions-action {
+.description-action {
   margin: 0 12px;
   display: flex;
   flex-direction: column;
@@ -174,7 +174,7 @@
   }
 }
 
-.instructions-editor {
+.description-editor {
   display: flex;
   flex-direction: column;
   gap: 6px;
