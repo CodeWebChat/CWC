@@ -67,7 +67,7 @@ type Props = {
     fix: string
     fix_all: string
     no_changes_to_review_yet: string
-    describe_changes: string
+    no_description: string
     restore_original: string
     generate: string
   }
@@ -227,7 +227,7 @@ export const ChangesReview: FC<Props> = (props) => {
 
   const get_description_font_size_class = (text: string): string => {
     const length = text.length
-    if (length === 0 || length > 160) {
+    if (length > 160) {
       return styles['description--small']
     } else if (length < 80) {
       return styles['description--large']
@@ -352,7 +352,7 @@ export const ChangesReview: FC<Props> = (props) => {
                 )}
                 value={description}
                 on_change={handle_description_change}
-                placeholder={props.translations.describe_changes}
+                placeholder={props.translations.no_description}
                 min_rows={1}
                 action={
                   (simplified_instructions &&
@@ -367,7 +367,7 @@ export const ChangesReview: FC<Props> = (props) => {
                             on_click={() =>
                               handle_description_change(simplified_instructions)
                             }
-                            style={{ marginTop: description ? '3px' : '1px' }}
+                            style={{ marginTop: '3px' }}
                           />
                         )}
                       {files_in_changes_review.length > 0 && (
@@ -375,7 +375,7 @@ export const ChangesReview: FC<Props> = (props) => {
                           codicon_icon="sparkle"
                           title={props.translations.generate}
                           on_click={props.on_generate_changes_description}
-                          style={{ marginTop: description ? '3px' : '1px' }}
+                          style={{ marginTop: '3px' }}
                         />
                       )}
                     </>

@@ -37,6 +37,10 @@
       border: none;
     }
 
+    [data-placeholder]::before {
+      font-style: italic;
+    }
+
     &--large {
       font-size: 16px;
     }

@@ -707,7 +707,7 @@ export const Prompt = () => {
                   no_changes_to_review_yet: t(
                     'changes-review.no-changes-to-review-yet'
                   ),
-                  describe_changes: t('changes-review.describe-changes'),
+                  no_description: t('changes-review.no-description'),
                   restore_original: t('changes-review.restore-original'),
                   generate: t('changes-review.generate')
                 }}
