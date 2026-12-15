@@ -1,3 +1,4 @@
+import * as fs from 'fs'
 import * as os from 'os'
 import * as path from 'path'
 import * as vscode from 'vscode'
@@ -84,6 +85,102 @@ export const create_workspace_snapshot = async (params: {
     git_data: has_git_data ? git_data : undefined,
     skipped_folders: skipped_folders.length > 0 ? skipped_folders : undefined
   }
+}
+
+export const has_workspace_snapshot_changed = async (params: {
+  source_dir_path: string
+  snapshot_data: WorkspaceSnapshotData
+  workspace_provider: WorkspaceProvider
+}): Promise<boolean> => {
+  if (!params.snapshot_data.uses_git || !params.snapshot_data.git_data) {
+    return false
+  }
+
+  const workspace_folders = vscode.workspace.workspaceFolders
+  if (!workspace_folders) {
+    return false
+  }
+
+  for (let index = 0; index < workspace_folders.length; index++) {
+    const folder = workspace_folders[index]
+    const folder_key = `${index}-${folder.name}`
+    const git_info = params.snapshot_data.git_data[folder_key]
+
+    if (!git_info || !(await is_git_repository(folder))) {
+      continue
+    }
+
+    const current_git_info = await get_git_info(folder)
+    if (
+      !current_git_info ||
+      current_git_info.commit_hash !== git_info.commit_hash
+    ) {
+      return true
+    }
+
+    const snapshot_diff_path = path.join(
+      params.source_dir_path,
+      `${folder_key}.diff`
+    )
+    const temp_diff_path = path.join(
+      os.tmpdir(),
+      `cwc-diff-check-${Date.now()}-${Math.random().toString().slice(2)}.diff`
+    )
+
+    try {
+      const allow_patterns = params.workspace_provider.get_allow_patterns(
+        folder.uri.fsPath
+      )
+      const diff_written = await write_git_diff_to_file({
+        workspace_folder: folder,
+        dest_file_path: temp_diff_path,
+        allow_patterns
+      })
+
+      if (!diff_written) {
+        return true
+      }
+
+      const [snapshot_buf, current_buf] = await Promise.all([
+        fs.promises.readFile(snapshot_diff_path),
+        fs.promises.readFile(temp_diff_path)
+      ])
+
+      if (snapshot_buf.equals(current_buf)) {
+        continue
+      }
+
+      if (snapshot_buf.length !== current_buf.length) {
+        return true
+      }
+
+      const snapshot_chunks = snapshot_buf
+        .toString('latin1')
+        .split(/(?=^diff --git )/m)
+        .sort()
+      const current_chunks = current_buf
+        .toString('latin1')
+        .split(/(?=^diff --git )/m)
+        .sort()
+
+      if (
+        snapshot_chunks.length !== current_chunks.length ||
+        snapshot_chunks.some((chunk, i) => chunk !== current_chunks[i])
+      ) {
+        return true
+      }
+    } catch {
+      return true
+    } finally {
+      try {
+        await fs.promises.unlink(temp_diff_path)
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  return false
 }
 
 export const restore_workspace_snapshot = async (params: {

@@ -29,8 +29,10 @@ import {
   create_checkpoint,
   delete_checkpoint
 } from '@/features/checkpoints/actions'
+import { get_checkpoint_path } from '@/features/checkpoints/utils'
 import { restore_checkpoint } from '@/commands/history-command/actions/restore-checkpoint'
 import { Checkpoint } from '@/features/checkpoints/types'
+import { has_workspace_snapshot_changed } from '@/utils/workspace-snapshot'
 
 export const agentic_search = async (params: {
   workspace_provider: WorkspaceProvider
@@ -321,13 +323,28 @@ export const agentic_search = async (params: {
     } finally {
       if (snapshot_checkpoint) {
         try {
-          await restore_checkpoint({
-            checkpoint: snapshot_checkpoint,
-            workspace_provider: params.workspace_provider,
-            extension_context: params.extension_context,
-            prompt_view_provider: params.prompt_view_provider,
-            options: { skip_confirmation: true, hide_notification: true }
+          const checkpoint_dir_path = get_checkpoint_path({
+            timestamp: snapshot_checkpoint.timestamp,
+            extension_context: params.extension_context
           })
+          const has_changed = await has_workspace_snapshot_changed({
+            source_dir_path: checkpoint_dir_path,
+            snapshot_data: {
+              uses_git: snapshot_checkpoint.uses_git ?? false,
+              git_data: snapshot_checkpoint.git_data
+            },
+            workspace_provider: params.workspace_provider
+          })
+
+          if (has_changed) {
+            await restore_checkpoint({
+              checkpoint: snapshot_checkpoint,
+              workspace_provider: params.workspace_provider,
+              extension_context: params.extension_context,
+              prompt_view_provider: params.prompt_view_provider,
+              options: { skip_confirmation: true, hide_notification: true }
+            })
+          }
         } catch (err) {
           Logger.error({
             function_name: 'agentic_search',
