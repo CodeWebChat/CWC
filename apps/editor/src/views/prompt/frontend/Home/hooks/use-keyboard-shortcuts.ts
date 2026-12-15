@@ -24,28 +24,27 @@ export const use_keyboard_shortcuts = (params: {
         !event.metaKey &&
         !event.ctrlKey
       ) {
-        const get_click_handler = (index: number) => {
-          const target = params.targets_order[index]
+        const get_click_handler = (target: Target) => {
           if (target === 'WEB') return params.on_web_click
           if (target === 'API') return params.on_api_click
           if (target === 'CLI') return params.on_cli_click
         }
 
-        const handle_shortcut = (index: number) => {
+        const handle_shortcut = (target: Target) => {
           event.preventDefault()
           pressed_keys_ref.current.forEach((code) => {
             window.dispatchEvent(new KeyboardEvent('keyup', { code }))
           })
           pressed_keys_ref.current.clear()
-          get_click_handler(index)?.()
+          get_click_handler(target)?.()
         }
 
-        if (event.code === 'Digit1' || event.code === 'Numpad1') {
-          handle_shortcut(0)
-        } else if (event.code === 'Digit2' || event.code === 'Numpad2') {
-          handle_shortcut(1)
-        } else if (event.code === 'Digit3' || event.code === 'Numpad3') {
-          handle_shortcut(2)
+        if (event.code === 'KeyW') {
+          handle_shortcut('WEB')
+        } else if (event.code === 'KeyA') {
+          handle_shortcut('API')
+        } else if (event.code === 'KeyC') {
+          handle_shortcut('CLI')
         }
       }
     }

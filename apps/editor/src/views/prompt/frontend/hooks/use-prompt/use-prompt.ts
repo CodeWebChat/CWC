@@ -230,7 +230,6 @@ export const use_prompt = (vscode: any) => {
     if (target === new_target) return
 
     set_target(new_target)
-    set_chat_input_focus_key((k) => k + 1)
     set_main_view_scroll_reset_key((k) => k + 1)
     post_message(vscode, {
       command: 'TARGET_CHANGED',

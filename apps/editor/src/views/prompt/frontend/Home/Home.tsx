@@ -138,9 +138,9 @@ export const Home: React.FC<Props> = (props) => {
     }
   }
 
-  const ordered_target_items = props.targets_order.map((target, index) => ({
+  const ordered_target_items = props.targets_order.map((target) => ({
     ...target_items[target],
-    keycap_char: is_alt_pressed ? (index + 1).toString() : undefined
+    keycap_char: is_alt_pressed ? target[0] : undefined
   }))
 
   const header = (
