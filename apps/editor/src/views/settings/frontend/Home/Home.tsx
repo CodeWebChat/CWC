@@ -24,8 +24,8 @@ export type NavItem =
   | 'section:general:group:open-links'
   | 'section:general:group:updates'
   | 'section:general:group:prompt'
-  | 'section:general:group:commits'
   | 'section:general:group:voice-input'
+  | 'section:general:group:commits'
   | 'section:web'
   | 'section:web:group:chatbots'
   | 'section:web:group:browser'
@@ -61,12 +61,12 @@ export const NAV_ITEMS_CONFIG: NavConfigItem[] = [
     label: 'general.prompt.title'
   },
   {
-    id: 'section:general:group:commits',
-    label: 'general.commits.title'
-  },
-  {
     id: 'section:general:group:voice-input',
     label: 'general.voice-input.title'
+  },
+  {
+    id: 'section:general:group:commits',
+    label: 'general.commits.title'
   },
   {
     id: 'section:web',

@@ -287,6 +287,69 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
 
         <div
           ref={(el) =>
+            props.set_section_ref('section:general:group:voice-input', el)
+          }
+        >
+          <UiGroup title={t('general.voice-input.title')}>
+            <UiItem
+              title={t('common.instructions')}
+              description={t('general.voice-input.instructions.description')}
+              is_toggleable
+              translations={{
+                expand: t('common.expand'),
+                collapse: t('common.collapse')
+              }}
+            >
+              <UiTextarea
+                value={props.voice_instructions}
+                min_rows={3}
+                on_change={props.set_voice_instructions}
+                on_blur={props.on_voice_instructions_blur}
+                action={
+                  props.voice_instructions !==
+                  props.default_voice_instructions ? (
+                    <UiTextareaActionButton
+                      codicon_icon="discard"
+                      title={t('general.action.restore-default')}
+                      on_click={props.on_restore_voice_instructions}
+                    />
+                  ) : undefined
+                }
+              />
+            </UiItem>
+            <UiItem
+              title={t('general.voice-input.default-option.title')}
+              description={t('general.voice-input.default-action.description')}
+              slot_right={
+                <UiDropdown
+                  options={[
+                    {
+                      value: 'ask',
+                      label: t('common.ask')
+                    },
+                    {
+                      value: 'send-request',
+                      label: t(
+                        'general.voice-input.default-action.send-request'
+                      )
+                    },
+                    {
+                      value: 'invoke-agent',
+                      label: t(
+                        'general.voice-input.default-action.invoke-agent'
+                      )
+                    }
+                  ]}
+                  value={props.default_option_for_voice_input}
+                  onChange={props.on_default_option_for_voice_input_change}
+                />
+              }
+            />
+          </UiGroup>
+        </div>
+
+        <div
+          ref={(el) =>
             props.set_section_ref('section:general:group:commits', el)
           }
         >
@@ -396,69 +459,6 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
                   on_toggle={
                     props.on_select_all_prompts_in_commit_messages_by_default_change
                   }
-                />
-              }
-            />
-          </UiGroup>
-        </div>
-
-        <div
-          ref={(el) =>
-            props.set_section_ref('section:general:group:voice-input', el)
-          }
-        >
-          <UiGroup title={t('general.voice-input.title')}>
-            <UiItem
-              title={t('common.instructions')}
-              description={t('general.voice-input.instructions.description')}
-              is_toggleable
-              translations={{
-                expand: t('common.expand'),
-                collapse: t('common.collapse')
-              }}
-            >
-              <UiTextarea
-                value={props.voice_instructions}
-                min_rows={3}
-                on_change={props.set_voice_instructions}
-                on_blur={props.on_voice_instructions_blur}
-                action={
-                  props.voice_instructions !==
-                  props.default_voice_instructions ? (
-                    <UiTextareaActionButton
-                      codicon_icon="discard"
-                      title={t('general.action.restore-default')}
-                      on_click={props.on_restore_voice_instructions}
-                    />
-                  ) : undefined
-                }
-              />
-            </UiItem>
-            <UiItem
-              title={t('general.voice-input.default-option.title')}
-              description={t('general.voice-input.default-action.description')}
-              slot_right={
-                <UiDropdown
-                  options={[
-                    {
-                      value: 'ask',
-                      label: t('common.ask')
-                    },
-                    {
-                      value: 'send-request',
-                      label: t(
-                        'general.voice-input.default-action.send-request'
-                      )
-                    },
-                    {
-                      value: 'invoke-agent',
-                      label: t(
-                        'general.voice-input.default-action.invoke-agent'
-                      )
-                    }
-                  ]}
-                  value={props.default_option_for_voice_input}
-                  onChange={props.on_default_option_for_voice_input_change}
                 />
               }
             />
