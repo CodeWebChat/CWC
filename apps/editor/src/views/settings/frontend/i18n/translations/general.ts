@@ -504,6 +504,25 @@ export const translations = {
     hu: 'Prompt másolása',
     bg: 'Копиране на промпт'
   },
+  'general.changes-description.notice': {
+    en: 'Change descriptions are generated in the changes review view and can be included in commit messages.',
+    pl: 'Opisy zmian są generowane w widoku przeglądu zmian i mogą być dołączane do wiadomości commitów.',
+    'zh-cn': '变更描述在变更审查视图中生成，并且可以包含在提交信息中。',
+    ja: '変更の説明は変更レビュービューで生成され、コミットメッセージに含めることができます。',
+    'zh-tw': '變更描述在變更檢視畫面中產生，並且可以包含在提交訊息中。',
+    de: 'Änderungsbeschreibungen werden in der Änderungsübersicht generiert und können in Commit-Nachrichten aufgenommen werden.',
+    es: 'Las descripciones de cambios se generan en la vista de revisión de cambios y se pueden incluir en los mensajes de commit.',
+    fr: 'Les descriptions des modifications sont générées dans la vue de révision des modifications et peuvent être incluses dans les messages de commit.',
+    'pt-br':
+      'As descrições das alterações são geradas na visualização de revisão de alterações e podem ser incluídas nas mensagens de commit.',
+    ru: 'Описания изменений генерируются в представлении просмотра изменений и могут быть включены в сообщения коммитов.',
+    ko: '변경 설명은 변경 검토 보기에서 생성되며 커밋 메시지에 포함할 수 있습니다.',
+    it: 'Le descrizioni delle modifiche vengono generate nella vista di revisione delle modifiche e possono essere incluse nei messaggi di commit.',
+    tr: 'Değişiklik açıklamaları değişiklik inceleme görünümünde oluşturulur ve commit mesajlarına dahil edilebilir.',
+    cs: 'Popisy změn se generují v zobrazení kontroly změn a lze je zahrnout do zpráv commitů.',
+    hu: 'A változásleírások a változások áttekintése nézetben jönnek létre, és beilleszthetők a commit üzenetekbe.',
+    bg: 'Описанията на промените се генерират в изгледа за преглед на промените и могат да бъдат включени в съобщенията за комити.'
+  },
   'general.changes-description.instructions.description': {
     en: 'Describe style and tone for generated change descriptions.',
     pl: 'Opisz styl i ton generowanych opisów zmian.',

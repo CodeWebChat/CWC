@@ -479,7 +479,19 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
             )
           }
         >
-          <UiGroup title={t('common.changes-description')}>
+          <UiGroup
+            title={t('common.changes-description')}
+            notice_slot={
+              <UiNotices
+                notices={[
+                  {
+                    type: 'info',
+                    message: t('general.changes-description.notice')
+                  }
+                ]}
+              />
+            }
+          >
             <UiItem
               title={t('common.instructions')}
               description={t(
