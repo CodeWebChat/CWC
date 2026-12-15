@@ -36,7 +36,7 @@ export const translations = {
     bg: 'Свиване'
   },
   'common.changes-description': {
-    en: 'Changes Descriptions',
+    en: 'Change Descriptions',
     pl: 'Opisy zmian',
     'zh-cn': '变更描述',
     ja: '変更の説明',

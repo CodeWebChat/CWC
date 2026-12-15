@@ -577,7 +577,7 @@ export const translations = {
     bg: 'Поведение в процеса на генериране на commit.'
   },
   'general.commits.select-all-changes-descriptions-by-default.title': {
-    en: 'Select All Changes Descriptions by Default',
+    en: 'Select All Change Descriptions by Default',
     pl: 'Domyślnie wybieraj wszystkie opisy zmian',
     'zh-cn': '默认选择所有变更描述',
     ja: 'デフォルトですべての変更の説明を選択',
@@ -595,7 +595,7 @@ export const translations = {
     bg: 'Избор на всички описания на промените по подразбиране'
   },
   'general.commits.select-all-changes-descriptions-by-default.description': {
-    en: 'Determines whether changes descriptions are pre-selected.',
+    en: 'Determines whether change descriptions are pre-selected.',
     pl: 'Określa, czy opisy zmian są wstępnie zaznaczone.',
     'zh-cn': '决定变更描述是否被预先选择。',
     ja: '変更の説明が事前に選択されるかどうかを決定します。',

@@ -381,7 +381,7 @@ export const translations = {
     bg: 'Изберете какво да включите, за да подобрите точността'
   },
   'command.generate-commit-message-command.select-changes-descriptions.title': {
-    en: 'Changes Descriptions',
+    en: 'Change Descriptions',
     pl: 'Opisy zmian',
     'zh-cn': '变更描述',
     ja: '変更の説明',
@@ -400,7 +400,7 @@ export const translations = {
   },
   'command.generate-commit-message-command.select-changes-descriptions.placeholder':
     {
-      en: 'Choose changes descriptions to include in the commit message',
+      en: 'Choose change descriptions to include in the commit message',
       pl: 'Wybierz opisy zmian do dołączenia do wiadomości commita',
       'zh-cn': '选择要包含在提交信息中的变更描述',
       ja: 'コミットメッセージに含める変更の説明を選択してください',
