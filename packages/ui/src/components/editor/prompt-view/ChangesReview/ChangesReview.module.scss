@@ -257,24 +257,11 @@
     }
   }
 
-  &__right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    margin-left: auto;
-  }
-
-  &__date {
-    color: var(--cwc-text-color-dimmed);
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
   &__stats {
     display: flex;
     gap: 3px;
     flex-shrink: 0;
+    margin-left: auto;
     padding-right: 9px;
 
     &__added {

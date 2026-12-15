@@ -3,15 +3,14 @@
   font-style: italic;
   font-size: 12px;
   opacity: var(--dimmed-opacity);
-  text-decoration: underline;
   white-space: nowrap;
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--disabled-opacity);
     cursor: default;
   }
 
   &:hover:not(:disabled) {
-    opacity: 1;
+    text-decoration: underline;
   }
 }

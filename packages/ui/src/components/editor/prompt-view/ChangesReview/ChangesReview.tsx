@@ -1,6 +1,4 @@
 import { FC, useRef, useState, useMemo, useEffect } from 'react'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import {
   FileInChangesReview,
   ItemInChangesReview
@@ -21,10 +19,6 @@ import { Textarea } from '../../common/Textarea'
 import { Button } from '../../common/Button'
 import { ChatbotIcon } from '../../common/ChatbotIcon'
 import { StatusBar } from '../StatusBar'
-import { use_periodic_re_render } from '@ui/hooks/use-periodic-re-render'
-import { use_dayjs_locale } from '@ui/hooks/use-dayjs-locale'
-
-dayjs.extend(relativeTime)
 
 type Props = {
   items: ItemInChangesReview[]
@@ -83,10 +77,6 @@ type Props = {
 }
 
 export const ChangesReview: FC<Props> = (props) => {
-  // Re-render every minute to update the relative time.
-  use_periodic_re_render(60 * 1000)
-  use_dayjs_locale()
-
   const [last_clicked_file_index, set_last_clicked_file_index] = useState(
     () => {
       const first_non_deleted = props.items.findIndex(
@@ -336,8 +326,7 @@ export const ChangesReview: FC<Props> = (props) => {
 
   const has_stats = total_lines_added > 0 || total_lines_removed > 0
   const has_footer =
-    files_in_changes_review.length > 0 &&
-    (configuration !== null || props.created_at !== undefined || has_stats)
+    files_in_changes_review.length > 0 && (configuration !== null || has_stats)
 
   return (
     <Scrollable
@@ -663,23 +652,14 @@ export const ChangesReview: FC<Props> = (props) => {
                 </div>
               </div>
             )}
-            {(props.created_at !== undefined || has_stats) && (
-              <div className={styles.footer__right}>
-                {props.created_at !== undefined && (
-                  <span className={styles.footer__date}>
-                    {dayjs(props.created_at).fromNow()}
-                  </span>
-                )}
-                {has_stats && (
-                  <div className={styles.footer__stats}>
-                    <span className={styles.footer__stats__added}>
-                      +{total_lines_added}
-                    </span>
-                    <span className={styles.footer__stats__removed}>
-                      -{total_lines_removed}
-                    </span>
-                  </div>
-                )}
+            {has_stats && (
+              <div className={styles.footer__stats}>
+                <span className={styles.footer__stats__added}>
+                  +{total_lines_added}
+                </span>
+                <span className={styles.footer__stats__removed}>
+                  -{total_lines_removed}
+                </span>
               </div>
             )}
           </div>
