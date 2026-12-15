@@ -16,6 +16,8 @@ export const use_ghost_text = (params: {
   caret_position: number
 }) => {
   const [ghost_text, set_ghost_text] = useState('')
+  const ghost_text_ref = useRef('')
+  ghost_text_ref.current = ghost_text
   const ghost_text_debounce_timer_ref = useRef<ReturnType<
     typeof setTimeout
   > | null>(null)
@@ -95,7 +97,11 @@ export const use_ghost_text = (params: {
             const post_caret_range = range.cloneRange()
             post_caret_range.selectNodeContents(params.input_ref.current)
             post_caret_range.setStart(range.endContainer, range.endOffset)
-            const text_after_cursor = post_caret_range.toString()
+            const post_caret_fragment = post_caret_range.cloneContents()
+            post_caret_fragment
+              .querySelectorAll('span[data-type="ghost-text"]')
+              .forEach((el) => el.remove())
+            const text_after_cursor = post_caret_fragment.textContent || ''
 
             if (text_after_cursor === '' || /^\s/.test(text_after_cursor)) {
               const pre_caret_range = range.cloneRange()
@@ -124,7 +130,7 @@ export const use_ghost_text = (params: {
     }
 
     if (potential_ghost_text) {
-      if (ghost_text) {
+      if (ghost_text_ref.current) {
         set_ghost_text(potential_ghost_text)
       } else {
         ghost_text_debounce_timer_ref.current = setTimeout(() => {
@@ -145,7 +151,6 @@ export const use_ghost_text = (params: {
     params.caret_position,
     identifiers,
     params.is_focused,
-    ghost_text,
     params.input_ref,
     can_show_ghost_text
   ])

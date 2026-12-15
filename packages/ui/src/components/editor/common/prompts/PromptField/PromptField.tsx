@@ -174,6 +174,69 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
     handle_select_click
   } = use_dropdown(props)
 
+  const highlighted_html = useMemo(() => {
+    return get_highlighted_text({
+      text: props.value,
+      current_selection: props.current_selection,
+      context_file_paths: props.selected_files ?? [],
+      is_web_target: props.is_web_target,
+      tabs_config: {
+        count: props.tabs_count,
+        active_index: props.active_tab_index
+      }
+    })
+  }, [
+    props.value,
+    props.current_selection,
+    props.selected_files,
+    props.is_web_target,
+    props.tabs_count,
+    props.active_tab_index
+  ])
+
+  useEffect(() => {
+    if (!input_ref.current) return
+
+    let current_html = input_ref.current.innerHTML
+    if (input_ref.current.querySelector('span[data-type="ghost-text"]')) {
+      const clone = input_ref.current.cloneNode(true) as HTMLDivElement
+      clone
+        .querySelectorAll('span[data-type="ghost-text"]')
+        .forEach((el) => el.remove())
+      current_html = clone.innerHTML
+    }
+
+    if (current_html !== highlighted_html) {
+      const is_focused = document.activeElement === input_ref.current
+      const tab_changed = prev_tab_index_ref.current !== props.active_tab_index
+
+      let selection_start = 0
+      if (!tab_changed) {
+        selection_start = get_caret_position_from_div(input_ref.current)
+      }
+
+      input_ref.current.innerHTML = highlighted_html
+
+      if (tab_changed) {
+        prev_tab_index_ref.current = props.active_tab_index
+        const display_pos = map_raw_pos_to_display_pos({
+          raw_pos: props.value.length,
+          raw_text: props.value,
+          context_file_paths: props.selected_files ?? []
+        })
+        input_ref.current.focus()
+        set_caret_position_for_div(input_ref.current, display_pos)
+      } else if (is_focused) {
+        set_caret_position_for_div(input_ref.current, selection_start)
+      }
+    }
+  }, [
+    highlighted_html,
+    props.active_tab_index,
+    props.value,
+    props.selected_files
+  ])
+
   const { ghost_text, handle_accept_ghost_text } = use_ghost_text({
     value: props.value,
     input_ref,
@@ -243,58 +306,6 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
   )
 
   const is_mac = use_is_mac()
-
-  const highlighted_html = useMemo(() => {
-    return get_highlighted_text({
-      text: props.value,
-      current_selection: props.current_selection,
-      context_file_paths: props.selected_files ?? [],
-      is_web_target: props.is_web_target,
-      tabs_config: {
-        count: props.tabs_count,
-        active_index: props.active_tab_index
-      }
-    })
-  }, [
-    props.value,
-    props.current_selection,
-    props.selected_files,
-    props.is_web_target,
-    props.tabs_count,
-    props.active_tab_index
-  ])
-
-  useEffect(() => {
-    if (input_ref.current && input_ref.current.innerHTML !== highlighted_html) {
-      const is_focused = document.activeElement === input_ref.current
-      const tab_changed = prev_tab_index_ref.current !== props.active_tab_index
-
-      let selection_start = 0
-      if (!tab_changed) {
-        selection_start = get_caret_position_from_div(input_ref.current)
-      }
-
-      input_ref.current.innerHTML = highlighted_html
-
-      if (tab_changed) {
-        prev_tab_index_ref.current = props.active_tab_index
-        const display_pos = map_raw_pos_to_display_pos({
-          raw_pos: props.value.length,
-          raw_text: props.value,
-          context_file_paths: props.selected_files ?? []
-        })
-        input_ref.current.focus()
-        set_caret_position_for_div(input_ref.current, display_pos)
-      } else if (is_focused) {
-        set_caret_position_for_div(input_ref.current, selection_start)
-      }
-    }
-  }, [
-    highlighted_html,
-    props.active_tab_index,
-    props.value,
-    props.selected_files
-  ])
 
   const placeholder = useMemo(() => {
     return props.chat_history.length > 0
