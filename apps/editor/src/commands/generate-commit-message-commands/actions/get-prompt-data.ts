@@ -154,15 +154,8 @@ export const get_prompt_data = async (params: {
   let prompt_with_context:
     | { api_prompt: string; chatbot_prompt: string; cli_prompt: string }
     | undefined = undefined
-  const setting = vscode.workspace
-    .getConfiguration('codeWebChat')
-    .get<string>('useContextFilesInCommitMessagePrompt', 'ask')
 
-  if (
-    ordered_context_files.length > 0 &&
-    !params.skip_context_prompt &&
-    setting !== 'never'
-  ) {
+  if (ordered_context_files.length > 0 && !params.skip_context_prompt) {
     prompt_with_context = await build_commit_message_prompt({
       diff,
       repository: params.repository,
@@ -177,7 +170,6 @@ export const get_prompt_data = async (params: {
     prompt_diffs_only,
     prompt_without_context,
     prompt_with_context,
-    setting,
     is_single_change,
     staged_files: diff_file_paths
   }

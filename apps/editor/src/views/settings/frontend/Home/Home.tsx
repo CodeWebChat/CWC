@@ -139,7 +139,6 @@ type Props = {
   commit_message_instructions: string
   default_commit_message_instructions: string
   attach_ascii_tree_of_context: 'ask' | 'always' | 'never'
-  use_context_files_in_commit_message_prompt: 'ask' | 'always' | 'never'
   select_all_prompts_in_commit_messages_by_default: boolean
   default_action_for_commit_message: DefaultActionForCommitMessage
   update_check_frequency: 'hourly' | 'daily' | 'weekly' | 'monthly'
@@ -205,9 +204,6 @@ type Props = {
   on_select_default_cli_configuration: (cli_feature: string) => void
   on_commit_instructions_change: (instructions: string) => void
   on_attach_ascii_tree_of_context_change: (
-    value: 'ask' | 'always' | 'never'
-  ) => void
-  on_use_context_files_in_commit_message_prompt_change: (
     value: 'ask' | 'always' | 'never'
   ) => void
   on_select_all_prompts_in_commit_messages_by_default_change: (
@@ -409,12 +405,6 @@ export const Home: React.FC<Props> = (props) => {
           attach_ascii_tree_of_context={props.attach_ascii_tree_of_context}
           on_attach_ascii_tree_of_context_change={
             props.on_attach_ascii_tree_of_context_change
-          }
-          use_context_files_in_commit_message_prompt={
-            props.use_context_files_in_commit_message_prompt
-          }
-          on_use_context_files_in_commit_message_prompt_change={
-            props.on_use_context_files_in_commit_message_prompt_change
           }
           select_all_prompts_in_commit_messages_by_default={
             props.select_all_prompts_in_commit_messages_by_default

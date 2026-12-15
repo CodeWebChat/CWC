@@ -115,7 +115,6 @@ export const run_generate_action = async (params: {
       prompt_diffs_only,
       prompt_without_context,
       prompt_with_context,
-      setting,
       is_single_change,
       staged_files,
       was_empty_stage
@@ -190,10 +189,7 @@ export const run_generate_action = async (params: {
         const additional_tokens = prompt_with_context
           ? Math.ceil(prompt_with_context.api_prompt.length / 4) - skip_tokens
           : 0
-        if (
-          setting === 'ask' &&
-          (additional_tokens > 0 || diffs_only_tokens < skip_tokens)
-        ) {
+        if (additional_tokens > 0 || diffs_only_tokens < skip_tokens) {
           return 'context'
         }
 
@@ -226,180 +222,161 @@ export const run_generate_action = async (params: {
           final_chatbot_prompt = prompt_without_context.chatbot_prompt
           final_cli_prompt = prompt_without_context.cli_prompt
 
-          if (setting === 'diffs_only') {
-            final_api_prompt = prompt_diffs_only.api_prompt
-            final_chatbot_prompt = prompt_diffs_only.chatbot_prompt
-            final_cli_prompt = prompt_diffs_only.cli_prompt
-            step = 'action'
-          } else if (setting === 'always' && prompt_with_context) {
-            final_api_prompt = prompt_with_context.api_prompt
-            final_chatbot_prompt = prompt_with_context.chatbot_prompt
-            final_cli_prompt = prompt_with_context.cli_prompt
-            step = 'action'
-          } else if (setting === 'ask') {
-            const diffs_only_tokens = Math.ceil(
-              prompt_diffs_only.api_prompt.length / 4
+          const diffs_only_tokens = Math.ceil(
+            prompt_diffs_only.api_prompt.length / 4
+          )
+          const skip_tokens = Math.ceil(
+            prompt_without_context.api_prompt.length / 4
+          )
+          const additional_tokens = prompt_with_context
+            ? Math.ceil(prompt_with_context.api_prompt.length / 4) - skip_tokens
+            : 0
+
+          if (additional_tokens > 0 || diffs_only_tokens < skip_tokens) {
+            const include_files_and_context_label = t(
+              'command.generate-commit-message-command.attach-context-files.include-files-and-context'
             )
-            const skip_tokens = Math.ceil(
-              prompt_without_context.api_prompt.length / 4
+            const include_files_label = t(
+              'command.generate-commit-message-command.attach-context-files.include-files'
             )
-            const additional_tokens = prompt_with_context
-              ? Math.ceil(prompt_with_context.api_prompt.length / 4) -
-                skip_tokens
-              : 0
-
-            if (additional_tokens > 0 || diffs_only_tokens < skip_tokens) {
-              const include_files_and_context_label = t(
-                'command.generate-commit-message-command.attach-context-files.include-files-and-context'
-              )
-              const include_files_label = t(
-                'command.generate-commit-message-command.attach-context-files.include-files'
-              )
-              const diffs_only_label = t(
-                'command.generate-commit-message-command.attach-context-files.diffs-only'
-              )
-              const last_selected_id =
-                params.extension_context.workspaceState.get<string>(
-                  LAST_USE_CONTEXT_FILES_STATE_KEY,
-                  'attach'
-                )
-
-              const answer = await new Promise<string | undefined | 'back'>(
-                (resolve) => {
-                  const quick_pick = vscode.window.createQuickPick<
-                    vscode.QuickPickItem & { id: string }
-                  >()
-
-                  const items: (vscode.QuickPickItem & { id: string })[] = []
-
-                  if (diffs_only_tokens < skip_tokens) {
-                    items.push({
-                      label: diffs_only_label,
-                      description: display_token_count(diffs_only_tokens),
-                      id: 'diffs_only'
-                    })
-                  }
-
-                  items.push({
-                    label: include_files_label,
-                    description: display_token_count(skip_tokens),
-                    id: 'skip'
-                  })
-
-                  if (additional_tokens > 0) {
-                    items.push({
-                      label: include_files_and_context_label,
-                      description: `+${display_token_count(additional_tokens)}`,
-                      id: 'attach'
-                    })
-                  }
-
-                  quick_pick.items = items
-                  quick_pick.activeItems = [
-                    quick_pick.items.find((i) => i.id === last_selected_id) ||
-                      quick_pick.items[quick_pick.items.length - 1]
-                  ]
-                  quick_pick.title = t(
-                    'command.generate-commit-message-command.attach-context-files.title'
-                  )
-                  quick_pick.placeholder = t(
-                    'command.generate-commit-message-command.attach-context-files.placeholder'
-                  )
-                  quick_pick.ignoreFocusOut = true
-                  const close_button = {
-                    iconPath: new vscode.ThemeIcon('close'),
-                    tooltip: t('common.close')
-                  }
-                  quick_pick.buttons = [
-                    ...(show_back_button
-                      ? [vscode.QuickInputButtons.Back]
-                      : []),
-                    close_button
-                  ]
-
-                  let is_resolved = false
-
-                  quick_pick.onDidTriggerButton((button) => {
-                    if (button === vscode.QuickInputButtons.Back) {
-                      is_resolved = true
-                      resolve('back')
-                      quick_pick.hide()
-                    } else if (button === close_button) {
-                      is_resolved = true
-                      resolve(undefined)
-                      quick_pick.hide()
-                    }
-                  })
-
-                  quick_pick.onDidAccept(() => {
-                    is_resolved = true
-                    resolve(quick_pick.selectedItems[0]?.id)
-                    quick_pick.hide()
-                  })
-
-                  quick_pick.onDidHide(() => {
-                    if (!is_resolved) {
-                      resolve(show_back_button ? 'back' : undefined)
-                    }
-                    quick_pick.dispose()
-                  })
-
-                  quick_pick.show()
-                }
-              )
-
-              if (answer === 'back') {
-                if (was_empty_stage) {
-                  if (!show_back_button) {
-                    await vscode.commands.executeCommand(
-                      'git.unstageAll',
-                      repository
-                    )
-                    return
-                  }
-                  await vscode.commands.executeCommand(
-                    'git.unstageAll',
-                    repository
-                  )
-                  files_staged_by_action = false
-                  is_single_change_flow = false
-                  go_back_to_prompt_data = true
-                  break
-                }
-                return
-              }
-
-              if (answer === undefined) {
-                if (was_empty_stage) {
-                  await vscode.commands.executeCommand(
-                    'git.unstageAll',
-                    repository
-                  )
-                }
-                return
-              }
-
-              params.extension_context.workspaceState.update(
+            const diffs_only_label = t(
+              'command.generate-commit-message-command.attach-context-files.diffs-only'
+            )
+            const last_selected_id =
+              params.extension_context.workspaceState.get<string>(
                 LAST_USE_CONTEXT_FILES_STATE_KEY,
-                answer
+                'attach'
               )
 
-              if (answer === 'attach' && prompt_with_context) {
-                final_api_prompt = prompt_with_context.api_prompt
-                final_chatbot_prompt = prompt_with_context.chatbot_prompt
-                final_cli_prompt = prompt_with_context.cli_prompt
-              } else if (answer === 'diffs_only') {
-                final_api_prompt = prompt_diffs_only.api_prompt
-                final_chatbot_prompt = prompt_diffs_only.chatbot_prompt
-                final_cli_prompt = prompt_diffs_only.cli_prompt
+            const answer = await new Promise<string | undefined | 'back'>(
+              (resolve) => {
+                const quick_pick = vscode.window.createQuickPick<
+                  vscode.QuickPickItem & { id: string }
+                >()
+
+                const items: (vscode.QuickPickItem & { id: string })[] = []
+
+                if (diffs_only_tokens < skip_tokens) {
+                  items.push({
+                    label: diffs_only_label,
+                    description: display_token_count(diffs_only_tokens),
+                    id: 'diffs_only'
+                  })
+                }
+
+                items.push({
+                  label: include_files_label,
+                  description: display_token_count(skip_tokens),
+                  id: 'skip'
+                })
+
+                if (additional_tokens > 0) {
+                  items.push({
+                    label: include_files_and_context_label,
+                    description: `+${display_token_count(additional_tokens)}`,
+                    id: 'attach'
+                  })
+                }
+
+                quick_pick.items = items
+                quick_pick.activeItems = [
+                  quick_pick.items.find((i) => i.id === last_selected_id) ||
+                    quick_pick.items[quick_pick.items.length - 1]
+                ]
+                quick_pick.title = t(
+                  'command.generate-commit-message-command.attach-context-files.title'
+                )
+                quick_pick.placeholder = t(
+                  'command.generate-commit-message-command.attach-context-files.placeholder'
+                )
+                quick_pick.ignoreFocusOut = true
+                const close_button = {
+                  iconPath: new vscode.ThemeIcon('close'),
+                  tooltip: t('common.close')
+                }
+                quick_pick.buttons = [
+                  ...(show_back_button ? [vscode.QuickInputButtons.Back] : []),
+                  close_button
+                ]
+
+                let is_resolved = false
+
+                quick_pick.onDidTriggerButton((button) => {
+                  if (button === vscode.QuickInputButtons.Back) {
+                    is_resolved = true
+                    resolve('back')
+                    quick_pick.hide()
+                  } else if (button === close_button) {
+                    is_resolved = true
+                    resolve(undefined)
+                    quick_pick.hide()
+                  }
+                })
+
+                quick_pick.onDidAccept(() => {
+                  is_resolved = true
+                  resolve(quick_pick.selectedItems[0]?.id)
+                  quick_pick.hide()
+                })
+
+                quick_pick.onDidHide(() => {
+                  if (!is_resolved) {
+                    resolve(show_back_button ? 'back' : undefined)
+                  }
+                  quick_pick.dispose()
+                })
+
+                quick_pick.show()
               }
-              step = 'action'
-            } else {
-              step = 'action'
+            )
+
+            if (answer === 'back') {
+              if (was_empty_stage) {
+                if (!show_back_button) {
+                  await vscode.commands.executeCommand(
+                    'git.unstageAll',
+                    repository
+                  )
+                  return
+                }
+                await vscode.commands.executeCommand(
+                  'git.unstageAll',
+                  repository
+                )
+                files_staged_by_action = false
+                is_single_change_flow = false
+                go_back_to_prompt_data = true
+                break
+              }
+              return
             }
-          } else {
-            step = 'action'
+
+            if (answer === undefined) {
+              if (was_empty_stage) {
+                await vscode.commands.executeCommand(
+                  'git.unstageAll',
+                  repository
+                )
+              }
+              return
+            }
+
+            params.extension_context.workspaceState.update(
+              LAST_USE_CONTEXT_FILES_STATE_KEY,
+              answer
+            )
+
+            if (answer === 'attach' && prompt_with_context) {
+              final_api_prompt = prompt_with_context.api_prompt
+              final_chatbot_prompt = prompt_with_context.chatbot_prompt
+              final_cli_prompt = prompt_with_context.cli_prompt
+            } else if (answer === 'diffs_only') {
+              final_api_prompt = prompt_diffs_only.api_prompt
+              final_chatbot_prompt = prompt_diffs_only.chatbot_prompt
+              final_cli_prompt = prompt_diffs_only.cli_prompt
+            }
           }
+          step = 'action'
         } else if (step === 'action') {
           if (!current_action) {
             const mapped_default = !skip_default_action
@@ -461,8 +438,7 @@ export const run_generate_action = async (params: {
                       skip_tokens
                     : 0
                   const can_go_back_to_context =
-                    setting === 'ask' &&
-                    (additional_tokens > 0 || diffs_only_tokens < skip_tokens)
+                    additional_tokens > 0 || diffs_only_tokens < skip_tokens
 
                   const show_back_btn_here =
                     show_back_button || can_go_back_to_context

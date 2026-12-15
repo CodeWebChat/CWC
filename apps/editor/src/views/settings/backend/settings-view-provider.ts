@@ -115,19 +115,6 @@ export class SettingsViewProvider {
         } else if (message.command === 'UPDATE_ATTACH_ASCII_TREE_OF_CONTEXT') {
           await handlers.handle_update_attach_ascii_tree_of_context(message)
         } else if (
-          message.command === 'GET_USE_CONTEXT_FILES_IN_COMMIT_MESSAGE_PROMPT'
-        ) {
-          await handlers.handle_get_use_context_files_in_commit_message_prompt(
-            this
-          )
-        } else if (
-          message.command ===
-          'UPDATE_USE_CONTEXT_FILES_IN_COMMIT_MESSAGE_PROMPT'
-        ) {
-          await handlers.handle_update_use_context_files_in_commit_message_prompt(
-            message
-          )
-        } else if (
           message.command ==
           'GET_SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
         ) {
@@ -301,9 +288,6 @@ export class SettingsViewProvider {
           void handlers.handle_get_edit_files_system_instructions(this)
           void handlers.handle_get_commit_message_instructions(this)
           void handlers.handle_get_attach_ascii_tree_of_context(this)
-          void handlers.handle_get_use_context_files_in_commit_message_prompt(
-            this
-          )
           void handlers.handle_get_include_prompts_in_commit_messages(this)
           void handlers.handle_get_default_action_for_commit_message(this)
           void handlers.handle_get_update_check_frequency(this)

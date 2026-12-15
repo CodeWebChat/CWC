@@ -102,7 +102,6 @@ export const Settings = () => {
       settings_hook.commit_message_instructions !== undefined &&
       settings_hook.default_commit_message_instructions !== undefined &&
       settings_hook.attach_ascii_tree_of_context !== undefined &&
-      settings_hook.use_context_files_in_commit_message_prompt !== undefined &&
       settings_hook.select_all_prompts_in_commit_messages_by_default !==
         undefined &&
       settings_hook.default_action_for_commit_message !== undefined &&
@@ -154,9 +153,6 @@ export const Settings = () => {
         }
         attach_ascii_tree_of_context={
           settings_hook.attach_ascii_tree_of_context!
-        }
-        use_context_files_in_commit_message_prompt={
-          settings_hook.use_context_files_in_commit_message_prompt!
         }
         select_all_prompts_in_commit_messages_by_default={
           settings_hook.select_all_prompts_in_commit_messages_by_default!
@@ -235,9 +231,6 @@ export const Settings = () => {
         }
         on_attach_ascii_tree_of_context_change={
           settings_hook.handle_attach_ascii_tree_of_context_change
-        }
-        on_use_context_files_in_commit_message_prompt_change={
-          settings_hook.handle_use_context_files_in_commit_message_prompt_change
         }
         on_select_all_prompts_in_commit_messages_by_default_change={
           settings_hook.handle_select_all_prompts_in_commit_messages_by_default_change

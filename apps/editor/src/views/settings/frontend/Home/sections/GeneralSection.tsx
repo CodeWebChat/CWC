@@ -39,10 +39,6 @@ type Props = {
   on_attach_ascii_tree_of_context_change: (
     value: 'ask' | 'always' | 'never'
   ) => void
-  use_context_files_in_commit_message_prompt: 'ask' | 'always' | 'never'
-  on_use_context_files_in_commit_message_prompt_change: (
-    value: 'ask' | 'always' | 'never'
-  ) => void
   select_all_prompts_in_commit_messages_by_default: boolean
   on_select_all_prompts_in_commit_messages_by_default_change: (
     enabled: boolean
@@ -358,36 +354,6 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
                   ]}
                   value={props.default_action_for_commit_message}
                   onChange={props.on_default_action_for_commit_message_change}
-                />
-              }
-            />
-            <UiItem
-              title={t(
-                'general.commits.use-context-files-in-commit-message-prompt.title'
-              )}
-              description={t(
-                'general.commits.use-context-files-in-commit-message-prompt.description'
-              )}
-              slot_right={
-                <UiDropdown
-                  options={[
-                    {
-                      value: 'ask',
-                      label: t('common.ask')
-                    },
-                    {
-                      value: 'always',
-                      label: t('common.always')
-                    },
-                    {
-                      value: 'never',
-                      label: t('common.never')
-                    }
-                  ]}
-                  value={props.use_context_files_in_commit_message_prompt}
-                  onChange={
-                    props.on_use_context_files_in_commit_message_prompt_change
-                  }
                 />
               }
             />

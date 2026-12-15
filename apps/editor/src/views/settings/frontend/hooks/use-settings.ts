@@ -76,10 +76,6 @@ export const use_settings = (vscode: any) => {
   const [attach_ascii_tree_of_context, set_attach_ascii_tree_of_context] =
     useState<'ask' | 'always' | 'never' | undefined>(undefined)
   const [
-    use_context_files_in_commit_message_prompt,
-    set_use_context_files_in_commit_message_prompt
-  ] = useState<'ask' | 'always' | 'never' | undefined>(undefined)
-  const [
     select_all_prompts_in_commit_messages_by_default,
     set_select_all_prompts_in_commit_messages_by_default
   ] = useState<boolean | undefined>(undefined)
@@ -131,9 +127,6 @@ export const use_settings = (vscode: any) => {
     })
     post_message(vscode, {
       command: 'GET_ATTACH_ASCII_TREE_OF_CONTEXT'
-    })
-    post_message(vscode, {
-      command: 'GET_USE_CONTEXT_FILES_IN_COMMIT_MESSAGE_PROMPT'
     })
     post_message(vscode, {
       command: 'GET_SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
@@ -195,10 +188,6 @@ export const use_settings = (vscode: any) => {
         set_agentic_search_auto_context_additional_instructions(message.enabled)
       } else if (message.command === 'ATTACH_ASCII_TREE_OF_CONTEXT') {
         set_attach_ascii_tree_of_context(message.value)
-      } else if (
-        message.command === 'USE_CONTEXT_FILES_IN_COMMIT_MESSAGE_PROMPT'
-      ) {
-        set_use_context_files_in_commit_message_prompt(message.value)
       } else if (
         message.command === 'SELECT_ALL_PROMPTS_IN_COMMIT_MESSAGES_BY_DEFAULT'
       ) {
@@ -446,16 +435,6 @@ export const use_settings = (vscode: any) => {
     })
   }
 
-  const handle_use_context_files_in_commit_message_prompt_change = (
-    value: 'ask' | 'always' | 'never'
-  ) => {
-    set_use_context_files_in_commit_message_prompt(value)
-    post_message(vscode, {
-      command: 'UPDATE_USE_CONTEXT_FILES_IN_COMMIT_MESSAGE_PROMPT',
-      value
-    })
-  }
-
   const handle_select_all_prompts_in_commit_messages_by_default_change = (
     enabled: boolean
   ) => {
@@ -617,7 +596,6 @@ export const use_settings = (vscode: any) => {
     agentic_search_auto_context_confirmation,
     agentic_search_auto_context_additional_instructions,
     attach_ascii_tree_of_context,
-    use_context_files_in_commit_message_prompt,
     select_all_prompts_in_commit_messages_by_default,
     default_action_for_commit_message,
     edit_files_system_instructions,
@@ -653,7 +631,6 @@ export const use_settings = (vscode: any) => {
     handle_agentic_search_auto_context_confirmation_change,
     handle_agentic_search_auto_context_additional_instructions_change,
     handle_attach_ascii_tree_of_context_change,
-    handle_use_context_files_in_commit_message_prompt_change,
     handle_select_all_prompts_in_commit_messages_by_default_change,
     handle_default_action_for_commit_message_change,
     handle_edit_files_system_instructions_change,
