@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Textarea } from './Textarea'
+import { Textarea, TextareaActionButton } from './Textarea'
 
 export default {
   component: Textarea
@@ -42,9 +42,13 @@ export const WithAction = () => {
       on_change={set_value}
       placeholder="Text area with action"
       min_rows={3}
-      action_icon="clear-all"
-      action_title="Clear text"
-      on_action_click={() => set_value('')}
+      action={
+        <TextareaActionButton
+          codicon_icon="clear-all"
+          title="Clear text"
+          on_click={() => set_value('')}
+        />
+      }
     />
   )
 }

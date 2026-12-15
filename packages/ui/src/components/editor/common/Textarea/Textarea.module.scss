@@ -22,6 +22,14 @@
   float: right;
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  margin-top: -1px;
+}
+
+.action-button {
   width: 14px;
   height: 14px;
   display: flex;
@@ -30,8 +38,6 @@
   cursor: pointer;
   color: var(--vscode-icon-foreground);
   opacity: var(--dimmed-opacity);
-  margin-left: 6px;
-  margin-top: -1px;
 
   &::before {
     font-size: 13px;

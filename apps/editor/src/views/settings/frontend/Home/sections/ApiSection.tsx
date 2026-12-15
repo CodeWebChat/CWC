@@ -5,7 +5,10 @@ import { Notices as UiNotices } from '@ui/components/editor/settings-view/Notice
 import { Item as UiItem } from '@ui/components/editor/settings-view/Item'
 import { Button } from '@ui/components/editor/common/Button'
 import { DefaultConfigurationSelector } from '@ui/components/editor/settings-view/DefaultConfigurationSelector'
-import { Textarea as UiTextarea } from '@ui/components/editor/common/Textarea'
+import {
+  Textarea as UiTextarea,
+  TextareaActionButton as UiTextareaActionButton
+} from '@ui/components/editor/common/Textarea'
 import { ApiConfiguration, Provider } from '@/views/settings/types/messages'
 import { ApiFeature } from '@/views/shared/types/api-features'
 import { Translation, use_translation } from '../../i18n/use-translation'
@@ -321,14 +324,16 @@ export const ApiSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
               min_rows={3}
               on_change={props.set_edit_files_instructions}
               on_blur={props.on_edit_files_instructions_blur}
-              action_icon={
+              action={
                 props.edit_files_instructions !==
-                props.default_edit_files_instructions
-                  ? 'discard'
-                  : undefined
+                props.default_edit_files_instructions ? (
+                  <UiTextareaActionButton
+                    codicon_icon="discard"
+                    title={t('general.action.restore-default')}
+                    on_click={props.on_restore_edit_files_instructions}
+                  />
+                ) : undefined
               }
-              action_title={t('general.action.restore-default')}
-              on_action_click={props.on_restore_edit_files_instructions}
             />
           </UiItem>
         </UiGroup>

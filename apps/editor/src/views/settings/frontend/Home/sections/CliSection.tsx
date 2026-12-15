@@ -7,7 +7,10 @@ import { Button } from '@ui/components/editor/common/Button'
 import { SortableList } from '@ui/components/editor/settings-view/SortableList'
 import { IconButton } from '@ui/components/editor/common/IconButton'
 import { Dropdown as UiDropdown } from '@ui/components/editor/common/Dropdown'
-import { Textarea as UiTextarea } from '@ui/components/editor/common/Textarea'
+import {
+  Textarea as UiTextarea,
+  TextareaActionButton as UiTextareaActionButton
+} from '@ui/components/editor/common/Textarea'
 import { Toggler as UiToggler } from '@ui/components/editor/common/Toggler'
 import { DefaultConfigurationSelector } from '@ui/components/editor/settings-view/DefaultConfigurationSelector'
 import { CliConfiguration } from '@/types/cli-configuration'
@@ -227,14 +230,16 @@ export const CliSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
               min_rows={3}
               on_change={props.set_agentic_search_instructions}
               on_blur={props.on_agentic_search_instructions_blur}
-              action_icon={
+              action={
                 props.agentic_search_instructions !=
-                props.default_agentic_search_instructions
-                  ? 'discard'
-                  : undefined
+                props.default_agentic_search_instructions ? (
+                  <UiTextareaActionButton
+                    codicon_icon="discard"
+                    title={t('general.action.restore-default')}
+                    on_click={props.on_restore_agentic_search_instructions}
+                  />
+                ) : undefined
               }
-              action_title={t('general.action.restore-default')}
-              on_action_click={props.on_restore_agentic_search_instructions}
             />
           </UiItem>
           <UiItem

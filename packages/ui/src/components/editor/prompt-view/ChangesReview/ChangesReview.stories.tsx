@@ -111,11 +111,8 @@ const InteractiveChangesReview = (props: any) => {
         fix: 'Fix',
         fix_all: 'Fix all',
         no_changes_to_review_yet: 'No changes to review yet...',
-        edit: 'Edit',
         describe_changes: 'Describe changes',
         restore_original: 'Restore original',
-        cancel: 'Cancel',
-        save: 'Save',
         ...props.translations
       }}
       on_edit_changes_description={(value) => {

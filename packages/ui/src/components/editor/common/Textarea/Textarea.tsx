@@ -8,19 +8,43 @@ import {
 
 type Props = {
   id?: string
+  className?: string
   value?: string
   placeholder?: string
   autofocus?: boolean
   min_rows?: number
-  max_rows?: number
   blur_on_enter?: boolean
   on_change: (value: string) => void
   on_blur?: () => void
   on_key_down?: (e: React.KeyboardEvent<HTMLDivElement>) => void
   onFocus?: (e: React.FocusEvent<HTMLDivElement>) => void
-  action_icon?: string
-  action_title?: string
-  on_action_click?: () => void
+  action?: React.ReactNode
+}
+
+type TextareaActionButtonProps = {
+  codicon_icon: string
+  title?: string
+  on_click: (e: React.MouseEvent<HTMLButtonElement>) => void
+  style?: React.CSSProperties
+}
+
+export const TextareaActionButton: React.FC<TextareaActionButtonProps> = (
+  props
+) => {
+  return (
+    <button
+      type="button"
+      className={cn(
+        styles['action-button'],
+        'codicon',
+        `codicon-${props.codicon_icon}`
+      )}
+      title={props.title}
+      style={props.style}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={props.on_click}
+    />
+  )
 }
 
 export const Textarea = React.forwardRef<HTMLDivElement, Props>(
@@ -222,31 +246,10 @@ export const Textarea = React.forwardRef<HTMLDivElement, Props>(
 
     return (
       <div
-        className={styles.wrapper}
+        className={cn(styles.wrapper, props.className)}
         onClick={() => internal_ref.current?.focus()}
-        style={{
-          maxHeight: props.max_rows
-            ? `calc(${props.max_rows * 1.4}em + 10px)`
-            : undefined,
-          overflowY: props.max_rows ? 'auto' : undefined
-        }}
       >
-        {props.action_icon && props.on_action_click && (
-          <div
-            className={cn(
-              styles.action,
-              'codicon',
-              `codicon-${props.action_icon}`
-            )}
-            title={props.action_title}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={(e) => {
-              e.stopPropagation()
-              internal_ref.current?.focus()
-              props.on_action_click?.()
-            }}
-          />
-        )}
+        {props.action && <div className={styles.action}>{props.action}</div>}
         <div
           id={props.id}
           ref={set_ref}

@@ -696,11 +696,8 @@ export const Prompt = () => {
                   no_changes_to_review_yet: t(
                     'changes-review.no-changes-to-review-yet'
                   ),
-                  edit: t('action.edit'),
                   describe_changes: t('changes-review.describe-changes'),
-                  restore_original: t('changes-review.restore-original'),
-                  cancel: t('action.cancel'),
-                  save: t('action.save')
+                  restore_original: t('changes-review.restore-original')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}

@@ -6,7 +6,10 @@ import { Group as UiGroup } from '@ui/components/editor/settings-view/Group/Grou
 import { Section as UiSection } from '@ui/components/editor/settings-view/Section'
 import { TextButton as UiTextButton } from '@ui/components/editor/common/TextButton'
 import { Input as UiInput } from '@ui/components/editor/common/Input'
-import { Textarea as UiTextarea } from '@ui/components/editor/common/Textarea'
+import {
+  Textarea as UiTextarea,
+  TextareaActionButton as UiTextareaActionButton
+} from '@ui/components/editor/common/Textarea'
 import { Notices as UiNotices } from '@ui/components/editor/settings-view/Notices'
 import { Translation, use_translation } from '../../i18n/use-translation'
 import { NavItem } from '../Home'
@@ -308,14 +311,16 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
                 min_rows={3}
                 on_change={props.set_commit_instructions}
                 on_blur={props.on_commit_instructions_blur}
-                action_icon={
+                action={
                   props.commit_instructions !==
-                  props.default_commit_instructions
-                    ? 'discard'
-                    : undefined
+                  props.default_commit_instructions ? (
+                    <UiTextareaActionButton
+                      codicon_icon="discard"
+                      title={t('general.action.restore-default')}
+                      on_click={props.on_restore_commit_instructions}
+                    />
+                  ) : undefined
                 }
-                action_title={t('general.action.restore-default')}
-                on_action_click={props.on_restore_commit_instructions}
               />
             </UiItem>
             <UiItem
@@ -451,13 +456,16 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
                 min_rows={3}
                 on_change={props.set_voice_instructions}
                 on_blur={props.on_voice_instructions_blur}
-                action_icon={
-                  props.voice_instructions !== props.default_voice_instructions
-                    ? 'discard'
-                    : undefined
+                action={
+                  props.voice_instructions !==
+                  props.default_voice_instructions ? (
+                    <UiTextareaActionButton
+                      codicon_icon="discard"
+                      title={t('general.action.restore-default')}
+                      on_click={props.on_restore_voice_instructions}
+                    />
+                  ) : undefined
                 }
-                action_title={t('general.action.restore-default')}
-                on_action_click={props.on_restore_voice_instructions}
               />
             </UiItem>
             <UiItem

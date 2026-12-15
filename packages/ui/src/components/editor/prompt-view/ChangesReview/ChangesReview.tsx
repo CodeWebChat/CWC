@@ -14,9 +14,7 @@ import cn from '@shared/utils/classnames'
 import styles from './ChangesReview.module.scss'
 import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
-import { DimmedTextButton } from '../../common/DimmedTextButton'
-import { Textarea } from '../../common/Textarea'
-import { Button } from '../../common/Button'
+import { Textarea, TextareaActionButton } from '../../common/Textarea'
 import { ChatbotIcon } from '../../common/ChatbotIcon'
 import { StatusBar } from '../StatusBar'
 
@@ -68,11 +66,8 @@ type Props = {
     fix: string
     fix_all: string
     no_changes_to_review_yet: string
-    edit: string
     describe_changes: string
     restore_original: string
-    cancel: string
-    save: string
   }
 }
 
@@ -92,9 +87,6 @@ export const ChangesReview: FC<Props> = (props) => {
   )
   const [is_fixing_all, set_is_fixing_all] = useState(false)
   const [has_attempted_auto_fix, set_has_attempted_auto_fix] = useState(false)
-  const [description_expanded, set_description_expanded] = useState(false)
-  const [is_editing_description, set_is_editing_description] = useState(false)
-  const [edited_description, set_edited_description] = useState('')
   const scroll_top_ref = useRef(0)
   const scrollable_ref = useRef<any>(null)
 
@@ -233,10 +225,10 @@ export const ChangesReview: FC<Props> = (props) => {
 
   const get_description_font_size_class = (text: string): string => {
     const length = text.length
-    if (length < 80) {
-      return styles['description--large']
-    } else if (length > 160) {
+    if (length === 0 || length > 160) {
       return styles['description--small']
+    } else if (length < 80) {
+      return styles['description--large']
     }
     return ''
   }
@@ -252,17 +244,15 @@ export const ChangesReview: FC<Props> = (props) => {
   const displayed_description =
     props.changes_description ?? simplified_instructions
 
+  const [description, set_description] = useState(displayed_description)
+
   useEffect(() => {
-    set_is_editing_description(false)
-  }, [props.created_at])
+    set_description(displayed_description)
+  }, [props.created_at, simplified_instructions])
 
-  const handle_save_description = () => {
-    set_is_editing_description(false)
-    props.on_edit_changes_description(edited_description)
-  }
-
-  const handle_cancel_edit_description = () => {
-    set_is_editing_description(false)
+  const handle_description_change = (value: string) => {
+    set_description(value)
+    props.on_edit_changes_description(value)
   }
 
   const { total_lines_added, total_lines_removed } = useMemo(() => {
@@ -340,91 +330,31 @@ export const ChangesReview: FC<Props> = (props) => {
     >
       <div className={styles.container}>
         <div className={styles.content}>
-          {(displayed_description || files_in_changes_review.length > 0) && (
+          {(description || files_in_changes_review.length > 0) && (
             <div className={styles['description-section']}>
-              {is_editing_description ? (
-                <div className={styles['description-editor']}>
-                  <Textarea
-                    value={edited_description}
-                    on_change={set_edited_description}
-                    placeholder={props.translations.describe_changes}
-                    autofocus
-                    min_rows={1}
-                    max_rows={6}
-                    on_key_down={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault()
-                        handle_save_description()
-                      } else if (e.key === 'Escape') {
-                        e.preventDefault()
-                        handle_cancel_edit_description()
+              <Textarea
+                className={cn(
+                  styles.description,
+                  get_description_font_size_class(description)
+                )}
+                value={description}
+                on_change={handle_description_change}
+                placeholder={props.translations.describe_changes}
+                min_rows={1}
+                action={
+                  simplified_instructions &&
+                  description !== simplified_instructions ? (
+                    <TextareaActionButton
+                      codicon_icon="discard"
+                      title={props.translations.restore_original}
+                      on_click={() =>
+                        handle_description_change(simplified_instructions)
                       }
-                    }}
-                    action_icon={
-                      simplified_instructions &&
-                      edited_description !== simplified_instructions
-                        ? 'discard'
-                        : undefined
-                    }
-                    action_title={props.translations.restore_original}
-                    on_action_click={() =>
-                      set_edited_description(simplified_instructions)
-                    }
-                  />
-                  <div className={styles['description-editor__actions']}>
-                    <Button is_small on_click={handle_save_description}>
-                      {props.translations.save}
-                    </Button>
-                    <Button
-                      is_small
-                      is_secondary
-                      on_click={handle_cancel_edit_description}
-                    >
-                      {props.translations.cancel}
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  {displayed_description && (
-                    <div
-                      className={cn(
-                        styles.description,
-                        get_description_font_size_class(displayed_description),
-                        {
-                          [styles['description--expanded']]:
-                            description_expanded
-                        }
-                      )}
-                      title={props.changes_description ?? props.instructions}
-                      onClick={() => {
-                        if (
-                          typeof window !== 'undefined' &&
-                          window.getSelection()?.toString()
-                        )
-                          return
-                        set_description_expanded(!description_expanded)
-                      }}
-                    >
-                      {displayed_description}
-                    </div>
-                  )}
-                  {files_in_changes_review.length > 0 && (
-                    <div className={styles['description-action']}>
-                      <DimmedTextButton
-                        on_click={() => {
-                          set_edited_description(displayed_description)
-                          set_is_editing_description(true)
-                        }}
-                      >
-                        {displayed_description
-                          ? props.translations.edit
-                          : props.translations.describe_changes}
-                      </DimmedTextButton>
-                    </div>
-                  )}
-                </>
-              )}
+                      style={{ marginTop: description ? '3px' : '1px' }}
+                    />
+                  ) : undefined
+                }
+              />
             </div>
           )}
 
