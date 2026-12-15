@@ -1,15 +1,18 @@
 import styles from './Configurations.module.scss'
 import cn from '@shared/utils/classnames'
 import { ReactSortable } from 'react-sortablejs'
+import { CHATBOTS } from '@shared/constants/chatbots'
 import { IconButton } from '../../common/IconButton'
 import { Button } from '../../common/Button'
 import { Icon } from '../../common/Icon'
+import { ChatbotIcon } from '../../common/ChatbotIcon'
 
 export namespace Configurations {
   export type Configuration = {
     id: string
     title: string
     details?: string[]
+    chatbot?: keyof typeof CHATBOTS
     icon?: Icon.Variant
     is_pinned?: boolean
   }
@@ -70,9 +73,13 @@ export const Configurations: React.FC<Configurations.Props> = (props) => {
               <span className="codicon codicon-gripper" />
             </div>
           )}
-          {configuration.icon && (
+          {(configuration.chatbot || configuration.icon) && (
             <div className={styles.configurations__item__left__icon}>
-              <Icon variant={configuration.icon} />
+              {configuration.chatbot ? (
+                <ChatbotIcon chatbot={configuration.chatbot} />
+              ) : (
+                configuration.icon && <Icon variant={configuration.icon} />
+              )}
             </div>
           )}
           <div className={styles.configurations__item__left__text}>

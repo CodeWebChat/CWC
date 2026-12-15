@@ -23,7 +23,6 @@ import { Header } from './components/Header'
 import { SelectionState } from '@/views/prompt/types/messages'
 import { use_is_landscape } from '../../hooks/use-is-landscape'
 import { use_translation } from '../../i18n/use-translation'
-import { Icon } from '@ui/components/editor/common/Icon'
 import { CHATBOTS } from '@shared/constants/chatbots'
 
 type Props = {
@@ -159,29 +158,6 @@ type Props = {
   on_run_browser: () => void
 }
 
-const chatbot_to_icon: Record<keyof typeof CHATBOTS, Icon.Variant> = {
-  'AI Studio': 'AI_STUDIO',
-  ChatGPT: 'CHATGPT',
-  Claude: 'CLAUDE',
-  Copilot: 'COPILOT',
-  DeepSeek: 'DEEPSEEK',
-  Doubao: 'DOUBAO',
-  Gemini: 'GEMINI',
-  'GitHub Copilot': 'GITHUB_COPILOT',
-  Grok: 'GROK',
-  HuggingChat: 'HUGGING_CHAT',
-  'Kimi (China)': 'KIMI',
-  'Kimi (Global)': 'KIMI',
-  Mistral: 'MISTRAL',
-  'Meta AI': 'META',
-  Arena: 'ARENA',
-  Qwen: 'QWEN',
-  Together: 'TOGETHER',
-  Yuanbao: 'YUANBAO',
-  'Z (China)': 'Z_AI',
-  'Z (Global)': 'Z_AI'
-}
-
 export const MainView: React.FC<Props> = (props) => {
   const { t } = use_translation()
   const is_landscape = use_is_landscape()
@@ -287,9 +263,7 @@ export const MainView: React.FC<Props> = (props) => {
         title: display_name,
         details: get_details(),
         is_pinned: web_configuration.is_pinned,
-        icon: web_configuration.chatbot
-          ? chatbot_to_icon[web_configuration.chatbot]
-          : undefined
+        chatbot: web_configuration.chatbot
       }
     })
 

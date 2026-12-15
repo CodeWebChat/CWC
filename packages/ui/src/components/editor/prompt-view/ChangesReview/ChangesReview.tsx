@@ -10,6 +10,7 @@ import {
   CliConfigurationDetails,
   WebConfigurationDetails
 } from '@shared/types/stashed-changes-item'
+import { CHATBOTS } from '@shared/constants/chatbots'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 import cn from '@shared/utils/classnames'
 import styles from './ChangesReview.module.scss'
@@ -18,6 +19,7 @@ import { Scrollable } from '../../common/Scrollable'
 import { DimmedTextButton } from '../../common/DimmedTextButton'
 import { Textarea } from '../../common/Textarea'
 import { Button } from '../../common/Button'
+import { ChatbotIcon } from '../../common/ChatbotIcon'
 import { StatusBar } from '../StatusBar'
 import { use_periodic_re_render } from '@ui/hooks/use-periodic-re-render'
 import { use_dayjs_locale } from '@ui/hooks/use-dayjs-locale'
@@ -287,10 +289,55 @@ export const ChangesReview: FC<Props> = (props) => {
     }
   }, [files_in_changes_review])
 
+  const configuration = useMemo<{
+    title: string
+    details: string[]
+    chatbot?: keyof typeof CHATBOTS
+  } | null>(() => {
+    if (props.api_configuration_details) {
+      return {
+        title: props.api_configuration_details.model,
+        details: [
+          props.api_configuration_details.provider,
+          props.api_configuration_details.reasoning_effort
+        ].filter(Boolean) as string[]
+      }
+    }
+    if (props.cli_configuration_details) {
+      return {
+        title: props.cli_configuration_details.agent,
+        details: [props.cli_configuration_details.flags].filter(
+          Boolean
+        ) as string[]
+      }
+    }
+    if (props.web_configuration_details) {
+      const { chatbot, model, reasoning_effort } =
+        props.web_configuration_details
+      const chatbot_key = chatbot as keyof typeof CHATBOTS
+      const model_display_name =
+        model && CHATBOTS[chatbot_key]
+          ? CHATBOTS[chatbot_key].models?.[model]?.label || model
+          : model
+      return {
+        title: chatbot,
+        details: [model_display_name, reasoning_effort].filter(
+          Boolean
+        ) as string[],
+        chatbot: chatbot_key
+      }
+    }
+    return null
+  }, [
+    props.api_configuration_details,
+    props.cli_configuration_details,
+    props.web_configuration_details
+  ])
+
   const has_stats = total_lines_added > 0 || total_lines_removed > 0
   const has_footer =
     files_in_changes_review.length > 0 &&
-    (props.created_at !== undefined || has_stats)
+    (configuration !== null || props.created_at !== undefined || has_stats)
 
   return (
     <Scrollable
@@ -593,66 +640,46 @@ export const ChangesReview: FC<Props> = (props) => {
               {props.translations.no_changes_to_review_yet}
             </div>
           )}
-          {props.api_configuration_details && (
-            <div className={styles.configuration}>
-              {[
-                props.api_configuration_details.provider,
-                props.api_configuration_details.model,
-                props.api_configuration_details.reasoning_effort
-              ]
-                .filter(Boolean)
-                .map((item, i) => (
-                  <div key={i} title={item!}>
-                    {item}
-                  </div>
-                ))}
-            </div>
-          )}
-          {props.cli_configuration_details && (
-            <div className={styles.configuration}>
-              {[
-                props.cli_configuration_details.agent,
-                props.cli_configuration_details.flags
-              ]
-                .filter(Boolean)
-                .map((item, i) => (
-                  <div key={i} title={item!}>
-                    {item}
-                  </div>
-                ))}
-            </div>
-          )}
-          {props.web_configuration_details && (
-            <div className={styles.configuration}>
-              {[
-                props.web_configuration_details.chatbot,
-                props.web_configuration_details.model,
-                props.web_configuration_details.reasoning_effort
-              ]
-                .filter(Boolean)
-                .map((item, i) => (
-                  <div key={i} title={item!}>
-                    {item}
-                  </div>
-                ))}
-            </div>
-          )}
         </div>
         {has_footer && (
           <div className={styles.footer}>
-            {props.created_at !== undefined && (
-              <span className={styles.footer__date}>
-                {dayjs(props.created_at).fromNow()}
-              </span>
+            {configuration && (
+              <div
+                className={styles.footer__configuration}
+                title={[configuration.title, ...configuration.details].join(
+                  ' · '
+                )}
+              >
+                {configuration.chatbot && (
+                  <div className={styles.footer__configuration__icon}>
+                    <ChatbotIcon chatbot={configuration.chatbot} />
+                  </div>
+                )}
+                <div className={styles.footer__configuration__text}>
+                  <span>{configuration.title}</span>
+                  {configuration.details.length > 0 && (
+                    <span>{configuration.details.join(' · ')}</span>
+                  )}
+                </div>
+              </div>
             )}
-            {has_stats && (
-              <div className={styles.footer__stats}>
-                <span className={styles.footer__stats__added}>
-                  +{total_lines_added}
-                </span>
-                <span className={styles.footer__stats__removed}>
-                  -{total_lines_removed}
-                </span>
+            {(props.created_at !== undefined || has_stats) && (
+              <div className={styles.footer__right}>
+                {props.created_at !== undefined && (
+                  <span className={styles.footer__date}>
+                    {dayjs(props.created_at).fromNow()}
+                  </span>
+                )}
+                {has_stats && (
+                  <div className={styles.footer__stats}>
+                    <span className={styles.footer__stats__added}>
+                      +{total_lines_added}
+                    </span>
+                    <span className={styles.footer__stats__removed}>
+                      -{total_lines_removed}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
           </div>

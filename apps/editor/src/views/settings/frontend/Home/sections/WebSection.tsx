@@ -11,7 +11,7 @@ import { SortableStringList } from '@ui/components/editor/settings-view/Sortable
 import { DefaultConfigurationSelector } from '@ui/components/editor/settings-view/DefaultConfigurationSelector'
 import { Notices as UiNotices } from '@ui/components/editor/settings-view/Notices'
 import { WebConfiguration } from '@/types/web-configuration'
-import { Icon } from '@ui/components/editor/common/Icon'
+import { ChatbotIcon } from '@ui/components/editor/common/ChatbotIcon'
 import { CHATBOTS } from '@shared/constants/chatbots'
 import { use_translation, Translation } from '../../i18n/use-translation'
 import { NavItem } from '../Home'
@@ -43,29 +43,6 @@ type Props = {
   ai_studio_user_id: number | null
   on_gemini_user_id_change: (id: number | null) => void
   on_ai_studio_user_id_change: (id: number | null) => void
-}
-
-const chatbot_to_icon: Record<keyof typeof CHATBOTS, Icon.Variant> = {
-  'AI Studio': 'AI_STUDIO',
-  ChatGPT: 'CHATGPT',
-  Claude: 'CLAUDE',
-  Copilot: 'COPILOT',
-  DeepSeek: 'DEEPSEEK',
-  Doubao: 'DOUBAO',
-  Gemini: 'GEMINI',
-  'GitHub Copilot': 'GITHUB_COPILOT',
-  Grok: 'GROK',
-  HuggingChat: 'HUGGING_CHAT',
-  'Kimi (China)': 'KIMI',
-  'Kimi (Global)': 'KIMI',
-  Mistral: 'MISTRAL',
-  'Meta AI': 'META',
-  Arena: 'ARENA',
-  Qwen: 'QWEN',
-  Together: 'TOGETHER',
-  Yuanbao: 'YUANBAO',
-  'Z (China)': 'Z_AI',
-  'Z (Global)': 'Z_AI'
 }
 
 export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
@@ -261,7 +238,7 @@ export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
 
                 return (
                   <>
-                    {config.chatbot && chatbot_to_icon[config.chatbot] && (
+                    {config.chatbot && (
                       <div
                         style={{
                           width: 16,
@@ -272,7 +249,7 @@ export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
                           fill: 'var(--vscode-foreground)'
                         }}
                       >
-                        <Icon variant={chatbot_to_icon[config.chatbot]} />
+                        <ChatbotIcon chatbot={config.chatbot} />
                       </div>
                     )}
                     <div
