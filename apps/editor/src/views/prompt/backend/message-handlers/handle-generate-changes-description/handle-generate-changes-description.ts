@@ -218,7 +218,7 @@ export const handle_generate_changes_description = async (
               quick_pick.items[quick_pick.items.length - 1]
           ]
           quick_pick.title = t(
-            'command.generate-commit-message-command.attach-context-files.title'
+            'views.prompt.handlers.handle-generate-changes-description.attach-context-files.title'
           )
           quick_pick.placeholder = t(
             'command.generate-commit-message-command.attach-context-files.placeholder'

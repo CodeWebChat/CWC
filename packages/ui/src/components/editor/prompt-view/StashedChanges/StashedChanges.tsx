@@ -65,13 +65,11 @@ export const StashedChanges: React.FC<Props> = (props) => {
                   className={`codicon codicon-circle-filled ${styles['stashed-changes__item__content__description__new-indicator']}`}
                 />
               ) : null}
-              {(item.changes_description ?? item.instructions) ? (
+              {(item.changes_description ?? item.instructions) && (
                 <span>
                   {item.changes_description ??
                     simplify_prompt_symbols({ prompt: item.instructions! })}
                 </span>
-              ) : (
-                <span>—</span>
               )}
             </div>
             <div className={styles['stashed-changes__item__content__right']}>

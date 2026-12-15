@@ -35,5 +35,24 @@ export const translations = {
       cs: 'Vygenerovat popis změn',
       hu: 'Változások leírásának generálása',
       bg: 'Генериране на описание на промените'
+    },
+  'views.prompt.handlers.handle-generate-changes-description.attach-context-files.title':
+    {
+      en: 'Changes Description Context',
+      pl: 'Kontekst opisu zmian',
+      'zh-cn': '变更描述上下文',
+      ja: '変更の説明のコンテキスト',
+      'zh-tw': '變更描述上下文',
+      de: 'Kontext der Änderungsbeschreibung',
+      es: 'Contexto de la descripción de cambios',
+      fr: 'Contexte de la description des modifications',
+      'pt-br': 'Contexto da descrição das alterações',
+      ru: 'Контекст описания изменений',
+      ko: '변경 설명 컨텍스트',
+      it: 'Contesto della descrizione delle modifiche',
+      tr: 'Değişiklik Açıklaması Bağlamı',
+      cs: 'Kontext popisu změn',
+      hu: 'Változások leírásának kontextusa',
+      bg: 'Контекст на описанието на промените'
     }
 } as const
