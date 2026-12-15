@@ -191,6 +191,7 @@ const main = async () => {
       instructions?: string
       inject_apply_response_button?: boolean
       web_configuration_details?: {
+        name?: string
         chatbot: string
         model?: string
         reasoning_effort?: string

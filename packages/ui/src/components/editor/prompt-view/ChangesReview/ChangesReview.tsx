@@ -284,26 +284,35 @@ export const ChangesReview: FC<Props> = (props) => {
       }
     }
     if (props.cli_configuration_details) {
+      const { name, agent, flags } = props.cli_configuration_details
+      const is_unnamed = !name || /^\(\d+\)$/.test(name.trim())
+      const title = is_unnamed ? agent : name.replace(/ \(\d+\)$/, '')
+      const details = is_unnamed
+        ? ([flags].filter(Boolean) as string[])
+        : ([agent, flags].filter(Boolean) as string[])
       return {
-        title: props.cli_configuration_details.agent,
-        details: [props.cli_configuration_details.flags].filter(
-          Boolean
-        ) as string[]
+        title,
+        details
       }
     }
     if (props.web_configuration_details) {
-      const { chatbot, model, reasoning_effort } =
+      const { name, chatbot, model, reasoning_effort } =
         props.web_configuration_details
+      const is_unnamed = !name || /^\(\d+\)$/.test(name.trim())
+      const title = is_unnamed ? chatbot : name.replace(/ \(\d+\)$/, '')
       const chatbot_key = chatbot as keyof typeof CHATBOTS
       const model_display_name =
         model && CHATBOTS[chatbot_key]
           ? CHATBOTS[chatbot_key].models?.[model]?.label || model
           : model
+      const details = is_unnamed
+        ? ([model_display_name, reasoning_effort].filter(Boolean) as string[])
+        : ([chatbot, model_display_name, reasoning_effort].filter(
+            Boolean
+          ) as string[])
       return {
-        title: chatbot,
-        details: [model_display_name, reasoning_effort].filter(
-          Boolean
-        ) as string[],
+        title,
+        details,
         chatbot: chatbot_key
       }
     }

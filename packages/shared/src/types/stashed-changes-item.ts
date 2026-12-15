@@ -7,11 +7,13 @@ export type ApiConfigurationDetails = {
 }
 
 export type CliConfigurationDetails = {
+  name?: string
   agent: string
   flags?: string
 }
 
 export type WebConfigurationDetails = {
+  name?: string
   chatbot: string
   model?: string
   reasoning_effort?: string

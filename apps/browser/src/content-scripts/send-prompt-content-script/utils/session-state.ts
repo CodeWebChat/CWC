@@ -3,6 +3,7 @@ export let session_state: {
   instructions?: string
   bind_copy?: boolean
   web_configuration_details?: {
+    name?: string
     chatbot: string
     model?: string
     reasoning_effort?: string

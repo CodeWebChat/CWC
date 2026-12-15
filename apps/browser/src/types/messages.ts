@@ -7,6 +7,7 @@ type ApplyResponseMessage = {
   client_id: string
   instructions?: string
   web_configuration_details?: {
+    name?: string
     chatbot: string
     model?: string
     reasoning_effort?: string

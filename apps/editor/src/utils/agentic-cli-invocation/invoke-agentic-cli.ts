@@ -271,7 +271,11 @@ export const invoke_agentic_cli = async (params: {
   | {
       agent_output: string
       selected_root: string
-      cli_configuration_details?: { agent: string; flags?: string }
+      cli_configuration_details?: {
+        name?: string
+        agent: string
+        flags?: string
+      }
     }
   | undefined
   | 'back'
@@ -820,6 +824,7 @@ export const invoke_agentic_cli = async (params: {
                   is_from_agentic_cli: true,
                   cli_configuration_details: selected_agent_info
                     ? {
+                        name: selected_config_name,
                         agent: selected_agent_info.label,
                         flags: flags_string
                       }
@@ -1349,6 +1354,7 @@ export const invoke_agentic_cli = async (params: {
         selected_root: selected_root!,
         cli_configuration_details: selected_agent_info
           ? {
+              name: selected_config_name,
               agent: selected_agent_info.label,
               flags: flags_string
             }

@@ -97,6 +97,7 @@ const process_next_chat = async () => {
         current_chat_message.inject_apply_response_button,
       web_configuration_details: current_chat_message.chatbot
         ? {
+            name: current_chat_message.name,
             chatbot: current_chat_message.chatbot,
             model: current_chat_message.model
               ? (CHATBOTS[current_chat_message.chatbot as keyof typeof CHATBOTS]
