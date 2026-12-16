@@ -200,11 +200,6 @@ export const build_commit_message_prompt = async (params: {
     })
   )
 
-  for (const res of diff_results) {
-    if (res.context_content_part) context_content += res.context_content_part
-    if (res.changes_content_part) changes_content += res.changes_content_part
-  }
-
   const context_results = await Promise.all(
     (params.context_files || []).map(async (file_path) => {
       if (params.workspace_provider) {
@@ -255,6 +250,11 @@ export const build_commit_message_prompt = async (params: {
 
   for (const res of context_results) {
     if (res) context_content += res
+  }
+
+  for (const res of diff_results) {
+    if (res.context_content_part) context_content += res.context_content_part
+    if (res.changes_content_part) changes_content += res.changes_content_part
   }
 
   let prompt_sections = ''
