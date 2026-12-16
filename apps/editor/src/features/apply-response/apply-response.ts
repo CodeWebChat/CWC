@@ -117,7 +117,7 @@ export const setup_apply_response = (params: {
       const checkpoints = await get_checkpoints(params.extension_context)
       const interrupted_checkpoints = checkpoints.filter(
         (c) =>
-          c.trigger === 'before-changes-review' ||
+          c.trigger === 'before-changes-reviewed' ||
           c.trigger === 'before-agentic-search'
       )
 
@@ -544,7 +544,7 @@ export const setup_apply_response = (params: {
             workspace_provider: params.workspace_provider,
             extension_context: params.extension_context,
             prompt_view_provider: params.prompt_view_provider,
-            trigger: 'before-changes-review',
+            trigger: 'before-changes-reviewed',
             description: args?.instructions,
             hide_notification: true
           })
@@ -716,7 +716,7 @@ export const setup_apply_response = (params: {
                 workspace_provider: params.workspace_provider,
                 extension_context: params.extension_context,
                 prompt_view_provider: params.prompt_view_provider,
-                trigger: 'before-changes-review',
+                trigger: 'before-changes-reviewed',
                 description: changes_description,
                 hide_notification: true,
                 exclude_paths,

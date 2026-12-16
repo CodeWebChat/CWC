@@ -13,8 +13,8 @@ export interface CheckpointTab {
 export type VisibleCheckpointTrigger =
   | 'manual'
   | 'changes-reviewed'
-  | 'before-changes-review'
-  | 'before-restore-checkpoint'
+  | 'before-changes-reviewed'
+  | 'before-checkpoint-restored'
   | 'commit'
 
 export type HiddenCheckpointTrigger = 'temporary' | 'before-agentic-search'

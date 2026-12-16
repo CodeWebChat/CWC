@@ -457,8 +457,8 @@ export const translations = {
     hu: 'Változások áttekintve',
     bg: 'Промените са прегледани'
   },
-  'command.history-command.trigger.before-changes-review': {
-    en: 'Before reviewing changes',
+  'command.history-command.trigger.before-changes-reviewed': {
+    en: 'Before changes reviewed',
     pl: 'Przed przeglądem zmian',
     'zh-cn': '审查更改前',
     ja: '変更の確認前',
@@ -475,23 +475,23 @@ export const translations = {
     hu: 'Változások áttekintése előtt',
     bg: 'Преди преглед на промените'
   },
-  'command.history-command.trigger.before-restore-checkpoint': {
-    en: 'Before restore checkpoint',
+  'command.history-command.trigger.before-checkpoint-restored': {
+    en: 'Before checkpoint restored',
     pl: 'Przed przywróceniem punktu kontrolnego',
-    'zh-cn': '在恢复检查点之前',
+    'zh-cn': '检查点恢复前',
     ja: 'チェックポイント復元前',
-    'zh-tw': '在還原檢查點之前',
-    de: 'Vor Wiederherstellung des Checkpoints',
+    'zh-tw': '檢查點還原前',
+    de: 'Bevor Prüfpunkt wiederhergestellt wurde',
     es: 'Antes de restaurar el punto de control',
     fr: 'Avant la restauration du point de contrôle',
-    'pt-br': 'Antes de restaurar o ponto de verificação',
-    ru: 'Перед восстановлением контрольной точки',
+    'pt-br': 'Antes da restauração do ponto de verificação',
+    ru: 'До восстановления контрольной точки',
     ko: '체크포인트 복원 전',
     it: 'Prima del ripristino del punto di controllo',
     tr: 'Kontrol noktası geri yüklenmeden önce',
     cs: 'Před obnovením kontrolního bodu',
-    hu: 'Ellenőrzőpont visszaállítása előtt',
-    bg: 'Преди възстановяване на контролна точка'
+    hu: 'Az ellenőrzőpont visszaállítása előtt',
+    bg: 'Преди възстановяване на контролната точка'
   },
   'command.history-command.trigger.commit': {
     en: 'Committed',

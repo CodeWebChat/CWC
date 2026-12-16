@@ -86,13 +86,13 @@ export const restore_checkpoint = async (params: {
           const checkpoints = await get_checkpoints(params.extension_context)
           if (
             checkpoints.length > 0 &&
-            checkpoints[0].trigger !== 'before-restore-checkpoint'
+            checkpoints[0].trigger !== 'before-checkpoint-restored'
           ) {
             await create_checkpoint({
               workspace_provider: params.workspace_provider,
               extension_context: params.extension_context,
               prompt_view_provider: params.prompt_view_provider,
-              trigger: 'before-restore-checkpoint'
+              trigger: 'before-checkpoint-restored'
             })
           }
 
@@ -190,7 +190,7 @@ export const restore_checkpoint = async (params: {
           params.prompt_view_provider.stashed_changes = loaded_history
           params.prompt_view_provider.update_stashed_changes()
         } else if (
-          params.checkpoint.trigger !== 'before-changes-review' &&
+          params.checkpoint.trigger !== 'before-changes-reviewed' &&
           params.checkpoint.trigger !== 'before-agentic-search'
         ) {
           params.prompt_view_provider.stashed_changes = []
