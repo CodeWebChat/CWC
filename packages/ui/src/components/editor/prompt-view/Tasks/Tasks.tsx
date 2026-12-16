@@ -6,6 +6,7 @@ import { SimpleCheckbox } from '../../common/SimpleCheckbox'
 import { Textarea } from '../../common/Textarea'
 import { use_periodic_re_render } from '../../../../hooks/use-periodic-re-render'
 import { use_dayjs_locale } from '../../../../hooks/use-dayjs-locale'
+import { PERIODIC_RE_RENDER_INTERVAL_MS } from '../../../../constants/intervals'
 import cn from '@shared/utils/classnames'
 import { Task } from '@shared/types/task'
 import { IconButton } from '../../common/IconButton'
@@ -44,7 +45,7 @@ const remove_ids = (tasks: SortableTask[]): Task[] => {
 }
 
 export const Tasks: React.FC<Tasks.Props> = (props) => {
-  use_periodic_re_render(60 * 1000)
+  use_periodic_re_render(PERIODIC_RE_RENDER_INTERVAL_MS)
   use_dayjs_locale()
   const [editing_timestamp, set_editing_timestamp] = useState<number | null>(
     null

@@ -1,0 +1,1 @@
+export const PERIODIC_RE_RENDER_INTERVAL_MS = 60 * 1000

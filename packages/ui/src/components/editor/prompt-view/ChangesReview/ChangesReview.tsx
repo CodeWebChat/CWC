@@ -372,7 +372,7 @@ export const ChangesReview: FC<Props> = (props) => {
                         )}
                       {files_in_changes_review.length > 0 && (
                         <TextareaActionButton
-                          codicon_icon="sparkle"
+                          codicon_icon="wand"
                           title={props.translations.generate}
                           on_click={props.on_generate_changes_description}
                           style={{ marginTop: '3px' }}
