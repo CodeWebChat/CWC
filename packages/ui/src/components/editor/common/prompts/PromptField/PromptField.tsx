@@ -136,7 +136,7 @@ export namespace PromptField {
       past_tasks: string
       past_task: string
       clear_session: string
-      include_in_past_tasks: string
+      complete_in_session: string
       new_tab: string
       clear_tab: string
       close_tab: string
@@ -422,7 +422,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
                 >
                   {is_checkbox_hovered && !is_mark_as_complete_disabled && (
                     <Tooltip
-                      message={props.translations.include_in_past_tasks}
+                      message={props.translations.complete_in_session}
                       position="right"
                       align="center"
                     />

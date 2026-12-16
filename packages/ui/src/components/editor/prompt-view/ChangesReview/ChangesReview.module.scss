@@ -9,11 +9,11 @@
   flex-direction: column;
   flex: 1;
   box-sizing: border-box;
-  padding: 4px 0 6px 0;
+  padding: 4px 0 8px 0;
   gap: 8px;
 
   @include modern-ui {
-    padding: 4px 0 6px 0;
+    padding: 4px 0 8px 0;
   }
 }
 
