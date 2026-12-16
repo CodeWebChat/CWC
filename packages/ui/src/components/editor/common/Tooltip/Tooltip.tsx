@@ -7,6 +7,7 @@ type Props = {
   align?: 'left' | 'right' | 'center'
   position?: 'top' | 'bottom' | 'right'
   is_warning?: boolean
+  theme?: 'default' | 'warning'
   details?: React.ReactNode
   offset?: number
   translate?: { x?: number; y?: number }
@@ -34,7 +35,8 @@ export const Tooltip: React.FC<Props> = (params) => {
         [styles['tooltip--position-top']]: (params.position || 'top') === 'top',
         [styles['tooltip--position-bottom']]: params.position === 'bottom',
         [styles['tooltip--position-right']]: params.position === 'right',
-        [styles['tooltip--warning']]: params.is_warning
+        [styles['tooltip--warning']]: params.is_warning,
+        [styles['tooltip--theme-warning']]: params.theme === 'warning'
       })}
       style={Object.keys(style).length > 0 ? style : undefined}
     >

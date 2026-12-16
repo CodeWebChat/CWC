@@ -340,9 +340,8 @@ export const MainView: React.FC<Props> = (props) => {
     <PromptAttachments
       token_count={props.selected_files_token_count}
       files_count={props.selected_files.length}
-      theme={
-        is_context_missing ? 'warning' : is_edit_prompt_type ? 'blue' : 'purple'
-      }
+      theme={is_edit_prompt_type ? 'blue' : 'purple'}
+      is_context_missing={is_context_missing}
       is_alt_pressed={is_alt_pressed}
       on_agentic_search={props.on_agentic_search}
       on_clear_context={props.on_clear_context}

@@ -1,21 +1,39 @@
 .tooltip {
+  --tooltip-bg: var(--vscode-sideBar-background);
+  --tooltip-arrow-bg: var(--vscode-quickInput-background);
+  --tooltip-border: var(--cwc-border-color-dimmed);
   position: absolute;
   z-index: 2;
   font-size: 12px;
   font-weight: 400;
   width: max-content;
   max-width: calc(100vw - 50px);
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 6px;
-  background-color: var(--vscode-sideBar-background);
-  border: 1px solid var(--cwc-border-color-dimmed);
+  background-color: var(--tooltip-bg);
+  border: 1px solid var(--tooltip-border);
   box-shadow: 0 0 10px var(--vscode-widget-shadow);
   pointer-events: none;
 
+  &--theme-warning {
+    --tooltip-bg: var(--vscode-inputValidation-warningBackground);
+    --tooltip-arrow-bg: var(--vscode-inputValidation-warningBackground);
+    --tooltip-border: var(--vscode-inputValidation-warningBorder);
+    color: var(
+      --vscode-inputValidation-warningForeground,
+      var(--cwc-yellow-foreground)
+    );
+  }
+
   &--warning {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
     &::before {
       font-family: 'codicon';
       content: '\ea6c';
+      font-size: 14px;
       color: var(--vscode-problemsWarningIcon-foreground);
     }
   }
@@ -46,8 +64,8 @@
 
     &::after {
       bottom: -4.5px;
-      border-top: 5px solid var(--vscode-quickInput-background);
-      filter: drop-shadow(0 1px 0.5px var(--cwc-border-color-dimmed));
+      border-top: 5px solid var(--tooltip-arrow-bg);
+      filter: drop-shadow(0 1px 0.5px var(--tooltip-border));
     }
 
     &.tooltip--align-left {
@@ -66,8 +84,8 @@
 
     &::after {
       top: -4.5px;
-      border-bottom: 5px solid var(--vscode-quickInput-background);
-      filter: drop-shadow(0 -1px 0.5px var(--cwc-border-color-dimmed));
+      border-bottom: 5px solid var(--tooltip-arrow-bg);
+      filter: drop-shadow(0 -1px 0.5px var(--tooltip-border));
     }
 
     &.tooltip--align-left {
@@ -87,8 +105,8 @@
 
     &::after {
       left: -4.5px;
-      border-right: 5px solid var(--vscode-quickInput-background);
-      filter: drop-shadow(-1px 0 0.5px var(--cwc-border-color-dimmed));
+      border-right: 5px solid var(--tooltip-arrow-bg);
+      filter: drop-shadow(-1px 0 0.5px var(--tooltip-border));
     }
 
     &.tooltip--align-center {

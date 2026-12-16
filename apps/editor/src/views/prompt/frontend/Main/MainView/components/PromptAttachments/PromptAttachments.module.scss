@@ -1,0 +1,12 @@
+.container {
+  position: relative;
+}
+
+.tooltip-wrapper {
+  position: relative;
+  margin: 0 20px;
+
+  @include modern-ui {
+    margin: 0 18px;
+  }
+}
