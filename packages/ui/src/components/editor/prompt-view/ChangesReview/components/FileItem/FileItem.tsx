@@ -223,25 +223,25 @@ export const FileItem: FC<Props> = (props) => {
                     }}
                   />
                 )}
-                {can_preview_generated_code && (
-                  <IconButton
-                    codicon_icon="open-preview"
-                    title="Preview generated code"
-                    on_click={(e) => {
-                      e.stopPropagation()
-                      props.on_preview_generated_code()
-                    }}
-                  />
-                )}
                 {can_patch_repair && (
                   <IconButton
-                    codicon_icon="sparkle"
-                    title="Apply with Patch Repair"
+                    codicon_icon="tools"
+                    title="Patch Repair"
                     on_click={(e) => {
                       e.stopPropagation()
                       props.on_patch_repair(
                         !!props.file.is_applied_with_patch_repair
                       )
+                    }}
+                  />
+                )}
+                {can_preview_generated_code && (
+                  <IconButton
+                    codicon_icon="gist"
+                    title="Preview patch"
+                    on_click={(e) => {
+                      e.stopPropagation()
+                      props.on_preview_generated_code()
                     }}
                   />
                 )}
