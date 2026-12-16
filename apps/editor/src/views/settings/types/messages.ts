@@ -194,15 +194,6 @@ export interface UpdateVoiceInputInstructionsMessage {
   instructions: string
 }
 
-export interface GetEditFilesSystemInstructionsMessage {
-  command: 'GET_EDIT_FILES_SYSTEM_INSTRUCTIONS'
-}
-
-export interface UpdateEditFilesSystemInstructionsMessage {
-  command: 'UPDATE_EDIT_FILES_SYSTEM_INSTRUCTIONS'
-  instructions: string
-}
-
 export interface SettingsUiReadyMessage {
   command: 'SETTINGS_UI_READY'
 }
@@ -517,8 +508,6 @@ export type FrontendMessage =
   | UpdateAgenticSearchAutoContextConfirmationMessage
   | GetAgenticSearchAutoContextAdditionalInstructionsMessage
   | UpdateAgenticSearchAutoContextAdditionalInstructionsMessage
-  | GetEditFilesSystemInstructionsMessage
-  | UpdateEditFilesSystemInstructionsMessage
   | SettingsUiReadyMessage
   | GetGeminiUserIdMessage
   | UpdateGeminiUserIdMessage
@@ -655,12 +644,6 @@ export interface AgenticSearchAutoContextConfirmationMessage {
 export interface AgenticSearchAutoContextAdditionalInstructionsMessage {
   command: 'AGENTIC_SEARCH_AUTO_CONTEXT_ADDITIONAL_INSTRUCTIONS'
   enabled: boolean
-}
-
-export interface EditFilesSystemInstructionsMessage {
-  command: 'EDIT_FILES_SYSTEM_INSTRUCTIONS'
-  instructions: string
-  default_instructions: string
 }
 
 export interface GeminiUserIdMessage {
@@ -839,7 +822,6 @@ export type BackendMessage =
   | AgenticSearchInvocationCountMessage
   | AgenticSearchAutoContextConfirmationMessage
   | AgenticSearchAutoContextAdditionalInstructionsMessage
-  | EditFilesSystemInstructionsMessage
   | GeminiUserIdMessage
   | AiStudioUserIdMessage
   | SendWithShiftEnterMessage

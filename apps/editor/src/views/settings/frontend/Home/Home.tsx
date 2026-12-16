@@ -37,7 +37,6 @@ export type NavItem =
   | 'section:api:group:providers'
   | 'section:api:group:models'
   | 'section:api:group:api-defaults'
-  | 'section:api:group:system-instructions'
   | 'section:cli'
   | 'section:cli:group:agents'
   | 'section:cli:group:agentic-search'
@@ -107,10 +106,6 @@ export const NAV_ITEMS_CONFIG: NavConfigItem[] = [
     label: 'api.configurations.title'
   },
   {
-    id: 'section:api:group:system-instructions',
-    label: 'api.system-instructions.title'
-  },
-  {
     id: 'section:api:group:api-defaults',
     label: 'common.defaults'
   },
@@ -140,8 +135,6 @@ type Props = {
   web_configurations: WebConfiguration[]
   cli_configurations: CliConfiguration[]
   defaults: Record<ApiFeature, string | null>
-  edit_files_system_instructions: string
-  default_edit_files_system_instructions: string
   commit_message_instructions: string
   default_commit_message_instructions: string
   changes_description_instructions: string
@@ -225,7 +218,6 @@ type Props = {
   on_default_action_for_changes_description_change: (
     value: DefaultActionForChangesDescription
   ) => void
-  on_edit_files_system_instructions_change: (instructions: string) => void
   on_gemini_user_id_change: (id: number | null) => void
   on_ai_studio_user_id_change: (id: number | null) => void
   on_send_with_shift_enter_change: (enabled: boolean) => void
@@ -292,7 +284,6 @@ export const Home: React.FC<Props> = (props) => {
     changes_description_instructions,
     set_changes_description_instructions
   ] = useState('')
-  const [edit_files_instructions, set_edit_files_instructions] = useState('')
   const [voice_instructions, set_voice_instructions] = useState('')
   const [agentic_search_instructions, set_agentic_search_instructions] =
     useState('')
@@ -320,10 +311,6 @@ export const Home: React.FC<Props> = (props) => {
       props.changes_description_instructions || ''
     )
   }, [props.changes_description_instructions])
-
-  useEffect(() => {
-    set_edit_files_instructions(props.edit_files_system_instructions || '')
-  }, [props.edit_files_system_instructions])
 
   useEffect(() => {
     set_voice_instructions(props.voice_input_instructions || '')
@@ -370,10 +357,7 @@ export const Home: React.FC<Props> = (props) => {
                   const is_disabled =
                     (group.id === 'section:api:group:models' &&
                       props.providers.length === 0) ||
-                    ([
-                      'section:api:group:api-defaults',
-                      'section:api:group:system-instructions'
-                    ].includes(group.id) &&
+                    (group.id === 'section:api:group:api-defaults' &&
                       props.api_configurations.length === 0) ||
                     ([
                       'section:web:group:browser',
@@ -582,33 +566,6 @@ export const Home: React.FC<Props> = (props) => {
           on_toggle_pinned_api_configuration={
             props.on_toggle_pinned_api_configuration
           }
-          edit_files_instructions={edit_files_instructions}
-          set_edit_files_instructions={set_edit_files_instructions}
-          on_edit_files_instructions_blur={() => {
-            props.on_edit_files_system_instructions_change(
-              edit_files_instructions
-            )
-            if (
-              edit_files_instructions === '' &&
-              props.edit_files_system_instructions ==
-                props.default_edit_files_system_instructions
-            ) {
-              set_edit_files_instructions(
-                props.default_edit_files_system_instructions
-              )
-            }
-          }}
-          default_edit_files_instructions={
-            props.default_edit_files_system_instructions
-          }
-          on_restore_edit_files_instructions={() => {
-            set_edit_files_instructions(
-              props.default_edit_files_system_instructions
-            )
-            props.on_edit_files_system_instructions_change(
-              props.default_edit_files_system_instructions
-            )
-          }}
         />
 
         <CliSection

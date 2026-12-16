@@ -15,11 +15,14 @@ import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provi
 export const build_commit_message_prompt = async (params: {
   diff: string
   repository: GitRepository
-  context_files?: string[]
+  context_files_part1?: string[]
+  context_files_part2?: string[]
   workspace_provider?: WorkspaceProvider
   diffs_only?: boolean
 }): Promise<{
   api_prompt: string
+  api_prompt_part1: string
+  api_prompt_part2: string
   chatbot_prompt: string
   cli_prompt: string
 }> => {
@@ -34,7 +37,8 @@ export const build_commit_message_prompt = async (params: {
     .filter((d) => d.trim() !== '')
 
   let changes_content = ''
-  let context_content = ''
+  let context_part1 = ''
+  let context_part2 = ''
 
   const diff_results = await Promise.all(
     file_diffs.map(async (file_diff_content) => {
@@ -200,63 +204,67 @@ export const build_commit_message_prompt = async (params: {
     })
   )
 
-  const context_results = await Promise.all(
-    (params.context_files || []).map(async (file_path) => {
-      if (params.workspace_provider) {
-        const absolute_path = vscode.Uri.joinPath(
-          params.repository.rootUri,
-          file_path
-        ).fsPath
-        const workspace_root =
-          params.workspace_provider.get_workspace_root_for_file(absolute_path)
-        const relative_path = workspace_root
-          ? path.relative(workspace_root, absolute_path)
-          : file_path
-        if (
-          params.workspace_provider.is_ignored_by_patterns({
-            file_path: absolute_path,
-            is_directory: false
-          }) ||
-          params.workspace_provider.is_excluded({
-            relative_path,
-            workspace_root
-          })
-        ) {
-          return ''
-        }
-      }
-
-      try {
-        const uri = vscode.Uri.joinPath(params.repository.rootUri, file_path)
-        const content_uint8 = await vscode.workspace.fs.readFile(uri)
-        if (!content_uint8.includes(0)) {
-          const full_content = Buffer.from(content_uint8).toString('utf8')
-          const full_content_tokens = Math.ceil(full_content.length / 4)
-          if (full_content_tokens <= MAX_FILE_TOKENS_FOR_COMMIT_MESSAGE) {
-            return PromptBuilder.build_file_context({
-              filepath: file_path,
-              content: full_content,
-              is_binary: false
+  const read_context_files = async (files: string[]): Promise<string> => {
+    const results = await Promise.all(
+      files.map(async (file_path) => {
+        if (params.workspace_provider) {
+          const absolute_path = vscode.Uri.joinPath(
+            params.repository.rootUri,
+            file_path
+          ).fsPath
+          const workspace_root =
+            params.workspace_provider.get_workspace_root_for_file(absolute_path)
+          const relative_path = workspace_root
+            ? path.relative(workspace_root, absolute_path)
+            : file_path
+          if (
+            params.workspace_provider.is_ignored_by_patterns({
+              file_path: absolute_path,
+              is_directory: false
+            }) ||
+            params.workspace_provider.is_excluded({
+              relative_path,
+              workspace_root
             })
+          ) {
+            return ''
           }
         }
-      } catch {
-        // Ignore
-      }
 
-      return ''
-    })
-  )
+        try {
+          const uri = vscode.Uri.joinPath(params.repository.rootUri, file_path)
+          const content_uint8 = await vscode.workspace.fs.readFile(uri)
+          if (!content_uint8.includes(0)) {
+            const full_content = Buffer.from(content_uint8).toString('utf8')
+            const full_content_tokens = Math.ceil(full_content.length / 4)
+            if (full_content_tokens <= MAX_FILE_TOKENS_FOR_COMMIT_MESSAGE) {
+              return PromptBuilder.build_file_context({
+                filepath: file_path,
+                content: full_content,
+                is_binary: false
+              })
+            }
+          }
+        } catch {
+          // Ignore
+        }
 
-  for (const res of context_results) {
-    if (res) context_content += res
+        return ''
+      })
+    )
+
+    return results.join('')
   }
 
+  context_part1 = await read_context_files(params.context_files_part1 || [])
+  context_part2 = await read_context_files(params.context_files_part2 || [])
+
   for (const res of diff_results) {
-    if (res.context_content_part) context_content += res.context_content_part
+    if (res.context_content_part) context_part2 += res.context_content_part
     if (res.changes_content_part) changes_content += res.changes_content_part
   }
 
+  const context_content = context_part1 + context_part2
   let prompt_sections = ''
 
   if (context_content.trimEnd()) {
@@ -269,9 +277,31 @@ export const build_commit_message_prompt = async (params: {
 
   prompt_sections = prompt_sections.trimEnd()
 
-  const api_prompt = `${prompt_sections}\n\n# Output formatting\n\n${commit_message_format}\n\n# Task\n\n${commit_message_prompt}`
+  let api_prompt_part1 = ''
+  let api_prompt_part2 = ''
+
+  if (context_part1) {
+    api_prompt_part1 = `# Files\n\n${context_part1}`
+    api_prompt_part2 += context_part2
+  } else if (context_part2) {
+    api_prompt_part2 += `# Files\n\n${context_part2}`
+  }
+
+  if (changes_content.trimEnd()) {
+    api_prompt_part2 += `# Changes\n\n${changes_content.trimEnd()}\n\n`
+  }
+
+  api_prompt_part2 += `# Output formatting\n\n${commit_message_format}\n\n# Task\n\n${commit_message_prompt}`
+
+  const api_prompt = api_prompt_part1 + api_prompt_part2
   const chatbot_prompt = `${prompt_sections}\n\n# Output formatting\n\n${commit_message_format}\n\n# Task\n\n${commit_message_prompt}`
   const cli_prompt = `${prompt_sections}\n\n# Output formatting\n\n${commit_message_format}\n\n# Requirements\n\n- ${cli_edit_ask_requirements.preloaded_context}\n- ${cli_edit_ask_requirements.disable_tool_calling}\n\n# Task\n\n${commit_message_prompt}`
 
-  return { api_prompt, chatbot_prompt, cli_prompt }
+  return {
+    api_prompt,
+    api_prompt_part1,
+    api_prompt_part2,
+    chatbot_prompt,
+    cli_prompt
+  }
 }

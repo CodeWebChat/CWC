@@ -89,8 +89,6 @@ export const Settings = () => {
       settings_hook.agent_defaults !== undefined &&
       settings_hook.web_defaults !== undefined &&
       settings_hook.defaults !== undefined &&
-      settings_hook.edit_files_system_instructions !== undefined &&
-      settings_hook.default_edit_files_system_instructions !== undefined &&
       settings_hook.voice_input_instructions !== undefined &&
       settings_hook.default_voice_input_instructions !== undefined &&
       settings_hook.agentic_search_instructions !== undefined &&
@@ -147,12 +145,6 @@ export const Settings = () => {
         providers={settings_hook.providers!}
         api_configurations={settings_hook.api_configurations!}
         defaults={settings_hook.defaults!}
-        edit_files_system_instructions={
-          settings_hook.edit_files_system_instructions!
-        }
-        default_edit_files_system_instructions={
-          settings_hook.default_edit_files_system_instructions!
-        }
         attach_ascii_tree_of_context={
           settings_hook.attach_ascii_tree_of_context!
         }
@@ -254,9 +246,6 @@ export const Settings = () => {
         }
         on_default_action_for_changes_description_change={
           settings_hook.handle_default_action_for_changes_description_change
-        }
-        on_edit_files_system_instructions_change={
-          settings_hook.handle_edit_files_system_instructions_change
         }
         on_gemini_user_id_change={settings_hook.handle_gemini_user_id_change}
         on_ai_studio_user_id_change={

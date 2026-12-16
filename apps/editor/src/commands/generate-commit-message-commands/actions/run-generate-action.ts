@@ -219,6 +219,8 @@ export const run_generate_action = async (params: {
       let go_back_to_prompt_data = false
       let action_completed = false
       let final_api_prompt: string | undefined = undefined
+      let final_api_prompt_part1: string | undefined = undefined
+      let final_api_prompt_part2: string | undefined = undefined
       let final_chatbot_prompt: string | undefined = undefined
       let final_cli_prompt: string | undefined = undefined
 
@@ -227,6 +229,8 @@ export const run_generate_action = async (params: {
       while (!action_completed) {
         if (step === 'context') {
           final_api_prompt = prompt_whole_files.api_prompt
+          final_api_prompt_part1 = prompt_whole_files.api_prompt_part1
+          final_api_prompt_part2 = prompt_whole_files.api_prompt_part2
           final_chatbot_prompt = prompt_whole_files.chatbot_prompt
           final_cli_prompt = prompt_whole_files.cli_prompt
 
@@ -367,11 +371,17 @@ export const run_generate_action = async (params: {
               prompt_whole_files_with_context
             ) {
               final_api_prompt = prompt_whole_files_with_context.api_prompt
+              final_api_prompt_part1 =
+                prompt_whole_files_with_context.api_prompt_part1
+              final_api_prompt_part2 =
+                prompt_whole_files_with_context.api_prompt_part2
               final_chatbot_prompt =
                 prompt_whole_files_with_context.chatbot_prompt
               final_cli_prompt = prompt_whole_files_with_context.cli_prompt
             } else if (answer === 'diffs-only') {
               final_api_prompt = prompt_diffs_only.api_prompt
+              final_api_prompt_part1 = prompt_diffs_only.api_prompt_part1
+              final_api_prompt_part2 = prompt_diffs_only.api_prompt_part2
               final_chatbot_prompt = prompt_diffs_only.chatbot_prompt
               final_cli_prompt = prompt_diffs_only.cli_prompt
             }
@@ -751,7 +761,8 @@ export const run_generate_action = async (params: {
                 base_url: api_configuration_data.base_url,
                 provider: api_configuration_data.provider,
                 api_configuration: api_configuration_data.api_configuration,
-                message: final_api_prompt!
+                part1: final_api_prompt_part1!,
+                part2: final_api_prompt_part2!
               })
               action_completed = true
             } catch (error) {

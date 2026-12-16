@@ -6,7 +6,6 @@ import { ChatsViewProvider } from './views/chats/backend/chats-view-provider'
 import { PromptViewApiCallsManager } from './services/prompt-view-api-calls-manager'
 import {
   migrate_configurations_to_api_configurations,
-  migrate_edit_context_to_edit_files_system_instructions,
   migrate_prompt_templates_suffixes,
   migrate_commit_message_details_filename,
   migrate_prompt_templates_to_templates,
@@ -73,10 +72,6 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
   const migrations = async () => {
     // 26 June 2026
     await migrate_configurations_to_api_configurations(extension_context)
-    // 1 July 2026
-    await migrate_edit_context_to_edit_files_system_instructions(
-      extension_context
-    )
     // 2 July 2026
     await migrate_prompt_templates_suffixes(extension_context)
     // 5 August 2026

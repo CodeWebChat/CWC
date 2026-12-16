@@ -106,11 +106,14 @@ const create_unified_diff = (params: {
 
 export const build_changes_description_prompt = async (params: {
   prepared_files: PreparedFile[]
-  context_files?: string[]
+  context_files_part1?: string[]
+  context_files_part2?: string[]
   workspace_provider?: WorkspaceProvider
   diffs_only?: boolean
 }): Promise<{
   api_prompt: string
+  api_prompt_part1: string
+  api_prompt_part2: string
   chatbot_prompt: string
   cli_prompt: string
 }> => {
@@ -124,59 +127,67 @@ export const build_changes_description_prompt = async (params: {
     (vscode.workspace.workspaceFolders?.length ?? 0) > 1
 
   let changes_content = ''
-  let context_content = ''
+  let context_part1 = ''
+  let context_part2 = ''
 
-  for (const abs_path of params.context_files || []) {
-    try {
-      const workspace_root =
-        params.workspace_provider?.get_workspace_root_for_file(abs_path)
-      const relative_path = workspace_root
-        ? normalize_path(path.relative(workspace_root, abs_path))
-        : normalize_path(abs_path)
+  const read_context_files = async (files: string[]): Promise<string> => {
+    let result = ''
+    for (const abs_path of files) {
+      try {
+        const workspace_root =
+          params.workspace_provider?.get_workspace_root_for_file(abs_path)
+        const relative_path = workspace_root
+          ? normalize_path(path.relative(workspace_root, abs_path))
+          : normalize_path(abs_path)
 
-      if (params.workspace_provider) {
-        if (
-          params.workspace_provider.is_ignored_by_patterns({
-            file_path: abs_path,
-            is_directory: false
-          }) ||
-          params.workspace_provider.is_excluded({
-            relative_path,
-            workspace_root
-          })
-        ) {
-          continue
+        if (params.workspace_provider) {
+          if (
+            params.workspace_provider.is_ignored_by_patterns({
+              file_path: abs_path,
+              is_directory: false
+            }) ||
+            params.workspace_provider.is_excluded({
+              relative_path,
+              workspace_root
+            })
+          ) {
+            continue
+          }
         }
-      }
 
-      const content_uint8 = await vscode.workspace.fs.readFile(
-        vscode.Uri.file(abs_path)
-      )
-      if (!content_uint8.includes(0)) {
-        const full_content = Buffer.from(content_uint8).toString('utf8')
-        const full_content_tokens = Math.ceil(full_content.length / 4)
-        if (full_content_tokens <= MAX_FILE_TOKENS_FOR_COMMIT_MESSAGE) {
-          const workspace_name = workspace_root
-            ? vscode.workspace.workspaceFolders?.find(
-                (f) => f.uri.fsPath === workspace_root
-              )?.name
-            : undefined
-          const display_path =
-            has_multiple_workspaces && workspace_name
-              ? `${workspace_name}/${relative_path}`
-              : relative_path
+        const content_uint8 = await vscode.workspace.fs.readFile(
+          vscode.Uri.file(abs_path)
+        )
+        if (!content_uint8.includes(0)) {
+          const full_content = Buffer.from(content_uint8).toString('utf8')
+          const full_content_tokens = Math.ceil(full_content.length / 4)
+          if (full_content_tokens <= MAX_FILE_TOKENS_FOR_COMMIT_MESSAGE) {
+            const workspace_name = workspace_root
+              ? vscode.workspace.workspaceFolders?.find(
+                  (f) => f.uri.fsPath === workspace_root
+                )?.name
+              : undefined
+            const display_path =
+              has_multiple_workspaces && workspace_name
+                ? `${workspace_name}/${relative_path}`
+                : relative_path
 
-          context_content += PromptBuilder.build_file_context({
-            filepath: display_path,
-            content: full_content,
-            is_binary: false
-          })
+            result += PromptBuilder.build_file_context({
+              filepath: display_path,
+              content: full_content,
+              is_binary: false
+            })
+          }
         }
+      } catch {
+        // Ignore inaccessible files
       }
-    } catch {
-      // Ignore inaccessible files
     }
+    return result
   }
+
+  context_part1 = await read_context_files(params.context_files_part1 || [])
+  context_part2 = await read_context_files(params.context_files_part2 || [])
 
   for (const pf of params.prepared_files) {
     const display_path =
@@ -216,7 +227,7 @@ export const build_changes_description_prompt = async (params: {
     if (!params.diffs_only && status !== 'deleted' && current_content) {
       const full_content_tokens = Math.ceil(current_content.length / 4)
       if (full_content_tokens <= MAX_FILE_TOKENS_FOR_COMMIT_MESSAGE) {
-        context_content += PromptBuilder.build_file_context({
+        context_part2 += PromptBuilder.build_file_context({
           filepath: display_path,
           content: current_content,
           is_binary: false
@@ -231,6 +242,7 @@ export const build_changes_description_prompt = async (params: {
     })
   }
 
+  const context_content = context_part1 + context_part2
   let prompt_sections = ''
 
   if (context_content.trimEnd()) {
@@ -243,9 +255,31 @@ export const build_changes_description_prompt = async (params: {
 
   prompt_sections = prompt_sections.trimEnd()
 
-  const api_prompt = `${prompt_sections}\n\n# Output formatting\n\n${changes_description_format}\n\n# Task\n\n${changes_description_prompt}`
+  let api_prompt_part1 = ''
+  let api_prompt_part2 = ''
+
+  if (context_part1) {
+    api_prompt_part1 = `# Files\n\n${context_part1}`
+    api_prompt_part2 += context_part2
+  } else if (context_part2) {
+    api_prompt_part2 += `# Files\n\n${context_part2}`
+  }
+
+  if (changes_content.trimEnd()) {
+    api_prompt_part2 += `# Changes\n\n${changes_content.trimEnd()}\n\n`
+  }
+
+  api_prompt_part2 += `# Output formatting\n\n${changes_description_format}\n\n# Task\n\n${changes_description_prompt}`
+
+  const api_prompt = api_prompt_part1 + api_prompt_part2
   const chatbot_prompt = `${prompt_sections}\n\n# Output formatting\n\n${changes_description_format}\n\n# Task\n\n${changes_description_prompt}`
   const cli_prompt = `${prompt_sections}\n\n# Output formatting\n\n${changes_description_format}\n\n# Requirements\n\n- ${cli_edit_ask_requirements.preloaded_context}\n- ${cli_edit_ask_requirements.disable_tool_calling}\n\n# Task\n\n${changes_description_prompt}`
 
-  return { api_prompt, chatbot_prompt, cli_prompt }
+  return {
+    api_prompt,
+    api_prompt_part1,
+    api_prompt_part2,
+    chatbot_prompt,
+    cli_prompt
+  }
 }

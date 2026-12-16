@@ -2,13 +2,8 @@ import { forwardRef } from 'react'
 import { Section as UiSection } from '@ui/components/editor/settings-view/Section'
 import { Group as UiGroup } from '@ui/components/editor/settings-view/Group/Group'
 import { Notices as UiNotices } from '@ui/components/editor/settings-view/Notices'
-import { Item as UiItem } from '@ui/components/editor/settings-view/Item'
 import { Button } from '@ui/components/editor/common/Button'
 import { DefaultConfigurationSelector } from '@ui/components/editor/settings-view/DefaultConfigurationSelector'
-import {
-  Textarea as UiTextarea,
-  TextareaActionButton as UiTextareaActionButton
-} from '@ui/components/editor/common/Textarea'
 import { ApiConfiguration, Provider } from '@/views/settings/types/messages'
 import { ApiFeature } from '@/views/shared/types/api-features'
 import { Translation, use_translation } from '../../i18n/use-translation'
@@ -43,11 +38,6 @@ type Props = {
   ) => void
   on_select_default_api_configuration: (api_feature: ApiFeature) => void
   set_section_ref: (id: NavItem, el: HTMLDivElement | null) => void
-  edit_files_instructions: string
-  set_edit_files_instructions: (instructions: string) => void
-  on_edit_files_instructions_blur: () => void
-  default_edit_files_instructions: string
-  on_restore_edit_files_instructions: () => void
 }
 
 export const ApiSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
@@ -298,44 +288,6 @@ export const ApiSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
               )}
             />
           )}
-        </UiGroup>
-      </div>
-
-      <div
-        ref={(el) =>
-          props.set_section_ref('section:api:group:system-instructions', el)
-        }
-      >
-        <UiGroup
-          title={t('api.system-instructions.title')}
-          is_disabled={props.api_configurations.length === 0}
-        >
-          <UiItem
-            title={t('api.system-instructions.edit-files.title')}
-            description={t('api.system-instructions.edit-files.description')}
-            is_toggleable
-            translations={{
-              expand: t('common.expand'),
-              collapse: t('common.collapse')
-            }}
-          >
-            <UiTextarea
-              value={props.edit_files_instructions}
-              min_rows={3}
-              on_change={props.set_edit_files_instructions}
-              on_blur={props.on_edit_files_instructions_blur}
-              action={
-                props.edit_files_instructions !==
-                props.default_edit_files_instructions ? (
-                  <UiTextareaActionButton
-                    codicon_icon="discard"
-                    title={t('general.action.restore-default')}
-                    on_click={props.on_restore_edit_files_instructions}
-                  />
-                ) : undefined
-              }
-            />
-          </UiItem>
         </UiGroup>
       </div>
 

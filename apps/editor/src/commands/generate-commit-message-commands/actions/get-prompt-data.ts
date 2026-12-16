@@ -128,17 +128,16 @@ export const get_prompt_data = async (params: {
     files: absolute_context_files
   })
 
-  const ordered_context_files = [
-    ...sorted_files.other_files,
-    ...sorted_files.recent_files
-  ].map((f) => {
-    return normalize_path(path.relative(workspace_root, f))
-  })
+  const context_files_part1 = sorted_files.other_files.map((f) =>
+    normalize_path(path.relative(workspace_root, f))
+  )
+  const context_files_part2 = sorted_files.recent_files.map((f) =>
+    normalize_path(path.relative(workspace_root, f))
+  )
 
   const prompt_diffs_only = await build_commit_message_prompt({
     diff,
     repository: params.repository,
-    context_files: [],
     workspace_provider: params.workspace_provider,
     diffs_only: true
   })
@@ -146,20 +145,29 @@ export const get_prompt_data = async (params: {
   const prompt_whole_files = await build_commit_message_prompt({
     diff,
     repository: params.repository,
-    context_files: [],
     workspace_provider: params.workspace_provider,
     diffs_only: false
   })
 
   let prompt_whole_files_with_context:
-    | { api_prompt: string; chatbot_prompt: string; cli_prompt: string }
+    | {
+        api_prompt: string
+        api_prompt_part1: string
+        api_prompt_part2: string
+        chatbot_prompt: string
+        cli_prompt: string
+      }
     | undefined = undefined
 
-  if (ordered_context_files.length > 0 && !params.skip_context_prompt) {
+  if (
+    (context_files_part1.length > 0 || context_files_part2.length > 0) &&
+    !params.skip_context_prompt
+  ) {
     prompt_whole_files_with_context = await build_commit_message_prompt({
       diff,
       repository: params.repository,
-      context_files: ordered_context_files,
+      context_files_part1,
+      context_files_part2,
       workspace_provider: params.workspace_provider
     })
   }

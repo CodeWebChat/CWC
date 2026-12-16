@@ -1,6 +1,8 @@
 import * as vscode from 'vscode'
 import axios from 'axios'
 import { apply_reasoning_effort } from '@/utils/apply-reasoning-effort'
+import { build_user_content } from '@/utils/build-user-content'
+import { is_openai_base_url } from '@/utils/provider-base-url'
 import { send_llm_message } from '@/utils/send-llm-message'
 import { display_token_count } from '@shared/utils/display-token-count'
 import { Logger } from '@shared/utils/logger'
@@ -13,18 +15,33 @@ export const generate_commit_message_with_api = async (params: {
   base_url: string
   provider: Provider
   api_configuration: CommitMessageApiConfiguration
-  message: string
+  part1: string
+  part2: string
 }): Promise<string> => {
+  const user_content = build_user_content({
+    provider: params.provider,
+    part1: params.part1,
+    part2: params.part2
+  })
+
   const messages = [
     {
       role: 'user',
-      content: params.message
+      content: user_content
     }
   ]
 
-  const body = {
+  const body: { [key: string]: any } = {
     messages,
     model: params.api_configuration.model
+  }
+
+  const is_openai = is_openai_base_url(params.provider.base_url)
+  if (is_openai && params.part1.trim()) {
+    body.prompt_cache_options = { mode: 'explicit' }
+    if (params.provider.extended_cache) {
+      body.prompt_cache_options.ttl = '12h'
+    }
   }
 
   apply_reasoning_effort({
@@ -33,7 +50,7 @@ export const generate_commit_message_with_api = async (params: {
     reasoning_effort: params.api_configuration.reasoning_effort
   })
 
-  const token_count = Math.ceil(params.message.length / 4)
+  const token_count = Math.ceil((params.part1.length + params.part2.length) / 4)
 
   const abort_controller = new AbortController()
 

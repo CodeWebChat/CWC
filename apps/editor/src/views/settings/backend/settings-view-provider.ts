@@ -100,12 +100,6 @@ export class SettingsViewProvider {
           )
         } else if (message.command === 'SELECT_DEFAULT_API_CONFIGURATION') {
           await handlers.handle_select_default_api_configuration(this, message)
-        } else if (message.command === 'GET_EDIT_FILES_SYSTEM_INSTRUCTIONS') {
-          await handlers.handle_get_edit_files_system_instructions(this)
-        } else if (
-          message.command === 'UPDATE_EDIT_FILES_SYSTEM_INSTRUCTIONS'
-        ) {
-          await handlers.handle_update_edit_files_system_instructions(message)
         } else if (message.command === 'GET_COMMIT_MESSAGE_INSTRUCTIONS') {
           await handlers.handle_get_commit_message_instructions(this)
         } else if (message.command === 'UPDATE_COMMIT_MESSAGE_INSTRUCTIONS') {
@@ -301,7 +295,6 @@ export class SettingsViewProvider {
         if (e.affectsConfiguration('codeWebChat')) {
           void handlers.handle_get_providers(this)
           void handlers.handle_get_api_configurations(this)
-          void handlers.handle_get_edit_files_system_instructions(this)
           void handlers.handle_get_commit_message_instructions(this)
           void handlers.handle_get_changes_description_instructions(this)
           void handlers.handle_get_attach_ascii_tree_of_context(this)

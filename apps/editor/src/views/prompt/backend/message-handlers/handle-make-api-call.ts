@@ -122,7 +122,6 @@ export const handle_make_api_call = async (
     }
 
     let edit_format: EditFormat = 'whole'
-    let system_instructions = ''
     let user_content = ''
     let completed_tasks: string[] | undefined = undefined
     let has_part1 = false
@@ -136,12 +135,6 @@ export const handle_make_api_call = async (
         diff: EDIT_FORMAT_INSTRUCTIONS_DIFF,
         'search-replace': EDIT_FORMAT_INSTRUCTIONS_SEARCH_REPLACE
       }[edit_format]
-
-      const config = vscode.workspace.getConfiguration('codeWebChat')
-      system_instructions =
-        config.get<string>('editFilesSystemInstructions') ||
-        config.inspect<string>('editFilesSystemInstructions')?.defaultValue ||
-        ''
 
       const { part1, part2 } = PromptBuilder.build_prompt({
         files_context_part1: other_files,
@@ -161,12 +154,7 @@ export const handle_make_api_call = async (
       })
     }
 
-    const messages = [
-      ...(system_instructions
-        ? [{ role: 'system', content: system_instructions }]
-        : []),
-      { role: 'user', content: user_content }
-    ]
+    const messages = [{ role: 'user', content: user_content }]
 
     let error_occurred = false
 

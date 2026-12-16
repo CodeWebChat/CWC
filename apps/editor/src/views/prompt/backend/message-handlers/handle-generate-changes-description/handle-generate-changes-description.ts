@@ -59,7 +59,8 @@ export const handle_generate_changes_description = async (
     target_prepared_files.map((pf) => pf.sanitized_path)
   )
 
-  let ordered_context_files: string[] = []
+  let context_files_part1: string[] = []
+  let context_files_part2: string[] = []
   if (!active_context.is_from_review_changes_command) {
     const selected_paths = prompt_view_provider.workspace_provider
       .get_all_selected_paths()
@@ -77,32 +78,38 @@ export const handle_generate_changes_description = async (
         workspace_provider: prompt_view_provider.workspace_provider,
         files: selected_paths
       })
-      ordered_context_files = [...sorted.other_files, ...sorted.recent_files]
+      context_files_part1 = sorted.other_files
+      context_files_part2 = sorted.recent_files
     }
   }
 
   const prompt_diffs_only = await build_changes_description_prompt({
     prepared_files: target_prepared_files,
-    context_files: [],
     workspace_provider: prompt_view_provider.workspace_provider,
     diffs_only: true
   })
 
   const prompt_whole_files = await build_changes_description_prompt({
     prepared_files: target_prepared_files,
-    context_files: [],
     workspace_provider: prompt_view_provider.workspace_provider,
     diffs_only: false
   })
 
   let prompt_whole_files_with_context:
-    | { api_prompt: string; chatbot_prompt: string; cli_prompt: string }
+    | {
+        api_prompt: string
+        api_prompt_part1: string
+        api_prompt_part2: string
+        chatbot_prompt: string
+        cli_prompt: string
+      }
     | undefined = undefined
 
-  if (ordered_context_files.length > 0) {
+  if (context_files_part1.length > 0 || context_files_part2.length > 0) {
     prompt_whole_files_with_context = await build_changes_description_prompt({
       prepared_files: target_prepared_files,
-      context_files: ordered_context_files,
+      context_files_part1,
+      context_files_part2,
       workspace_provider: prompt_view_provider.workspace_provider,
       diffs_only: false
     })
@@ -157,6 +164,8 @@ export const handle_generate_changes_description = async (
   let skip_default_action = false
   let action_completed = false
   let final_api_prompt: string | undefined = undefined
+  let final_api_prompt_part1: string | undefined = undefined
+  let final_api_prompt_part2: string | undefined = undefined
   let final_chatbot_prompt: string | undefined = undefined
   let final_cli_prompt: string | undefined = undefined
 
@@ -165,6 +174,8 @@ export const handle_generate_changes_description = async (
   while (!action_completed) {
     if (step === 'context') {
       final_api_prompt = prompt_whole_files.api_prompt
+      final_api_prompt_part1 = prompt_whole_files.api_prompt_part1
+      final_api_prompt_part2 = prompt_whole_files.api_prompt_part2
       final_chatbot_prompt = prompt_whole_files.chatbot_prompt
       final_cli_prompt = prompt_whole_files.cli_prompt
 
@@ -266,10 +277,16 @@ export const handle_generate_changes_description = async (
           prompt_whole_files_with_context
         ) {
           final_api_prompt = prompt_whole_files_with_context.api_prompt
+          final_api_prompt_part1 =
+            prompt_whole_files_with_context.api_prompt_part1
+          final_api_prompt_part2 =
+            prompt_whole_files_with_context.api_prompt_part2
           final_chatbot_prompt = prompt_whole_files_with_context.chatbot_prompt
           final_cli_prompt = prompt_whole_files_with_context.cli_prompt
         } else if (answer === 'diffs-only') {
           final_api_prompt = prompt_diffs_only.api_prompt
+          final_api_prompt_part1 = prompt_diffs_only.api_prompt_part1
+          final_api_prompt_part2 = prompt_diffs_only.api_prompt_part2
           final_chatbot_prompt = prompt_diffs_only.chatbot_prompt
           final_cli_prompt = prompt_diffs_only.cli_prompt
         }
@@ -594,7 +611,8 @@ export const handle_generate_changes_description = async (
             base_url: api_configuration_data.base_url,
             provider: api_configuration_data.provider,
             api_configuration: api_configuration_data.api_configuration,
-            message: final_api_prompt!
+            part1: final_api_prompt_part1!,
+            part2: final_api_prompt_part2!
           })
           await prompt_view_provider.apply_changes_description(description)
           action_completed = true
