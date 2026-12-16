@@ -88,19 +88,19 @@ export const handle_generate_changes_description = async (
     diffs_only: true
   })
 
-  const prompt_without_context = await build_changes_description_prompt({
+  const prompt_whole_files = await build_changes_description_prompt({
     prepared_files: target_prepared_files,
     context_files: [],
     workspace_provider: prompt_view_provider.workspace_provider,
     diffs_only: false
   })
 
-  let prompt_with_context:
+  let prompt_whole_files_with_context:
     | { api_prompt: string; chatbot_prompt: string; cli_prompt: string }
     | undefined = undefined
 
   if (ordered_context_files.length > 0) {
-    prompt_with_context = await build_changes_description_prompt({
+    prompt_whole_files_with_context = await build_changes_description_prompt({
       prepared_files: target_prepared_files,
       context_files: ordered_context_files,
       workspace_provider: prompt_view_provider.workspace_provider,
@@ -144,12 +144,13 @@ export const handle_generate_changes_description = async (
   }
 
   const diffs_only_tokens = Math.ceil(prompt_diffs_only.api_prompt.length / 4)
-  const skip_tokens = Math.ceil(prompt_without_context.api_prompt.length / 4)
-  const additional_tokens = prompt_with_context
-    ? Math.ceil(prompt_with_context.api_prompt.length / 4) - skip_tokens
-    : 0
+  const whole_files_tokens = Math.ceil(prompt_whole_files.api_prompt.length / 4)
+  const whole_files_with_context_tokens = prompt_whole_files_with_context
+    ? Math.ceil(prompt_whole_files_with_context.api_prompt.length / 4)
+    : whole_files_tokens
+  const has_context_files = whole_files_with_context_tokens > whole_files_tokens
   const has_context_step =
-    additional_tokens > 0 || diffs_only_tokens < skip_tokens
+    has_context_files || diffs_only_tokens < whole_files_tokens
 
   let show_quick_pick = false
   let current_action: string | undefined = undefined
@@ -163,24 +164,20 @@ export const handle_generate_changes_description = async (
 
   while (!action_completed) {
     if (step === 'context') {
-      final_api_prompt = prompt_without_context.api_prompt
-      final_chatbot_prompt = prompt_without_context.chatbot_prompt
-      final_cli_prompt = prompt_without_context.cli_prompt
+      final_api_prompt = prompt_whole_files.api_prompt
+      final_chatbot_prompt = prompt_whole_files.chatbot_prompt
+      final_cli_prompt = prompt_whole_files.cli_prompt
 
       if (has_context_step) {
-        const include_files_and_context_label = t(
-          'command.generate-commit-message-command.attach-context-files.include-files-and-context'
+        const whole_files_with_context_label = t(
+          'common.label.whole-files-with-context'
         )
-        const include_files_label = t(
-          'command.generate-commit-message-command.attach-context-files.include-files'
-        )
-        const diffs_only_label = t(
-          'command.generate-commit-message-command.attach-context-files.diffs-only'
-        )
+        const whole_files_label = t('common.label.whole-files')
+        const diffs_only_label = t('common.label.diffs-only')
         const last_selected_id =
           prompt_view_provider.extension_context.workspaceState.get<string>(
             LAST_USE_CONTEXT_FILES_FOR_CHANGES_DESCRIPTION_STATE_KEY,
-            'attach'
+            'whole-files-with-context'
           )
 
         const answer = await new Promise<string | undefined>((resolve) => {
@@ -190,25 +187,25 @@ export const handle_generate_changes_description = async (
 
           const items: (vscode.QuickPickItem & { id: string })[] = []
 
-          if (diffs_only_tokens < skip_tokens) {
+          if (diffs_only_tokens < whole_files_tokens) {
             items.push({
               label: diffs_only_label,
               description: display_token_count(diffs_only_tokens),
-              id: 'diffs_only'
+              id: 'diffs-only'
             })
           }
 
           items.push({
-            label: include_files_label,
-            description: display_token_count(skip_tokens),
-            id: 'skip'
+            label: whole_files_label,
+            description: display_token_count(whole_files_tokens),
+            id: 'whole-files'
           })
 
-          if (additional_tokens > 0) {
+          if (has_context_files) {
             items.push({
-              label: include_files_and_context_label,
-              description: `+${display_token_count(additional_tokens)}`,
-              id: 'attach'
+              label: whole_files_with_context_label,
+              description: display_token_count(whole_files_with_context_tokens),
+              id: 'whole-files-with-context'
             })
           }
 
@@ -221,7 +218,7 @@ export const handle_generate_changes_description = async (
             'views.prompt.handlers.handle-generate-changes-description.attach-context-files.title'
           )
           quick_pick.placeholder = t(
-            'command.generate-commit-message-command.attach-context-files.placeholder'
+            'common.placeholder.choose-what-to-include-in-prompt'
           )
           const close_button = {
             iconPath: new vscode.ThemeIcon('close'),
@@ -264,11 +261,14 @@ export const handle_generate_changes_description = async (
           answer
         )
 
-        if (answer === 'attach' && prompt_with_context) {
-          final_api_prompt = prompt_with_context.api_prompt
-          final_chatbot_prompt = prompt_with_context.chatbot_prompt
-          final_cli_prompt = prompt_with_context.cli_prompt
-        } else if (answer === 'diffs_only') {
+        if (
+          answer === 'whole-files-with-context' &&
+          prompt_whole_files_with_context
+        ) {
+          final_api_prompt = prompt_whole_files_with_context.api_prompt
+          final_chatbot_prompt = prompt_whole_files_with_context.chatbot_prompt
+          final_cli_prompt = prompt_whole_files_with_context.cli_prompt
+        } else if (answer === 'diffs-only') {
           final_api_prompt = prompt_diffs_only.api_prompt
           final_chatbot_prompt = prompt_diffs_only.chatbot_prompt
           final_cli_prompt = prompt_diffs_only.cli_prompt

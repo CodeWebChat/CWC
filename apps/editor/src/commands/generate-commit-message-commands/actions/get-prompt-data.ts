@@ -143,7 +143,7 @@ export const get_prompt_data = async (params: {
     diffs_only: true
   })
 
-  const prompt_without_context = await build_commit_message_prompt({
+  const prompt_whole_files = await build_commit_message_prompt({
     diff,
     repository: params.repository,
     context_files: [],
@@ -151,12 +151,12 @@ export const get_prompt_data = async (params: {
     diffs_only: false
   })
 
-  let prompt_with_context:
+  let prompt_whole_files_with_context:
     | { api_prompt: string; chatbot_prompt: string; cli_prompt: string }
     | undefined = undefined
 
   if (ordered_context_files.length > 0 && !params.skip_context_prompt) {
-    prompt_with_context = await build_commit_message_prompt({
+    prompt_whole_files_with_context = await build_commit_message_prompt({
       diff,
       repository: params.repository,
       context_files: ordered_context_files,
@@ -168,8 +168,8 @@ export const get_prompt_data = async (params: {
     repository: params.repository,
     was_empty_stage,
     prompt_diffs_only,
-    prompt_without_context,
-    prompt_with_context,
+    prompt_whole_files,
+    prompt_whole_files_with_context,
     is_single_change,
     staged_files: diff_file_paths
   }
