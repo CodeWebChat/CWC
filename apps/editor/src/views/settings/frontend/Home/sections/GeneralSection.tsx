@@ -26,8 +26,6 @@ type Props = {
   send_with_shift_enter: boolean
   on_send_with_shift_enter_change: (enabled: boolean) => void
   on_open_editor_settings: () => void
-  on_open_ignore_patterns_settings: () => void
-  on_open_allow_patterns_settings: () => void
   on_open_keybindings: (search?: string) => void
   update_check_frequency: 'hourly' | 'daily' | 'weekly' | 'monthly'
   on_update_check_frequency_change: (
@@ -113,24 +111,6 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
               slot_right={
                 <UiTextButton on_click={props.on_open_editor_settings}>
                   {t('general.open-links.open-editor-settings.title')}
-                </UiTextButton>
-              }
-            />
-            <UiItem
-              title={t('general.open-links.ignore-patterns.title')}
-              description={t('general.open-links.ignore-patterns.description')}
-              slot_right={
-                <UiTextButton on_click={props.on_open_ignore_patterns_settings}>
-                  {t('general.open-links.open-settings-file')}
-                </UiTextButton>
-              }
-            />
-            <UiItem
-              title={t('general.open-links.allow-patterns.title')}
-              description={t('general.open-links.allow-patterns.description')}
-              slot_right={
-                <UiTextButton on_click={props.on_open_allow_patterns_settings}>
-                  {t('general.open-links.open-settings-file')}
                 </UiTextButton>
               }
             />

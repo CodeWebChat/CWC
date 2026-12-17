@@ -1,5 +1,3 @@
-import { translations as handle_open_allow_patterns_settings } from './handle-open-allow-patterns-settings'
-import { translations as handle_open_ignore_patterns_settings } from './handle-open-ignore-patterns-settings'
 import { translations as handle_select_default_api_configuration } from './handle-select-default-api-configuration'
 import { translations as handle_create_template } from './handle-create-template'
 import { translations as handle_delete_template } from './handle-delete-template'
@@ -10,8 +8,6 @@ import { translations as handle_test_provider_connection } from './handle-test-p
 import { translations as handle_delete_browser_profile } from './handle-delete-browser-profile'
 
 export const translations = {
-  ...handle_open_allow_patterns_settings,
-  ...handle_open_ignore_patterns_settings,
   ...handle_select_default_api_configuration,
   ...handle_create_template,
   ...handle_delete_template,

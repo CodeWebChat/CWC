@@ -214,10 +214,6 @@ export class SettingsViewProvider {
           await handlers.handle_update_send_with_shift_enter(message)
         } else if (message.command === 'OPEN_EDITOR_SETTINGS') {
           await handlers.handle_open_editor_settings()
-        } else if (message.command === 'OPEN_IGNORE_PATTERNS_SETTINGS') {
-          await handlers.handle_open_ignore_patterns_settings()
-        } else if (message.command === 'OPEN_ALLOW_PATTERNS_SETTINGS') {
-          await handlers.handle_open_allow_patterns_settings()
         } else if (message.command === 'OPEN_KEYBINDINGS') {
           await handlers.handle_open_keybindings(message)
         } else if (message.command === 'GET_CLI_CONFIGURATIONS') {

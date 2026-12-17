@@ -7,8 +7,7 @@ import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provi
 import {
   write_git_diff_to_file,
   get_git_info,
-  is_git_repository,
-  remove_allowed_ignored_files
+  is_git_repository
 } from './git-utils'
 import { sync_directory } from './sync-directory'
 import { Logger } from '@shared/utils/logger'
@@ -51,16 +50,12 @@ export const create_workspace_snapshot = async (params: {
         params.dest_dir_path,
         `${folder_key}.diff`
       )
-      const allow_patterns = params.workspace_provider.get_allow_patterns(
-        folder.uri.fsPath
-      )
       const diff_written = git_info
         ? await write_git_diff_to_file({
             workspace_folder: folder,
             dest_file_path: diff_file_path,
             exclude_paths: params.exclude_paths,
-            override_contents: params.override_contents,
-            allow_patterns
+            override_contents: params.override_contents
           })
         : false
 
@@ -128,13 +123,9 @@ export const has_workspace_snapshot_changed = async (params: {
     )
 
     try {
-      const allow_patterns = params.workspace_provider.get_allow_patterns(
-        folder.uri.fsPath
-      )
       const diff_written = await write_git_diff_to_file({
         workspace_folder: folder,
-        dest_file_path: temp_diff_path,
-        allow_patterns
+        dest_file_path: temp_diff_path
       })
 
       if (!diff_written) {
@@ -255,13 +246,6 @@ export const restore_workspace_snapshot = async (params: {
             )
           }
         }
-
-        await remove_allowed_ignored_files({
-          workspace_folder: folder,
-          allow_patterns: params.workspace_provider.get_allow_patterns(
-            folder.uri.fsPath
-          )
-        })
 
         const diff_file_path = path.join(
           params.source_dir_path,

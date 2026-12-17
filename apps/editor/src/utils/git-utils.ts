@@ -4,7 +4,6 @@ import * as os from 'os'
 import * as path from 'path'
 import { execFile, spawn } from 'child_process'
 import { Logger } from '@shared/utils/logger'
-import { Ignore } from '@/context/utils/ignore'
 
 const exec_async = (params: {
   command: string
@@ -403,210 +402,11 @@ const is_outside_relative = (rel: string): boolean =>
   rel.startsWith('..\\') ||
   path.isAbsolute(rel)
 
-export const list_allowed_ignored_files = async (params: {
-  git_root: string
-  workspace_root: string
-  allow_patterns?: Ignore
-}): Promise<string[]> => {
-  if (!params.allow_patterns || !params.allow_patterns.has_rules()) {
-    return []
-  }
-
-  const resolved_git_root = resolve_real_path(params.git_root)
-  const resolved_workspace_root = resolve_real_path(params.workspace_root)
-
-  const output = await exec_async({
-    command: 'git',
-    args: [
-      'ls-files',
-      '-z',
-      '--others',
-      '--ignored',
-      '--exclude-standard',
-      '--directory'
-    ],
-    options: {
-      cwd: resolved_git_root,
-      encoding: 'utf8',
-      maxBuffer: 50 * 1024 * 1024
-    }
-  })
-
-  const entries = output.split('\0').filter((f) => f.length > 0)
-  if (entries.length === 0) {
-    return []
-  }
-
-  const should_walk_dir = (rel_to_workspace: string) => {
-    if (rel_to_workspace === '') return true
-    const dir_target = `${rel_to_workspace}/`
-    if (params.allow_patterns!.matches(dir_target)) return true
-    const node_modules_index = rel_to_workspace
-      .split('/')
-      .filter(Boolean)
-      .lastIndexOf('node_modules')
-    return params.allow_patterns!.could_match_in_dir({
-      dir_path: dir_target,
-      options:
-        node_modules_index !== -1
-          ? { anchored_only: true, anchored_until_index: node_modules_index }
-          : undefined
-    })
-  }
-
-  const result = new Set<string>()
-  const visited_dirs = new Set<string>()
-
-  const walk_dir = async (dir_path: string) => {
-    if (visited_dirs.has(dir_path)) return
-    visited_dirs.add(dir_path)
-
-    let dir_entries: fs.Dirent[]
-    try {
-      dir_entries = await fs.promises.readdir(dir_path, {
-        withFileTypes: true
-      })
-    } catch {
-      return
-    }
-
-    if (
-      dir_path !== resolved_git_root &&
-      dir_entries.some((e) => e.name === '.git')
-    ) {
-      return
-    }
-
-    for (const entry of dir_entries) {
-      if (entry.isSymbolicLink()) continue
-      if (entry.name === '.git') continue
-
-      const full_path = path.join(dir_path, entry.name)
-      const rel_to_workspace = path
-        .relative(resolved_workspace_root, full_path)
-        .replace(/\\/g, '/')
-
-      if (!rel_to_workspace || is_outside_relative(rel_to_workspace)) {
-        continue
-      }
-
-      if (entry.isDirectory()) {
-        if (should_walk_dir(rel_to_workspace)) {
-          await walk_dir(full_path)
-        }
-      } else if (entry.isFile()) {
-        if (params.allow_patterns!.matches(rel_to_workspace)) {
-          const rel_to_git = path
-            .relative(resolved_git_root, full_path)
-            .replace(/\\/g, '/')
-          result.add(rel_to_git)
-        }
-      }
-    }
-  }
-
-  for (const entry of entries) {
-    const is_dir = entry.endsWith('/')
-    const clean_entry = is_dir ? entry.slice(0, -1) : entry
-    const abs_path = path.join(resolved_git_root, clean_entry)
-    const rel_to_workspace = path
-      .relative(resolved_workspace_root, abs_path)
-      .replace(/\\/g, '/')
-
-    const is_inside_workspace =
-      rel_to_workspace === '' || !is_outside_relative(rel_to_workspace)
-
-    if (is_inside_workspace) {
-      if (is_dir) {
-        if (should_walk_dir(rel_to_workspace)) {
-          await walk_dir(abs_path)
-        }
-      } else if (params.allow_patterns!.matches(rel_to_workspace)) {
-        try {
-          const stat = await fs.promises.lstat(abs_path)
-          if (!stat.isSymbolicLink() && stat.isFile()) {
-            result.add(clean_entry)
-          }
-        } catch {
-          // Ignore
-        }
-      }
-    } else if (is_dir) {
-      const rel_workspace_from_entry = path.relative(
-        abs_path,
-        resolved_workspace_root
-      )
-      if (
-        rel_workspace_from_entry &&
-        !is_outside_relative(rel_workspace_from_entry)
-      ) {
-        await walk_dir(resolved_workspace_root)
-      }
-    }
-  }
-
-  return Array.from(result)
-}
-
-export const remove_allowed_ignored_files = async (params: {
-  workspace_folder: vscode.WorkspaceFolder
-  allow_patterns?: Ignore
-}): Promise<void> => {
-  if (!params.allow_patterns || !params.allow_patterns.has_rules()) {
-    return
-  }
-
-  const git_root = (
-    await exec_async({
-      command: 'git',
-      args: ['rev-parse', '--show-toplevel'],
-      options: {
-        cwd: params.workspace_folder.uri.fsPath,
-        encoding: 'utf8'
-      }
-    })
-  ).trim()
-
-  const resolved_git_root = resolve_real_path(git_root)
-  const resolved_workspace_root = resolve_real_path(
-    params.workspace_folder.uri.fsPath
-  )
-  const allowed_ignored_files = await list_allowed_ignored_files({
-    git_root: resolved_git_root,
-    workspace_root: resolved_workspace_root,
-    allow_patterns: params.allow_patterns
-  })
-
-  for (const rel_file of allowed_ignored_files) {
-    const abs_file = path.join(resolved_git_root, rel_file)
-    try {
-      await fs.promises.unlink(abs_file)
-    } catch {
-      continue
-    }
-
-    let dir = path.dirname(abs_file)
-    while (
-      dir !== resolved_git_root &&
-      dir !== resolved_workspace_root &&
-      dir !== path.dirname(dir)
-    ) {
-      try {
-        await fs.promises.rmdir(dir)
-        dir = path.dirname(dir)
-      } catch {
-        break
-      }
-    }
-  }
-}
-
 export const write_git_diff_to_file = async (params: {
   workspace_folder: vscode.WorkspaceFolder
   dest_file_path: string
   exclude_paths?: Set<string>
   override_contents?: Map<string, string | null>
-  allow_patterns?: Ignore
 }): Promise<boolean> => {
   let cwd = params.workspace_folder.uri.fsPath
   let temp_index_path: string | null = null
@@ -624,28 +424,13 @@ export const write_git_diff_to_file = async (params: {
       })
     ).trim()
 
-    const [
-      initial_tracked_files,
-      initial_untracked_files,
-      allowed_ignored_files
-    ] = await Promise.all([
+    const [initial_tracked_files, initial_untracked_files] = await Promise.all([
       list_changed_tracked_files(cwd),
-      list_untracked_files(cwd),
-      list_allowed_ignored_files({
-        git_root: cwd,
-        workspace_root: params.workspace_folder.uri.fsPath,
-        allow_patterns: params.allow_patterns
-      })
+      list_untracked_files(cwd)
     ])
 
     let tracked_files = initial_tracked_files
     let untracked_files = initial_untracked_files
-
-    if (allowed_ignored_files.length > 0) {
-      untracked_files = Array.from(
-        new Set([...untracked_files, ...allowed_ignored_files])
-      )
-    }
 
     const resolved_cwd = resolve_real_path(cwd)
     const resolved_excludes = new Set<string>()

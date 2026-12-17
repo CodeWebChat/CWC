@@ -223,8 +223,6 @@ type Props = {
   on_send_with_shift_enter_change: (enabled: boolean) => void
   on_open_keybindings: (search?: string) => void
   on_open_editor_settings: () => void
-  on_open_ignore_patterns_settings: () => void
-  on_open_allow_patterns_settings: () => void
   on_add_provider: (params?: {
     insertion_index?: number
     exact_insertion?: boolean
@@ -396,12 +394,6 @@ export const Home: React.FC<Props> = (props) => {
             props.on_send_with_shift_enter_change
           }
           on_open_editor_settings={props.on_open_editor_settings}
-          on_open_ignore_patterns_settings={
-            props.on_open_ignore_patterns_settings
-          }
-          on_open_allow_patterns_settings={
-            props.on_open_allow_patterns_settings
-          }
           on_open_keybindings={props.on_open_keybindings}
           update_check_frequency={props.update_check_frequency}
           on_update_check_frequency_change={

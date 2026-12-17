@@ -1031,22 +1031,6 @@
           "scope": "application",
           "default": 0
         },
-        "codeWebChat.ignorePatterns": {
-          "type": "array",
-          "scope": "resource",
-          "items": {
-            "type": "string"
-          },
-          "default": []
-        },
-        "codeWebChat.allowPatterns": {
-          "type": "array",
-          "scope": "resource",
-          "items": {
-            "type": "string"
-          },
-          "default": []
-        },
         "codeWebChat.intelligentSearchInstructions": {
           "type": "string",
           "scope": "resource",

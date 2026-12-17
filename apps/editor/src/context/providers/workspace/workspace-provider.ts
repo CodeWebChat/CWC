@@ -12,7 +12,6 @@ import {
 } from '@/context/helpers/walk-ancestors'
 import { is_directory_path } from '@/context/helpers/fs-path-checks'
 import { IgnoreManager, to_ignore_target } from './ignore-manager'
-import { Ignore } from '@/context/utils/ignore'
 import { RangeManager } from './range-manager'
 import { SelectionState, type PathStat } from './selection-state'
 
@@ -54,11 +53,6 @@ export interface IWorkspaceProvider {
     file_path: string
     is_directory?: boolean
   }): boolean
-  is_directory_excluded_when_empty(params: {
-    relative_path: string
-    workspace_root: string
-  }): boolean
-  get_allow_patterns(workspace_root: string): Ignore
   get_filtered_directory_entries(
     dir_path: string
   ): Promise<FilteredDirectoryEntry[]>
@@ -416,6 +410,11 @@ export class WorkspaceProvider
       return
     }
 
+    const relative_path = path.relative(workspace_root, changed_file_path)
+    if (relative_path.split(/[/\\]/).includes('.git')) {
+      return
+    }
+
     const is_directory = is_directory_path(changed_file_path)
 
     if (
@@ -426,6 +425,9 @@ export class WorkspaceProvider
           is_directory: true
         }))
     ) {
+      if (!fs.existsSync(changed_file_path)) {
+        this._schedule_refresh()
+      }
       return
     }
 
@@ -457,9 +459,15 @@ export class WorkspaceProvider
       return
     }
 
+    const relative_path = path.relative(workspace_root, created_file_path)
+    if (relative_path.split(/[/\\]/).includes('.git')) {
+      return
+    }
+
     const is_directory = is_directory_path(created_file_path)
 
     if (this.is_path_ignored({ file_path: created_file_path, is_directory })) {
+      this._schedule_refresh()
       return
     }
 
@@ -754,6 +762,51 @@ export class WorkspaceProvider
     return filtered
   }
 
+  private async _get_workspace_directory_entries(
+    dir_path: string
+  ): Promise<(FilteredDirectoryEntry & { is_ignored: boolean })[]> {
+    const workspace_root = this.get_workspace_root_for_file(dir_path)
+    if (!workspace_root) {
+      return []
+    }
+
+    const dir_entries = await fs.promises.readdir(dir_path, {
+      withFileTypes: true
+    })
+
+    const result: (FilteredDirectoryEntry & { is_ignored: boolean })[] = []
+
+    for (const entry of dir_entries) {
+      if (entry.isSymbolicLink() || entry.name === '.git') {
+        continue
+      }
+
+      const full_path = path.join(dir_path, entry.name)
+
+      const file_workspace_root = this.get_workspace_root_for_file(full_path)
+      if (file_workspace_root && file_workspace_root !== workspace_root) {
+        continue
+      }
+
+      const is_directory = entry.isDirectory()
+      const is_ignored = this.is_path_ignored({
+        file_path: full_path,
+        is_directory
+      })
+
+      result.push({
+        name: entry.name,
+        full_path,
+        relative_path: path.relative(workspace_root, full_path),
+        is_directory,
+        is_file: entry.isFile(),
+        is_ignored
+      })
+    }
+
+    return result
+  }
+
   private async _get_files_and_directories(params: {
     dir_path: string
     is_selected_files_view?: boolean
@@ -768,6 +821,14 @@ export class WorkspaceProvider
 
       const relative_dir_path = path.relative(workspace_root, params.dir_path)
       if (
+        relative_dir_path &&
+        relative_dir_path.split(/[/\\]/).includes('.git')
+      ) {
+        return []
+      }
+
+      if (
+        is_selected_files_view &&
         params.dir_path !== workspace_root &&
         this.is_excluded({
           relative_path: to_ignore_target({
@@ -780,7 +841,10 @@ export class WorkspaceProvider
         return []
       }
 
-      const entries = await this.get_filtered_directory_entries(params.dir_path)
+      const entries: (FilteredDirectoryEntry & { is_ignored?: boolean })[] =
+        is_selected_files_view
+          ? await this.get_filtered_directory_entries(params.dir_path)
+          : await this._get_workspace_directory_entries(params.dir_path)
 
       entries.sort((a, b) => {
         if (a.is_directory && !b.is_directory) return -1
@@ -789,7 +853,8 @@ export class WorkspaceProvider
       })
 
       for (const entry of entries) {
-        const { full_path, relative_path, is_directory } = entry
+        const { full_path, is_directory } = entry
+        const is_ignored = entry.is_ignored ?? false
 
         if (is_selected_files_view) {
           const state = this.get_checkbox_state(full_path)
@@ -804,40 +869,33 @@ export class WorkspaceProvider
         }
 
         const uri = vscode.Uri.file(full_path)
-        const checkbox_state = this.get_checkbox_state(full_path)
 
-        let token_count: number
-        let is_empty_directory = false
-        if (is_directory) {
-          const dir_tokens =
-            await this._token_calculator.calculate_directory_tokens(full_path)
-          token_count = dir_tokens.total
-          is_empty_directory = dir_tokens.file_count === 0
-        } else {
-          token_count =
-            await this._token_calculator.calculate_file_tokens(full_path)
+        let token_count: number | undefined
+        let selected_tokens: number | undefined
+        let final_checkbox_state: vscode.TreeItemCheckboxState | undefined
+        let range: string | undefined
+
+        if (!is_ignored) {
+          const checkbox_state = this.get_checkbox_state(full_path)
+          let is_empty_directory = false
+
+          if (is_directory) {
+            const dir_tokens =
+              await this._token_calculator.calculate_directory_tokens(full_path)
+            token_count = dir_tokens.total
+            is_empty_directory = dir_tokens.file_count === 0
+            selected_tokens =
+              await this._token_calculator.calculate_directory_selected_tokens(
+                full_path
+              )
+          } else {
+            token_count =
+              await this._token_calculator.calculate_file_tokens(full_path)
+          }
+
+          range = this._range_manager.get_range(full_path)
+          final_checkbox_state = is_empty_directory ? undefined : checkbox_state
         }
-
-        if (
-          is_empty_directory &&
-          this._ignore_manager.is_directory_excluded_when_empty({
-            relative_path,
-            workspace_root
-          })
-        ) {
-          continue
-        }
-
-        const selected_tokens = is_directory
-          ? await this._token_calculator.calculate_directory_selected_tokens(
-              full_path
-            )
-          : undefined
-
-        const range = this._range_manager.get_range(full_path)
-
-        const final_checkbox_state: vscode.TreeItemCheckboxState | undefined =
-          is_empty_directory ? undefined : checkbox_state
 
         const item = new FileItem({
           label: entry.name,
@@ -937,17 +995,6 @@ export class WorkspaceProvider
     is_directory?: boolean
   }): boolean {
     return this._ignore_manager.is_ignored_by_patterns(params)
-  }
-
-  is_directory_excluded_when_empty(params: {
-    relative_path: string
-    workspace_root: string
-  }): boolean {
-    return this._ignore_manager.is_directory_excluded_when_empty(params)
-  }
-
-  get_allow_patterns(workspace_root: string): Ignore {
-    return this._ignore_manager.get_allow_patterns(workspace_root)
   }
 
   is_partially_selected(target_path: string): boolean {
@@ -1082,7 +1129,6 @@ export class WorkspaceProvider
     this._workspace_names = valid_folders.map((folder) => folder.name)
 
     this._file_workspace_map.clear()
-    this._ignore_manager.load_ignore_patterns()
     this._token_calculator.clear_caches()
 
     await this._run_with_deferred_reconcile(async () => {

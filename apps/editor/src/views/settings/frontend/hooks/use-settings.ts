@@ -490,12 +490,6 @@ export const use_settings = (vscode: any) => {
   const handle_open_editor_settings = () =>
     post_message(vscode, { command: 'OPEN_EDITOR_SETTINGS' })
 
-  const handle_open_ignore_patterns_settings = () =>
-    post_message(vscode, { command: 'OPEN_IGNORE_PATTERNS_SETTINGS' })
-
-  const handle_open_allow_patterns_settings = () =>
-    post_message(vscode, { command: 'OPEN_ALLOW_PATTERNS_SETTINGS' })
-
   const handle_gemini_user_id_change = (geminiUserId: number | null) =>
     post_message(vscode, {
       command: 'UPDATE_GEMINI_USER_ID',
@@ -663,8 +657,6 @@ export const use_settings = (vscode: any) => {
     handle_default_action_for_commit_message_change,
     handle_default_action_for_changes_description_change,
     handle_open_editor_settings,
-    handle_open_ignore_patterns_settings,
-    handle_open_allow_patterns_settings,
     handle_gemini_user_id_change,
     handle_ai_studio_user_id_change,
     handle_send_with_shift_enter_change,
