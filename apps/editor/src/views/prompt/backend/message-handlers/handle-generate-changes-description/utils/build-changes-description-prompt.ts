@@ -8,7 +8,7 @@ import {
 import { MAX_FILE_TOKENS_FOR_COMMIT_MESSAGE } from '@/constants/values'
 import { PromptBuilder } from '@/utils/prompt-builder'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
-import { PreparedFile } from '@/features/apply-response/utils/changes-review/types'
+import { PreparedFile } from '@/features/apply-response/utils/edits-review/types'
 import { diff_lines } from '@/utils/diff-lines'
 import { normalize_path } from '@/utils/normalize-path'
 

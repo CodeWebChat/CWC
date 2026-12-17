@@ -3,8 +3,8 @@ export const LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY =
   'last-reviewed-changes-editor-state'
 export const LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY =
   'last-reviewed-clipboard-content'
-export const LAST_REVIEW_CHANGES_DESCRIPTION_STATE_KEY =
-  'last-review-changes-description'
+export const LAST_REVIEW_EDITS_DESCRIPTION_STATE_KEY =
+  'last-review-edits-description'
 export const LAST_RANGES_SAVE_LOCATION_STATE_KEY = 'last-ranges-save-location'
 export const LAST_APPLY_CONTEXT_OPTION_STATE_KEY = 'last-apply-context-option'
 export const CONTEXT_SELECTED_PATHS_STATE_KEY = 'context-selected-paths'
@@ -28,7 +28,7 @@ export const LAST_UPDATE_CHECK_TIMESTAMP_STATE_KEY =
 export const CACHED_UPDATE_INFO_STATE_KEY = 'cached-update-info'
 
 export const CHATS_VIEW_CHAT_HISTORY_STATE_KEY = 'chats-view-chat-history'
-export const CHATS_VIEW_CHANGES_REVIEW_LIST_STATE_KEY =
+export const CHATS_VIEW_EDITS_REVIEW_LIST_STATE_KEY =
   'chats-view-stashed-changes'
 
 export const DUPLICATE_WORKSPACE_CONTEXT_STATE_KEY =

@@ -27,7 +27,7 @@ import { display_token_count } from '@shared/utils/display-token-count'
 import { is_prompt_empty_or_only_symbols } from '@shared/utils/simplify-prompt-symbols'
 import { show_configurations_quick_pick } from '@/utils/show-configurations-quick-pick'
 import { WebSocketManager } from '@/services/websocket-manager'
-import { get_changes_review_promise_resolve } from '@/features/apply-response/utils/changes-review'
+import { get_edits_review_promise_resolve } from '@/features/apply-response/utils/edits-review'
 import { normalize_path } from '@/utils/normalize-path'
 import { show_incomplete_setup_warning } from '@/utils/show-missing-configuration-notification'
 import { ConfigWebConfigurationFormat } from '@/utils/web-configuration-format-converters'
@@ -57,11 +57,9 @@ export const run_generate_action = async (params: {
     return
   }
 
-  if (get_changes_review_promise_resolve()) {
+  if (get_edits_review_promise_resolve()) {
     vscode.window.showInformationMessage(
-      t(
-        'command.generate-commit-message-command.disabled-during-changes-review'
-      )
+      t('command.generate-commit-message-command.disabled-during-edits-review')
     )
     return
   }
@@ -794,7 +792,7 @@ export const run_generate_action = async (params: {
       }
     }
 
-    const all_changes_reviews =
+    const all_edits_reviews =
       CommitMessageDetails.load_all(params.extension_context)[workspace_root] ||
       []
 
@@ -806,7 +804,7 @@ export const run_generate_action = async (params: {
       config.get<boolean>('selectAllChangesDescriptionsByDefault') ??
       default_select_changes_descriptions
 
-    const all_relevant_changes_reviews = all_changes_reviews
+    const all_relevant_edits_reviews = all_edits_reviews
       .filter((cr) =>
         cr.files.some((file) => {
           const rel_path = path.isAbsolute(file)
@@ -823,24 +821,21 @@ export const run_generate_action = async (params: {
           )
       )
 
-    const relevant_changes_reviews = all_relevant_changes_reviews.filter(
+    const relevant_edits_reviews = all_relevant_edits_reviews.filter(
       (cr) =>
         !is_prompt_empty_or_only_symbols({ prompt: cr.changes_description })
     )
-    const empty_changes_reviews = all_relevant_changes_reviews.filter((cr) =>
+    const empty_edits_reviews = all_relevant_edits_reviews.filter((cr) =>
       is_prompt_empty_or_only_symbols({ prompt: cr.changes_description })
     )
 
     const get_tree_text_if_applicable = async (
-      selected_changes_reviews: typeof relevant_changes_reviews,
-      empty_changes_reviews: typeof relevant_changes_reviews,
+      selected_edits_reviews: typeof relevant_edits_reviews,
+      empty_edits_reviews: typeof relevant_edits_reviews,
       show_back_button: boolean
     ): Promise<string | undefined | 'back'> => {
       const selected_files_set = new Set<string>()
-      for (const cr of [
-        ...selected_changes_reviews,
-        ...empty_changes_reviews
-      ]) {
+      for (const cr of [...selected_edits_reviews, ...empty_edits_reviews]) {
         for (const f of cr.selected_files || []) {
           const abs_path = path.isAbsolute(f) ? f : path.join(workspace_root, f)
           try {
@@ -973,8 +968,8 @@ export const run_generate_action = async (params: {
     }
 
     let final_edited_message = commit_message
-    let selected_changes_reviews = select_changes_descriptions_setting
-      ? relevant_changes_reviews
+    let selected_edits_reviews = select_changes_descriptions_setting
+      ? relevant_edits_reviews
       : []
     let tree_text = ''
 
@@ -984,7 +979,7 @@ export const run_generate_action = async (params: {
       | 'attach_tree'
       | 'finish' = params.should_commit
       ? 'edit_message'
-      : relevant_changes_reviews.length > 0
+      : relevant_edits_reviews.length > 0
         ? 'select_changes_descriptions'
         : 'attach_tree'
     let is_cancelled = false
@@ -1004,7 +999,7 @@ export const run_generate_action = async (params: {
             )
             input_box.ignoreFocusOut = true
 
-            const has_more_steps = relevant_changes_reviews.length > 0
+            const has_more_steps = relevant_edits_reviews.length > 0
             const accept_button = {
               iconPath: new vscode.ThemeIcon(
                 has_more_steps ? 'arrow-right' : 'check'
@@ -1071,25 +1066,25 @@ export const run_generate_action = async (params: {
         } else {
           final_edited_message = edited
           step =
-            relevant_changes_reviews.length > 0
+            relevant_edits_reviews.length > 0
               ? 'select_changes_descriptions'
               : 'attach_tree'
         }
       } else if (step === 'select_changes_descriptions') {
         const picked = await new Promise<
-          typeof relevant_changes_reviews | undefined | 'back'
+          typeof relevant_edits_reviews | undefined | 'back'
         >((resolve) => {
           const quick_pick = vscode.window.createQuickPick<
             vscode.QuickPickItem & {
-              changes_review: (typeof relevant_changes_reviews)[0]
+              edits_review: (typeof relevant_edits_reviews)[0]
             }
           >()
-          quick_pick.items = relevant_changes_reviews.map((cr) => ({
+          quick_pick.items = relevant_edits_reviews.map((cr) => ({
             label: cr.changes_description,
-            changes_review: cr
+            edits_review: cr
           }))
           quick_pick.selectedItems = quick_pick.items.filter((i) =>
-            selected_changes_reviews.includes(i.changes_review)
+            selected_edits_reviews.includes(i.edits_review)
           )
           quick_pick.canSelectMany = true
           quick_pick.title = t(
@@ -1126,7 +1121,7 @@ export const run_generate_action = async (params: {
 
           quick_pick.onDidAccept(() => {
             is_resolved = true
-            resolve(quick_pick.selectedItems.map((i) => i.changes_review))
+            resolve(quick_pick.selectedItems.map((i) => i.edits_review))
             quick_pick.hide()
           })
 
@@ -1155,21 +1150,21 @@ export const run_generate_action = async (params: {
           is_cancelled = true
           break
         } else {
-          selected_changes_reviews = picked
+          selected_edits_reviews = picked
           step = 'attach_tree'
         }
       } else if (step === 'attach_tree') {
         const can_go_back_in_wizard =
-          relevant_changes_reviews.length > 0 || params.should_commit
+          relevant_edits_reviews.length > 0 || params.should_commit
         const show_back_button =
           params.provided_text === undefined || can_go_back_in_wizard
         const result = await get_tree_text_if_applicable(
-          selected_changes_reviews,
-          empty_changes_reviews,
+          selected_edits_reviews,
+          empty_edits_reviews,
           show_back_button
         )
         if (result === 'back') {
-          if (relevant_changes_reviews.length > 0) {
+          if (relevant_edits_reviews.length > 0) {
             step = 'select_changes_descriptions'
           } else if (params.should_commit) {
             step = 'edit_message'
@@ -1205,9 +1200,9 @@ export const run_generate_action = async (params: {
 
     if (params.should_commit) {
       const selected_changes_descriptions_text =
-        selected_changes_reviews.length > 0
+        selected_edits_reviews.length > 0
           ? '\n\n' +
-            selected_changes_reviews
+            selected_edits_reviews
               .map(
                 (cr) =>
                   `- ${truncate_changes_description(cr.changes_description)}`
@@ -1226,7 +1221,7 @@ export const run_generate_action = async (params: {
       CommitMessageDetails.remove_committed_files({
         extension_context: params.extension_context,
         workspace_root,
-        changes_descriptions: all_relevant_changes_reviews.map(
+        changes_descriptions: all_relevant_edits_reviews.map(
           (cr) => cr.changes_description
         ),
         committed_files: staged_files
@@ -1242,9 +1237,9 @@ export const run_generate_action = async (params: {
       }).catch(() => {})
     } else {
       const changes_descriptions_text =
-        selected_changes_reviews.length > 0
+        selected_edits_reviews.length > 0
           ? '\n\n' +
-            selected_changes_reviews
+            selected_edits_reviews
               .map(
                 (cr) =>
                   `- ${truncate_changes_description(cr.changes_description)}`

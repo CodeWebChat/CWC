@@ -511,7 +511,7 @@ export const translations = {
     hu: 'Véglegesítve',
     bg: 'Комитнато'
   },
-  'command.history-command.disabled-during-changes-review': {
+  'command.history-command.disabled-during-edits-review': {
     en: 'History is disabled while reviewing changes.',
     pl: 'Historia jest niedostępna podczas przeglądania zmian.',
     'zh-cn': '在审查更改期间历史记录被禁用。',

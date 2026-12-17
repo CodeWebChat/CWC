@@ -22,13 +22,13 @@ import { translations as copy_merge_commit_details_command } from './copy-merge-
 import { translations as reference_in_prompt_command } from './reference-in-prompt-command'
 import { translations as check_for_updates_command } from './check-for-updates-command'
 import { translations as install_specific_version_command } from './install-specific-version-command'
-import { translations as review_changes_command } from './review-changes-command'
+import { translations as review_edits_command } from './review-edits-command'
 import { translations as uninstall_browser_command } from './uninstall-browser-command'
 
 export const translations = {
   ...check_for_updates_command,
   ...install_specific_version_command,
-  ...review_changes_command,
+  ...review_edits_command,
   ...uninstall_browser_command,
   ...generate_commit_message_command,
   ...code_at_cursor_command,

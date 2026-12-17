@@ -26,7 +26,7 @@ import { Target } from '@shared/types/target'
 import { PromptType } from '@shared/types/prompt-type'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
-import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
+import { EditsReviewListItem } from '@shared/types/edits-review-list-item'
 import { ProvidersManager } from '@/services/providers-manager'
 import { SharedContextState } from '@/context/shared-context-state'
 import { webview_html } from '@/views/shared/utils/webview-html'
@@ -47,8 +47,8 @@ import {
 import { is_response_applicable } from '@/utils/is-response-applicable'
 import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-files'
 import { parse_changes_description } from '@/features/apply-response/utils/response-parser/parsers'
-import { get_changes_review_promise_resolve } from '@/features/apply-response/utils/changes-review'
-import { PreparedFile } from '@/features/apply-response/utils/changes-review/types'
+import { get_edits_review_promise_resolve } from '@/features/apply-response/utils/edits-review'
+import { PreparedFile } from '@/features/apply-response/utils/edits-review/types'
 import * as path from 'path'
 import { TasksStorage, NotesStorage } from '@/utils/global-workspace-storage'
 
@@ -84,21 +84,19 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   public api_call_abort_controller: AbortController | null = null
   public current_selected_files_token_count: number = 0
   public prompt_view_api_calls_manager!: PromptViewApiCallsManager
-  public changes_review_list: ChangesReviewListItem[] = []
+  public edits_review_list: EditsReviewListItem[] = []
   public message_listeners: ((message: BackendMessage) => void)[] = []
   public clipboard_has_applicable_response = false
 
-  public update_changes_review_list(params?: {
-    skip_webview_update?: boolean
-  }) {
+  public update_edits_review_list(params?: { skip_webview_update?: boolean }) {
     this.extension_context.workspaceState.update(
-      state_keys.CHATS_VIEW_CHANGES_REVIEW_LIST_STATE_KEY,
-      this.changes_review_list
+      state_keys.CHATS_VIEW_EDITS_REVIEW_LIST_STATE_KEY,
+      this.edits_review_list
     )
     if (!params?.skip_webview_update) {
       this.send_message({
-        command: 'CHANGES_REVIEW_LIST',
-        history: this.changes_review_list
+        command: 'EDITS_REVIEW_LIST',
+        history: this.edits_review_list
       })
     }
   }
@@ -144,16 +142,16 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
 
   private _save_instructions_timeout: NodeJS.Timeout | null = null
 
-  public changes_review_switch_choice_resolver:
+  public edits_review_switch_choice_resolver:
     | ((choice: 'Switch' | undefined) => void)
     | undefined = undefined
 
-  public active_changes_review_context:
+  public active_edits_review_context:
     | {
         created_at?: number
         instructions?: string
         prepared_files: PreparedFile[]
-        is_from_review_changes_command?: boolean
+        is_from_review_edits_command?: boolean
       }
     | undefined = undefined
 
@@ -287,10 +285,10 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       []
     )
 
-    this.changes_review_list = this.extension_context.workspaceState
+    this.edits_review_list = this.extension_context.workspaceState
       .get<
-        ChangesReviewListItem[]
-      >(state_keys.CHATS_VIEW_CHANGES_REVIEW_LIST_STATE_KEY, [])
+        EditsReviewListItem[]
+      >(state_keys.CHATS_VIEW_EDITS_REVIEW_LIST_STATE_KEY, [])
       .map((item: any) => ({
         ...item,
         instructions: item.instructions ?? item.raw_instructions,
@@ -648,7 +646,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     const controllers = [...this.patch_repair_abort_controllers]
     this.patch_repair_abort_controllers = []
     controllers.forEach((item) =>
-      item.controller.abort('Changes review finished.')
+      item.controller.abort('Edits review finished.')
     )
   }
 
@@ -713,18 +711,18 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
-  show_changes_review_ongoing_modal() {
-    const items_without_files_count = this.changes_review_list.filter(
+  show_edits_review_ongoing_modal() {
+    const items_without_files_count = this.edits_review_list.filter(
       (item) => item.files === undefined
     ).length
 
     if (items_without_files_count > 1) {
-      if (this.changes_review_switch_choice_resolver) {
-        this.changes_review_switch_choice_resolver(undefined)
+      if (this.edits_review_switch_choice_resolver) {
+        this.edits_review_switch_choice_resolver(undefined)
       }
     } else {
       this.send_message({
-        command: 'SHOW_CHANGES_REVIEW_ONGOING_MODAL'
+        command: 'SHOW_EDITS_REVIEW_ONGOING_MODAL'
       })
     }
   }
@@ -733,8 +731,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     await handlers.handle_edit_changes_description(this, {
       command: 'EDIT_CHANGES_DESCRIPTION',
       value: description,
-      instructions: this.active_changes_review_context?.instructions,
-      created_at: this.active_changes_review_context?.created_at
+      instructions: this.active_edits_review_context?.instructions,
+      created_at: this.active_edits_review_context?.created_at
     })
   }
 
@@ -742,9 +740,9 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     description: string
     should_clear_clipboard?: boolean
   }): Promise<boolean> {
-    if (!get_changes_review_promise_resolve()) {
+    if (!get_edits_review_promise_resolve()) {
       vscode.window.showWarningMessage(
-        t('command.apply-response-command.warning.no-ongoing-changes-review')
+        t('command.apply-response-command.warning.no-ongoing-edits-review')
       )
       return false
     }
@@ -776,10 +774,10 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         try {
           if (message.command === 'GET_HISTORY') {
             handlers.handle_get_history(this)
-          } else if (message.command === 'GET_CHANGES_REVIEW_LIST') {
+          } else if (message.command === 'GET_EDITS_REVIEW_LIST') {
             this.send_message({
-              command: 'CHANGES_REVIEW_LIST',
-              history: this.changes_review_list
+              command: 'EDITS_REVIEW_LIST',
+              history: this.edits_review_list
             })
           } else if (message.command === 'SAVE_HISTORY') {
             await handlers.handle_save_history(this, message)
@@ -913,19 +911,15 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             handlers.handle_open_file_and_select(message)
           } else if (message.command === 'SHOW_DIFF') {
             await handlers.handle_show_diff(message)
-          } else if (message.command === 'FOCUS_ON_FILE_IN_CHANGES_REVIEW') {
-            handlers.handle_focus_on_file_in_changes_review(message)
-          } else if (message.command === 'TOGGLE_FILE_IN_CHANGES_REVIEW') {
-            await handlers.handle_toggle_file_in_changes_review(message)
+          } else if (message.command === 'FOCUS_ON_FILE_IN_EDITS_REVIEW') {
+            handlers.handle_focus_on_file_in_edits_review(message)
+          } else if (message.command === 'TOGGLE_FILE_IN_EDITS_REVIEW') {
+            await handlers.handle_toggle_file_in_edits_review(message)
           } else if (
-            message.command === 'DISCARD_USER_CHANGES_IN_CHANGES_REVIEW'
+            message.command === 'DISCARD_USER_CHANGES_IN_EDITS_REVIEW'
           ) {
-            await handlers.handle_discard_user_changes_in_changes_review(
-              message
-            )
-          } else if (
-            message.command === 'PATCH_REPAIR_FILE_IN_CHANGES_REVIEW'
-          ) {
+            await handlers.handle_discard_user_changes_in_edits_review(message)
+          } else if (message.command === 'PATCH_REPAIR_FILE_IN_EDITS_REVIEW') {
             await handlers.handle_patch_repair({
               prompt_view_provider: this,
               files_to_fix: [
@@ -937,23 +931,23 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
               show_quick_pick: message.force_model_selection
             })
           } else if (
-            message.command === 'CANCEL_PATCH_REPAIR_FILE_IN_CHANGES_REVIEW'
+            message.command === 'CANCEL_PATCH_REPAIR_FILE_IN_EDITS_REVIEW'
           ) {
-            handlers.handle_cancel_patch_repair_file_in_changes_review(
+            handlers.handle_cancel_patch_repair_file_in_edits_review(
               this,
               message
             )
-          } else if (message.command === 'REVIEW_CHANGES') {
-            await handlers.handle_review_changes(message)
+          } else if (message.command === 'REVIEW_EDITS') {
+            await handlers.handle_review_edits(message)
           } else if (message.command === 'EDIT_CHANGES_DESCRIPTION') {
             await handlers.handle_edit_changes_description(this, message)
           } else if (message.command === 'GENERATE_CHANGES_DESCRIPTION') {
             await handlers.handle_generate_changes_description(this, message)
-          } else if (message.command === 'REMOVE_CHANGES_REVIEW_LIST_ITEM') {
-            this.changes_review_list = this.changes_review_list.filter(
+          } else if (message.command === 'REMOVE_EDITS_REVIEW_LIST_ITEM') {
+            this.edits_review_list = this.edits_review_list.filter(
               (item) => item.created_at !== message.created_at
             )
-            this.update_changes_review_list()
+            this.update_edits_review_list()
           } else if (message.command === 'GET_WORKSPACE_STATE') {
             handlers.handle_get_workspace_state(this)
           } else if (message.command === 'PICK_MODEL') {
@@ -970,9 +964,9 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             open_settings.api.models()
           } else if (message.command === 'MANAGE_AGENTS') {
             open_settings.cli.agents()
-          } else if (message.command === 'CHANGES_REVIEW_SWITCH_CHOICE') {
-            if (this.changes_review_switch_choice_resolver) {
-              this.changes_review_switch_choice_resolver(message.choice)
+          } else if (message.command === 'EDITS_REVIEW_SWITCH_CHOICE') {
+            if (this.edits_review_switch_choice_resolver) {
+              this.edits_review_switch_choice_resolver(message.choice)
             }
           } else if (message.command === 'GET_TASKS') {
             await handlers.handle_get_tasks(this)

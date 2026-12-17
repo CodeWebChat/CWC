@@ -59,7 +59,7 @@
   "codeWebChat.copyMergeCommitDetails.title": "复制合并的提交详细信息",
   "codeWebChat.checkForUpdates.title": "检查更新",
   "codeWebChat.installSpecificVersion.title": "安装指定版本...",
-  "codeWebChat.reviewChanges.title": "审查更改...",
+  "codeWebChat.reviewEdits.title": "审查编辑...",
   "codeWebChat.uninstallBrowser.title": "卸载浏览器",
   "codeWebChat.runAgentInTerminal.title": "在终端中运行智能体...",
   "codeWebChat.category": "CWC"

@@ -18,7 +18,7 @@ export namespace CommitMessageDetails {
     }
   }
 
-  export type ChangesReview = {
+  export type EditsReview = {
     changes_description: string
     files: string[]
     selected_files: string[]
@@ -33,13 +33,13 @@ export namespace CommitMessageDetails {
 
   export const load_all = (
     extension_context: vscode.ExtensionContext
-  ): Record<string, ChangesReview[]> => {
+  ): Record<string, EditsReview[]> => {
     const file_path = get_file_path(extension_context)
     try {
       if (fs.existsSync(file_path)) {
         const content = fs.readFileSync(file_path, 'utf8')
         const parsed = JSON.parse(content) as Record<string, any[]>
-        const result: Record<string, ChangesReview[]> = {}
+        const result: Record<string, EditsReview[]> = {}
         for (const root in parsed) {
           if (Array.isArray(parsed[root])) {
             result[root] = parsed[root].map((item) => ({
@@ -60,13 +60,13 @@ export namespace CommitMessageDetails {
 
   const save_all = (params: {
     extension_context: vscode.ExtensionContext
-    changes_reviews: Record<string, ChangesReview[]>
+    edits_reviews: Record<string, EditsReview[]>
   }) => {
-    const filtered_changes_reviews: Record<string, ChangesReview[]> = {}
+    const filtered_edits_reviews: Record<string, EditsReview[]> = {}
 
-    for (const root in params.changes_reviews) {
+    for (const root in params.edits_reviews) {
       if (fs.existsSync(root)) {
-        filtered_changes_reviews[root] = params.changes_reviews[root]
+        filtered_edits_reviews[root] = params.edits_reviews[root]
       }
     }
 
@@ -81,7 +81,7 @@ export namespace CommitMessageDetails {
       const temp_path = file_path + '.tmp'
       fs.writeFileSync(
         temp_path,
-        JSON.stringify(filtered_changes_reviews, null, 2),
+        JSON.stringify(filtered_edits_reviews, null, 2),
         'utf8'
       )
       fs.renameSync(temp_path, file_path)
@@ -97,10 +97,10 @@ export namespace CommitMessageDetails {
     files: string[]
     selected_files: string[]
   }) => {
-    const all_changes_reviews = load_all(params.extension_context)
+    const all_edits_reviews = load_all(params.extension_context)
 
-    if (!all_changes_reviews[params.workspace_root]) {
-      all_changes_reviews[params.workspace_root] = []
+    if (!all_edits_reviews[params.workspace_root]) {
+      all_edits_reviews[params.workspace_root] = []
     }
 
     const simplified_changes_description = simplify_prompt_symbols({
@@ -115,7 +115,7 @@ export namespace CommitMessageDetails {
     const files_to_add = params.files.map(normalize)
     const selected_files_to_add = params.selected_files.map(normalize)
 
-    const existing = all_changes_reviews[params.workspace_root].find((cr) => {
+    const existing = all_edits_reviews[params.workspace_root].find((cr) => {
       if (
         !is_prompt_empty_or_only_symbols({
           prompt: simplified_changes_description
@@ -135,17 +135,17 @@ export namespace CommitMessageDetails {
         new Set([...(existing.selected_files || []), ...selected_files_to_add])
       )
     } else {
-      const new_changes_review: ChangesReview = {
+      const new_edits_review: EditsReview = {
         files: files_to_add,
         changes_description: simplified_changes_description,
         selected_files: selected_files_to_add
       }
-      all_changes_reviews[params.workspace_root].push(new_changes_review)
+      all_edits_reviews[params.workspace_root].push(new_edits_review)
     }
 
     save_all({
       extension_context: params.extension_context,
-      changes_reviews: all_changes_reviews
+      edits_reviews: all_edits_reviews
     })
   }
 
@@ -153,31 +153,31 @@ export namespace CommitMessageDetails {
     extension_context: vscode.ExtensionContext
     changes_description: string
   }) => {
-    const all_changes_reviews = load_all(params.extension_context)
+    const all_edits_reviews = load_all(params.extension_context)
     let changed = false
     const simplified_changes_description = simplify_prompt_symbols({
       prompt: params.changes_description
     }).replace(/\r?\n|\r/g, ' ')
 
-    for (const root in all_changes_reviews) {
-      const initial_count = all_changes_reviews[root].length
-      all_changes_reviews[root] = all_changes_reviews[root].filter(
+    for (const root in all_edits_reviews) {
+      const initial_count = all_edits_reviews[root].length
+      all_edits_reviews[root] = all_edits_reviews[root].filter(
         (cr) => cr.changes_description !== simplified_changes_description
       )
 
-      if (all_changes_reviews[root].length !== initial_count) {
+      if (all_edits_reviews[root].length !== initial_count) {
         changed = true
       }
 
-      if (all_changes_reviews[root].length === 0) {
-        delete all_changes_reviews[root]
+      if (all_edits_reviews[root].length === 0) {
+        delete all_edits_reviews[root]
       }
     }
 
     if (changed) {
       save_all({
         extension_context: params.extension_context,
-        changes_reviews: all_changes_reviews
+        edits_reviews: all_edits_reviews
       })
     }
   }
@@ -187,22 +187,22 @@ export namespace CommitMessageDetails {
     file_path: string
     workspace_root?: string
   }) => {
-    const all_changes_reviews = load_all(params.extension_context)
+    const all_edits_reviews = load_all(params.extension_context)
     let changed = false
 
     const roots = params.workspace_root
       ? [params.workspace_root]
-      : Object.keys(all_changes_reviews)
+      : Object.keys(all_edits_reviews)
 
     for (const root of roots) {
-      if (!all_changes_reviews[root]) continue
+      if (!all_edits_reviews[root]) continue
 
       const normalized_path = path.isAbsolute(params.file_path)
         ? normalize_path(path.relative(root, params.file_path))
         : normalize_path(params.file_path)
 
-      const initial_count = all_changes_reviews[root].length
-      all_changes_reviews[root] = all_changes_reviews[root]
+      const initial_count = all_edits_reviews[root].length
+      all_edits_reviews[root] = all_edits_reviews[root]
         .map((cr) => {
           const filter_fn = (f: string) => {
             const rel_path = path.isAbsolute(f)
@@ -234,19 +234,19 @@ export namespace CommitMessageDetails {
         })
         .filter((cr) => cr.files.length > 0)
 
-      if (all_changes_reviews[root].length !== initial_count) {
+      if (all_edits_reviews[root].length !== initial_count) {
         changed = true
       }
 
-      if (all_changes_reviews[root].length === 0) {
-        delete all_changes_reviews[root]
+      if (all_edits_reviews[root].length === 0) {
+        delete all_edits_reviews[root]
       }
     }
 
     if (changed) {
       save_all({
         extension_context: params.extension_context,
-        changes_reviews: all_changes_reviews
+        edits_reviews: all_edits_reviews
       })
     }
   }
@@ -263,8 +263,8 @@ export namespace CommitMessageDetails {
     }
   }) => {
     const workspace_root = params.repository.rootUri.fsPath
-    const all_changes_reviews = load_all(params.extension_context)
-    if (!all_changes_reviews[workspace_root]) return
+    const all_edits_reviews = load_all(params.extension_context)
+    if (!all_edits_reviews[workspace_root]) return
 
     const current_changes = new Set<string>()
     const all_git_changes = [
@@ -289,9 +289,9 @@ export namespace CommitMessageDetails {
     }
 
     let changed = false
-    const original_length = all_changes_reviews[workspace_root].length
+    const original_length = all_edits_reviews[workspace_root].length
 
-    all_changes_reviews[workspace_root] = all_changes_reviews[workspace_root]
+    all_edits_reviews[workspace_root] = all_edits_reviews[workspace_root]
       .map((cr) => {
         const filtered_files = cr.files.filter((f) => {
           const rel_path = path.isAbsolute(f)
@@ -324,19 +324,19 @@ export namespace CommitMessageDetails {
       })
       .filter((cr) => cr.files.length > 0)
 
-    if (all_changes_reviews[workspace_root].length !== original_length) {
+    if (all_edits_reviews[workspace_root].length !== original_length) {
       changed = true
     }
 
-    if (all_changes_reviews[workspace_root].length === 0) {
-      delete all_changes_reviews[workspace_root]
+    if (all_edits_reviews[workspace_root].length === 0) {
+      delete all_edits_reviews[workspace_root]
       changed = true
     }
 
     if (changed) {
       save_all({
         extension_context: params.extension_context,
-        changes_reviews: all_changes_reviews
+        edits_reviews: all_edits_reviews
       })
     }
   }
@@ -347,8 +347,8 @@ export namespace CommitMessageDetails {
     changes_descriptions: string[]
     committed_files: string[]
   }) => {
-    const all_changes_reviews = load_all(params.extension_context)
-    if (!all_changes_reviews[params.workspace_root]) return
+    const all_edits_reviews = load_all(params.extension_context)
+    if (!all_edits_reviews[params.workspace_root]) return
 
     let changed = false
     const committed_set = new Set(
@@ -360,7 +360,7 @@ export namespace CommitMessageDetails {
     )
     const changes_description_set = new Set(params.changes_descriptions)
 
-    all_changes_reviews[params.workspace_root] = all_changes_reviews[
+    all_edits_reviews[params.workspace_root] = all_edits_reviews[
       params.workspace_root
     ]
       .map((cr) => {
@@ -399,14 +399,14 @@ export namespace CommitMessageDetails {
       })
       .filter((cr) => cr.files.length > 0)
 
-    if (all_changes_reviews[params.workspace_root].length === 0) {
-      delete all_changes_reviews[params.workspace_root]
+    if (all_edits_reviews[params.workspace_root].length === 0) {
+      delete all_edits_reviews[params.workspace_root]
     }
 
     if (changed) {
       save_all({
         extension_context: params.extension_context,
-        changes_reviews: all_changes_reviews
+        edits_reviews: all_edits_reviews
       })
     }
   }

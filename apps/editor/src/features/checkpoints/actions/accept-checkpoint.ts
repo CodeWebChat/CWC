@@ -1,7 +1,7 @@
 import * as vscode from 'vscode'
 import type { Checkpoint } from '../types'
 import { get_checkpoint_path, get_incremented_description } from '../utils'
-import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
+import { EditsReviewListItem } from '@shared/types/edits-review-list-item'
 import {
   load_checkpoints_metadata,
   save_checkpoints_metadata
@@ -10,8 +10,8 @@ import {
 export const accept_checkpoint = async (params: {
   extension_context: vscode.ExtensionContext
   checkpoint: Checkpoint
-  history_for_checkpoint: ChangesReviewListItem[]
-  created_at_for_changes_review?: number
+  history_for_checkpoint: EditsReviewListItem[]
+  created_at_for_edits_review?: number
   description?: string
 }) => {
   const checkpoints = await load_checkpoints_metadata(params.extension_context)
@@ -45,8 +45,8 @@ export const accept_checkpoint = async (params: {
       return
     }
     checkpoint_to_update.trigger = 'changes-reviewed'
-    checkpoint_to_update.changes_review_item_created_at =
-      params.created_at_for_changes_review
+    checkpoint_to_update.edits_review_item_created_at =
+      params.created_at_for_edits_review
     if ('description' in params) {
       const other_checkpoints = checkpoints
         .filter((_, i) => i !== checkpoint_index)

@@ -81,11 +81,11 @@ export const get_prompt_data = async (params: {
   }
 
   const workspace_root = params.repository.rootUri.fsPath
-  const all_changes_reviews =
+  const all_edits_reviews =
     CommitMessageDetails.load_all(params.extension_context)[workspace_root] ||
     []
 
-  const relevant_changes_reviews = all_changes_reviews.filter((cr) =>
+  const relevant_edits_reviews = all_edits_reviews.filter((cr) =>
     cr.files.some((file) => {
       const rel_path = path.isAbsolute(file)
         ? normalize_path(path.relative(workspace_root, file))
@@ -97,7 +97,7 @@ export const get_prompt_data = async (params: {
   )
 
   const context_files_set = new Set<string>()
-  for (const cr of relevant_changes_reviews) {
+  for (const cr of relevant_edits_reviews) {
     for (const f of cr.selected_files || []) {
       const rel_path = path.isAbsolute(f)
         ? normalize_path(path.relative(workspace_root, f))

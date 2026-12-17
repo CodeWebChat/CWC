@@ -18,7 +18,7 @@ import {
 import { create_safe_path } from '@/utils/path-sanitizer'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
-import { set_file_applied_with_patch_repair } from '@/features/apply-response/utils/changes-review'
+import { set_file_applied_with_patch_repair } from '@/features/apply-response/utils/edits-review'
 import {
   apply_response,
   apply_from_clipboard
@@ -592,7 +592,7 @@ export const handle_patch_repair = async (params: {
             error_msg !== 'User cancelled the operation' &&
             error_msg !=
               'Batch operation failed, triggering configuration selection.' &&
-            error_msg !== 'Changes review finished.'
+            error_msg !== 'Edits review finished.'
           ) {
             Logger.error({
               function_name: 'handle_patch_repair',
@@ -611,7 +611,7 @@ export const handle_patch_repair = async (params: {
           }
 
           if (
-            error_msg !== 'Changes review finished.' &&
+            error_msg !== 'Edits review finished.' &&
             error_msg !== 'User cancelled the operation'
           ) {
             batch_abort_controllers.forEach((controller) => {
@@ -646,7 +646,7 @@ export const handle_patch_repair = async (params: {
   } catch (error) {
     const error_msg = get_error_message(error)
     if (
-      error_msg === 'Changes review finished.' ||
+      error_msg === 'Edits review finished.' ||
       error_msg === 'User cancelled the operation'
     ) {
       return

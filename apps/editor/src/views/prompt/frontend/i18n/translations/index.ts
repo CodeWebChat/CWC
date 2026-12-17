@@ -7,7 +7,7 @@ import { main } from './main'
 import { selected_files } from './selected-files'
 import { footer } from './footer'
 import { modals } from './modals'
-import { changes_review } from './changes-review'
+import { edits_review } from './edits-review'
 
 export const translations = {
   ...header,
@@ -19,5 +19,5 @@ export const translations = {
   ...modals,
   ...main,
   ...selected_files,
-  ...changes_review
+  ...edits_review
 }

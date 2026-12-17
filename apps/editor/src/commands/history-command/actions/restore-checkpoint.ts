@@ -18,13 +18,13 @@ import { restore_workspace_snapshot } from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
 import { Logger } from '@shared/utils/logger'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { changes_review_promise_resolve } from '@/features/apply-response/utils/changes-review'
-import { ongoing_changes_review_cleanup_promise } from '@/features/apply-response/utils/changes-review-handler'
+import { edits_review_promise_resolve } from '@/features/apply-response/utils/edits-review'
+import { ongoing_edits_review_cleanup_promise } from '@/features/apply-response/utils/edits-review-handler'
 import { apply_response } from '@/features/apply-response/apply-response'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
 import { t } from '@/i18n'
 import { get_error_message } from '@/utils/get-error-message'
-import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
+import { EditsReviewListItem } from '@shared/types/edits-review-list-item'
 
 export const restore_checkpoint = async (params: {
   checkpoint: Checkpoint
@@ -75,10 +75,10 @@ export const restore_checkpoint = async (params: {
 
       let temp_checkpoint: Checkpoint | undefined
       try {
-        if (changes_review_promise_resolve) {
-          changes_review_promise_resolve({ accepted_files: [] })
-          if (ongoing_changes_review_cleanup_promise) {
-            await ongoing_changes_review_cleanup_promise
+        if (edits_review_promise_resolve) {
+          edits_review_promise_resolve({ accepted_files: [] })
+          if (ongoing_edits_review_cleanup_promise) {
+            await ongoing_edits_review_cleanup_promise
           }
         }
 
@@ -164,7 +164,7 @@ export const restore_checkpoint = async (params: {
           progress
         })
 
-        let loaded_history: ChangesReviewListItem[] = []
+        let loaded_history: EditsReviewListItem[] = []
         try {
           const history_file_path = vscode.Uri.joinPath(
             vscode.Uri.file(checkpoint_dir_path),
@@ -187,14 +187,14 @@ export const restore_checkpoint = async (params: {
         }
 
         if (loaded_history.length > 0) {
-          params.prompt_view_provider.changes_review_list = loaded_history
-          params.prompt_view_provider.update_changes_review_list()
+          params.prompt_view_provider.edits_review_list = loaded_history
+          params.prompt_view_provider.update_edits_review_list()
         } else if (
           params.checkpoint.trigger !== 'before-changes-reviewed' &&
           params.checkpoint.trigger !== 'before-agentic-search'
         ) {
-          params.prompt_view_provider.changes_review_list = []
-          params.prompt_view_provider.update_changes_review_list()
+          params.prompt_view_provider.edits_review_list = []
+          params.prompt_view_provider.update_edits_review_list()
         }
 
         if (params.checkpoint.trigger !== 'before-agentic-search') {
@@ -291,13 +291,12 @@ export const restore_checkpoint = async (params: {
 
         if (
           params.checkpoint.trigger === 'changes-reviewed' &&
-          params.checkpoint.changes_review_item_created_at &&
+          params.checkpoint.edits_review_item_created_at &&
           loaded_history.length > 0
         ) {
           const item_to_review = loaded_history.find(
             (item) =>
-              item.created_at ==
-              params.checkpoint.changes_review_item_created_at
+              item.created_at == params.checkpoint.edits_review_item_created_at
           )
           if (item_to_review) {
             apply_response({
@@ -312,8 +311,8 @@ export const restore_checkpoint = async (params: {
               web_configuration_details:
                 item_to_review.web_configuration_details,
               is_from_agentic_cli: item_to_review.is_from_agentic_cli,
-              is_from_review_changes_command:
-                item_to_review.is_from_review_changes_command
+              is_from_review_edits_command:
+                item_to_review.is_from_review_edits_command
             })
           }
         }

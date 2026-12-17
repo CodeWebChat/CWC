@@ -32,10 +32,10 @@ export const handle_generate_changes_description = async (
     return
   }
 
-  const active_context = prompt_view_provider.active_changes_review_context
+  const active_context = prompt_view_provider.active_edits_review_context
   if (!active_context || active_context.prepared_files.length === 0) {
     vscode.window.showWarningMessage(
-      t('command.apply-response-command.warning.no-ongoing-changes-review')
+      t('command.apply-response-command.warning.no-ongoing-edits-review')
     )
     return
   }
@@ -61,7 +61,7 @@ export const handle_generate_changes_description = async (
 
   let context_files_part1: string[] = []
   let context_files_part2: string[] = []
-  if (!active_context.is_from_review_changes_command) {
+  if (!active_context.is_from_review_edits_command) {
     const selected_paths = prompt_view_provider.workspace_provider
       .get_all_selected_paths()
       .filter((p) => {

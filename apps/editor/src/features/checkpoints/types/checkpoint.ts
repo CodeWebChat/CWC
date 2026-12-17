@@ -30,7 +30,7 @@ export interface Checkpoint {
   is_pinned?: boolean
   git_data?: Record<string, GitCheckpointData>
   uses_git: boolean
-  changes_review_item_created_at?: number
+  edits_review_item_created_at?: number
   selected_files: string[]
   active_tabs: CheckpointTab[]
 }

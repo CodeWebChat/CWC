@@ -3,7 +3,7 @@ import {
   LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY,
   LAST_REVIEWED_CHANGES_STATE_KEY,
   LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY,
-  LAST_REVIEW_CHANGES_DESCRIPTION_STATE_KEY
+  LAST_REVIEW_EDITS_DESCRIPTION_STATE_KEY
 } from '@/constants/state-keys'
 import { OriginalFileState } from '../types/original-file-state'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
@@ -33,7 +33,7 @@ export const update_undo_button_state = (params: {
       params.original_editor_state
     )
     params.extension_context.workspaceState.update(
-      LAST_REVIEW_CHANGES_DESCRIPTION_STATE_KEY,
+      LAST_REVIEW_EDITS_DESCRIPTION_STATE_KEY,
       params.changes_description
     )
     params.prompt_view_provider.set_undo_button_state(true)
@@ -51,7 +51,7 @@ export const update_undo_button_state = (params: {
       null
     )
     params.extension_context.workspaceState.update(
-      LAST_REVIEW_CHANGES_DESCRIPTION_STATE_KEY,
+      LAST_REVIEW_EDITS_DESCRIPTION_STATE_KEY,
       null
     )
     params.prompt_view_provider.set_undo_button_state(false)

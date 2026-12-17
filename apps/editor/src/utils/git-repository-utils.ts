@@ -277,13 +277,13 @@ export const prepare_staged_changes = async (params: {
         params.selection_state.files = files_to_stage
       }
     } else {
-      let changes_reviews_for_repo: CommitMessageDetails.ChangesReview[] = []
+      let edits_reviews_for_repo: CommitMessageDetails.EditsReview[] = []
       if (params.extension_context) {
-        const all_changes_reviews = CommitMessageDetails.load_all(
+        const all_edits_reviews = CommitMessageDetails.load_all(
           params.extension_context
         )
-        changes_reviews_for_repo =
-          all_changes_reviews[params.repository.rootUri.fsPath] || []
+        edits_reviews_for_repo =
+          all_edits_reviews[params.repository.rootUri.fsPath] || []
       }
 
       let bulk_diff_output = ''
@@ -325,7 +325,7 @@ export const prepare_staged_changes = async (params: {
             change.uri.fsPath
           )
           const normalized_path = normalize_path(relative_path)
-          const file_changes_reviews = changes_reviews_for_repo.filter(
+          const file_edits_reviews = edits_reviews_for_repo.filter(
             (cr) =>
               !is_prompt_empty_or_only_symbols({
                 prompt: cr.changes_description
@@ -418,8 +418,8 @@ export const prepare_staged_changes = async (params: {
           })
 
           let changes_descriptions_content = ''
-          if (file_changes_reviews.length > 0) {
-            changes_descriptions_content = file_changes_reviews
+          if (file_edits_reviews.length > 0) {
+            changes_descriptions_content = file_edits_reviews
               .map((cr) => `- ${cr.changes_description}`)
               .join('\n')
           }

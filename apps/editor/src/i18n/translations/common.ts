@@ -539,23 +539,23 @@ export const translations = {
     hu: 'gondolkodás...',
     bg: 'мислене...'
   },
-  'common.progress.review-changes': {
-    en: 'Review Changes',
-    pl: 'Przegląd zmian',
-    'zh-cn': '审查更改',
-    ja: '変更を確認',
-    'zh-tw': '審查變更',
-    de: 'Änderungen überprüfen',
-    es: 'Revisar cambios',
+  'common.progress.review-edits': {
+    en: 'Review Edits',
+    pl: 'Przegląd edycji',
+    'zh-cn': '审查编辑',
+    ja: '編集を確認',
+    'zh-tw': '審查編輯',
+    de: 'Bearbeitungen überprüfen',
+    es: 'Revisar ediciones',
     fr: 'Examiner les modifications',
-    'pt-br': 'Revisar alterações',
-    ru: 'Обзор изменений',
-    ko: '변경 사항 검토',
+    'pt-br': 'Revisar edições',
+    ru: 'Обзор правок',
+    ko: '편집 검토',
     it: 'Esamina le modifiche',
-    tr: 'Değişiklikleri İncele',
-    cs: 'Přehled změn',
-    hu: 'Változások áttekintése',
-    bg: 'Преглед на промените'
+    tr: 'Düzenlemeleri İncele',
+    cs: 'Přehled úprav',
+    hu: 'Szerkesztések áttekintése',
+    bg: 'Преглед на редакциите'
   },
   'common.progress.preparing': {
     en: 'Preparing...',

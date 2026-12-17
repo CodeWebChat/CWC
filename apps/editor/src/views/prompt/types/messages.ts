@@ -1,14 +1,14 @@
 import { EditFormat } from '@shared/types/edit-format'
 import {
-  FileInChangesReview,
-  ItemInChangesReview
-} from '@shared/types/file-in-changes-review'
+  FileInEditsReview,
+  ItemInEditsReview
+} from '@shared/types/file-in-edits-review'
 import {
-  ChangesReviewListItem,
+  EditsReviewListItem,
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/changes-review-list-item'
+} from '@shared/types/edits-review-list-item'
 import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
 import { Task } from '@shared/types/task'
@@ -149,8 +149,8 @@ export interface GetHistoryMessage extends BaseMessage {
   command: 'GET_HISTORY'
 }
 
-export interface GetChangesReviewListMessage extends BaseMessage {
-  command: 'GET_CHANGES_REVIEW_LIST'
+export interface GetEditsReviewListMessage extends BaseMessage {
+  command: 'GET_EDITS_REVIEW_LIST'
 }
 
 export interface SaveHistoryMessage extends BaseMessage {
@@ -339,9 +339,9 @@ export interface RequestCurrentlyOpenFileTextMessage extends BaseMessage {
   command: 'REQUEST_CURRENTLY_OPEN_FILE_TEXT'
 }
 
-export interface ReviewChangesMessage extends BaseMessage {
-  command: 'REVIEW_CHANGES'
-  files: FileInChangesReview[]
+export interface ReviewEditsMessage extends BaseMessage {
+  command: 'REVIEW_EDITS'
+  files: FileInEditsReview[]
   created_at?: number
   changes_description?: string
   is_dropped?: boolean
@@ -358,27 +358,27 @@ export interface GetSendWithShiftEnterMessage extends BaseMessage {
   command: 'GET_SEND_WITH_SHIFT_ENTER'
 }
 
-export interface ToggleFileInChangesReviewMessage extends BaseMessage {
-  command: 'TOGGLE_FILE_IN_CHANGES_REVIEW'
+export interface ToggleFileInEditsReviewMessage extends BaseMessage {
+  command: 'TOGGLE_FILE_IN_EDITS_REVIEW'
   file_path: string
   workspace_name?: string
   is_checked: boolean
 }
 
-export interface RemoveFileFromChangesReviewMessage extends BaseMessage {
-  command: 'REMOVE_FILE_FROM_CHANGES_REVIEW'
+export interface RemoveFileFromEditsReviewMessage extends BaseMessage {
+  command: 'REMOVE_FILE_FROM_EDITS_REVIEW'
   file_path: string
   workspace_name?: string
 }
 
-export interface DiscardUserChangesInChangesReviewMessage extends BaseMessage {
-  command: 'DISCARD_USER_CHANGES_IN_CHANGES_REVIEW'
+export interface DiscardUserChangesInEditsReviewMessage extends BaseMessage {
+  command: 'DISCARD_USER_CHANGES_IN_EDITS_REVIEW'
   file_path: string
   workspace_name?: string
 }
 
-export interface FocusOnFileInChangesReviewMessage extends BaseMessage {
-  command: 'FOCUS_ON_FILE_IN_CHANGES_REVIEW'
+export interface FocusOnFileInEditsReviewMessage extends BaseMessage {
+  command: 'FOCUS_ON_FILE_IN_EDITS_REVIEW'
   file_path: string
   workspace_name?: string
 }
@@ -404,15 +404,15 @@ export interface GetWorkspaceStateMessage extends BaseMessage {
   command: 'GET_WORKSPACE_STATE'
 }
 
-export interface PatchRepairFileInChangesReviewMessage extends BaseMessage {
-  command: 'PATCH_REPAIR_FILE_IN_CHANGES_REVIEW'
+export interface PatchRepairFileInEditsReviewMessage extends BaseMessage {
+  command: 'PATCH_REPAIR_FILE_IN_EDITS_REVIEW'
   file_path: string
   workspace_name?: string
   force_model_selection?: boolean
 }
 
-export interface CancelPatchRepairFileInChangesReviewMessage extends BaseMessage {
-  command: 'CANCEL_PATCH_REPAIR_FILE_IN_CHANGES_REVIEW'
+export interface CancelPatchRepairFileInEditsReviewMessage extends BaseMessage {
+  command: 'CANCEL_PATCH_REPAIR_FILE_IN_EDITS_REVIEW'
   file_path: string
   workspace_name?: string
 }
@@ -448,18 +448,18 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   response: string
   instructions?: string
   changes_description?: string
-  files?: FileInChangesReview[]
+  files?: FileInEditsReview[]
   created_at: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
-  is_from_review_changes_command?: boolean
+  is_from_review_edits_command?: boolean
   tab_id?: number
 }
 
-export interface RemoveChangesReviewListItemMessage extends BaseMessage {
-  command: 'REMOVE_CHANGES_REVIEW_LIST_ITEM'
+export interface RemoveEditsReviewListItemMessage extends BaseMessage {
+  command: 'REMOVE_EDITS_REVIEW_LIST_ITEM'
   created_at: number
 }
 
@@ -467,8 +467,8 @@ export interface RequestCanUndoMessage extends BaseMessage {
   command: 'REQUEST_CAN_UNDO'
 }
 
-export interface ChangesReviewSwitchChoiceMessage extends BaseMessage {
-  command: 'CHANGES_REVIEW_SWITCH_CHOICE'
+export interface EditsReviewSwitchChoiceMessage extends BaseMessage {
+  command: 'EDITS_REVIEW_SWITCH_CHOICE'
   choice?: 'Switch'
 }
 
@@ -638,7 +638,7 @@ export interface PreviewPromptMessage extends BaseMessage {
   command: 'PREVIEW_PROMPT'
 }
 
-export interface PreviewChangesSymbolMessage extends BaseMessage {
+export interface PreviewEditsSymbolMessage extends BaseMessage {
   command: 'PREVIEW_CHANGES_SYMBOL'
   branch_name: string
 }
@@ -740,7 +740,7 @@ export type FrontendMessage =
   | RequestEditorStateMessage
   | RequestEditorSelectionStateMessage
   | GetHistoryMessage
-  | GetChangesReviewListMessage
+  | GetEditsReviewListMessage
   | SaveHistoryMessage
   | CreateWebConfigurationMessage
   | UpdateWebConfigurationMessage
@@ -769,18 +769,18 @@ export type FrontendMessage =
   | TogglePinnedApiConfigurationMessage
   | GetVersionMessage
   | RequestCurrentlyOpenFileTextMessage
-  | ReviewChangesMessage
+  | ReviewEditsMessage
   | GetSendWithShiftEnterMessage
-  | ToggleFileInChangesReviewMessage
-  | RemoveFileFromChangesReviewMessage
-  | DiscardUserChangesInChangesReviewMessage
-  | FocusOnFileInChangesReviewMessage
+  | ToggleFileInEditsReviewMessage
+  | RemoveFileFromEditsReviewMessage
+  | DiscardUserChangesInEditsReviewMessage
+  | FocusOnFileInEditsReviewMessage
   | GoToFileMessage
   | ShowDiffMessage
   | OpenFileAndSelectMessage
   | GetWorkspaceStateMessage
-  | PatchRepairFileInChangesReviewMessage
-  | CancelPatchRepairFileInChangesReviewMessage
+  | PatchRepairFileInEditsReviewMessage
+  | CancelPatchRepairFileInEditsReviewMessage
   | FixAllFailedFilesMessage
   | ManageChatbotsMessage
   | ManageModelsMessage
@@ -789,9 +789,9 @@ export type FrontendMessage =
   | UndoMessage
   | ApplyResponseFromHistoryMessage
   | EditChangesDescriptionMessage
-  | RemoveChangesReviewListItemMessage
+  | RemoveEditsReviewListItemMessage
   | RequestCanUndoMessage
-  | ChangesReviewSwitchChoiceMessage
+  | EditsReviewSwitchChoiceMessage
   | GenerateChangesDescriptionMessage
   | GetTasksMessage
   | SaveTasksMessage
@@ -819,7 +819,7 @@ export type FrontendMessage =
   | GetIsModernUiMessage
   | GetTokenCountMessage
   | PreviewPromptMessage
-  | PreviewChangesSymbolMessage
+  | PreviewEditsSymbolMessage
   | PreviewCommitSymbolMessage
   | PreviewSkillSymbolMessage
   | PreviewSavedContextSymbolMessage
@@ -930,9 +930,9 @@ export interface ChatHistoryMessage extends BaseMessage {
   edit_files: string[]
 }
 
-export interface ChangesReviewListMessage extends BaseMessage {
-  command: 'CHANGES_REVIEW_LIST'
-  history: ChangesReviewListItem[]
+export interface EditsReviewListMessage extends BaseMessage {
+  command: 'EDITS_REVIEW_LIST'
+  history: EditsReviewListItem[]
 }
 
 export interface TokenCountMessage extends BaseMessage {
@@ -989,9 +989,9 @@ export interface SendWithShiftEnterMessage extends BaseMessage {
   enabled: boolean
 }
 
-export interface ChangesReviewStartedMessage extends BaseMessage {
-  command: 'CHANGES_REVIEW_STARTED'
-  items: ItemInChangesReview[]
+export interface EditsReviewStartedMessage extends BaseMessage {
+  command: 'EDITS_REVIEW_STARTED'
+  items: ItemInEditsReview[]
   instructions?: string
   changes_description?: string
   created_at?: number
@@ -999,7 +999,7 @@ export interface ChangesReviewStartedMessage extends BaseMessage {
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
-  is_from_review_changes_command?: boolean
+  is_from_review_edits_command?: boolean
 }
 
 export interface ChangesDescriptionUpdatedMessage extends BaseMessage {
@@ -1007,8 +1007,8 @@ export interface ChangesDescriptionUpdatedMessage extends BaseMessage {
   changes_description?: string
 }
 
-export interface ChangesReviewFinishedMessage extends BaseMessage {
-  command: 'CHANGES_REVIEW_FINISHED'
+export interface EditsReviewFinishedMessage extends BaseMessage {
+  command: 'EDITS_REVIEW_FINISHED'
 }
 
 export interface WorkspaceStateMessage extends BaseMessage {
@@ -1066,9 +1066,9 @@ export interface ShowNeverClosingModalMessage extends BaseMessage {
   type: 'success' | 'warning' | 'error' | 'info'
 }
 
-export interface UpdateFileInChangesReviewMessage extends BaseMessage {
-  command: 'UPDATE_FILE_IN_CHANGES_REVIEW'
-  file: FileInChangesReview
+export interface UpdateFileInEditsReviewMessage extends BaseMessage {
+  command: 'UPDATE_FILE_IN_EDITS_REVIEW'
+  file: FileInEditsReview
 }
 
 export interface CurrentlyOpenFileTextMessage extends BaseMessage {
@@ -1076,8 +1076,8 @@ export interface CurrentlyOpenFileTextMessage extends BaseMessage {
   text?: string
 }
 
-export interface ShowChangesReviewOngoingModalMessage extends BaseMessage {
-  command: 'SHOW_CHANGES_REVIEW_ONGOING_MODAL'
+export interface ShowEditsReviewOngoingModalMessage extends BaseMessage {
+  command: 'SHOW_EDITS_REVIEW_ONGOING_MODAL'
 }
 
 export interface TasksMessage extends BaseMessage {
@@ -1147,7 +1147,7 @@ export type BackendMessage =
   | EditorStateChangedMessage
   | EditorSelectionChangedMessage
   | ChatHistoryMessage
-  | ChangesReviewListMessage
+  | EditsReviewListMessage
   | TokenCountMessage
   | WebConfigurationUpdatedMessage
   | NewlyPickedModelMessage
@@ -1158,8 +1158,8 @@ export type BackendMessage =
   | VersionMessage
   | SendWithShiftEnterMessage
   | CanUndoChangedMessage
-  | ChangesReviewStartedMessage
-  | ChangesReviewFinishedMessage
+  | EditsReviewStartedMessage
+  | EditsReviewFinishedMessage
   | WorkspaceStateMessage
   | SelectedWebConfigurationChangedMessage
   | SelectedApiConfigurationChangedMessage
@@ -1168,10 +1168,10 @@ export type BackendMessage =
   | ShowAutoClosingModalMessage
   | ShowModalMessage
   | ShowNeverClosingModalMessage
-  | UpdateFileInChangesReviewMessage
-  | RemoveFileFromChangesReviewMessage
+  | UpdateFileInEditsReviewMessage
+  | RemoveFileFromEditsReviewMessage
   | CurrentlyOpenFileTextMessage
-  | ShowChangesReviewOngoingModalMessage
+  | ShowEditsReviewOngoingModalMessage
   | TasksMessage
   | UpdateFileProgressMessage
   | RecordingStateMessage

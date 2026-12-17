@@ -415,23 +415,23 @@ export const translations = {
     bg: 'Копиране на промпт'
   },
   'general.changes-description.notice': {
-    en: 'Can be generated in Changes Review and included in commit messages.',
-    pl: 'Można wygenerować w przeglądzie zmian i dołączyć do wiadomości commitów.',
-    'zh-cn': '可以在变更审查中生成并包含在提交信息中。',
-    ja: '変更レビューで生成し、コミットメッセージに含めることができます。',
-    'zh-tw': '可在變更審查中產生並包含在提交訊息中。',
-    de: 'Kann in der Änderungsprüfung generiert und in Commit-Nachrichten eingefügt werden.',
-    es: 'Se puede generar en la revisión de cambios e incluir en los mensajes de commit.',
+    en: 'Can be generated in Edits Review and included in commit messages.',
+    pl: 'Można wygenerować w przeglądzie edycji i dołączyć do wiadomości commitów.',
+    'zh-cn': '可以在编辑审查中生成并包含在提交信息中。',
+    ja: '編集レビューで生成し、コミットメッセージに含めることができます。',
+    'zh-tw': '可在編輯審查中產生並包含在提交訊息中。',
+    de: 'Kann in der Bearbeitungsprüfung generiert und in Commit-Nachrichten eingefügt werden.',
+    es: 'Se puede generar en la revisión de ediciones e incluir en los mensajes de commit.',
     fr: 'Peut être généré dans la révision des modifications et inclus dans les messages de commit.',
     'pt-br':
-      'Pode ser gerado na Revisão de Alterações e incluído nas mensagens de commit.',
-    ru: 'Можно сгенерировать в обзоре изменений и включить в сообщения коммитов.',
-    ko: '변경 사항 검토에서 생성하여 커밋 메시지에 포함할 수 있습니다.',
+      'Pode ser gerado na Revisão de Edições e incluído nas mensagens de commit.',
+    ru: 'Можно сгенерировать в обзоре правок и включить в сообщения коммитов.',
+    ko: '편집 검토에서 생성하여 커밋 메시지에 포함할 수 있습니다.',
     it: 'Può essere generato nella revisione delle modifiche e incluso nei messaggi di commit.',
-    tr: 'Değişiklik İncelemesinde oluşturulabilir ve commit mesajlarına dahil edilebilir.',
-    cs: 'Lze vygenerovat v kontrole změn a zahrnout do zpráv commitů.',
-    hu: 'Generálható a Változások áttekintésében, és beilleszthető a commit üzenetekbe.',
-    bg: 'Може да се генерира в прегледа на промените и да се включи в съобщенията за комити.'
+    tr: 'Düzenleme İncelemesinde oluşturulabilir ve commit mesajlarına dahil edilebilir.',
+    cs: 'Lze vygenerovat v kontrole úprav a zahrnout do zpráv commitů.',
+    hu: 'Generálható a Szerkesztések áttekintésében, és beilleszthető a commit üzenetekbe.',
+    bg: 'Може да се генерира в прегледа на редакциите и да се включи в съобщенията за комити.'
   },
   'general.changes-description.instructions.description': {
     en: 'Describe style and tone for generated change descriptions.',

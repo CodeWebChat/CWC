@@ -6,9 +6,9 @@ import { PromptAttachments } from './components/PromptAttachments'
 import { Spacer as UiSpacer } from '@ui/components/editor/prompt-view/Spacer'
 import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
-import { ChangesReviewList as UiChangesReviewList } from '@ui/components/editor/prompt-view/ChangesReviewList'
+import { EditsReviewList as UiEditsReviewList } from '@ui/components/editor/prompt-view/EditsReviewList'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
-import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
+import { EditsReviewListItem } from '@shared/types/edits-review-list-item'
 import { EditFormat } from '@shared/types/edit-format'
 import { Target } from '@shared/types/target'
 import { TerminalInteractivity } from '@shared/types/terminal-interactivity'
@@ -107,11 +107,11 @@ type Props = {
   on_caret_position_set?: () => void
   chat_input_focus_and_select_key: number
   chat_input_focus_key: number
-  changes_review_list: ChangesReviewListItem[]
-  on_changes_review_list_item_click: (item: ChangesReviewListItem) => void
+  edits_review_list: EditsReviewListItem[]
+  on_edits_review_list_item_click: (item: EditsReviewListItem) => void
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
-  on_changes_review_list_item_remove: (created_at: number) => void
+  on_edits_review_list_item_remove: (created_at: number) => void
   selected_files: string[]
   send_with_shift_enter: boolean
   currently_open_file_text?: string
@@ -331,7 +331,7 @@ export const MainView: React.FC<Props> = (props) => {
       is_web_warning_visible={is_web_warning_visible}
       is_api_warning_visible={is_api_warning_visible}
       is_cli_warning_visible={is_cli_warning_visible}
-      changes_review_list={props.changes_review_list}
+      edits_review_list={props.edits_review_list}
       has_update={props.has_update || false}
     />
   )
@@ -454,11 +454,11 @@ export const MainView: React.FC<Props> = (props) => {
         </>
       )}
 
-      {props.changes_review_list.length > 0 && (
-        <UiChangesReviewList
-          changes_review_list={props.changes_review_list}
-          on_changes_review_list_item_click={
-            props.on_changes_review_list_item_click
+      {props.edits_review_list.length > 0 && (
+        <UiEditsReviewList
+          edits_review_list={props.edits_review_list}
+          on_edits_review_list_item_click={
+            props.on_edits_review_list_item_click
           }
           selected_history_item_created_at={
             props.selected_history_item_created_at
@@ -466,12 +466,12 @@ export const MainView: React.FC<Props> = (props) => {
           on_selected_history_item_change={
             props.on_selected_history_item_change
           }
-          on_changes_review_list_item_remove={
-            props.on_changes_review_list_item_remove
+          on_edits_review_list_item_remove={
+            props.on_edits_review_list_item_remove
           }
           translations={{
-            drop: t('changes-review.drop'),
-            no_description: t('changes-review.no-description')
+            drop: t('edits-review.drop'),
+            no_description: t('edits-review.no-description')
           }}
         />
       )}
@@ -649,15 +649,15 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.changes_review_list.length > 0 && (
-            <UiChangesReviewList
-              changes_review_list={props.changes_review_list}
-              on_changes_review_list_item_click={() => {}}
+          {props.edits_review_list.length > 0 && (
+            <UiEditsReviewList
+              edits_review_list={props.edits_review_list}
+              on_edits_review_list_item_click={() => {}}
               on_selected_history_item_change={() => {}}
-              on_changes_review_list_item_remove={() => {}}
+              on_edits_review_list_item_remove={() => {}}
               translations={{
-                drop: t('changes-review.drop'),
-                no_description: t('changes-review.no-description')
+                drop: t('edits-review.drop'),
+                no_description: t('edits-review.no-description')
               }}
             />
           )}
@@ -683,15 +683,15 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.changes_review_list.length > 0 && (
-            <UiChangesReviewList
-              changes_review_list={props.changes_review_list}
-              on_changes_review_list_item_click={() => {}}
+          {props.edits_review_list.length > 0 && (
+            <UiEditsReviewList
+              edits_review_list={props.edits_review_list}
+              on_edits_review_list_item_click={() => {}}
               on_selected_history_item_change={() => {}}
-              on_changes_review_list_item_remove={() => {}}
+              on_edits_review_list_item_remove={() => {}}
               translations={{
-                drop: t('changes-review.drop'),
-                no_description: t('changes-review.no-description')
+                drop: t('edits-review.drop'),
+                no_description: t('edits-review.no-description')
               }}
             />
           )}
@@ -717,15 +717,15 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.changes_review_list.length > 0 && (
-            <UiChangesReviewList
-              changes_review_list={props.changes_review_list}
-              on_changes_review_list_item_click={() => {}}
+          {props.edits_review_list.length > 0 && (
+            <UiEditsReviewList
+              edits_review_list={props.edits_review_list}
+              on_edits_review_list_item_click={() => {}}
               on_selected_history_item_change={() => {}}
-              on_changes_review_list_item_remove={() => {}}
+              on_edits_review_list_item_remove={() => {}}
               translations={{
-                drop: t('changes-review.drop'),
-                no_description: t('changes-review.no-description')
+                drop: t('edits-review.drop'),
+                no_description: t('edits-review.no-description')
               }}
             />
           )}
