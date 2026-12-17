@@ -97,8 +97,8 @@ export const Footer: React.FC<Props> = (props) => {
           is_compact={compact_step >= 4}
           on_click={on_review_click}
           disabled={!has_git_repository}
-          codicon="new-session"
-          label={t('footer.action.review-code')}
+          codicon="add"
+          label={t('footer.action.new-review')}
         />
         <CompactableActionButton
           is_compact={compact_step >= 5}
