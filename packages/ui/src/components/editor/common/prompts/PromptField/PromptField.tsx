@@ -133,8 +133,8 @@ export namespace PromptField {
       preview_prompt: string
       send: string
       attach_selected_files: string
-      past_tasks: string
-      past_task: string
+      completed_tasks: string
+      completed_task: string
       clear_session: string
       complete_in_session: string
       new_tab: string
@@ -523,8 +523,8 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
             on_clear_completed_tasks={props.on_clear_completed_tasks}
             on_symbol_click={handle_completed_task_click}
             translations={{
-              past_tasks: props.translations.past_tasks,
-              past_task: props.translations.past_task,
+              completed_tasks: props.translations.completed_tasks,
+              completed_task: props.translations.completed_task,
               clear_session: props.translations.clear_session
             }}
             is_expanded={is_completed_tasks_expanded}
