@@ -7,7 +7,7 @@ import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/stashed-changes-item'
+} from '@shared/types/changes-review-list-item'
 import { CHATBOTS } from '@shared/constants/chatbots'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 import cn from '@shared/utils/classnames'

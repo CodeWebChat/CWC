@@ -4,11 +4,11 @@ import {
   ItemInChangesReview
 } from '@shared/types/file-in-changes-review'
 import {
-  StashedChangesItem,
+  ChangesReviewListItem,
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/stashed-changes-item'
+} from '@shared/types/changes-review-list-item'
 import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
 import { Task } from '@shared/types/task'
@@ -149,8 +149,8 @@ export interface GetHistoryMessage extends BaseMessage {
   command: 'GET_HISTORY'
 }
 
-export interface GetStashedChangesMessage extends BaseMessage {
-  command: 'GET_STASHED_CHANGES'
+export interface GetChangesReviewListMessage extends BaseMessage {
+  command: 'GET_CHANGES_REVIEW_LIST'
 }
 
 export interface SaveHistoryMessage extends BaseMessage {
@@ -458,8 +458,8 @@ export interface ApplyResponseFromHistoryMessage extends BaseMessage {
   tab_id?: number
 }
 
-export interface RemoveStashedChangesItemMessage extends BaseMessage {
-  command: 'REMOVE_STASHED_CHANGES_ITEM'
+export interface RemoveChangesReviewListItemMessage extends BaseMessage {
+  command: 'REMOVE_CHANGES_REVIEW_LIST_ITEM'
   created_at: number
 }
 
@@ -740,7 +740,7 @@ export type FrontendMessage =
   | RequestEditorStateMessage
   | RequestEditorSelectionStateMessage
   | GetHistoryMessage
-  | GetStashedChangesMessage
+  | GetChangesReviewListMessage
   | SaveHistoryMessage
   | CreateWebConfigurationMessage
   | UpdateWebConfigurationMessage
@@ -789,7 +789,7 @@ export type FrontendMessage =
   | UndoMessage
   | ApplyResponseFromHistoryMessage
   | EditChangesDescriptionMessage
-  | RemoveStashedChangesItemMessage
+  | RemoveChangesReviewListItemMessage
   | RequestCanUndoMessage
   | ChangesReviewSwitchChoiceMessage
   | GenerateChangesDescriptionMessage
@@ -930,9 +930,9 @@ export interface ChatHistoryMessage extends BaseMessage {
   edit_files: string[]
 }
 
-export interface StashedChangesMessage extends BaseMessage {
-  command: 'STASHED_CHANGES'
-  history: StashedChangesItem[]
+export interface ChangesReviewListMessage extends BaseMessage {
+  command: 'CHANGES_REVIEW_LIST'
+  history: ChangesReviewListItem[]
 }
 
 export interface TokenCountMessage extends BaseMessage {
@@ -1147,7 +1147,7 @@ export type BackendMessage =
   | EditorStateChangedMessage
   | EditorSelectionChangedMessage
   | ChatHistoryMessage
-  | StashedChangesMessage
+  | ChangesReviewListMessage
   | TokenCountMessage
   | WebConfigurationUpdatedMessage
   | NewlyPickedModelMessage

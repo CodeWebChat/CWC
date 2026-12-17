@@ -9,8 +9,8 @@ import { prompt_type_labels } from '../../prompt-type-labels'
 import { use_translation } from '@/views/prompt/frontend/i18n/use-translation'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
 import { Spacer as UiSpacer } from '@ui/components/editor/prompt-view/Spacer'
-import { StashedChanges as UiStashedChanges } from '@ui/components/editor/prompt-view/StashedChanges'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewList as UiChangesReviewList } from '@ui/components/editor/prompt-view/ChangesReviewList'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 
 type Props = {
   target: Target
@@ -24,7 +24,7 @@ type Props = {
   is_web_warning_visible: boolean
   is_api_warning_visible: boolean
   is_cli_warning_visible: boolean
-  stashed_changes: StashedChangesItem[]
+  changes_review_list: ChangesReviewListItem[]
   has_update: boolean
 }
 
@@ -56,7 +56,7 @@ export const Header: React.FC<Props> = (props) => {
             props.target === 'WEB' &&
             (!props.is_browser_connection_status_bar_closed ||
               props.is_web_warning_visible ||
-              props.stashed_changes.length > 0) &&
+              props.changes_review_list.length > 0) &&
             !props.is_content_scrollable && (
               <>
                 <div
@@ -102,12 +102,12 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.stashed_changes.length > 0 && (
-                    <UiStashedChanges
-                      stashed_changes={props.stashed_changes}
-                      on_stashed_changes_item_click={() => {}}
+                  {props.changes_review_list.length > 0 && (
+                    <UiChangesReviewList
+                      changes_review_list={props.changes_review_list}
+                      on_changes_review_list_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
-                      on_stashed_changes_item_remove={() => {}}
+                      on_changes_review_list_item_remove={() => {}}
                       translations={{
                         drop: t('changes-review.drop'),
                         no_description: t('changes-review.no-description')
@@ -120,7 +120,7 @@ export const Header: React.FC<Props> = (props) => {
           {props.is_landscape &&
             props.target === 'CLI' &&
             (props.is_cli_warning_visible ||
-              props.stashed_changes.length > 0) &&
+              props.changes_review_list.length > 0) &&
             !props.is_content_scrollable && (
               <>
                 <div
@@ -148,12 +148,12 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.stashed_changes.length > 0 && (
-                    <UiStashedChanges
-                      stashed_changes={props.stashed_changes}
-                      on_stashed_changes_item_click={() => {}}
+                  {props.changes_review_list.length > 0 && (
+                    <UiChangesReviewList
+                      changes_review_list={props.changes_review_list}
+                      on_changes_review_list_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
-                      on_stashed_changes_item_remove={() => {}}
+                      on_changes_review_list_item_remove={() => {}}
                       translations={{
                         drop: t('changes-review.drop'),
                         no_description: t('changes-review.no-description')
@@ -166,7 +166,7 @@ export const Header: React.FC<Props> = (props) => {
           {props.is_landscape &&
             props.target === 'API' &&
             (props.is_api_warning_visible ||
-              props.stashed_changes.length > 0) &&
+              props.changes_review_list.length > 0) &&
             !props.is_content_scrollable && (
               <>
                 <div
@@ -194,12 +194,12 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.stashed_changes.length > 0 && (
-                    <UiStashedChanges
-                      stashed_changes={props.stashed_changes}
-                      on_stashed_changes_item_click={() => {}}
+                  {props.changes_review_list.length > 0 && (
+                    <UiChangesReviewList
+                      changes_review_list={props.changes_review_list}
+                      on_changes_review_list_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
-                      on_stashed_changes_item_remove={() => {}}
+                      on_changes_review_list_item_remove={() => {}}
                       translations={{
                         drop: t('changes-review.drop'),
                         no_description: t('changes-review.no-description')

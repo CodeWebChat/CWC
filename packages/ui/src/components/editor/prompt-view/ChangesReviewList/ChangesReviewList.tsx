@@ -1,19 +1,19 @@
 import cn from '@shared/utils/classnames'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 import { use_periodic_re_render } from '../../../../hooks/use-periodic-re-render'
 import { use_dayjs_locale } from '../../../../hooks/use-dayjs-locale'
 import { PERIODIC_RE_RENDER_INTERVAL_MS } from '../../../../constants/intervals'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
-import styles from './StashedChanges.module.scss'
+import styles from './ChangesReviewList.module.scss'
 
 dayjs.extend(relativeTime)
 
 type Props = {
-  stashed_changes: StashedChangesItem[]
-  on_stashed_changes_item_click: (item: StashedChangesItem) => void
-  on_stashed_changes_item_remove: (created_at: number) => void
+  changes_review_list: ChangesReviewListItem[]
+  on_changes_review_list_item_click: (item: ChangesReviewListItem) => void
+  on_changes_review_list_item_remove: (created_at: number) => void
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
   translations: {
@@ -22,17 +22,17 @@ type Props = {
   }
 }
 
-export const StashedChanges: React.FC<Props> = (props) => {
+export const ChangesReviewList: React.FC<Props> = (props) => {
   use_periodic_re_render(PERIODIC_RE_RENDER_INTERVAL_MS)
   use_dayjs_locale()
 
-  if (props.stashed_changes.length === 0) {
+  if (props.changes_review_list.length === 0) {
     return null
   }
 
   return (
-    <div className={styles['stashed-changes']}>
-      {props.stashed_changes.map((item) => {
+    <div className={styles['changes-review-list']}>
+      {props.changes_review_list.map((item) => {
         const description =
           item.changes_description !== undefined
             ? item.changes_description
@@ -43,9 +43,9 @@ export const StashedChanges: React.FC<Props> = (props) => {
         return (
           <div
             key={item.created_at}
-            className={cn(styles['stashed-changes__item'], {
-              [styles['stashed-changes__item--selected']]:
-                props.stashed_changes.length > 1 &&
+            className={cn(styles['changes-review-list__item'], {
+              [styles['changes-review-list__item--selected']]:
+                props.changes_review_list.length > 1 &&
                 props.selected_history_item_created_at === item.created_at
             })}
             title={item.changes_description ?? item.instructions}
@@ -53,27 +53,27 @@ export const StashedChanges: React.FC<Props> = (props) => {
             <div
               role="button"
               tabIndex={0}
-              className={styles['stashed-changes__item__content']}
+              className={styles['changes-review-list__item__content']}
               onClick={() => {
-                props.on_stashed_changes_item_click(item)
+                props.on_changes_review_list_item_click(item)
                 props.on_selected_history_item_change(item.created_at)
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault()
-                  props.on_stashed_changes_item_click(item)
+                  props.on_changes_review_list_item_click(item)
                   props.on_selected_history_item_change(item.created_at)
                 }
               }}
             >
               <div
                 className={
-                  styles['stashed-changes__item__content__description']
+                  styles['changes-review-list__item__content__description']
                 }
               >
                 {item.is_not_looked_at ? (
                   <span
-                    className={`codicon codicon-circle-filled ${styles['stashed-changes__item__content__description__new-indicator']}`}
+                    className={`codicon codicon-circle-filled ${styles['changes-review-list__item__content__description__new-indicator']}`}
                   />
                 ) : null}
                 {description ? (
@@ -82,7 +82,7 @@ export const StashedChanges: React.FC<Props> = (props) => {
                   <span
                     className={
                       styles[
-                        'stashed-changes__item__content__description__no-description'
+                        'changes-review-list__item__content__description__no-description'
                       ]
                     }
                   >
@@ -90,19 +90,23 @@ export const StashedChanges: React.FC<Props> = (props) => {
                   </span>
                 )}
               </div>
-              <div className={styles['stashed-changes__item__content__right']}>
+              <div
+                className={styles['changes-review-list__item__content__right']}
+              >
                 {item.lines_added !== undefined &&
                   item.lines_removed !== undefined &&
                   (item.lines_added > 0 || item.lines_removed > 0) && (
                     <div
                       className={
-                        styles['stashed-changes__item__content__right__stats']
+                        styles[
+                          'changes-review-list__item__content__right__stats'
+                        ]
                       }
                     >
                       <span
                         className={
                           styles[
-                            'stashed-changes__item__content__right__stats__added'
+                            'changes-review-list__item__content__right__stats__added'
                           ]
                         }
                       >
@@ -111,7 +115,7 @@ export const StashedChanges: React.FC<Props> = (props) => {
                       <span
                         className={
                           styles[
-                            'stashed-changes__item__content__right__stats__removed'
+                            'changes-review-list__item__content__right__stats__removed'
                           ]
                         }
                       >
@@ -121,18 +125,18 @@ export const StashedChanges: React.FC<Props> = (props) => {
                   )}
                 <span
                   className={
-                    styles['stashed-changes__item__content__right__date']
+                    styles['changes-review-list__item__content__right__date']
                   }
                 >
                   {dayjs(item.created_at).fromNow()}
                 </span>
               </div>
             </div>
-            <div className={styles['stashed-changes__item__remove']}>
+            <div className={styles['changes-review-list__item__remove']}>
               <button
-                className={styles['stashed-changes__item__remove__button']}
+                className={styles['changes-review-list__item__remove__button']}
                 onClick={() => {
-                  props.on_stashed_changes_item_remove(item.created_at)
+                  props.on_changes_review_list_item_remove(item.created_at)
                 }}
                 title={props.translations.drop}
               >

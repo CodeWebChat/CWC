@@ -1,7 +1,7 @@
 import * as vscode from 'vscode'
 import type { Checkpoint } from '../types'
 import { get_checkpoint_path, get_incremented_description } from '../utils'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 import {
   load_checkpoints_metadata,
   save_checkpoints_metadata
@@ -10,7 +10,7 @@ import {
 export const accept_checkpoint = async (params: {
   extension_context: vscode.ExtensionContext
   checkpoint: Checkpoint
-  history_for_checkpoint: StashedChangesItem[]
+  history_for_checkpoint: ChangesReviewListItem[]
   created_at_for_changes_review?: number
   description?: string
 }) => {

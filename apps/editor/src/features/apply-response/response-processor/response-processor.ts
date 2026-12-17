@@ -6,7 +6,7 @@ import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/stashed-changes-item'
+} from '@shared/types/changes-review-list-item'
 import { handle_restore_changes_review } from './handlers/restore-changes-review-handler'
 import {
   FileItem,

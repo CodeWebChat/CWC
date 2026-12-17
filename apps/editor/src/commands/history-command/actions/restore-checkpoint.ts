@@ -24,7 +24,7 @@ import { apply_response } from '@/features/apply-response/apply-response'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
 import { t } from '@/i18n'
 import { get_error_message } from '@/utils/get-error-message'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 
 export const restore_checkpoint = async (params: {
   checkpoint: Checkpoint
@@ -164,7 +164,7 @@ export const restore_checkpoint = async (params: {
           progress
         })
 
-        let loaded_history: StashedChangesItem[] = []
+        let loaded_history: ChangesReviewListItem[] = []
         try {
           const history_file_path = vscode.Uri.joinPath(
             vscode.Uri.file(checkpoint_dir_path),
@@ -187,14 +187,14 @@ export const restore_checkpoint = async (params: {
         }
 
         if (loaded_history.length > 0) {
-          params.prompt_view_provider.stashed_changes = loaded_history
-          params.prompt_view_provider.update_stashed_changes()
+          params.prompt_view_provider.changes_review_list = loaded_history
+          params.prompt_view_provider.update_changes_review_list()
         } else if (
           params.checkpoint.trigger !== 'before-changes-reviewed' &&
           params.checkpoint.trigger !== 'before-agentic-search'
         ) {
-          params.prompt_view_provider.stashed_changes = []
-          params.prompt_view_provider.update_stashed_changes()
+          params.prompt_view_provider.changes_review_list = []
+          params.prompt_view_provider.update_changes_review_list()
         }
 
         if (params.checkpoint.trigger !== 'before-agentic-search') {

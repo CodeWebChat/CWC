@@ -20,8 +20,8 @@ import { PromptType } from '@shared/types/prompt-type'
 import { use_is_landscape } from '../hooks/use-is-landscape'
 import { UpdateInfo } from '@/views/prompt/types/messages'
 import { UpdateAvailable as UiUpdateAvailable } from '@ui/components/editor/prompt-view/UpdateAvailable'
-import { StashedChanges as UiStashedChanges } from '@ui/components/editor/prompt-view/StashedChanges'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewList as UiChangesReviewList } from '@ui/components/editor/prompt-view/ChangesReviewList'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 
 type Props = {
   vscode: any
@@ -36,9 +36,9 @@ type Props = {
   update_info: UpdateInfo
   targets_order: Target[]
   on_targets_reorder: (new_order: Target[]) => void
-  stashed_changes: StashedChangesItem[]
-  on_stashed_changes_item_click: (item: StashedChangesItem) => void
-  on_stashed_changes_item_remove: (created_at: number) => void
+  changes_review_list: ChangesReviewListItem[]
+  on_changes_review_list_item_click: (item: ChangesReviewListItem) => void
+  on_changes_review_list_item_remove: (created_at: number) => void
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
 }
@@ -247,12 +247,16 @@ export const Home: React.FC<Props> = (props) => {
     </>
   ) : null
 
-  const stashed_changes_section =
-    props.stashed_changes.length > 0 ? (
-      <UiStashedChanges
-        stashed_changes={props.stashed_changes}
-        on_stashed_changes_item_click={props.on_stashed_changes_item_click}
-        on_stashed_changes_item_remove={props.on_stashed_changes_item_remove}
+  const changes_review_list_section =
+    props.changes_review_list.length > 0 ? (
+      <UiChangesReviewList
+        changes_review_list={props.changes_review_list}
+        on_changes_review_list_item_click={
+          props.on_changes_review_list_item_click
+        }
+        on_changes_review_list_item_remove={
+          props.on_changes_review_list_item_remove
+        }
         selected_history_item_created_at={
           props.selected_history_item_created_at
         }
@@ -430,7 +434,7 @@ export const Home: React.FC<Props> = (props) => {
               <div className={styles.inner}>
                 <UiSpacer height={6} />
                 {update_section}
-                {stashed_changes_section}
+                {changes_review_list_section}
                 {targets_section}
                 <UiSpacer height={6} />
               </div>
@@ -462,7 +466,7 @@ export const Home: React.FC<Props> = (props) => {
           <div className={styles.inner}>
             <UiSpacer height={2} />
             {update_section}
-            {stashed_changes_section}
+            {changes_review_list_section}
             {targets_section}
             <UiSpacer height={10} />
             {tasks_section}

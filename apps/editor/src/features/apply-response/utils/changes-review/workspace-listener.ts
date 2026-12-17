@@ -8,7 +8,7 @@ import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { PreparedFile, ChangesReviewFile } from './types'
 import { get_diff_stats } from './diff-utils'
 import { remove_directory_if_empty } from '../file-operations'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 import { create_temp_files_with_original_content } from './temp-file-manager'
 import { normalize_path } from '@/utils/normalize-path'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
@@ -93,7 +93,7 @@ export let set_file_applied_with_patch_repair:
     }) => void)
   | undefined
 
-const recalculate_history_item_totals = (item: StashedChangesItem) => {
+const recalculate_history_item_totals = (item: ChangesReviewListItem) => {
   if (!item.files) {
     item.lines_added = 0
     item.lines_removed = 0
@@ -106,14 +106,14 @@ const recalculate_history_item_totals = (item: StashedChangesItem) => {
     .filter((f) => f.is_checked)
     .reduce((sum, f) => sum + f.lines_removed, 0)
 }
-const update_stashed_changes = (params: {
+const update_changes_review_list = (params: {
   prompt_view_provider: PromptViewProvider
   created_at: number | undefined
   updated_file: ChangesReviewFile
 }) => {
   if (!params.created_at) return
 
-  const history = params.prompt_view_provider.stashed_changes
+  const history = params.prompt_view_provider.changes_review_list
   const item_to_update = history.find((i) => i.created_at === params.created_at)
   if (item_to_update) {
     if (!item_to_update.files) {
@@ -132,7 +132,7 @@ const update_stashed_changes = (params: {
     }
 
     recalculate_history_item_totals(item_to_update)
-    params.prompt_view_provider.update_stashed_changes()
+    params.prompt_view_provider.update_changes_review_list()
   }
 }
 
@@ -387,7 +387,7 @@ export const setup_workspace_listeners = async (params: {
     })
 
     if (params.created_at) {
-      const history = params.prompt_view_provider.stashed_changes
+      const history = params.prompt_view_provider.changes_review_list
       const item_to_update = history.find(
         (i) => i.created_at === params.created_at
       )
@@ -397,7 +397,7 @@ export const setup_workspace_listeners = async (params: {
             f.file_path !== file_path || f.workspace_name !== workspace_name
         )
         recalculate_history_item_totals(item_to_update)
-        params.prompt_view_provider.update_stashed_changes()
+        params.prompt_view_provider.update_changes_review_list()
       }
     }
   }
@@ -520,7 +520,7 @@ export const setup_workspace_listeners = async (params: {
             return
           }
 
-          update_stashed_changes({
+          update_changes_review_list({
             prompt_view_provider: params.prompt_view_provider,
             created_at: params.created_at,
             updated_file: changed_file_in_changes_review.reviewable_file
@@ -650,7 +650,7 @@ export const setup_workspace_listeners = async (params: {
           return
         }
 
-        update_stashed_changes({
+        update_changes_review_list({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
           updated_file: new_prepared_file.reviewable_file
@@ -803,7 +803,7 @@ export const setup_workspace_listeners = async (params: {
             return
           }
 
-          update_stashed_changes({
+          update_changes_review_list({
             prompt_view_provider: params.prompt_view_provider,
             created_at: params.created_at,
             updated_file: new_prepared_file.reviewable_file
@@ -842,7 +842,7 @@ export const setup_workspace_listeners = async (params: {
             return
           }
 
-          update_stashed_changes({
+          update_changes_review_list({
             prompt_view_provider: params.prompt_view_provider,
             created_at: params.created_at,
             updated_file: deleted_file_in_changes_review.reviewable_file
@@ -982,7 +982,7 @@ export const setup_workspace_listeners = async (params: {
             return
           }
 
-          update_stashed_changes({
+          update_changes_review_list({
             prompt_view_provider: params.prompt_view_provider,
             created_at: params.created_at,
             updated_file: new_prepared_file.reviewable_file
@@ -1109,7 +1109,7 @@ export const setup_workspace_listeners = async (params: {
                 workspace_name: old_workspace_name
               })
               if (params.created_at) {
-                const history = params.prompt_view_provider.stashed_changes
+                const history = params.prompt_view_provider.changes_review_list
                 const item_to_update = history.find(
                   (i) => i.created_at === params.created_at
                 )
@@ -1120,7 +1120,7 @@ export const setup_workspace_listeners = async (params: {
                       f.workspace_name !== old_workspace_name
                   )
                   recalculate_history_item_totals(item_to_update)
-                  params.prompt_view_provider.update_stashed_changes()
+                  params.prompt_view_provider.update_changes_review_list()
                 }
               }
 
@@ -1146,7 +1146,7 @@ export const setup_workspace_listeners = async (params: {
                   existing.reviewable_file.workspace_name
                 )
               ) {
-                update_stashed_changes({
+                update_changes_review_list({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
                   updated_file: existing.reviewable_file
@@ -1228,7 +1228,7 @@ export const setup_workspace_listeners = async (params: {
                 )
               } else {
                 // Notify UI
-                update_stashed_changes({
+                update_changes_review_list({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
                   updated_file: existing.reviewable_file
@@ -1237,7 +1237,7 @@ export const setup_workspace_listeners = async (params: {
                   command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
                   file: existing.reviewable_file
                 })
-                update_stashed_changes({
+                update_changes_review_list({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
                   updated_file: deleted_prepared.reviewable_file
@@ -1366,7 +1366,7 @@ export const setup_workspace_listeners = async (params: {
                   created_changes_review_file.workspace_name
                 )
               ) {
-                update_stashed_changes({
+                update_changes_review_list({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
                   updated_file: created_changes_review_file
@@ -1443,7 +1443,7 @@ export const setup_workspace_listeners = async (params: {
                 )
               } else {
                 // Notify UI
-                update_stashed_changes({
+                update_changes_review_list({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
                   updated_file: created_changes_review_file
@@ -1452,7 +1452,7 @@ export const setup_workspace_listeners = async (params: {
                   command: 'UPDATE_FILE_IN_CHANGES_REVIEW',
                   file: created_changes_review_file
                 })
-                update_stashed_changes({
+                update_changes_review_list({
                   prompt_view_provider: params.prompt_view_provider,
                   created_at: params.created_at,
                   updated_file: deleted_changes_review_file
@@ -1564,7 +1564,7 @@ export const setup_workspace_listeners = async (params: {
           return
         }
 
-        update_stashed_changes({
+        update_changes_review_list({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
           updated_file: existing.reviewable_file
@@ -1630,7 +1630,7 @@ export const setup_workspace_listeners = async (params: {
         params.prepared_files.push(new_prepared_file)
         create_temp_files_with_original_content([new_prepared_file])
 
-        update_stashed_changes({
+        update_changes_review_list({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
           updated_file: reviewable_file
@@ -1708,7 +1708,7 @@ export const setup_workspace_listeners = async (params: {
           return
         }
 
-        update_stashed_changes({
+        update_changes_review_list({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
           updated_file: existing.reviewable_file
@@ -1785,7 +1785,7 @@ export const setup_workspace_listeners = async (params: {
         params.prepared_files.push(new_prepared_file)
         create_temp_files_with_original_content([new_prepared_file])
 
-        update_stashed_changes({
+        update_changes_review_list({
           prompt_view_provider: params.prompt_view_provider,
           created_at: params.created_at,
           updated_file: reviewable_file
@@ -1860,7 +1860,7 @@ export const setup_workspace_listeners = async (params: {
     file_to_discard.reviewable_file.lines_added = diff_stats.lines_added
     file_to_discard.reviewable_file.lines_removed = diff_stats.lines_removed
 
-    update_stashed_changes({
+    update_changes_review_list({
       prompt_view_provider: params.prompt_view_provider,
       created_at: params.created_at,
       updated_file: file_to_discard.reviewable_file
@@ -1916,7 +1916,7 @@ export const setup_workspace_listeners = async (params: {
 
     if (file_to_toggle.reviewable_file.is_pure_rename) {
       if (params.created_at) {
-        const history = params.prompt_view_provider.stashed_changes
+        const history = params.prompt_view_provider.changes_review_list
         const item_to_update = history.find(
           (i) => i.created_at === params.created_at
         )
@@ -1928,7 +1928,7 @@ export const setup_workspace_listeners = async (params: {
           if (file_in_history) {
             file_in_history.is_checked = is_checked
             recalculate_history_item_totals(item_to_update)
-            params.prompt_view_provider.update_stashed_changes()
+            params.prompt_view_provider.update_changes_review_list()
           }
         }
       }
@@ -1936,7 +1936,7 @@ export const setup_workspace_listeners = async (params: {
     }
 
     if (params.created_at) {
-      const history = params.prompt_view_provider.stashed_changes
+      const history = params.prompt_view_provider.changes_review_list
       const item_to_update = history.find(
         (i) => i.created_at === params.created_at
       )
@@ -1948,7 +1948,7 @@ export const setup_workspace_listeners = async (params: {
         if (file_in_history) {
           file_in_history.is_checked = is_checked
           recalculate_history_item_totals(item_to_update)
-          params.prompt_view_provider.update_stashed_changes()
+          params.prompt_view_provider.update_changes_review_list()
         }
       }
     }
@@ -2050,7 +2050,7 @@ export const setup_workspace_listeners = async (params: {
         file.reviewable_file.lines_removed = diff_stats.lines_removed
       }
 
-      update_stashed_changes({
+      update_changes_review_list({
         prompt_view_provider: params.prompt_view_provider,
         created_at: params.created_at,
         updated_file: file.reviewable_file
@@ -2171,7 +2171,7 @@ export const setup_workspace_listeners = async (params: {
                 mark_internal_write(sanitized_path)
               }
 
-              update_stashed_changes({
+              update_changes_review_list({
                 prompt_view_provider: params.prompt_view_provider,
                 created_at: params.created_at,
                 updated_file: existing.reviewable_file
@@ -2211,7 +2211,7 @@ export const setup_workspace_listeners = async (params: {
                 mark_internal_write(sanitized_path)
               }
 
-              update_stashed_changes({
+              update_changes_review_list({
                 prompt_view_provider: params.prompt_view_provider,
                 created_at: params.created_at,
                 updated_file: existing.reviewable_file
@@ -2321,7 +2321,7 @@ export const setup_workspace_listeners = async (params: {
           }
           mark_internal_write(sanitized_path)
 
-          update_stashed_changes({
+          update_changes_review_list({
             prompt_view_provider: params.prompt_view_provider,
             created_at: params.created_at,
             updated_file: reviewable_file
@@ -2334,12 +2334,13 @@ export const setup_workspace_listeners = async (params: {
       }
 
       if (params.created_at && response !== undefined) {
-        const item_to_update = params.prompt_view_provider.stashed_changes.find(
-          (i) => i.created_at === params.created_at
-        )
+        const item_to_update =
+          params.prompt_view_provider.changes_review_list.find(
+            (i) => i.created_at === params.created_at
+          )
         if (item_to_update) {
           item_to_update.response = response
-          params.prompt_view_provider.update_stashed_changes()
+          params.prompt_view_provider.update_changes_review_list()
         }
       }
 

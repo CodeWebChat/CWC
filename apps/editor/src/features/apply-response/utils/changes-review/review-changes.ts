@@ -6,7 +6,7 @@ import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/stashed-changes-item'
+} from '@shared/types/changes-review-list-item'
 import { setup_workspace_listeners } from './workspace-listener'
 import { prepare_files_from_original_states } from './file-preparer'
 import { parse_response } from '../response-parser/response-parser'
@@ -186,7 +186,7 @@ export const review_changes = async (params: {
         is_from_agentic_cli: params.is_from_agentic_cli,
         is_from_review_changes_command: params.is_from_review_changes_command
       })
-      params.prompt_view_provider.update_stashed_changes()
+      params.prompt_view_provider.update_changes_review_list()
     }
 
     set_active_changes_review_sandbox_dir(params.sandbox_dir)

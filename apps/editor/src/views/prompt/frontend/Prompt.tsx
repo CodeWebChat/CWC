@@ -12,10 +12,10 @@ import { ProgressModal as UiProgressModal } from '@ui/components/editor/prompt-v
 import { AutoClosingModal as UiAutoClosingModal } from '@ui/components/editor/prompt-view/modals/AutoClosingModal'
 import { use_panel } from './hooks/use-prompt'
 import { LayoutContext } from './contexts/LayoutContext'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 import { Layout } from './components/Layout/Layout'
 import { use_modal_manager } from './hooks/use-modal-manager'
-import { use_stashed_changes } from './hooks/use-stashed-changes'
+import { use_changes_review_list } from './hooks/use-changes-review-list'
 import { use_changes_review_manager } from './hooks/use-changes-review-manager'
 import { use_editor_sync } from './hooks/use-editor-sync'
 import { use_web_configuration_editing } from './hooks/use-web-configuration-editing'
@@ -108,12 +108,12 @@ export const Prompt = () => {
   } = use_changes_review_manager(vscode)
 
   const {
-    stashed_changes,
-    set_stashed_changes,
+    changes_review_list,
+    set_changes_review_list,
     selected_history_item_created_at,
     set_selected_history_item_created_at,
-    handle_remove_stashed_changes_item
-  } = use_stashed_changes(vscode)
+    handle_remove_changes_review_list_item
+  } = use_changes_review_list(vscode)
 
   const {
     updating_web_configuration,
@@ -205,7 +205,9 @@ export const Prompt = () => {
     })
   }
 
-  const handle_stashed_changes_item_click = (item: StashedChangesItem) => {
+  const handle_changes_review_list_item_click = (
+    item: ChangesReviewListItem
+  ) => {
     post_message(vscode, {
       command: 'APPLY_RESPONSE_FROM_HISTORY',
       response: item.response,
@@ -350,9 +352,9 @@ export const Prompt = () => {
                 currently_open_file_path={currently_open_file_path}
                 current_selection={current_selection}
                 on_prompt_type_change={handle_prompt_type_change}
-                stashed_changes={stashed_changes}
-                on_stashed_changes_item_click={
-                  handle_stashed_changes_item_click
+                changes_review_list={changes_review_list}
+                on_changes_review_list_item_click={
+                  handle_changes_review_list_item_click
                 }
                 selected_history_item_created_at={
                   selected_history_item_created_at
@@ -360,8 +362,8 @@ export const Prompt = () => {
                 on_selected_history_item_change={
                   set_selected_history_item_created_at
                 }
-                on_stashed_changes_item_remove={
-                  handle_remove_stashed_changes_item
+                on_changes_review_list_item_remove={
+                  handle_remove_changes_review_list_item
                 }
                 chat_input_focus_and_select_key={
                   chat_input_focus_and_select_key
@@ -436,12 +438,12 @@ export const Prompt = () => {
                 version={version}
                 is_setup_complete={is_setup_complete}
                 update_info={update_info}
-                stashed_changes={stashed_changes}
-                on_stashed_changes_item_click={
-                  handle_stashed_changes_item_click
+                changes_review_list={changes_review_list}
+                on_changes_review_list_item_click={
+                  handle_changes_review_list_item_click
                 }
-                on_stashed_changes_item_remove={
-                  handle_remove_stashed_changes_item
+                on_changes_review_list_item_remove={
+                  handle_remove_changes_review_list_item
                 }
                 selected_history_item_created_at={
                   selected_history_item_created_at
@@ -635,7 +637,7 @@ export const Prompt = () => {
                         icon: 'close',
                         on_click: () => {
                           if (changes_review_item_created_at) {
-                            set_stashed_changes((prev) =>
+                            set_changes_review_list((prev) =>
                               prev.filter(
                                 (i) =>
                                   i.created_at !==
@@ -660,7 +662,7 @@ export const Prompt = () => {
                           const kept_files = items_in_changes_review.filter(
                             (f) => f.type === 'file' && f.is_checked
                           ) as any
-                          set_stashed_changes([])
+                          set_changes_review_list([])
                           set_selected_history_item_created_at(undefined)
                           post_message(vscode, {
                             command: 'REVIEW_CHANGES',

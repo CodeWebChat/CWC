@@ -7,7 +7,7 @@ import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/stashed-changes-item'
+} from '@shared/types/changes-review-list-item'
 import { undo_files } from './file-operations'
 import { review_changes } from './changes-review'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
@@ -92,13 +92,13 @@ export const changes_review_handler = async (params: {
         changes_review_result?.created_at ??
         (params.original_states.length === 0 ? params.created_at : undefined)
       if (created_at_to_remove) {
-        const history = params.prompt_view_provider.stashed_changes
+        const history = params.prompt_view_provider.changes_review_list
         const new_history = history.filter(
           (item) => item.created_at !== created_at_to_remove
         )
 
-        params.prompt_view_provider.stashed_changes = new_history
-        params.prompt_view_provider.update_stashed_changes()
+        params.prompt_view_provider.changes_review_list = new_history
+        params.prompt_view_provider.update_changes_review_list()
       }
       if (params.original_editor_state) {
         try {
@@ -182,8 +182,8 @@ export const changes_review_handler = async (params: {
 
     if (accepted_states.length > 0) {
       if (changes_review_result.created_at) {
-        params.prompt_view_provider.stashed_changes = []
-        params.prompt_view_provider.update_stashed_changes()
+        params.prompt_view_provider.changes_review_list = []
+        params.prompt_view_provider.update_changes_review_list()
       }
 
       const { workspace_map, default_workspace } =

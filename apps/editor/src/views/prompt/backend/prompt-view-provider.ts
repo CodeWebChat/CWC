@@ -26,7 +26,7 @@ import { Target } from '@shared/types/target'
 import { PromptType } from '@shared/types/prompt-type'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 import { ProvidersManager } from '@/services/providers-manager'
 import { SharedContextState } from '@/context/shared-context-state'
 import { webview_html } from '@/views/shared/utils/webview-html'
@@ -84,19 +84,21 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   public api_call_abort_controller: AbortController | null = null
   public current_selected_files_token_count: number = 0
   public prompt_view_api_calls_manager!: PromptViewApiCallsManager
-  public stashed_changes: StashedChangesItem[] = []
+  public changes_review_list: ChangesReviewListItem[] = []
   public message_listeners: ((message: BackendMessage) => void)[] = []
   public clipboard_has_applicable_response = false
 
-  public update_stashed_changes(params?: { skip_webview_update?: boolean }) {
+  public update_changes_review_list(params?: {
+    skip_webview_update?: boolean
+  }) {
     this.extension_context.workspaceState.update(
-      state_keys.CHATS_VIEW_STASHED_CHANGES_STATE_KEY,
-      this.stashed_changes
+      state_keys.CHATS_VIEW_CHANGES_REVIEW_LIST_STATE_KEY,
+      this.changes_review_list
     )
     if (!params?.skip_webview_update) {
       this.send_message({
-        command: 'STASHED_CHANGES',
-        history: this.stashed_changes
+        command: 'CHANGES_REVIEW_LIST',
+        history: this.changes_review_list
       })
     }
   }
@@ -285,10 +287,10 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       []
     )
 
-    this.stashed_changes = this.extension_context.workspaceState
+    this.changes_review_list = this.extension_context.workspaceState
       .get<
-        StashedChangesItem[]
-      >(state_keys.CHATS_VIEW_STASHED_CHANGES_STATE_KEY, [])
+        ChangesReviewListItem[]
+      >(state_keys.CHATS_VIEW_CHANGES_REVIEW_LIST_STATE_KEY, [])
       .map((item: any) => ({
         ...item,
         instructions: item.instructions ?? item.raw_instructions,
@@ -712,7 +714,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   }
 
   show_changes_review_ongoing_modal() {
-    const items_without_files_count = this.stashed_changes.filter(
+    const items_without_files_count = this.changes_review_list.filter(
       (item) => item.files === undefined
     ).length
 
@@ -774,10 +776,10 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         try {
           if (message.command === 'GET_HISTORY') {
             handlers.handle_get_history(this)
-          } else if (message.command === 'GET_STASHED_CHANGES') {
+          } else if (message.command === 'GET_CHANGES_REVIEW_LIST') {
             this.send_message({
-              command: 'STASHED_CHANGES',
-              history: this.stashed_changes
+              command: 'CHANGES_REVIEW_LIST',
+              history: this.changes_review_list
             })
           } else if (message.command === 'SAVE_HISTORY') {
             await handlers.handle_save_history(this, message)
@@ -947,11 +949,11 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             await handlers.handle_edit_changes_description(this, message)
           } else if (message.command === 'GENERATE_CHANGES_DESCRIPTION') {
             await handlers.handle_generate_changes_description(this, message)
-          } else if (message.command === 'REMOVE_STASHED_CHANGES_ITEM') {
-            this.stashed_changes = this.stashed_changes.filter(
+          } else if (message.command === 'REMOVE_CHANGES_REVIEW_LIST_ITEM') {
+            this.changes_review_list = this.changes_review_list.filter(
               (item) => item.created_at !== message.created_at
             )
-            this.update_stashed_changes()
+            this.update_changes_review_list()
           } else if (message.command === 'GET_WORKSPACE_STATE') {
             handlers.handle_get_workspace_state(this)
           } else if (message.command === 'PICK_MODEL') {

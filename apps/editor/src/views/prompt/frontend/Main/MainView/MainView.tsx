@@ -6,9 +6,9 @@ import { PromptAttachments } from './components/PromptAttachments'
 import { Spacer as UiSpacer } from '@ui/components/editor/prompt-view/Spacer'
 import { WebConfiguration } from '@/types/web-configuration'
 import { CliConfiguration } from '@/types/cli-configuration'
-import { StashedChanges as UiStashedChanges } from '@ui/components/editor/prompt-view/StashedChanges'
+import { ChangesReviewList as UiChangesReviewList } from '@ui/components/editor/prompt-view/ChangesReviewList'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 import { EditFormat } from '@shared/types/edit-format'
 import { Target } from '@shared/types/target'
 import { TerminalInteractivity } from '@shared/types/terminal-interactivity'
@@ -107,11 +107,11 @@ type Props = {
   on_caret_position_set?: () => void
   chat_input_focus_and_select_key: number
   chat_input_focus_key: number
-  stashed_changes: StashedChangesItem[]
-  on_stashed_changes_item_click: (item: StashedChangesItem) => void
+  changes_review_list: ChangesReviewListItem[]
+  on_changes_review_list_item_click: (item: ChangesReviewListItem) => void
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
-  on_stashed_changes_item_remove: (created_at: number) => void
+  on_changes_review_list_item_remove: (created_at: number) => void
   selected_files: string[]
   send_with_shift_enter: boolean
   currently_open_file_text?: string
@@ -331,7 +331,7 @@ export const MainView: React.FC<Props> = (props) => {
       is_web_warning_visible={is_web_warning_visible}
       is_api_warning_visible={is_api_warning_visible}
       is_cli_warning_visible={is_cli_warning_visible}
-      stashed_changes={props.stashed_changes}
+      changes_review_list={props.changes_review_list}
       has_update={props.has_update || false}
     />
   )
@@ -454,17 +454,21 @@ export const MainView: React.FC<Props> = (props) => {
         </>
       )}
 
-      {props.stashed_changes.length > 0 && (
-        <UiStashedChanges
-          stashed_changes={props.stashed_changes}
-          on_stashed_changes_item_click={props.on_stashed_changes_item_click}
+      {props.changes_review_list.length > 0 && (
+        <UiChangesReviewList
+          changes_review_list={props.changes_review_list}
+          on_changes_review_list_item_click={
+            props.on_changes_review_list_item_click
+          }
           selected_history_item_created_at={
             props.selected_history_item_created_at
           }
           on_selected_history_item_change={
             props.on_selected_history_item_change
           }
-          on_stashed_changes_item_remove={props.on_stashed_changes_item_remove}
+          on_changes_review_list_item_remove={
+            props.on_changes_review_list_item_remove
+          }
           translations={{
             drop: t('changes-review.drop'),
             no_description: t('changes-review.no-description')
@@ -647,12 +651,12 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.stashed_changes.length > 0 && (
-            <UiStashedChanges
-              stashed_changes={props.stashed_changes}
-              on_stashed_changes_item_click={() => {}}
+          {props.changes_review_list.length > 0 && (
+            <UiChangesReviewList
+              changes_review_list={props.changes_review_list}
+              on_changes_review_list_item_click={() => {}}
               on_selected_history_item_change={() => {}}
-              on_stashed_changes_item_remove={() => {}}
+              on_changes_review_list_item_remove={() => {}}
               translations={{
                 drop: t('changes-review.drop'),
                 no_description: t('changes-review.no-description')
@@ -681,12 +685,12 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.stashed_changes.length > 0 && (
-            <UiStashedChanges
-              stashed_changes={props.stashed_changes}
-              on_stashed_changes_item_click={() => {}}
+          {props.changes_review_list.length > 0 && (
+            <UiChangesReviewList
+              changes_review_list={props.changes_review_list}
+              on_changes_review_list_item_click={() => {}}
               on_selected_history_item_change={() => {}}
-              on_stashed_changes_item_remove={() => {}}
+              on_changes_review_list_item_remove={() => {}}
               translations={{
                 drop: t('changes-review.drop'),
                 no_description: t('changes-review.no-description')
@@ -715,12 +719,12 @@ export const MainView: React.FC<Props> = (props) => {
               <UiSpacer height={6} />
             </>
           )}
-          {props.stashed_changes.length > 0 && (
-            <UiStashedChanges
-              stashed_changes={props.stashed_changes}
-              on_stashed_changes_item_click={() => {}}
+          {props.changes_review_list.length > 0 && (
+            <UiChangesReviewList
+              changes_review_list={props.changes_review_list}
+              on_changes_review_list_item_click={() => {}}
               on_selected_history_item_change={() => {}}
-              on_stashed_changes_item_remove={() => {}}
+              on_changes_review_list_item_remove={() => {}}
               translations={{
                 drop: t('changes-review.drop'),
                 no_description: t('changes-review.no-description')

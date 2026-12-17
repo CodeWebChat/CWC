@@ -19,7 +19,7 @@ export type WebConfigurationDetails = {
   reasoning_effort?: string
 }
 
-export type StashedChangesItem = {
+export type ChangesReviewListItem = {
   response: string
   instructions?: string
   changes_description?: string

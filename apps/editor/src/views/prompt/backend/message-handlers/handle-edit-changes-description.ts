@@ -21,13 +21,13 @@ export const handle_edit_changes_description = async (
       : undefined
 
   if (message.created_at !== undefined) {
-    prompt_view_provider.stashed_changes =
-      prompt_view_provider.stashed_changes.map((item) =>
+    prompt_view_provider.changes_review_list =
+      prompt_view_provider.changes_review_list.map((item) =>
         item.created_at === message.created_at
           ? { ...item, changes_description }
           : item
       )
-    prompt_view_provider.update_stashed_changes()
+    prompt_view_provider.update_changes_review_list()
   }
 
   prompt_view_provider.send_message({

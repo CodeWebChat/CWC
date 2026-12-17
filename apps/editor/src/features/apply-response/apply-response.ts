@@ -19,7 +19,7 @@ import {
   ApplyResponseArgs,
   get_apply_response_output_channel
 } from './response-processor'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 import { FileInChangesReview } from '@shared/types/file-in-changes-review'
 import { PromptViewApiCallsManager } from '@/services/prompt-view-api-calls-manager'
 import { t } from '@/i18n'
@@ -167,14 +167,14 @@ export const setup_apply_response = (params: {
       })
 
       let is_history_changed = false
-      for (const item of params.prompt_view_provider.stashed_changes) {
+      for (const item of params.prompt_view_provider.changes_review_list) {
         if (item.is_not_looked_at) {
           item.is_not_looked_at = false
           is_history_changed = true
         }
       }
       if (is_history_changed) {
-        params.prompt_view_provider.update_stashed_changes()
+        params.prompt_view_provider.update_changes_review_list()
       }
     } catch (err) {
       Logger.error({
@@ -378,10 +378,10 @@ export const setup_apply_response = (params: {
 
       if (resolve_fn && !is_intelligent_file_search_results) {
         let created_at_for_switch: number | undefined
-        let did_push_stashed_item = false
+        let did_push_changes_review_list_item = false
 
         if (!args?.created_at && args?.original_states === undefined) {
-          const new_item: StashedChangesItem = {
+          const new_item: ChangesReviewListItem = {
             response,
             instructions: args?.instructions,
             created_at: Date.now(),
@@ -396,9 +396,9 @@ export const setup_apply_response = (params: {
           }
 
           created_at_for_switch = new_item.created_at
-          did_push_stashed_item = true
-          params.prompt_view_provider.stashed_changes.push(new_item)
-          params.prompt_view_provider.update_stashed_changes()
+          did_push_changes_review_list_item = true
+          params.prompt_view_provider.changes_review_list.push(new_item)
+          params.prompt_view_provider.update_changes_review_list()
         } else {
           created_at_for_switch = args?.created_at
         }
@@ -435,7 +435,7 @@ export const setup_apply_response = (params: {
           undefined
 
         if (choice === 'Switch') {
-          if (!did_push_stashed_item && !created_at_for_switch) {
+          if (!did_push_changes_review_list_item && !created_at_for_switch) {
             let files_for_history: FileInChangesReview[] | undefined
             let total_lines_added: number | undefined
             let total_lines_removed: number | undefined
@@ -447,7 +447,7 @@ export const setup_apply_response = (params: {
               total_lines_added = history_data.total_lines_added
               total_lines_removed = history_data.total_lines_removed
             }
-            const new_item: StashedChangesItem = {
+            const new_item: ChangesReviewListItem = {
               response,
               instructions: args?.instructions,
               created_at: Date.now(),
@@ -464,8 +464,8 @@ export const setup_apply_response = (params: {
               tab_id: args?.tab_id
             }
             created_at_for_switch = new_item.created_at
-            params.prompt_view_provider.stashed_changes.push(new_item)
-            params.prompt_view_provider.update_stashed_changes()
+            params.prompt_view_provider.changes_review_list.push(new_item)
+            params.prompt_view_provider.update_changes_review_list()
           }
           params.prompt_view_provider.send_message({
             command: 'SHOW_PROGRESS',
@@ -503,12 +503,12 @@ export const setup_apply_response = (params: {
 
     if (args?.created_at) {
       const target_created_at = args.created_at
-      const existing = params.prompt_view_provider.stashed_changes.find(
+      const existing = params.prompt_view_provider.changes_review_list.find(
         (i) => i.created_at === target_created_at
       )
       if (existing && existing.is_not_looked_at !== false) {
         existing.is_not_looked_at = false
-        params.prompt_view_provider.update_stashed_changes({
+        params.prompt_view_provider.update_changes_review_list({
           skip_webview_update: true
         })
       }
@@ -566,7 +566,7 @@ export const setup_apply_response = (params: {
 
       if (!changes_review_data) {
         if (args?.created_at) {
-          params.prompt_view_provider.update_stashed_changes()
+          params.prompt_view_provider.update_changes_review_list()
         }
         params.prompt_view_provider.send_message({
           command: 'HIDE_PROGRESS'
@@ -583,7 +583,7 @@ export const setup_apply_response = (params: {
             await build_history_files({
               original_states: changes_review_data.original_states
             })
-          const history = params.prompt_view_provider.stashed_changes
+          const history = params.prompt_view_provider.changes_review_list
 
           const item_to_update =
             args?.created_at &&
@@ -598,7 +598,7 @@ export const setup_apply_response = (params: {
             }
           } else {
             created_at_for_changes_review = Date.now()
-            const new_item: StashedChangesItem = {
+            const new_item: ChangesReviewListItem = {
               response: changes_review_data.response,
               instructions: args?.instructions,
               changes_description: args?.changes_description,
@@ -618,7 +618,7 @@ export const setup_apply_response = (params: {
             history.push(new_item)
           }
 
-          params.prompt_view_provider.update_stashed_changes({
+          params.prompt_view_provider.update_changes_review_list({
             skip_webview_update: true
           })
         }
@@ -642,7 +642,7 @@ export const setup_apply_response = (params: {
             : undefined
 
         const history_for_checkpoint = [
-          ...params.prompt_view_provider.stashed_changes
+          ...params.prompt_view_provider.changes_review_list
         ]
         const changes_review_result = await changes_review_handler({
           selected_paths_before: selected_paths_before_apply,

@@ -1,4 +1,4 @@
-.stashed-changes {
+.changes-review-list {
   display: flex;
   position: relative;
   flex-direction: column;
@@ -22,14 +22,14 @@
     position: relative;
     width: 100%;
 
-    & .stashed-changes__item__remove {
+    & .changes-review-list__item__remove {
       visibility: hidden;
     }
 
     &:hover {
       background-color: var(--vscode-list-hoverBackground);
 
-      & .stashed-changes__item__remove {
+      & .changes-review-list__item__remove {
         visibility: visible;
       }
     }
@@ -40,7 +40,7 @@
       &:hover {
         background-color: var(--vscode-list-inactiveSelectionBackground);
 
-        & .stashed-changes__item__remove {
+        & .changes-review-list__item__remove {
           background: linear-gradient(
             to left,
             var(--vscode-list-inactiveSelectionBackground) 56%,

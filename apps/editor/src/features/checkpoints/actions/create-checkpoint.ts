@@ -184,7 +184,7 @@ export const create_checkpoint = async (params: {
           await vscode.workspace.fs.writeFile(
             history_file_path,
             new TextEncoder().encode(
-              JSON.stringify(params.prompt_view_provider.stashed_changes)
+              JSON.stringify(params.prompt_view_provider.changes_review_list)
             )
           )
         } catch (err) {

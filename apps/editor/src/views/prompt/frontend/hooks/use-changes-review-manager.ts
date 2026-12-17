@@ -5,7 +5,7 @@ import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/stashed-changes-item'
+} from '@shared/types/changes-review-list-item'
 import { ItemInChangesReview } from '@shared/types/file-in-changes-review'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 

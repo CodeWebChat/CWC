@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { StashedChanges } from './StashedChanges'
-import { StashedChangesItem } from '@shared/types/stashed-changes-item'
+import { ChangesReviewList } from './ChangesReviewList'
+import { ChangesReviewListItem } from '@shared/types/changes-review-list-item'
 
 export default {
-  component: StashedChanges
+  component: ChangesReviewList
 }
 
-const stashed_changes: StashedChangesItem[] = [
+const changes_review_list: ChangesReviewListItem[] = [
   {
     response: 'response 1',
     instructions: 'instruction 1',
@@ -34,17 +34,17 @@ const stashed_changes: StashedChangesItem[] = [
 export const Primary = () => {
   const [selected, set_selected] = useState<number>()
   return (
-    <StashedChanges
-      stashed_changes={stashed_changes}
+    <ChangesReviewList
+      changes_review_list={changes_review_list}
       selected_history_item_created_at={selected}
-      on_stashed_changes_item_click={(item) =>
+      on_changes_review_list_item_click={(item) =>
         console.log('item clicked', item)
       }
       on_selected_history_item_change={(created_at) => {
         console.log('selection changed', created_at)
         set_selected(created_at)
       }}
-      on_stashed_changes_item_remove={(created_at) => {
+      on_changes_review_list_item_remove={(created_at) => {
         console.log('remove item', created_at)
       }}
       translations={{
