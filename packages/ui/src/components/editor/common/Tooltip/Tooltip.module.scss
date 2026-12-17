@@ -41,31 +41,20 @@
   &::after {
     content: '';
     position: absolute;
-  }
-
-  &--position-top,
-  &--position-bottom {
-    &::after {
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-    }
-  }
-
-  &--position-left,
-  &--position-right {
-    &::after {
-      border-top: 5px solid transparent;
-      border-bottom: 5px solid transparent;
-    }
+    width: 7px;
+    height: 7px;
+    background-color: var(--tooltip-arrow-bg);
+    box-sizing: border-box;
+    transform: rotate(45deg);
   }
 
   &--position-top {
     top: 0;
 
     &::after {
-      bottom: -4.5px;
-      border-top: 5px solid var(--tooltip-arrow-bg);
-      filter: drop-shadow(0 1px 0.5px var(--tooltip-border));
+      bottom: -4px;
+      border-right: 1px solid var(--tooltip-border);
+      border-bottom: 1px solid var(--tooltip-border);
     }
 
     &.tooltip--align-left {
@@ -83,9 +72,9 @@
     top: 100%;
 
     &::after {
-      top: -4.5px;
-      border-bottom: 5px solid var(--tooltip-arrow-bg);
-      filter: drop-shadow(0 -1px 0.5px var(--tooltip-border));
+      top: -4px;
+      border-left: 1px solid var(--tooltip-border);
+      border-top: 1px solid var(--tooltip-border);
     }
 
     &.tooltip--align-left {
@@ -104,9 +93,9 @@
     top: 50%;
 
     &::after {
-      left: -4.5px;
-      border-right: 5px solid var(--tooltip-arrow-bg);
-      filter: drop-shadow(-1px 0 0.5px var(--tooltip-border));
+      left: -4px;
+      border-left: 1px solid var(--tooltip-border);
+      border-bottom: 1px solid var(--tooltip-border);
     }
 
     &.tooltip--align-center {
@@ -114,7 +103,7 @@
 
       &::after {
         top: 50%;
-        margin-top: -5px;
+        margin-top: -3.5px;
       }
     }
   }
@@ -124,20 +113,20 @@
     &.tooltip--align-left {
       left: 2px;
       &::after {
-        left: clamp(0px, var(--tooltip-offset, 6px), calc(100% - 16px));
+        left: clamp(2px, var(--tooltip-offset, 7px), calc(100% - 14px));
       }
     }
     &.tooltip--align-right {
       right: 2px;
       &::after {
-        right: clamp(0px, var(--tooltip-offset, 6px), calc(100% - 16px));
+        right: clamp(2px, var(--tooltip-offset, 7px), calc(100% - 14px));
       }
     }
     &.tooltip--align-center {
       left: 50%;
       &::after {
         left: 50%;
-        margin-left: -5px;
+        margin-left: -3.5px;
       }
     }
   }
