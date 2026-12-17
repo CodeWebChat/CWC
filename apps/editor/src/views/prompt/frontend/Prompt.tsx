@@ -6,17 +6,17 @@ import { Home } from './Home'
 import styles from './Prompt.module.scss'
 import cn from '@shared/utils/classnames'
 import { post_message } from './utils/post-message'
-import { EditsReview as UiEditsReview } from '@ui/components/editor/prompt-view/EditsReview'
+import { CodeReview as UiCodeReview } from '@ui/components/editor/prompt-view/CodeReview'
 import { Modal as UiModal } from '@ui/components/editor/prompt-view/modals/Modal'
 import { ProgressModal as UiProgressModal } from '@ui/components/editor/prompt-view/modals/ProgressModal'
 import { AutoClosingModal as UiAutoClosingModal } from '@ui/components/editor/prompt-view/modals/AutoClosingModal'
 import { use_panel } from './hooks/use-prompt'
 import { LayoutContext } from './contexts/LayoutContext'
-import { EditsReviewListItem } from '@shared/types/edits-review-list-item'
+import { CodeReviewListItem } from '@shared/types/code-review-list-item'
 import { Layout } from './components/Layout/Layout'
 import { use_modal_manager } from './hooks/use-modal-manager'
-import { use_edits_review_list } from './hooks/use-edits-review-list'
-import { use_edits_review_manager } from './hooks/use-edits-review-manager'
+import { use_code_review_list } from './hooks/use-code-review-list'
+import { use_code_review_manager } from './hooks/use-code-review-manager'
 import { use_editor_sync } from './hooks/use-editor-sync'
 import { use_web_configuration_editing } from './hooks/use-web-configuration-editing'
 import { use_api_configuration_editing } from './hooks/use-api-configuration-editing'
@@ -90,30 +90,30 @@ export const Prompt = () => {
   } = use_editor_sync(vscode)
 
   const {
-    items_in_edits_review,
-    set_items_in_edits_review,
+    items_in_code_review,
+    set_items_in_code_review,
     instructions,
-    changes_description,
-    edits_review_item_created_at,
-    handle_discard_user_changes_in_edits_review,
-    handle_edit_changes_description,
+    code_review_description,
+    code_review_item_created_at,
+    handle_discard_user_changes_in_code_review,
+    handle_edit_code_review_description,
     api_configuration_details,
     cli_configuration_details,
     web_configuration_details,
     is_from_agentic_cli,
-    is_from_review_edits_command,
+    is_from_code_review_command,
     has_changes_to_review,
     is_keep_disabled,
     is_keep_focused
-  } = use_edits_review_manager(vscode)
+  } = use_code_review_manager(vscode)
 
   const {
-    edits_review_list,
-    set_edits_review_list,
+    code_review_list,
+    set_code_review_list,
     selected_history_item_created_at,
     set_selected_history_item_created_at,
-    handle_remove_edits_review_list_item
-  } = use_edits_review_list(vscode)
+    handle_remove_code_review_list_item
+  } = use_code_review_list(vscode)
 
   const {
     updating_web_configuration,
@@ -157,8 +157,8 @@ export const Prompt = () => {
     set_auto_closing_modal_data,
     modal_data,
     set_modal_data,
-    is_edits_review_ongoing_modal_visible,
-    set_is_edits_review_ongoing_modal_visible
+    is_code_review_ongoing_modal_visible,
+    set_is_code_review_ongoing_modal_visible
   } = use_modal_manager()
 
   if (
@@ -205,19 +205,19 @@ export const Prompt = () => {
     })
   }
 
-  const handle_edits_review_list_item_click = (item: EditsReviewListItem) => {
+  const handle_code_review_list_item_click = (item: CodeReviewListItem) => {
     post_message(vscode, {
       command: 'APPLY_RESPONSE_FROM_HISTORY',
       response: item.response,
       instructions: item.instructions,
-      changes_description: item.changes_description,
+      code_review_description: item.code_review_description,
       files: item.files,
       created_at: item.created_at,
       api_configuration_details: item.api_configuration_details,
       cli_configuration_details: item.cli_configuration_details,
       web_configuration_details: item.web_configuration_details,
       is_from_agentic_cli: item.is_from_agentic_cli,
-      is_from_review_edits_command: item.is_from_review_edits_command,
+      is_from_code_review_command: item.is_from_code_review_command,
       tab_id: item.tab_id
     })
   }
@@ -252,7 +252,7 @@ export const Prompt = () => {
   const handle_review_action_click = () => {
     post_message(vscode, {
       command: 'EXECUTE_COMMAND',
-      command_id: 'codeWebChat.reviewEdits'
+      command_id: 'codeWebChat.codeReview'
     })
   }
 
@@ -280,7 +280,7 @@ export const Prompt = () => {
     !!updating_web_configuration ||
     !!updating_api_configuration ||
     !!updating_cli_configuration ||
-    !!items_in_edits_review
+    !!items_in_code_review
 
   return (
     <LayoutContext.Provider value={layout_context_value}>
@@ -308,7 +308,7 @@ export const Prompt = () => {
                   !!updating_web_configuration ||
                   !!updating_api_configuration ||
                   !!updating_cli_configuration ||
-                  !!items_in_edits_review ||
+                  !!items_in_code_review ||
                   active_view === 'home'
                 }
                 vscode={vscode}
@@ -350,9 +350,9 @@ export const Prompt = () => {
                 currently_open_file_path={currently_open_file_path}
                 current_selection={current_selection}
                 on_prompt_type_change={handle_prompt_type_change}
-                edits_review_list={edits_review_list}
-                on_edits_review_list_item_click={
-                  handle_edits_review_list_item_click
+                code_review_list={code_review_list}
+                on_code_review_list_item_click={
+                  handle_code_review_list_item_click
                 }
                 selected_history_item_created_at={
                   selected_history_item_created_at
@@ -360,8 +360,8 @@ export const Prompt = () => {
                 on_selected_history_item_change={
                   set_selected_history_item_created_at
                 }
-                on_edits_review_list_item_remove={
-                  handle_remove_edits_review_list_item
+                on_code_review_list_item_remove={
+                  handle_remove_code_review_list_item
                 }
                 chat_input_focus_and_select_key={
                   chat_input_focus_and_select_key
@@ -436,12 +436,12 @@ export const Prompt = () => {
                 version={version}
                 is_setup_complete={is_setup_complete}
                 update_info={update_info}
-                edits_review_list={edits_review_list}
-                on_edits_review_list_item_click={
-                  handle_edits_review_list_item_click
+                code_review_list={code_review_list}
+                on_code_review_list_item_click={
+                  handle_code_review_list_item_click
                 }
-                on_edits_review_list_item_remove={
-                  handle_remove_edits_review_list_item
+                on_code_review_list_item_remove={
+                  handle_remove_code_review_list_item
                 }
                 selected_history_item_created_at={
                   selected_history_item_created_at
@@ -457,7 +457,7 @@ export const Prompt = () => {
         {updating_web_configuration && (
           <div
             className={cn(styles.slot, {
-              [styles['slot--hidden']]: !!items_in_edits_review
+              [styles['slot--hidden']]: !!items_in_code_review
             })}
           >
             <UiPage
@@ -512,7 +512,7 @@ export const Prompt = () => {
         {updating_api_configuration && (
           <div
             className={cn(styles.slot, {
-              [styles['slot--hidden']]: !!items_in_edits_review
+              [styles['slot--hidden']]: !!items_in_code_review
             })}
           >
             <UiPage
@@ -572,7 +572,7 @@ export const Prompt = () => {
         {updating_cli_configuration && (
           <div
             className={cn(styles.slot, {
-              [styles['slot--hidden']]: !!items_in_edits_review
+              [styles['slot--hidden']]: !!items_in_code_review
             })}
           >
             <UiPage
@@ -613,16 +613,16 @@ export const Prompt = () => {
           </div>
         )}
 
-        {items_in_edits_review && (
+        {items_in_code_review && (
           <div className={styles.slot}>
             <UiPage
-              title={t('edits-review.title')}
+              title={t('code-review.title')}
               left_actions={[
                 {
                   icon: 'chevron-left',
                   on_click: () => {
                     post_message(vscode, {
-                      command: 'REVIEW_EDITS',
+                      command: 'CODE_REVIEW',
                       files: []
                     })
                   }
@@ -634,19 +634,19 @@ export const Prompt = () => {
                       {
                         icon: 'close',
                         on_click: () => {
-                          if (edits_review_item_created_at) {
-                            set_edits_review_list((prev) =>
+                          if (code_review_item_created_at) {
+                            set_code_review_list((prev) =>
                               prev.filter(
                                 (i) =>
-                                  i.created_at !== edits_review_item_created_at
+                                  i.created_at !== code_review_item_created_at
                               )
                             )
                           }
                           set_selected_history_item_created_at(undefined)
                           post_message(vscode, {
-                            command: 'REVIEW_EDITS',
+                            command: 'CODE_REVIEW',
                             files: [],
-                            created_at: edits_review_item_created_at,
+                            created_at: code_review_item_created_at,
                             is_dropped: true
                           })
                         }
@@ -656,16 +656,16 @@ export const Prompt = () => {
                         disabled: is_keep_disabled,
                         is_focused: is_keep_focused,
                         on_click: () => {
-                          const kept_files = items_in_edits_review.filter(
+                          const kept_files = items_in_code_review.filter(
                             (f) => f.type === 'file' && f.is_checked
                           ) as any
-                          set_edits_review_list([])
+                          set_code_review_list([])
                           set_selected_history_item_created_at(undefined)
                           post_message(vscode, {
-                            command: 'REVIEW_EDITS',
+                            command: 'CODE_REVIEW',
                             files: kept_files,
-                            created_at: edits_review_item_created_at,
-                            changes_description
+                            created_at: code_review_item_created_at,
+                            code_review_description
                           })
                         }
                       }
@@ -673,52 +673,54 @@ export const Prompt = () => {
                   : undefined
               }
             >
-              <UiEditsReview
-                items={items_in_edits_review}
+              <UiCodeReview
+                items={items_in_code_review}
                 instructions={instructions}
-                changes_description={changes_description}
-                created_at={edits_review_item_created_at}
-                on_edit_changes_description={handle_edit_changes_description}
-                on_generate_changes_description={() => {
-                  const checked_files = items_in_edits_review
+                code_review_description={code_review_description}
+                created_at={code_review_item_created_at}
+                on_edit_code_review_description={
+                  handle_edit_code_review_description
+                }
+                on_generate_code_review_description={() => {
+                  const checked_files = items_in_code_review
                     .filter((f) => f.type === 'file' && f.is_checked)
                     .map((f) => ({
                       file_path: (f as any).file_path,
                       workspace_name: (f as any).workspace_name
                     }))
                   post_message(vscode, {
-                    command: 'GENERATE_CHANGES_DESCRIPTION',
+                    command: 'GENERATE_CODE_REVIEW_DESCRIPTION',
                     checked_files
                   })
                 }}
                 translations={{
                   failed_to_apply_changes_to_file: t(
-                    'edits-review.failed-to-apply-changes-to-file'
+                    'code-review.failed-to-apply-changes-to-file'
                   ),
                   files_failed_to_apply_changes: t(
-                    'edits-review.files-failed-to-apply-changes'
+                    'code-review.files-failed-to-apply-changes'
                   ),
                   files_applied_with_fallback: t(
-                    'edits-review.files-applied-with-fallback'
+                    'code-review.files-applied-with-fallback'
                   ),
-                  fix: t('edits-review.fix'),
-                  fix_all: t('edits-review.fix-all'),
+                  fix: t('code-review.fix'),
+                  fix_all: t('code-review.fix-all'),
                   no_changes_to_review_yet: t(
-                    'edits-review.no-changes-to-review-yet'
+                    'code-review.no-changes-to-review-yet'
                   ),
-                  no_description: t('edits-review.no-description'),
-                  restore_original: t('edits-review.restore-original'),
-                  generate: t('edits-review.generate')
+                  no_description: t('code-review.no-description'),
+                  restore_original: t('code-review.restore-original'),
+                  generate: t('code-review.generate')
                 }}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}
                 web_configuration_details={web_configuration_details}
                 has_multiple_workspaces={workspace_folder_count > 1}
                 is_from_agentic_cli={is_from_agentic_cli}
-                is_from_review_edits_command={is_from_review_edits_command}
+                is_from_code_review_command={is_from_code_review_command}
                 on_focus_file={(file) => {
                   post_message(vscode, {
-                    command: 'FOCUS_ON_FILE_IN_EDITS_REVIEW',
+                    command: 'FOCUS_ON_FILE_IN_CODE_REVIEW',
                     file_path: file.file_path,
                     workspace_name: file.workspace_name
                   })
@@ -730,7 +732,7 @@ export const Prompt = () => {
                   })
                 }}
                 on_toggle_file={(file) => {
-                  set_items_in_edits_review((current_items) =>
+                  set_items_in_code_review((current_items) =>
                     current_items?.map((f) =>
                       f.type === 'file' &&
                       f.file_path === file.file_path &&
@@ -740,18 +742,18 @@ export const Prompt = () => {
                     )
                   )
                   post_message(vscode, {
-                    command: 'TOGGLE_FILE_IN_EDITS_REVIEW',
+                    command: 'TOGGLE_FILE_IN_CODE_REVIEW',
                     file_path: file.file_path,
                     workspace_name: file.workspace_name,
                     is_checked: file.is_checked
                   })
                 }}
                 on_discard_user_changes={
-                  handle_discard_user_changes_in_edits_review
+                  handle_discard_user_changes_in_code_review
                 }
                 on_patch_repair={(file) => {
                   post_message(vscode, {
-                    command: 'PATCH_REPAIR_FILE_IN_EDITS_REVIEW',
+                    command: 'PATCH_REPAIR_FILE_IN_CODE_REVIEW',
                     file_path: file.file_path,
                     workspace_name: file.workspace_name,
                     force_model_selection: file.force_model_selection
@@ -759,7 +761,7 @@ export const Prompt = () => {
                 }}
                 on_cancel_patch_repair={(file) => {
                   post_message(vscode, {
-                    command: 'CANCEL_PATCH_REPAIR_FILE_IN_EDITS_REVIEW',
+                    command: 'CANCEL_PATCH_REPAIR_FILE_IN_CODE_REVIEW',
                     file_path: file.file_path,
                     workspace_name: file.workspace_name
                   })
@@ -784,15 +786,15 @@ export const Prompt = () => {
           </div>
         )}
 
-        {is_edits_review_ongoing_modal_visible && (
+        {is_code_review_ongoing_modal_visible && (
           <div className={styles.slot}>
             <UiModal
               title={t('modals.new-response-title')}
               content_slot={<div>{t('modals.new-response-content')}</div>}
               on_background_click={() => {
-                set_is_edits_review_ongoing_modal_visible(false)
+                set_is_code_review_ongoing_modal_visible(false)
                 post_message(vscode, {
-                  command: 'EDITS_REVIEW_SWITCH_CHOICE',
+                  command: 'CODE_REVIEW_SWITCH_CHOICE',
                   choice: undefined
                 })
               }}
@@ -801,9 +803,9 @@ export const Prompt = () => {
                   <UiButton
                     is_secondary
                     on_click={() => {
-                      set_is_edits_review_ongoing_modal_visible(false)
+                      set_is_code_review_ongoing_modal_visible(false)
                       post_message(vscode, {
-                        command: 'EDITS_REVIEW_SWITCH_CHOICE'
+                        command: 'CODE_REVIEW_SWITCH_CHOICE'
                       })
                     }}
                   >
@@ -811,9 +813,9 @@ export const Prompt = () => {
                   </UiButton>
                   <UiButton
                     on_click={() => {
-                      set_is_edits_review_ongoing_modal_visible(false)
+                      set_is_code_review_ongoing_modal_visible(false)
                       post_message(vscode, {
-                        command: 'EDITS_REVIEW_SWITCH_CHOICE',
+                        command: 'CODE_REVIEW_SWITCH_CHOICE',
                         choice: 'Switch'
                       })
                     }}

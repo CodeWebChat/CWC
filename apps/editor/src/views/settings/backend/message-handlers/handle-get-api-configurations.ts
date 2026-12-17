@@ -31,7 +31,7 @@ export const handle_get_api_configurations = async (
   const def_cm =
     await providers_manager.get_default_commit_message_api_configuration()
   const def_cd =
-    await providers_manager.get_default_changes_description_api_configuration()
+    await providers_manager.get_default_code_review_description_api_configuration()
 
   provider.postMessage({
     command: 'API_CONFIGURATIONS',
@@ -42,7 +42,9 @@ export const handle_get_api_configurations = async (
       'voice-input': def_vi ? get_api_configuration_id(def_vi) : null,
       'intelligent-search': def_is ? get_api_configuration_id(def_is) : null,
       'commit-message': def_cm ? get_api_configuration_id(def_cm) : null,
-      'changes-description': def_cd ? get_api_configuration_id(def_cd) : null
+      'code-review-description': def_cd
+        ? get_api_configuration_id(def_cd)
+        : null
     }
   })
 }

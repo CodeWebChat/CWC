@@ -53,7 +53,7 @@ export const translations = {
     hu: 'További utasítások a kereséshez',
     bg: 'Допълнителни инструкции за търсенето'
   },
-  'feature.agentic-search.info.disabled-during-edits-review': {
+  'feature.agentic-search.info.disabled-during-code-review': {
     en: 'Agentic search is disabled while reviewing changes.',
     pl: 'Wyszukiwanie agentem jest wyłączone podczas przeglądania zmian.',
     'zh-cn': '智能体搜索在审查更改期间已禁用。',

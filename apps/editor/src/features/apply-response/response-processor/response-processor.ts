@@ -6,8 +6,8 @@ import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
   WebConfigurationDetails
-} from '@shared/types/edits-review-list-item'
-import { handle_restore_edits_review } from './handlers/restore-edits-review-handler'
+} from '@shared/types/code-review-list-item'
+import { handle_restore_code_review } from './handlers/restore-code-review-handler'
 import {
   FileItem,
   DiffItem,
@@ -23,7 +23,7 @@ import {
 import { apply_file_relocations } from '../utils/file-operations'
 import { handle_fast_replace } from './handlers/fast-replace-handler'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { FileInEditsReview } from '@shared/types/file-in-edits-review'
+import { FileInCodeReview } from '@shared/types/file-in-code-review'
 import { update_undo_button_state } from '../utils/state-manager'
 import { check_for_conflict_markers } from '../utils/file-checks'
 import { handle_search_replace } from './handlers/search-replace-handler'
@@ -48,7 +48,7 @@ export const get_apply_response_output_channel = () => {
   return _apply_response_output_channel
 }
 
-export type EditsReviewData = {
+export type CodeReviewData = {
   original_states: OriginalFileState[]
   response: string
 }
@@ -56,24 +56,24 @@ export type EditsReviewData = {
 export type ApplyResponseArgs = {
   response?: string
   instructions?: string
-  changes_description?: string
+  code_review_description?: string
   original_editor_state?: {
     file_path: string
     position: { line: number; character: number }
   }
-  files_with_content?: FileInEditsReview[]
+  files_with_content?: FileInCodeReview[]
   original_states?: OriginalFileState[]
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
-  is_from_review_edits_command?: boolean
+  is_from_code_review_command?: boolean
   edit_format?: string
   tab_id?: number
   sandbox_dir?: string
-  on_edits_review_started?: () => void
-  on_edits_review_finished?: (result: {
+  on_code_review_started?: () => void
+  on_code_review_finished?: (result: {
     is_kept: boolean
     is_dropped?: boolean
   }) => void
@@ -87,11 +87,11 @@ export const process_response = async (params: {
   prompt_view_provider: PromptViewProvider
   workspace_provider: WorkspaceProvider
   websocket_manager: WebSocketManager
-}): Promise<EditsReviewData | null> => {
+}): Promise<CodeReviewData | null> => {
   const on_progress = (progress: number) => {
     params.prompt_view_provider.send_message({
       command: 'SHOW_PROGRESS',
-      title: t('common.progress.review-edits'),
+      title: t('common.progress.code-review'),
       subtitle: t('command.apply-response-command.progress.applying-edits'),
       progress
     })
@@ -105,7 +105,7 @@ export const process_response = async (params: {
         states: params.args.original_states,
         reviewed_content: params.response,
         original_editor_state: params.args?.original_editor_state,
-        changes_description: params.args?.instructions
+        code_review_description: params.args?.instructions
       })
     }
     return {
@@ -117,35 +117,35 @@ export const process_response = async (params: {
   if (params.args?.files_with_content) {
     const files = params.args.files_with_content.filter(
       (f) => f.type === 'file'
-    ) as FileInEditsReview[]
+    ) as FileInCodeReview[]
     if (files.length > 0) {
       params.workspace_provider.pause_file_watcher()
       let result: { success: boolean; original_states?: OriginalFileState[] }
       try {
-        result = await handle_restore_edits_review(files)
+        result = await handle_restore_code_review(files)
       } finally {
         params.workspace_provider.resume_file_watcher()
       }
       if (result.success && result.original_states) {
         const augmented_states = result.original_states.map((state) => {
-          const file_in_edits_review = files.find(
+          const file_in_code_review = files.find(
             (f) =>
               f.file_path === state.file_path &&
               f.workspace_name === state.workspace_name
           )
           return {
             ...state,
-            ai_content: file_in_edits_review?.ai_content,
+            ai_content: file_in_code_review?.ai_content,
             proposed_content:
-              file_in_edits_review?.proposed_content ??
-              file_in_edits_review?.content,
-            current_content: file_in_edits_review?.content,
-            is_checked: file_in_edits_review?.is_checked,
-            is_apply_failed: file_in_edits_review?.is_apply_failed,
+              file_in_code_review?.proposed_content ??
+              file_in_code_review?.content,
+            current_content: file_in_code_review?.content,
+            is_checked: file_in_code_review?.is_checked,
+            is_apply_failed: file_in_code_review?.is_apply_failed,
             is_applied_with_patch_repair:
-              file_in_edits_review?.is_applied_with_patch_repair,
-            is_added_in_edits_review:
-              file_in_edits_review?.is_added_in_edits_review
+              file_in_code_review?.is_applied_with_patch_repair,
+            is_added_in_code_review:
+              file_in_code_review?.is_added_in_code_review
           }
         })
         update_undo_button_state({
@@ -154,7 +154,7 @@ export const process_response = async (params: {
           states: augmented_states,
           reviewed_content: params.response,
           original_editor_state: params.args?.original_editor_state,
-          changes_description: params.args?.instructions
+          code_review_description: params.args?.instructions
         })
         return {
           original_states: augmented_states,
@@ -177,7 +177,7 @@ export const process_response = async (params: {
 
     const workspace_roots = params.workspace_provider.get_workspace_roots()
 
-    const files_for_edits_review: {
+    const files_for_code_review: {
       file_path: string
       absolute_path: string
       is_checked: boolean
@@ -234,7 +234,7 @@ export const process_response = async (params: {
         }
 
         local_files.sort((a, b) => natural_sort(a.file_path, b.file_path))
-        files_for_edits_review.push(...local_files)
+        files_for_code_review.push(...local_files)
       }
     }
 
@@ -242,7 +242,7 @@ export const process_response = async (params: {
       command: 'HIDE_PROGRESS'
     })
 
-    const files_to_prompt = files_for_edits_review.map((f) => ({
+    const files_to_prompt = files_for_code_review.map((f) => ({
       path: f.absolute_path,
       checked: f.is_checked
     }))
@@ -408,7 +408,7 @@ export const process_response = async (params: {
           states: all_original_states,
           reviewed_content: params.response,
           original_editor_state: params.args?.original_editor_state,
-          changes_description: params.args?.instructions
+          code_review_description: params.args?.instructions
         })
       }
 
@@ -429,7 +429,7 @@ export const process_response = async (params: {
     )
 
     if (files.length === 0) {
-      if (params.args?.is_from_review_edits_command) {
+      if (params.args?.is_from_code_review_command) {
         return {
           original_states: [],
           response: params.response
@@ -562,7 +562,7 @@ export const process_response = async (params: {
         states: final_original_states,
         reviewed_content: params.response,
         original_editor_state: params.args?.original_editor_state,
-        changes_description: params.args?.instructions
+        code_review_description: params.args?.instructions
       })
 
       return {

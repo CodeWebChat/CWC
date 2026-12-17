@@ -4,4 +4,4 @@ export type ApiFeature =
   | 'voice-input'
   | 'intelligent-search'
   | 'commit-message'
-  | 'changes-description'
+  | 'code-review-description'

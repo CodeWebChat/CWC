@@ -8,33 +8,33 @@ import {
 import { restore_checkpoint } from '@/commands/history-command/actions/restore-checkpoint'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
-import { get_edits_review_promise_resolve } from './utils/edits-review'
-import { build_history_files } from './utils/edits-review/build-history-files'
+import { get_code_review_promise_resolve } from './utils/code-review'
+import { build_history_files } from './utils/code-review/build-history-files'
 import {
-  edits_review_handler,
-  ongoing_edits_review_cleanup_promise
-} from './utils/edits-review-handler'
+  code_review_handler,
+  ongoing_code_review_cleanup_promise
+} from './utils/code-review-handler'
 import {
   process_response,
   ApplyResponseArgs,
   get_apply_response_output_channel
 } from './response-processor'
-import { EditsReviewListItem } from '@shared/types/edits-review-list-item'
-import { FileInEditsReview } from '@shared/types/file-in-edits-review'
+import { CodeReviewListItem } from '@shared/types/code-review-list-item'
+import { FileInCodeReview } from '@shared/types/file-in-code-review'
 import { PromptViewApiCallsManager } from '@/services/prompt-view-api-calls-manager'
 import { t } from '@/i18n'
 import {
-  edits_review_document_provider,
-  CwcEditsReviewProvider
-} from './utils/edits-review/virtual-document-provider'
+  code_review_document_provider,
+  CwcCodeReviewProvider
+} from './utils/code-review/virtual-document-provider'
 import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-files'
 import { is_response_applicable } from '@/utils/is-response-applicable'
 import {
   parse_response,
   PatchRepairItem,
-  ChangesDescriptionItem
+  CodeReviewDescriptionItem
 } from './utils/response-parser'
-import { parse_changes_description } from './utils/response-parser/parsers'
+import { parse_code_review_description } from './utils/response-parser/parsers'
 import { Checkpoint } from '@/features/checkpoints/types'
 import { get_invalid_file_path } from './utils/file-checks'
 import { WebSocketManager } from '@/services/websocket-manager'
@@ -76,8 +76,8 @@ const sandbox_sessions_by_created_at = new Map<
   number,
   {
     sandbox_dir?: string
-    on_edits_review_started?: () => void
-    on_edits_review_finished?: (result: {
+    on_code_review_started?: () => void
+    on_code_review_finished?: (result: {
       is_kept: boolean
       is_dropped?: boolean
     }) => void
@@ -94,8 +94,8 @@ export const setup_apply_response = (params: {
 }) => {
   params.extension_context.subscriptions.push(
     vscode.workspace.registerTextDocumentContentProvider(
-      CwcEditsReviewProvider.scheme,
-      edits_review_document_provider
+      CwcCodeReviewProvider.scheme,
+      code_review_document_provider
     ),
     params.websocket_manager.on_apply_response((apply_msg) => {
       apply_from_clipboard({
@@ -125,10 +125,10 @@ export const setup_apply_response = (params: {
         for (const tab of tab_group.tabs) {
           if (
             (tab.input instanceof vscode.TabInputTextDiff &&
-              (tab.input.original.scheme === 'cwc-edits-review' ||
-                tab.input.modified.scheme === 'cwc-edits-review')) ||
+              (tab.input.original.scheme === 'cwc-code-review' ||
+                tab.input.modified.scheme === 'cwc-code-review')) ||
             (tab.input instanceof vscode.TabInputText &&
-              tab.input.uri.scheme === 'cwc-edits-review')
+              tab.input.uri.scheme === 'cwc-code-review')
           ) {
             try {
               await vscode.window.tabGroups.close(tab)
@@ -167,14 +167,14 @@ export const setup_apply_response = (params: {
       })
 
       let is_history_changed = false
-      for (const item of params.prompt_view_provider.edits_review_list) {
+      for (const item of params.prompt_view_provider.code_review_list) {
         if (item.is_not_looked_at) {
           item.is_not_looked_at = false
           is_history_changed = true
         }
       }
       if (is_history_changed) {
-        params.prompt_view_provider.update_edits_review_list()
+        params.prompt_view_provider.update_code_review_list()
       }
     } catch (err) {
       Logger.error({
@@ -211,7 +211,7 @@ export const setup_apply_response = (params: {
       response = args.response ?? ''
       if (
         !response &&
-        !args.is_from_review_edits_command &&
+        !args.is_from_code_review_command &&
         !args.files_with_content?.length &&
         args.original_states === undefined
       ) {
@@ -225,16 +225,16 @@ export const setup_apply_response = (params: {
         await params.agentic_search_state.cancel()
       }
 
-      while (is_in_progress && !get_edits_review_promise_resolve()) {
+      while (is_in_progress && !get_code_review_promise_resolve()) {
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
 
-      const resolve_fn = get_edits_review_promise_resolve()
+      const resolve_fn = get_code_review_promise_resolve()
 
       if (!resolve_fn) {
         params.prompt_view_provider.send_message({
           command: 'SHOW_PROGRESS',
-          title: t('common.progress.review-edits'),
+          title: t('common.progress.code-review'),
           subtitle: t('common.progress.preparing'),
           delay_visibility: true
         })
@@ -278,26 +278,27 @@ export const setup_apply_response = (params: {
           commit_message_item.message
         )
         if (args?.tab_id !== undefined) {
-          params.websocket_manager.send_edits_review_accepted(args.tab_id)
+          params.websocket_manager.send_code_review_accepted(args.tab_id)
         }
         return true
       }
 
-      const changes_description_item = response_items.find(
-        (i): i is ChangesDescriptionItem => i.type === 'changes-description'
+      const code_review_description_item = response_items.find(
+        (i): i is CodeReviewDescriptionItem =>
+          i.type === 'code-review-description'
       )
 
-      if (changes_description_item) {
+      if (code_review_description_item) {
         params.prompt_view_provider.send_message({ command: 'HIDE_PROGRESS' })
         const applied =
-          await params.prompt_view_provider.handle_clipboard_changes_description(
+          await params.prompt_view_provider.handle_clipboard_code_review_description(
             {
-              description: changes_description_item.description,
+              description: code_review_description_item.description,
               should_clear_clipboard: false
             }
           )
         if (applied && args?.tab_id !== undefined) {
-          params.websocket_manager.send_edits_review_accepted(args.tab_id)
+          params.websocket_manager.send_code_review_accepted(args.tab_id)
         }
         return applied
       }
@@ -322,7 +323,7 @@ export const setup_apply_response = (params: {
           workspace_provider: params.workspace_provider
         })
         if (args?.tab_id !== undefined) {
-          params.websocket_manager.send_edits_review_accepted(args.tab_id)
+          params.websocket_manager.send_code_review_accepted(args.tab_id)
         }
         return true
       }
@@ -348,7 +349,7 @@ export const setup_apply_response = (params: {
           }
         )
         if (args?.tab_id !== undefined) {
-          params.websocket_manager.send_edits_review_accepted(args.tab_id)
+          params.websocket_manager.send_code_review_accepted(args.tab_id)
         }
         return true
       }
@@ -365,7 +366,7 @@ export const setup_apply_response = (params: {
         !is_intelligent_file_search_results &&
         !is_code_at_cursor &&
         !commit_message_item &&
-        !changes_description_item &&
+        !code_review_description_item &&
         patch_repair_items.length === 0
       ) {
         if ((args as any)?.is_from_agentic_cli) {
@@ -378,10 +379,10 @@ export const setup_apply_response = (params: {
 
       if (resolve_fn && !is_intelligent_file_search_results) {
         let created_at_for_switch: number | undefined
-        let did_push_edits_review_list_item = false
+        let did_push_code_review_list_item = false
 
         if (!args?.created_at && args?.original_states === undefined) {
-          const new_item: EditsReviewListItem = {
+          const new_item: CodeReviewListItem = {
             response,
             instructions: args?.instructions,
             created_at: Date.now(),
@@ -390,14 +391,14 @@ export const setup_apply_response = (params: {
             web_configuration_details: args?.web_configuration_details,
             is_not_looked_at: true,
             is_from_agentic_cli: args?.is_from_agentic_cli,
-            is_from_review_edits_command: args?.is_from_review_edits_command,
+            is_from_code_review_command: args?.is_from_code_review_command,
             tab_id: args?.tab_id
           }
 
           created_at_for_switch = new_item.created_at
-          did_push_edits_review_list_item = true
-          params.prompt_view_provider.edits_review_list.push(new_item)
-          params.prompt_view_provider.update_edits_review_list()
+          did_push_code_review_list_item = true
+          params.prompt_view_provider.code_review_list.push(new_item)
+          params.prompt_view_provider.update_code_review_list()
         } else {
           created_at_for_switch = args?.created_at
         }
@@ -405,17 +406,17 @@ export const setup_apply_response = (params: {
         if (
           created_at_for_switch !== undefined &&
           (args?.sandbox_dir ||
-            args?.on_edits_review_started ||
-            args?.on_edits_review_finished)
+            args?.on_code_review_started ||
+            args?.on_code_review_finished)
         ) {
           sandbox_sessions_by_created_at.set(created_at_for_switch, {
             sandbox_dir: args.sandbox_dir,
-            on_edits_review_started: args.on_edits_review_started,
-            on_edits_review_finished: args.on_edits_review_finished
+            on_code_review_started: args.on_code_review_started,
+            on_code_review_finished: args.on_code_review_finished
           })
         }
 
-        if (params.prompt_view_provider.edits_review_switch_choice_resolver) {
+        if (params.prompt_view_provider.code_review_switch_choice_resolver) {
           params.prompt_view_provider.send_message({
             command: 'HIDE_PROGRESS'
           })
@@ -426,16 +427,16 @@ export const setup_apply_response = (params: {
           params.prompt_view_provider.send_message({
             command: 'HIDE_PROGRESS'
           })
-          params.prompt_view_provider.edits_review_switch_choice_resolver =
+          params.prompt_view_provider.code_review_switch_choice_resolver =
             resolve
-          params.prompt_view_provider.show_edits_review_ongoing_modal()
+          params.prompt_view_provider.show_code_review_ongoing_modal()
         })
-        params.prompt_view_provider.edits_review_switch_choice_resolver =
+        params.prompt_view_provider.code_review_switch_choice_resolver =
           undefined
 
         if (choice === 'Switch') {
-          if (!did_push_edits_review_list_item && !created_at_for_switch) {
-            let files_for_history: FileInEditsReview[] | undefined
+          if (!did_push_code_review_list_item && !created_at_for_switch) {
+            let files_for_history: FileInCodeReview[] | undefined
             let total_lines_added: number | undefined
             let total_lines_removed: number | undefined
             if (args?.original_states?.length) {
@@ -446,7 +447,7 @@ export const setup_apply_response = (params: {
               total_lines_added = history_data.total_lines_added
               total_lines_removed = history_data.total_lines_removed
             }
-            const new_item: EditsReviewListItem = {
+            const new_item: CodeReviewListItem = {
               response,
               instructions: args?.instructions,
               created_at: Date.now(),
@@ -458,22 +459,22 @@ export const setup_apply_response = (params: {
               web_configuration_details: args?.web_configuration_details,
               is_not_looked_at: true,
               is_from_agentic_cli: args?.is_from_agentic_cli,
-              is_from_review_edits_command: args?.is_from_review_edits_command,
+              is_from_code_review_command: args?.is_from_code_review_command,
               tab_id: args?.tab_id
             }
             created_at_for_switch = new_item.created_at
-            params.prompt_view_provider.edits_review_list.push(new_item)
-            params.prompt_view_provider.update_edits_review_list()
+            params.prompt_view_provider.code_review_list.push(new_item)
+            params.prompt_view_provider.update_code_review_list()
           }
           params.prompt_view_provider.send_message({
             command: 'SHOW_PROGRESS',
-            title: t('common.progress.review-edits'),
+            title: t('common.progress.code-review'),
             subtitle: t('common.progress.preparing')
           })
           args = { ...args, created_at: created_at_for_switch }
           resolve_fn({ accepted_files: [] })
-          if (ongoing_edits_review_cleanup_promise) {
-            await ongoing_edits_review_cleanup_promise
+          if (ongoing_code_review_cleanup_promise) {
+            await ongoing_code_review_cleanup_promise
           }
           if (command_lifecycle_promise) {
             await command_lifecycle_promise
@@ -501,12 +502,12 @@ export const setup_apply_response = (params: {
 
     if (args?.created_at) {
       const target_created_at = args.created_at
-      const existing = params.prompt_view_provider.edits_review_list.find(
+      const existing = params.prompt_view_provider.code_review_list.find(
         (i) => i.created_at === target_created_at
       )
       if (existing && existing.is_not_looked_at !== false) {
         existing.is_not_looked_at = false
-        params.prompt_view_provider.update_edits_review_list({
+        params.prompt_view_provider.update_code_review_list({
           skip_webview_update: true
         })
       }
@@ -517,7 +518,7 @@ export const setup_apply_response = (params: {
 
     try {
       if (!is_intelligent_file_search_results) {
-        // Save current tab groups before entering edits review
+        // Save current tab groups before entering code review
         saved_tab_groups = capture_tab_groups()
 
         const has_valid_blocks =
@@ -528,13 +529,13 @@ export const setup_apply_response = (params: {
           )
 
         if (
-          (has_valid_blocks || args?.is_from_review_edits_command) &&
+          (has_valid_blocks || args?.is_from_code_review_command) &&
           !is_code_at_cursor &&
           args?.original_states === undefined
         ) {
           params.prompt_view_provider.send_message({
             command: 'SHOW_PROGRESS',
-            title: t('common.progress.review-edits'),
+            title: t('common.progress.code-review'),
             subtitle: t('common.progress.creating-checkpoint')
           })
 
@@ -552,7 +553,7 @@ export const setup_apply_response = (params: {
       const selected_paths_before_apply =
         params.workspace_provider.get_all_selected_paths()
 
-      const edits_review_data = await process_response({
+      const code_review_data = await process_response({
         args,
         response: response!,
         response_items,
@@ -562,26 +563,26 @@ export const setup_apply_response = (params: {
         websocket_manager: params.websocket_manager
       })
 
-      if (!edits_review_data) {
+      if (!code_review_data) {
         if (args?.created_at) {
-          params.prompt_view_provider.update_edits_review_list()
+          params.prompt_view_provider.update_code_review_list()
         }
         params.prompt_view_provider.send_message({
           command: 'HIDE_PROGRESS'
         })
         if (is_intelligent_file_search_results && args?.tab_id !== undefined) {
-          params.websocket_manager.send_edits_review_accepted(args.tab_id)
+          params.websocket_manager.send_code_review_accepted(args.tab_id)
         }
       }
 
-      if (edits_review_data) {
-        let created_at_for_edits_review = args?.created_at
+      if (code_review_data) {
+        let created_at_for_code_review = args?.created_at
         if (!args?.files_with_content) {
           const { files_for_history, total_lines_added, total_lines_removed } =
             await build_history_files({
-              original_states: edits_review_data.original_states
+              original_states: code_review_data.original_states
             })
-          const history = params.prompt_view_provider.edits_review_list
+          const history = params.prompt_view_provider.code_review_list
 
           const item_to_update =
             args?.created_at &&
@@ -595,12 +596,12 @@ export const setup_apply_response = (params: {
               item_to_update.tab_id = args.tab_id
             }
           } else {
-            created_at_for_edits_review = Date.now()
-            const new_item: EditsReviewListItem = {
-              response: edits_review_data.response,
+            created_at_for_code_review = Date.now()
+            const new_item: CodeReviewListItem = {
+              response: code_review_data.response,
               instructions: args?.instructions,
-              changes_description: args?.changes_description,
-              created_at: created_at_for_edits_review,
+              code_review_description: args?.code_review_description,
+              created_at: created_at_for_code_review,
               lines_added: total_lines_added,
               lines_removed: total_lines_removed,
               files: files_for_history,
@@ -608,61 +609,61 @@ export const setup_apply_response = (params: {
               cli_configuration_details: args?.cli_configuration_details,
               web_configuration_details: args?.web_configuration_details,
               is_from_agentic_cli: args?.is_from_agentic_cli,
-              is_from_review_edits_command: args?.is_from_review_edits_command,
+              is_from_code_review_command: args?.is_from_code_review_command,
               tab_id: args?.tab_id
             }
 
             history.push(new_item)
           }
 
-          params.prompt_view_provider.update_edits_review_list({
+          params.prompt_view_provider.update_code_review_list({
             skip_webview_update: true
           })
         }
 
         if (
-          created_at_for_edits_review !== undefined &&
+          created_at_for_code_review !== undefined &&
           (args?.sandbox_dir ||
-            args?.on_edits_review_started ||
-            args?.on_edits_review_finished)
+            args?.on_code_review_started ||
+            args?.on_code_review_finished)
         ) {
-          sandbox_sessions_by_created_at.set(created_at_for_edits_review, {
+          sandbox_sessions_by_created_at.set(created_at_for_code_review, {
             sandbox_dir: args.sandbox_dir,
-            on_edits_review_started: args.on_edits_review_started,
-            on_edits_review_finished: args.on_edits_review_finished
+            on_code_review_started: args.on_code_review_started,
+            on_code_review_finished: args.on_code_review_finished
           })
         }
 
         const sandbox_session =
-          created_at_for_edits_review !== undefined
-            ? sandbox_sessions_by_created_at.get(created_at_for_edits_review)
+          created_at_for_code_review !== undefined
+            ? sandbox_sessions_by_created_at.get(created_at_for_code_review)
             : undefined
 
         const history_for_checkpoint = [
-          ...params.prompt_view_provider.edits_review_list
+          ...params.prompt_view_provider.code_review_list
         ]
-        const edits_review_result = await edits_review_handler({
+        const code_review_result = await code_review_handler({
           selected_paths_before: selected_paths_before_apply,
-          original_states: edits_review_data.original_states,
-          chat_response: edits_review_data.response,
+          original_states: code_review_data.original_states,
+          chat_response: code_review_data.response,
           prompt_view_provider: params.prompt_view_provider,
           workspace_provider: params.workspace_provider,
           extension_context: params.extension_context,
           original_editor_state: args?.original_editor_state,
           instructions: args?.instructions,
-          changes_description: args?.changes_description,
-          created_at: created_at_for_edits_review,
+          code_review_description: args?.code_review_description,
+          created_at: created_at_for_code_review,
           api_configuration_details: args?.api_configuration_details,
           cli_configuration_details: args?.cli_configuration_details,
           web_configuration_details: args?.web_configuration_details,
           is_code_at_cursor,
           is_from_agentic_cli: args?.is_from_agentic_cli,
-          is_from_review_edits_command: args?.is_from_review_edits_command,
+          is_from_code_review_command: args?.is_from_code_review_command,
           sandbox_dir: args?.sandbox_dir ?? sandbox_session?.sandbox_dir,
-          on_edits_review_started:
-            args?.on_edits_review_started ??
-            sandbox_session?.on_edits_review_started,
-          on_kept: async ({ accepted_states, changes_description }) => {
+          on_code_review_started:
+            args?.on_code_review_started ??
+            sandbox_session?.on_code_review_started,
+          on_kept: async ({ accepted_states, code_review_description }) => {
             if (!before_checkpoint && args?.original_states !== undefined) {
               const { workspace_map, default_workspace } =
                 get_workspace_map_and_default()
@@ -681,7 +682,7 @@ export const setup_apply_response = (params: {
                 if (safe_path) {
                   exclude_paths.add(safe_path)
                   if (
-                    state.is_added_in_edits_review &&
+                    state.is_added_in_code_review &&
                     !state.file_path_to_restore
                   ) {
                     override_contents.set(
@@ -703,7 +704,7 @@ export const setup_apply_response = (params: {
                   )
                   if (restore_safe_path) {
                     exclude_paths.add(restore_safe_path)
-                    if (state.is_added_in_edits_review) {
+                    if (state.is_added_in_code_review) {
                       override_contents.set(restore_safe_path, state.content)
                     }
                   }
@@ -714,7 +715,7 @@ export const setup_apply_response = (params: {
                 extension_context: params.extension_context,
                 prompt_view_provider: params.prompt_view_provider,
                 trigger: 'before-changes-reviewed',
-                description: changes_description,
+                description: code_review_description,
                 hide_notification: true,
                 exclude_paths,
                 override_contents:
@@ -726,27 +727,27 @@ export const setup_apply_response = (params: {
 
         const tab_id =
           args?.tab_id ??
-          (created_at_for_edits_review !== undefined
+          (created_at_for_code_review !== undefined
             ? history_for_checkpoint.find(
-                (item) => item.created_at === created_at_for_edits_review
+                (item) => item.created_at === created_at_for_code_review
               )?.tab_id
             : undefined)
 
-        if (edits_review_result.is_kept) {
+        if (code_review_result.is_kept) {
           params.prompt_view_api_calls_manager.cancel_all_requests()
           if (tab_id !== undefined) {
-            params.websocket_manager.send_edits_review_accepted(tab_id)
+            params.websocket_manager.send_code_review_accepted(tab_id)
           }
 
           if (before_checkpoint) {
             const updated_history_for_checkpoint =
-              created_at_for_edits_review !== undefined
+              created_at_for_code_review !== undefined
                 ? history_for_checkpoint.map((item) =>
-                    item.created_at === created_at_for_edits_review
+                    item.created_at === created_at_for_code_review
                       ? {
                           ...item,
-                          changes_description:
-                            edits_review_result.changes_description
+                          code_review_description:
+                            code_review_result.code_review_description
                         }
                       : item
                   )
@@ -756,9 +757,9 @@ export const setup_apply_response = (params: {
               extension_context: params.extension_context,
               checkpoint: before_checkpoint,
               history_for_checkpoint: updated_history_for_checkpoint,
-              created_at_for_edits_review,
+              created_at_for_code_review,
               description:
-                edits_review_result.changes_description ?? args?.instructions
+                code_review_result.code_review_description ?? args?.instructions
             })
           }
 
@@ -767,22 +768,22 @@ export const setup_apply_response = (params: {
           await restore_tab_groups(saved_tab_groups)
         }
 
-        const on_edits_review_finished =
-          args?.on_edits_review_finished ??
-          sandbox_session?.on_edits_review_finished
+        const on_code_review_finished =
+          args?.on_code_review_finished ??
+          sandbox_session?.on_code_review_finished
 
-        on_edits_review_finished?.({
-          is_kept: edits_review_result.is_kept,
-          is_dropped: edits_review_result.is_dropped
+        on_code_review_finished?.({
+          is_kept: code_review_result.is_kept,
+          is_dropped: code_review_result.is_dropped
         })
 
-        if (edits_review_result.is_kept) {
+        if (code_review_result.is_kept) {
           for (const [
             created_at,
             session
           ] of sandbox_sessions_by_created_at.entries()) {
-            if (created_at !== created_at_for_edits_review) {
-              session.on_edits_review_finished?.({
+            if (created_at !== created_at_for_code_review) {
+              session.on_code_review_finished?.({
                 is_kept: false,
                 is_dropped: true
               })
@@ -790,13 +791,13 @@ export const setup_apply_response = (params: {
           }
           sandbox_sessions_by_created_at.clear()
         } else if (
-          created_at_for_edits_review !== undefined &&
-          edits_review_result.is_dropped
+          created_at_for_code_review !== undefined &&
+          code_review_result.is_dropped
         ) {
-          sandbox_sessions_by_created_at.delete(created_at_for_edits_review)
+          sandbox_sessions_by_created_at.delete(created_at_for_code_review)
         }
 
-        are_changes_accepted = edits_review_result.is_kept
+        are_changes_accepted = code_review_result.is_kept
       }
     } catch (err: any) {
       params.prompt_view_provider.send_message({
@@ -855,15 +856,18 @@ export const setup_apply_response = (params: {
       return false
     }
 
-    const changes_description_item = parse_changes_description(clipboard_text)
-    if (changes_description_item) {
+    const code_review_description_item =
+      parse_code_review_description(clipboard_text)
+    if (code_review_description_item) {
       const applied =
-        await params.prompt_view_provider.handle_clipboard_changes_description({
-          description: changes_description_item.description,
-          should_clear_clipboard: true
-        })
+        await params.prompt_view_provider.handle_clipboard_code_review_description(
+          {
+            description: code_review_description_item.description,
+            should_clear_clipboard: true
+          }
+        )
       if (applied && args?.tab_id !== undefined) {
-        params.websocket_manager.send_edits_review_accepted(args.tab_id)
+        params.websocket_manager.send_code_review_accepted(args.tab_id)
       }
       return applied
     }

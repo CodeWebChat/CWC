@@ -39,9 +39,9 @@ export const handle_get_cli_configurations = async (
       'commit-message':
         cli_configurations_config.find((c: any) => c.isDefaultForCommitMessage)
           ?.name || null,
-      'changes-description':
+      'code-review-description':
         cli_configurations_config.find(
-          (c: any) => c.isDefaultForChangesDescription
+          (c: any) => c.isDefaultForCodeReviewDescription
         )?.name || null
     }
   })

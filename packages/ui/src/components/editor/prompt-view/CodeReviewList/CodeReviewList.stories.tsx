@@ -1,0 +1,56 @@
+import { useState } from 'react'
+import { CodeReviewList } from './CodeReviewList'
+import { CodeReviewListItem } from '@shared/types/code-review-list-item'
+
+export default {
+  component: CodeReviewList
+}
+
+const code_review_list: CodeReviewListItem[] = [
+  {
+    response: 'response 1',
+    instructions: 'instruction 1',
+    created_at: Date.now() - 1000 * 60 * 5, // 5 minutes ago
+    lines_added: 10,
+    lines_removed: 2
+  },
+  {
+    response: 'response 2',
+    instructions: 'instruction 2',
+    created_at: Date.now() - 1000 * 60 * 60 * 2, // 2 hours ago
+    lines_added: 5,
+    lines_removed: 8
+  },
+  {
+    response: 'response 3',
+    instructions:
+      'instruction 3, very long instruction that should be truncated with an ellipsis',
+    created_at: Date.now() - 1000 * 60 * 60 * 24 * 3, // 3 days ago
+    lines_added: 20,
+    lines_removed: 1
+  }
+]
+
+export const Primary = () => {
+  const [selected, set_selected] = useState<number>()
+  return (
+    <CodeReviewList
+      code_review_list={code_review_list}
+      selected_history_item_created_at={selected}
+      on_code_review_list_item_click={(item) =>
+        console.log('item clicked', item)
+      }
+      on_selected_history_item_change={(created_at) => {
+        console.log('selection changed', created_at)
+        set_selected(created_at)
+      }}
+      on_code_review_list_item_remove={(created_at) => {
+        console.log('remove item', created_at)
+      }}
+      translations={{
+        drop: 'Drop',
+        no_description: 'No description'
+      }}
+    />
+  )
+}

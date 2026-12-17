@@ -96,11 +96,11 @@ export const handle_select_default_cli_configuration = async (
           } else {
             delete new_c.isDefaultForCommitMessage
           }
-        } else if (message.cli_feature === 'changes-description') {
+        } else if (message.cli_feature === 'code-review-description') {
           if (c.name === selected.cli_configuration_name) {
-            new_c.isDefaultForChangesDescription = true
+            new_c.isDefaultForCodeReviewDescription = true
           } else {
-            delete new_c.isDefaultForChangesDescription
+            delete new_c.isDefaultForCodeReviewDescription
           }
         }
         return new_c

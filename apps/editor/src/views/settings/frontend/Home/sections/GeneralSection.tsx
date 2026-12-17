@@ -17,7 +17,7 @@ import {
   PromptInstruction,
   PromptInstructionKey,
   DefaultActionForCommitMessage,
-  DefaultActionForChangesDescription
+  DefaultActionForCodeReviewDescription
 } from '@/views/settings/types/messages'
 import { TemplatesForm } from '../../forms/TemplatesForm'
 import { SnippetsForm } from '../../forms/SnippetsForm'
@@ -38,17 +38,17 @@ type Props = {
   on_attach_ascii_tree_of_context_change: (
     value: 'ask' | 'always' | 'never'
   ) => void
-  select_all_changes_descriptions_by_default: boolean
-  on_select_all_changes_descriptions_by_default_change: (
+  select_all_code_review_descriptions_by_default: boolean
+  on_select_all_code_review_descriptions_by_default_change: (
     enabled: boolean
   ) => void
   default_action_for_commit_message: DefaultActionForCommitMessage
   on_default_action_for_commit_message_change: (
     value: DefaultActionForCommitMessage
   ) => void
-  default_action_for_changes_description: DefaultActionForChangesDescription
-  on_default_action_for_changes_description_change: (
-    value: DefaultActionForChangesDescription
+  default_action_for_code_review_description: DefaultActionForCodeReviewDescription
+  on_default_action_for_code_review_description_change: (
+    value: DefaultActionForCodeReviewDescription
   ) => void
   default_option_for_voice_input: 'ask' | 'send-request' | 'invoke-agent'
   on_default_option_for_voice_input_change: (
@@ -64,11 +64,11 @@ type Props = {
   on_commit_instructions_blur: () => void
   default_commit_instructions: string
   on_restore_commit_instructions: () => void
-  changes_description_instructions: string
-  set_changes_description_instructions: (instructions: string) => void
-  on_changes_description_instructions_blur: () => void
-  default_changes_description_instructions: string
-  on_restore_changes_description_instructions: () => void
+  code_review_description_instructions: string
+  set_code_review_description_instructions: (instructions: string) => void
+  on_code_review_description_instructions_blur: () => void
+  default_code_review_description_instructions: string
+  on_restore_code_review_description_instructions: () => void
   prompt_instructions: Partial<
     Record<PromptInstructionKey, PromptInstruction[]>
   >
@@ -434,16 +434,16 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
             />
             <UiItem
               title={t(
-                'general.commits.select-all-changes-descriptions-by-default.title'
+                'general.commits.select-all-code-review-descriptions-by-default.title'
               )}
               description={t(
-                'general.commits.select-all-changes-descriptions-by-default.description'
+                'general.commits.select-all-code-review-descriptions-by-default.description'
               )}
               slot_right={
                 <UiToggler
-                  is_on={props.select_all_changes_descriptions_by_default}
+                  is_on={props.select_all_code_review_descriptions_by_default}
                   on_toggle={
-                    props.on_select_all_changes_descriptions_by_default_change
+                    props.on_select_all_code_review_descriptions_by_default_change
                   }
                 />
               }
@@ -454,19 +454,19 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
         <div
           ref={(el) =>
             props.set_section_ref(
-              'section:general:group:changes-description',
+              'section:general:group:code-review-description',
               el
             )
           }
         >
           <UiGroup
-            title={t('common.changes-description')}
+            title={t('common.code-review-description')}
             notice_slot={
               <UiNotices
                 notices={[
                   {
                     type: 'info',
-                    message: t('general.changes-description.notice')
+                    message: t('general.code-review-description.notice')
                   }
                 ]}
               />
@@ -475,7 +475,7 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
             <UiItem
               title={t('common.instructions')}
               description={t(
-                'general.changes-description.instructions.description'
+                'general.code-review-description.instructions.description'
               )}
               is_toggleable
               translations={{
@@ -484,18 +484,18 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
               }}
             >
               <UiTextarea
-                value={props.changes_description_instructions}
+                value={props.code_review_description_instructions}
                 min_rows={3}
-                on_change={props.set_changes_description_instructions}
-                on_blur={props.on_changes_description_instructions_blur}
+                on_change={props.set_code_review_description_instructions}
+                on_blur={props.on_code_review_description_instructions_blur}
                 action={
-                  props.changes_description_instructions !==
-                  props.default_changes_description_instructions ? (
+                  props.code_review_description_instructions !==
+                  props.default_code_review_description_instructions ? (
                     <UiTextareaActionButton
                       codicon_icon="discard"
                       title={t('general.action.restore-default')}
                       on_click={
-                        props.on_restore_changes_description_instructions
+                        props.on_restore_code_review_description_instructions
                       }
                     />
                   ) : undefined
@@ -531,9 +531,9 @@ export const GeneralSection = forwardRef<HTMLDivElement, Props>(
                       label: t('general.commits.default-action.copy-prompt')
                     }
                   ]}
-                  value={props.default_action_for_changes_description}
+                  value={props.default_action_for_code_review_description}
                   onChange={
-                    props.on_default_action_for_changes_description_change
+                    props.on_default_action_for_code_review_description_change
                   }
                 />
               }

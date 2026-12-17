@@ -427,17 +427,19 @@ export const WebSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
           is_disabled={props.web_configurations.length === 0}
         >
           <DefaultConfigurationSelector
-            title={t('common.changes-description')}
-            value={props.web_defaults['changes-description'] || null}
+            title={t('common.code-review-description')}
+            value={props.web_defaults['code-review-description'] || null}
             configurations={selector_configurations}
             on_unset={() =>
               props.on_set_default_web_configuration(
-                'changes-description',
+                'code-review-description',
                 null
               )
             }
             on_select={() =>
-              props.on_select_default_web_configuration('changes-description')
+              props.on_select_default_web_configuration(
+                'code-review-description'
+              )
             }
             translations={{
               select: t('chatbots.configurations.action.select-default'),

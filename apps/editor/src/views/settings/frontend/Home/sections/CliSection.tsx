@@ -320,17 +320,19 @@ export const CliSection = forwardRef<HTMLDivElement, Props>((props, ref) => {
             }}
           />
           <DefaultConfigurationSelector
-            title={t('common.changes-description')}
-            value={props.agent_defaults['changes-description'] || null}
+            title={t('common.code-review-description')}
+            value={props.agent_defaults['code-review-description'] || null}
             configurations={selector_configurations}
             on_unset={() =>
               props.on_set_default_cli_configuration(
-                'changes-description',
+                'code-review-description',
                 null
               )
             }
             on_select={() =>
-              props.on_select_default_cli_configuration('changes-description')
+              props.on_select_default_cli_configuration(
+                'code-review-description'
+              )
             }
             translations={{
               select: t('agents.configurations.action.select-default'),

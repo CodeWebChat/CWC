@@ -13,8 +13,8 @@ import { compute_sandbox_changes } from './utils/sandbox'
 import { quote_arg } from './utils/quote-arg'
 import { parse_flags } from './utils/parse-flags'
 import { apply_response } from '@/features/apply-response/apply-response'
-import { get_active_edits_review_sandbox_dir } from '@/features/apply-response/utils/edits-review/vscode-ui'
-import { update_edits_review_from_sandbox } from '@/features/apply-response/utils/edits-review/workspace-listener'
+import { get_active_code_review_sandbox_dir } from '@/features/apply-response/utils/code-review/vscode-ui'
+import { update_code_review_from_sandbox } from '@/features/apply-response/utils/code-review/workspace-listener'
 import { ConfigAgentConfigurationFormat } from '@/utils/cli-configuration-format-converters'
 import { CliConfiguration } from '@/types/cli-configuration'
 import { AGENTS } from '@/constants/agents'
@@ -780,8 +780,8 @@ export const invoke_agentic_cli = async (params: {
             is_syncing = true
             try {
               if (
-                get_active_edits_review_sandbox_dir() === sandbox_dir &&
-                update_edits_review_from_sandbox
+                get_active_code_review_sandbox_dir() === sandbox_dir &&
+                update_code_review_from_sandbox
               ) {
                 const changes = await compute_sandbox_changes(
                   sandbox_dir,
@@ -793,10 +793,10 @@ export const invoke_agentic_cli = async (params: {
                 )
                 if (
                   !is_terminal_closed &&
-                  get_active_edits_review_sandbox_dir() === sandbox_dir &&
-                  update_edits_review_from_sandbox
+                  get_active_code_review_sandbox_dir() === sandbox_dir &&
+                  update_code_review_from_sandbox
                 ) {
-                  const is_closed = await update_edits_review_from_sandbox({
+                  const is_closed = await update_code_review_from_sandbox({
                     changes,
                     response: diff_markdown
                   })
@@ -830,7 +830,7 @@ export const invoke_agentic_cli = async (params: {
                       }
                     : undefined,
                   sandbox_dir,
-                  on_edits_review_started: () => {
+                  on_code_review_started: () => {
                     is_review_started = true
                     is_opening_review = false
                     if (needs_resync && !is_terminal_closed) {
@@ -838,7 +838,7 @@ export const invoke_agentic_cli = async (params: {
                       schedule_sync()
                     }
                   },
-                  on_edits_review_finished: ({ is_kept, is_dropped }) => {
+                  on_code_review_finished: ({ is_kept, is_dropped }) => {
                     if (
                       (is_kept || is_dropped) &&
                       !is_closed_by_empty_sandbox &&
@@ -866,7 +866,7 @@ export const invoke_agentic_cli = async (params: {
             } catch (error) {
               Logger.error({
                 function_name: 'invoke_agentic_cli',
-                message: 'Failed to sync sandbox changes to edits review',
+                message: 'Failed to sync sandbox changes to code review',
                 data: error
               })
             } finally {

@@ -46,9 +46,9 @@ export const handle_get_web_configurations = async (
       'commit-message':
         web_configurations_config.find((c: any) => c.isDefaultForCommitMessage)
           ?.name || null,
-      'changes-description':
+      'code-review-description':
         web_configurations_config.find(
-          (c: any) => c.isDefaultForChangesDescription
+          (c: any) => c.isDefaultForCodeReviewDescription
         )?.name || null
     }
   })

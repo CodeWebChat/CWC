@@ -7,7 +7,7 @@ import { generate_commit_message_with_api } from '../utils/generate-commit-messa
 import { t } from '@/i18n'
 import axios from 'axios'
 import { CommitMessageDetails } from '../../../utils/commit-message-details'
-import { MAX_CHANGES_DESCRIPTION_CHARS_IN_COMMIT_MESSAGE } from '@/constants/values'
+import { MAX_CODE_REVIEW_DESCRIPTION_CHARS_IN_COMMIT_MESSAGE } from '@/constants/values'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { create_checkpoint } from '@/features/checkpoints/actions'
@@ -27,7 +27,7 @@ import { display_token_count } from '@shared/utils/display-token-count'
 import { is_prompt_empty_or_only_symbols } from '@shared/utils/simplify-prompt-symbols'
 import { show_configurations_quick_pick } from '@/utils/show-configurations-quick-pick'
 import { WebSocketManager } from '@/services/websocket-manager'
-import { get_edits_review_promise_resolve } from '@/features/apply-response/utils/edits-review'
+import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review'
 import { normalize_path } from '@/utils/normalize-path'
 import { show_incomplete_setup_warning } from '@/utils/show-missing-configuration-notification'
 import { ConfigWebConfigurationFormat } from '@/utils/web-configuration-format-converters'
@@ -35,11 +35,12 @@ import { get_error_message } from '@/utils/get-error-message'
 import { strip_wrapping_quotes } from '../utils/strip-wrapping-quotes'
 import { invoke_agentic_cli } from '@/utils/agentic-cli-invocation'
 
-const truncate_changes_description = (text: string): string => {
-  if (text.length <= MAX_CHANGES_DESCRIPTION_CHARS_IN_COMMIT_MESSAGE)
+const truncate_code_review_description = (text: string): string => {
+  if (text.length <= MAX_CODE_REVIEW_DESCRIPTION_CHARS_IN_COMMIT_MESSAGE)
     return text
   return (
-    text.substring(0, MAX_CHANGES_DESCRIPTION_CHARS_IN_COMMIT_MESSAGE) + '...'
+    text.substring(0, MAX_CODE_REVIEW_DESCRIPTION_CHARS_IN_COMMIT_MESSAGE) +
+    '...'
   )
 }
 
@@ -57,9 +58,9 @@ export const run_generate_action = async (params: {
     return
   }
 
-  if (get_edits_review_promise_resolve()) {
+  if (get_code_review_promise_resolve()) {
     vscode.window.showInformationMessage(
-      t('command.generate-commit-message-command.disabled-during-edits-review')
+      t('command.generate-commit-message-command.disabled-during-code-review')
     )
     return
   }
@@ -792,19 +793,19 @@ export const run_generate_action = async (params: {
       }
     }
 
-    const all_edits_reviews =
+    const all_code_reviews =
       CommitMessageDetails.load_all(params.extension_context)[workspace_root] ||
       []
 
     const config = vscode.workspace.getConfiguration('codeWebChat')
-    const default_select_changes_descriptions = config.inspect<boolean>(
-      'selectAllChangesDescriptionsByDefault'
+    const default_select_code_review_descriptions = config.inspect<boolean>(
+      'selectAllCodeReviewDescriptionsByDefault'
     )!.defaultValue!
-    const select_changes_descriptions_setting =
-      config.get<boolean>('selectAllChangesDescriptionsByDefault') ??
-      default_select_changes_descriptions
+    const select_code_review_descriptions_setting =
+      config.get<boolean>('selectAllCodeReviewDescriptionsByDefault') ??
+      default_select_code_review_descriptions
 
-    const all_relevant_edits_reviews = all_edits_reviews
+    const all_relevant_code_reviews = all_code_reviews
       .filter((cr) =>
         cr.files.some((file) => {
           const rel_path = path.isAbsolute(file)
@@ -817,25 +818,25 @@ export const run_generate_action = async (params: {
         (cr, index, self) =>
           index ===
           self.findIndex(
-            (scr) => scr.changes_description === cr.changes_description
+            (scr) => scr.code_review_description === cr.code_review_description
           )
       )
 
-    const relevant_edits_reviews = all_relevant_edits_reviews.filter(
+    const relevant_code_reviews = all_relevant_code_reviews.filter(
       (cr) =>
-        !is_prompt_empty_or_only_symbols({ prompt: cr.changes_description })
+        !is_prompt_empty_or_only_symbols({ prompt: cr.code_review_description })
     )
-    const empty_edits_reviews = all_relevant_edits_reviews.filter((cr) =>
-      is_prompt_empty_or_only_symbols({ prompt: cr.changes_description })
+    const empty_code_reviews = all_relevant_code_reviews.filter((cr) =>
+      is_prompt_empty_or_only_symbols({ prompt: cr.code_review_description })
     )
 
     const get_tree_text_if_applicable = async (
-      selected_edits_reviews: typeof relevant_edits_reviews,
-      empty_edits_reviews: typeof relevant_edits_reviews,
+      selected_code_reviews: typeof relevant_code_reviews,
+      empty_code_reviews: typeof relevant_code_reviews,
       show_back_button: boolean
     ): Promise<string | undefined | 'back'> => {
       const selected_files_set = new Set<string>()
-      for (const cr of [...selected_edits_reviews, ...empty_edits_reviews]) {
+      for (const cr of [...selected_code_reviews, ...empty_code_reviews]) {
         for (const f of cr.selected_files || []) {
           const abs_path = path.isAbsolute(f) ? f : path.join(workspace_root, f)
           try {
@@ -968,19 +969,19 @@ export const run_generate_action = async (params: {
     }
 
     let final_edited_message = commit_message
-    let selected_edits_reviews = select_changes_descriptions_setting
-      ? relevant_edits_reviews
+    let selected_code_reviews = select_code_review_descriptions_setting
+      ? relevant_code_reviews
       : []
     let tree_text = ''
 
     let step:
       | 'edit_message'
-      | 'select_changes_descriptions'
+      | 'select_code_review_descriptions'
       | 'attach_tree'
       | 'finish' = params.should_commit
       ? 'edit_message'
-      : relevant_edits_reviews.length > 0
-        ? 'select_changes_descriptions'
+      : relevant_code_reviews.length > 0
+        ? 'select_code_review_descriptions'
         : 'attach_tree'
     let is_cancelled = false
     let go_back = false
@@ -999,7 +1000,7 @@ export const run_generate_action = async (params: {
             )
             input_box.ignoreFocusOut = true
 
-            const has_more_steps = relevant_edits_reviews.length > 0
+            const has_more_steps = relevant_code_reviews.length > 0
             const accept_button = {
               iconPath: new vscode.ThemeIcon(
                 has_more_steps ? 'arrow-right' : 'check'
@@ -1066,32 +1067,32 @@ export const run_generate_action = async (params: {
         } else {
           final_edited_message = edited
           step =
-            relevant_edits_reviews.length > 0
-              ? 'select_changes_descriptions'
+            relevant_code_reviews.length > 0
+              ? 'select_code_review_descriptions'
               : 'attach_tree'
         }
-      } else if (step === 'select_changes_descriptions') {
+      } else if (step === 'select_code_review_descriptions') {
         const picked = await new Promise<
-          typeof relevant_edits_reviews | undefined | 'back'
+          typeof relevant_code_reviews | undefined | 'back'
         >((resolve) => {
           const quick_pick = vscode.window.createQuickPick<
             vscode.QuickPickItem & {
-              edits_review: (typeof relevant_edits_reviews)[0]
+              code_review: (typeof relevant_code_reviews)[0]
             }
           >()
-          quick_pick.items = relevant_edits_reviews.map((cr) => ({
-            label: cr.changes_description,
-            edits_review: cr
+          quick_pick.items = relevant_code_reviews.map((cr) => ({
+            label: cr.code_review_description,
+            code_review: cr
           }))
           quick_pick.selectedItems = quick_pick.items.filter((i) =>
-            selected_edits_reviews.includes(i.edits_review)
+            selected_code_reviews.includes(i.code_review)
           )
           quick_pick.canSelectMany = true
           quick_pick.title = t(
-            'command.generate-commit-message-command.select-changes-descriptions.title'
+            'command.generate-commit-message-command.select-code-review-descriptions.title'
           )
           quick_pick.placeholder = t(
-            'command.generate-commit-message-command.select-changes-descriptions.placeholder'
+            'command.generate-commit-message-command.select-code-review-descriptions.placeholder'
           )
           quick_pick.ignoreFocusOut = true
           const close_button = {
@@ -1121,7 +1122,7 @@ export const run_generate_action = async (params: {
 
           quick_pick.onDidAccept(() => {
             is_resolved = true
-            resolve(quick_pick.selectedItems.map((i) => i.edits_review))
+            resolve(quick_pick.selectedItems.map((i) => i.code_review))
             quick_pick.hide()
           })
 
@@ -1150,22 +1151,22 @@ export const run_generate_action = async (params: {
           is_cancelled = true
           break
         } else {
-          selected_edits_reviews = picked
+          selected_code_reviews = picked
           step = 'attach_tree'
         }
       } else if (step === 'attach_tree') {
         const can_go_back_in_wizard =
-          relevant_edits_reviews.length > 0 || params.should_commit
+          relevant_code_reviews.length > 0 || params.should_commit
         const show_back_button =
           params.provided_text === undefined || can_go_back_in_wizard
         const result = await get_tree_text_if_applicable(
-          selected_edits_reviews,
-          empty_edits_reviews,
+          selected_code_reviews,
+          empty_code_reviews,
           show_back_button
         )
         if (result === 'back') {
-          if (relevant_edits_reviews.length > 0) {
-            step = 'select_changes_descriptions'
+          if (relevant_code_reviews.length > 0) {
+            step = 'select_code_review_descriptions'
           } else if (params.should_commit) {
             step = 'edit_message'
           } else {
@@ -1199,19 +1200,21 @@ export const run_generate_action = async (params: {
     }
 
     if (params.should_commit) {
-      const selected_changes_descriptions_text =
-        selected_edits_reviews.length > 0
+      const selected_code_review_descriptions_text =
+        selected_code_reviews.length > 0
           ? '\n\n' +
-            selected_edits_reviews
+            selected_code_reviews
               .map(
                 (cr) =>
-                  `- ${truncate_changes_description(cr.changes_description)}`
+                  `- ${truncate_code_review_description(cr.code_review_description)}`
               )
               .join('\n')
           : ''
 
       const commit_message_value =
-        final_edited_message + selected_changes_descriptions_text + tree_text
+        final_edited_message +
+        selected_code_review_descriptions_text +
+        tree_text
       repository.inputBox.value = commit_message_value
       await params.extension_context.workspaceState.update(
         LAST_ACCEPTED_COMMIT_MESSAGE_STATE_KEY,
@@ -1221,8 +1224,8 @@ export const run_generate_action = async (params: {
       CommitMessageDetails.remove_committed_files({
         extension_context: params.extension_context,
         workspace_root,
-        changes_descriptions: all_relevant_edits_reviews.map(
-          (cr) => cr.changes_description
+        code_review_descriptions: all_relevant_code_reviews.map(
+          (cr) => cr.code_review_description
         ),
         committed_files: staged_files
       })
@@ -1236,18 +1239,18 @@ export const run_generate_action = async (params: {
         description: subject_line
       }).catch(() => {})
     } else {
-      const changes_descriptions_text =
-        selected_edits_reviews.length > 0
+      const code_review_descriptions_text =
+        selected_code_reviews.length > 0
           ? '\n\n' +
-            selected_edits_reviews
+            selected_code_reviews
               .map(
                 (cr) =>
-                  `- ${truncate_changes_description(cr.changes_description)}`
+                  `- ${truncate_code_review_description(cr.code_review_description)}`
               )
               .join('\n')
           : ''
       const commit_message_value =
-        final_edited_message + changes_descriptions_text + tree_text
+        final_edited_message + code_review_descriptions_text + tree_text
       repository.inputBox.value = commit_message_value
       await params.extension_context.workspaceState.update(
         LAST_ACCEPTED_COMMIT_MESSAGE_STATE_KEY,

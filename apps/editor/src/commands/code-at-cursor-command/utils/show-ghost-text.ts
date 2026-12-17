@@ -37,7 +37,7 @@ export const show_ghost_text = async (params: {
         arguments: [
           {
             workspace_root,
-            changes_description: params.completion_instructions || '',
+            code_review_description: params.completion_instructions || '',
             file_path: params.active_file_path_fs,
             selected_files
           }

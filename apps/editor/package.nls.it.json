@@ -59,7 +59,7 @@
   "codeWebChat.copyMergeCommitDetails.title": "Copia i dettagli dei commit uniti",
   "codeWebChat.checkForUpdates.title": "Controlla aggiornamenti",
   "codeWebChat.installSpecificVersion.title": "Installa versione specifica...",
-  "codeWebChat.reviewEdits.title": "Esamina le modifiche...",
+  "codeWebChat.codeReview.title": "Revisione del codice...",
   "codeWebChat.uninstallBrowser.title": "Disinstalla browser",
   "codeWebChat.runAgentInTerminal.title": "Esegui agente nel terminale...",
   "codeWebChat.category": "CWC"

@@ -2,7 +2,7 @@ import {
   WebSocketMessage,
   InitializeChatMessage,
   ApplyResponseMessage,
-  EditsReviewAcceptedMessage
+  CodeReviewAcceptedMessage
 } from '@shared/types/websocket-message'
 import { send_message_to_server } from './websocket'
 import { is_message } from '@/utils/is-message'
@@ -23,13 +23,13 @@ const CHAT_INITIALIZATION_TIMEOUT = 5000
 export const handle_messages = (message: WebSocketMessage) => {
   if (message.action === 'initialize-chat') {
     handle_initialize_chat_message(message as InitializeChatMessage)
-  } else if (message.action === 'edits-review-accepted') {
-    handle_edits_review_accepted_message(message as EditsReviewAcceptedMessage)
+  } else if (message.action === 'code-review-accepted') {
+    handle_code_review_accepted_message(message as CodeReviewAcceptedMessage)
   }
 }
 
-const handle_edits_review_accepted_message = async (
-  message: EditsReviewAcceptedMessage
+const handle_code_review_accepted_message = async (
+  message: CodeReviewAcceptedMessage
 ) => {
   try {
     const tab = await chrome.tabs.get(message.tab_id)
@@ -43,7 +43,7 @@ const handle_edits_review_accepted_message = async (
       await chrome.tabs.remove(tab.id)
     }
   } catch (error) {
-    console.error('Error closing tab after edits review accepted:', error)
+    console.error('Error closing tab after code review accepted:', error)
   }
 }
 

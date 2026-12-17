@@ -9,8 +9,8 @@ import { prompt_type_labels } from '../../prompt-type-labels'
 import { use_translation } from '@/views/prompt/frontend/i18n/use-translation'
 import { StatusBar as UiStatusBar } from '@ui/components/editor/prompt-view/StatusBar'
 import { Spacer as UiSpacer } from '@ui/components/editor/prompt-view/Spacer'
-import { EditsReviewList as UiEditsReviewList } from '@ui/components/editor/prompt-view/EditsReviewList'
-import { EditsReviewListItem } from '@shared/types/edits-review-list-item'
+import { CodeReviewList as UiCodeReviewList } from '@ui/components/editor/prompt-view/CodeReviewList'
+import { CodeReviewListItem } from '@shared/types/code-review-list-item'
 
 type Props = {
   target: Target
@@ -24,7 +24,7 @@ type Props = {
   is_web_warning_visible: boolean
   is_api_warning_visible: boolean
   is_cli_warning_visible: boolean
-  edits_review_list: EditsReviewListItem[]
+  code_review_list: CodeReviewListItem[]
   has_update: boolean
 }
 
@@ -56,7 +56,7 @@ export const Header: React.FC<Props> = (props) => {
             props.target === 'WEB' &&
             (!props.is_browser_connection_status_bar_closed ||
               props.is_web_warning_visible ||
-              props.edits_review_list.length > 0) &&
+              props.code_review_list.length > 0) &&
             !props.is_content_scrollable && (
               <>
                 <div
@@ -102,15 +102,15 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.edits_review_list.length > 0 && (
-                    <UiEditsReviewList
-                      edits_review_list={props.edits_review_list}
-                      on_edits_review_list_item_click={() => {}}
+                  {props.code_review_list.length > 0 && (
+                    <UiCodeReviewList
+                      code_review_list={props.code_review_list}
+                      on_code_review_list_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
-                      on_edits_review_list_item_remove={() => {}}
+                      on_code_review_list_item_remove={() => {}}
                       translations={{
-                        drop: t('edits-review.drop'),
-                        no_description: t('edits-review.no-description')
+                        drop: t('code-review.drop'),
+                        no_description: t('code-review.no-description')
                       }}
                     />
                   )}
@@ -120,7 +120,7 @@ export const Header: React.FC<Props> = (props) => {
           {props.is_landscape &&
             props.target === 'CLI' &&
             (props.is_cli_warning_visible ||
-              props.edits_review_list.length > 0) &&
+              props.code_review_list.length > 0) &&
             !props.is_content_scrollable && (
               <>
                 <div
@@ -148,15 +148,15 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.edits_review_list.length > 0 && (
-                    <UiEditsReviewList
-                      edits_review_list={props.edits_review_list}
-                      on_edits_review_list_item_click={() => {}}
+                  {props.code_review_list.length > 0 && (
+                    <UiCodeReviewList
+                      code_review_list={props.code_review_list}
+                      on_code_review_list_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
-                      on_edits_review_list_item_remove={() => {}}
+                      on_code_review_list_item_remove={() => {}}
                       translations={{
-                        drop: t('edits-review.drop'),
-                        no_description: t('edits-review.no-description')
+                        drop: t('code-review.drop'),
+                        no_description: t('code-review.no-description')
                       }}
                     />
                   )}
@@ -166,7 +166,7 @@ export const Header: React.FC<Props> = (props) => {
           {props.is_landscape &&
             props.target === 'API' &&
             (props.is_api_warning_visible ||
-              props.edits_review_list.length > 0) &&
+              props.code_review_list.length > 0) &&
             !props.is_content_scrollable && (
               <>
                 <div
@@ -194,15 +194,15 @@ export const Header: React.FC<Props> = (props) => {
                       <UiSpacer height={6} />
                     </>
                   )}
-                  {props.edits_review_list.length > 0 && (
-                    <UiEditsReviewList
-                      edits_review_list={props.edits_review_list}
-                      on_edits_review_list_item_click={() => {}}
+                  {props.code_review_list.length > 0 && (
+                    <UiCodeReviewList
+                      code_review_list={props.code_review_list}
+                      on_code_review_list_item_click={() => {}}
                       on_selected_history_item_change={() => {}}
-                      on_edits_review_list_item_remove={() => {}}
+                      on_code_review_list_item_remove={() => {}}
                       translations={{
-                        drop: t('edits-review.drop'),
-                        no_description: t('edits-review.no-description')
+                        drop: t('code-review.drop'),
+                        no_description: t('code-review.no-description')
                       }}
                     />
                   )}

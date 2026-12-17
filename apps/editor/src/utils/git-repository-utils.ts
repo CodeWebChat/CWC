@@ -277,13 +277,13 @@ export const prepare_staged_changes = async (params: {
         params.selection_state.files = files_to_stage
       }
     } else {
-      let edits_reviews_for_repo: CommitMessageDetails.EditsReview[] = []
+      let code_reviews_for_repo: CommitMessageDetails.CodeReview[] = []
       if (params.extension_context) {
-        const all_edits_reviews = CommitMessageDetails.load_all(
+        const all_code_reviews = CommitMessageDetails.load_all(
           params.extension_context
         )
-        edits_reviews_for_repo =
-          all_edits_reviews[params.repository.rootUri.fsPath] || []
+        code_reviews_for_repo =
+          all_code_reviews[params.repository.rootUri.fsPath] || []
       }
 
       let bulk_diff_output = ''
@@ -325,10 +325,10 @@ export const prepare_staged_changes = async (params: {
             change.uri.fsPath
           )
           const normalized_path = normalize_path(relative_path)
-          const file_edits_reviews = edits_reviews_for_repo.filter(
+          const file_code_reviews = code_reviews_for_repo.filter(
             (cr) =>
               !is_prompt_empty_or_only_symbols({
-                prompt: cr.changes_description
+                prompt: cr.code_review_description
               }) &&
               (cr.files.includes(normalized_path) ||
                 cr.files.includes(change.uri.fsPath))
@@ -417,15 +417,15 @@ export const prepare_staged_changes = async (params: {
                 : undefined
           })
 
-          let changes_descriptions_content = ''
-          if (file_edits_reviews.length > 0) {
-            changes_descriptions_content = file_edits_reviews
-              .map((cr) => `- ${cr.changes_description}`)
+          let code_review_descriptions_content = ''
+          if (file_code_reviews.length > 0) {
+            code_review_descriptions_content = file_code_reviews
+              .map((cr) => `- ${cr.code_review_description}`)
               .join('\n')
           }
 
           const file_content = [
-            changes_descriptions_content,
+            code_review_descriptions_content,
             final_diff_content ? final_diff_content : '',
             !is_deleted && full_content && !is_too_large ? full_content : ''
           ]

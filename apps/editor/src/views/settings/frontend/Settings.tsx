@@ -99,12 +99,14 @@ export const Settings = () => {
         undefined &&
       settings_hook.commit_message_instructions !== undefined &&
       settings_hook.default_commit_message_instructions !== undefined &&
-      settings_hook.changes_description_instructions !== undefined &&
-      settings_hook.default_changes_description_instructions !== undefined &&
+      settings_hook.code_review_description_instructions !== undefined &&
+      settings_hook.default_code_review_description_instructions !==
+        undefined &&
       settings_hook.attach_ascii_tree_of_context !== undefined &&
-      settings_hook.select_all_changes_descriptions_by_default !== undefined &&
+      settings_hook.select_all_code_review_descriptions_by_default !==
+        undefined &&
       settings_hook.default_action_for_commit_message !== undefined &&
-      settings_hook.default_action_for_changes_description !== undefined &&
+      settings_hook.default_action_for_code_review_description !== undefined &&
       settings_hook.update_check_frequency !== undefined &&
       settings_hook.minimum_release_age !== undefined &&
       default_option_for_voice_input !== undefined &&
@@ -148,14 +150,14 @@ export const Settings = () => {
         attach_ascii_tree_of_context={
           settings_hook.attach_ascii_tree_of_context!
         }
-        select_all_changes_descriptions_by_default={
-          settings_hook.select_all_changes_descriptions_by_default!
+        select_all_code_review_descriptions_by_default={
+          settings_hook.select_all_code_review_descriptions_by_default!
         }
         default_action_for_commit_message={
           settings_hook.default_action_for_commit_message!
         }
-        default_action_for_changes_description={
-          settings_hook.default_action_for_changes_description!
+        default_action_for_code_review_description={
+          settings_hook.default_action_for_code_review_description!
         }
         update_check_frequency={settings_hook.update_check_frequency!}
         on_update_check_frequency_change={
@@ -209,11 +211,11 @@ export const Settings = () => {
         default_commit_message_instructions={
           settings_hook.default_commit_message_instructions!
         }
-        changes_description_instructions={
-          settings_hook.changes_description_instructions!
+        code_review_description_instructions={
+          settings_hook.code_review_description_instructions!
         }
-        default_changes_description_instructions={
-          settings_hook.default_changes_description_instructions!
+        default_code_review_description_instructions={
+          settings_hook.default_code_review_description_instructions!
         }
         gemini_user_id={settings_hook.gemini_user_id!}
         ai_studio_user_id={settings_hook.ai_studio_user_id!}
@@ -232,20 +234,20 @@ export const Settings = () => {
         on_commit_instructions_change={
           settings_hook.handle_commit_instructions_change
         }
-        on_changes_description_instructions_change={
-          settings_hook.handle_changes_description_instructions_change
+        on_code_review_description_instructions_change={
+          settings_hook.handle_code_review_description_instructions_change
         }
         on_attach_ascii_tree_of_context_change={
           settings_hook.handle_attach_ascii_tree_of_context_change
         }
-        on_select_all_changes_descriptions_by_default_change={
-          settings_hook.handle_select_all_changes_descriptions_by_default_change
+        on_select_all_code_review_descriptions_by_default_change={
+          settings_hook.handle_select_all_code_review_descriptions_by_default_change
         }
         on_default_action_for_commit_message_change={
           settings_hook.handle_default_action_for_commit_message_change
         }
-        on_default_action_for_changes_description_change={
-          settings_hook.handle_default_action_for_changes_description_change
+        on_default_action_for_code_review_description_change={
+          settings_hook.handle_default_action_for_code_review_description_change
         }
         on_gemini_user_id_change={settings_hook.handle_gemini_user_id_change}
         on_ai_studio_user_id_change={

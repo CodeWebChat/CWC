@@ -410,8 +410,8 @@
         "category": "%codeWebChat.category%"
       },
       {
-        "command": "codeWebChat.reviewEdits",
-        "title": "%codeWebChat.reviewEdits.title%",
+        "command": "codeWebChat.codeReview",
+        "title": "%codeWebChat.codeReview.title%",
         "category": "%codeWebChat.category%"
       },
       {
@@ -943,7 +943,7 @@
           "default": "Write a brief and precise summary for the changes, limited to a single sentence. Don't use any markdown formatting and don't include a trailing dot. Use an imperative tone to ensure clarity and focus on the primary change or purpose.",
           "restricted": true
         },
-        "codeWebChat.changesDescriptionInstructions": {
+        "codeWebChat.codeReviewDescriptionInstructions": {
           "type": "string",
           "scope": "resource",
           "default": "Write a brief and precise summary for the changes, limited to a single sentence. Don't use any markdown formatting and don't include a trailing dot. Use an imperative tone to ensure clarity and focus on the primary change or purpose.",
@@ -965,7 +965,7 @@
           ],
           "default": "ask"
         },
-        "codeWebChat.selectAllChangesDescriptionsByDefault": {
+        "codeWebChat.selectAllCodeReviewDescriptionsByDefault": {
           "type": "boolean",
           "scope": "resource",
           "default": true
@@ -983,7 +983,7 @@
           ],
           "default": "ask"
         },
-        "codeWebChat.defaultActionForChangesDescription": {
+        "codeWebChat.defaultActionForCodeReviewDescription": {
           "type": "string",
           "scope": "resource",
           "enum": [
@@ -1100,7 +1100,7 @@
               "isDefaultForCommitMessage": {
                 "type": "boolean"
               },
-              "isDefaultForChangesDescription": {
+              "isDefaultForCodeReviewDescription": {
                 "type": "boolean"
               }
             },
@@ -1201,7 +1201,7 @@
               "isDefaultForCommitMessage": {
                 "type": "boolean"
               },
-              "isDefaultForChangesDescription": {
+              "isDefaultForCodeReviewDescription": {
                 "type": "boolean"
               }
             }
@@ -1342,7 +1342,7 @@
               "isDefaultForCommitMessage": {
                 "type": "boolean"
               },
-              "isDefaultForChangesDescription": {
+              "isDefaultForCodeReviewDescription": {
                 "type": "boolean"
               }
             },

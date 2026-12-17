@@ -5,7 +5,7 @@ import {
   file_blocks_parser,
   parse_intelligent_file_search_results,
   parse_commit_message,
-  parse_changes_description
+  parse_code_review_description
 } from './parsers'
 import { normalize_path } from '@/utils/normalize-path'
 
@@ -56,8 +56,8 @@ export type CommitMessageItem = {
   message: string
 }
 
-export type ChangesDescriptionItem = {
-  type: 'changes-description'
+export type CodeReviewDescriptionItem = {
+  type: 'code-review-description'
   description: string
 }
 
@@ -81,7 +81,7 @@ export type ResponseItem =
   | InlineFileItem
   | IntelligentFileSearchResultsItem
   | CommitMessageItem
-  | ChangesDescriptionItem
+  | CodeReviewDescriptionItem
 
 export const extract_workspace_and_path = (params: {
   raw_file_path: string
@@ -113,9 +113,9 @@ export const parse_response = (params: {
     return [commit_message]
   }
 
-  const changes_description = parse_changes_description(params.response)
-  if (changes_description) {
-    return [changes_description]
+  const code_review_description = parse_code_review_description(params.response)
+  if (code_review_description) {
+    return [code_review_description]
   }
 
   const is_single_root_folder_workspace =

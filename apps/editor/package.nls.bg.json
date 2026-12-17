@@ -59,7 +59,7 @@
   "codeWebChat.copyMergeCommitDetails.title": "Копиране на детайлите на обединените къмити",
   "codeWebChat.checkForUpdates.title": "Проверка за актуализации",
   "codeWebChat.installSpecificVersion.title": "Инсталирай специфична версия...",
-  "codeWebChat.reviewEdits.title": "Преглед на редакциите...",
+  "codeWebChat.codeReview.title": "Преглед на кода...",
   "codeWebChat.uninstallBrowser.title": "Деинсталирай браузъра",
   "codeWebChat.runAgentInTerminal.title": "Стартиране на агент в терминал...",
   "codeWebChat.category": "CWC"

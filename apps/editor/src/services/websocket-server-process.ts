@@ -216,7 +216,7 @@ class WebSocketServer {
 
     if (
       msg_data.action === 'initialize-chat' ||
-      msg_data.action === 'edits-review-accepted'
+      msg_data.action === 'code-review-accepted'
     ) {
       if (
         this.browser_client &&

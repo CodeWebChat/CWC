@@ -20,8 +20,8 @@ import { PromptType } from '@shared/types/prompt-type'
 import { use_is_landscape } from '../hooks/use-is-landscape'
 import { UpdateInfo } from '@/views/prompt/types/messages'
 import { UpdateAvailable as UiUpdateAvailable } from '@ui/components/editor/prompt-view/UpdateAvailable'
-import { EditsReviewList as UiEditsReviewList } from '@ui/components/editor/prompt-view/EditsReviewList'
-import { EditsReviewListItem } from '@shared/types/edits-review-list-item'
+import { CodeReviewList as UiCodeReviewList } from '@ui/components/editor/prompt-view/CodeReviewList'
+import { CodeReviewListItem } from '@shared/types/code-review-list-item'
 
 type Props = {
   vscode: any
@@ -36,9 +36,9 @@ type Props = {
   update_info: UpdateInfo
   targets_order: Target[]
   on_targets_reorder: (new_order: Target[]) => void
-  edits_review_list: EditsReviewListItem[]
-  on_edits_review_list_item_click: (item: EditsReviewListItem) => void
-  on_edits_review_list_item_remove: (created_at: number) => void
+  code_review_list: CodeReviewListItem[]
+  on_code_review_list_item_click: (item: CodeReviewListItem) => void
+  on_code_review_list_item_remove: (created_at: number) => void
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
 }
@@ -247,21 +247,19 @@ export const Home: React.FC<Props> = (props) => {
     </>
   ) : null
 
-  const edits_review_list_section =
-    props.edits_review_list.length > 0 ? (
-      <UiEditsReviewList
-        edits_review_list={props.edits_review_list}
-        on_edits_review_list_item_click={props.on_edits_review_list_item_click}
-        on_edits_review_list_item_remove={
-          props.on_edits_review_list_item_remove
-        }
+  const code_review_list_section =
+    props.code_review_list.length > 0 ? (
+      <UiCodeReviewList
+        code_review_list={props.code_review_list}
+        on_code_review_list_item_click={props.on_code_review_list_item_click}
+        on_code_review_list_item_remove={props.on_code_review_list_item_remove}
         selected_history_item_created_at={
           props.selected_history_item_created_at
         }
         on_selected_history_item_change={props.on_selected_history_item_change}
         translations={{
-          drop: t('edits-review.drop'),
-          no_description: t('edits-review.no-description')
+          drop: t('code-review.drop'),
+          no_description: t('code-review.no-description')
         }}
       />
     ) : null
@@ -432,7 +430,7 @@ export const Home: React.FC<Props> = (props) => {
               <div className={styles.inner}>
                 <UiSpacer height={6} />
                 {update_section}
-                {edits_review_list_section}
+                {code_review_list_section}
                 {targets_section}
                 <UiSpacer height={6} />
               </div>
@@ -464,7 +462,7 @@ export const Home: React.FC<Props> = (props) => {
           <div className={styles.inner}>
             <UiSpacer height={2} />
             {update_section}
-            {edits_review_list_section}
+            {code_review_list_section}
             {targets_section}
             <UiSpacer height={10} />
             {tasks_section}

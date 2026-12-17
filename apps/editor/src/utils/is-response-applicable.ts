@@ -29,7 +29,7 @@ export const is_response_applicable = (params: {
   return response_items.some(
     (item) =>
       item.type === 'commit-message' ||
-      item.type === 'changes-description' ||
+      item.type === 'code-review-description' ||
       item.type === 'intelligent-file-search-results' ||
       item.type === 'patch-repair' ||
       item.type === 'code-at-cursor' ||

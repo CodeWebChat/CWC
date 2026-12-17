@@ -62,12 +62,12 @@ export interface UpdateCommitMessageInstructionsMessage {
   instructions: string
 }
 
-export interface GetChangesDescriptionInstructionsMessage {
-  command: 'GET_CHANGES_DESCRIPTION_INSTRUCTIONS'
+export interface GetCodeReviewDescriptionInstructionsMessage {
+  command: 'GET_CODE_REVIEW_DESCRIPTION_INSTRUCTIONS'
 }
 
-export interface UpdateChangesDescriptionInstructionsMessage {
-  command: 'UPDATE_CHANGES_DESCRIPTION_INSTRUCTIONS'
+export interface UpdateCodeReviewDescriptionInstructionsMessage {
+  command: 'UPDATE_CODE_REVIEW_DESCRIPTION_INSTRUCTIONS'
   instructions: string
 }
 
@@ -80,12 +80,12 @@ export interface UpdateAttachAsciiTreeOfContextMessage {
   value: 'ask' | 'always' | 'never'
 }
 
-export interface GetSelectAllChangesDescriptionsByDefaultMessage {
-  command: 'GET_SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
+export interface GetSelectAllCodeReviewDescriptionsByDefaultMessage {
+  command: 'GET_SELECT_ALL_CODE_REVIEW_DESCRIPTIONS_BY_DEFAULT'
 }
 
-export interface UpdateSelectAllChangesDescriptionsByDefaultMessage {
-  command: 'UPDATE_SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
+export interface UpdateSelectAllCodeReviewDescriptionsByDefaultMessage {
+  command: 'UPDATE_SELECT_ALL_CODE_REVIEW_DESCRIPTIONS_BY_DEFAULT'
   enabled: boolean
 }
 
@@ -106,20 +106,20 @@ export interface UpdateDefaultActionForCommitMessageMessage {
   value: DefaultActionForCommitMessage
 }
 
-export type DefaultActionForChangesDescription =
+export type DefaultActionForCodeReviewDescription =
   | 'ask'
   | 'send-request'
   | 'invoke-agent'
   | 'autofill-chatbot'
   | 'copy-prompt'
 
-export interface GetDefaultActionForChangesDescriptionMessage {
-  command: 'GET_DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
+export interface GetDefaultActionForCodeReviewDescriptionMessage {
+  command: 'GET_DEFAULT_ACTION_FOR_CODE_REVIEW_DESCRIPTION'
 }
 
-export interface UpdateDefaultActionForChangesDescriptionMessage {
-  command: 'UPDATE_DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
-  value: DefaultActionForChangesDescription
+export interface UpdateDefaultActionForCodeReviewDescriptionMessage {
+  command: 'UPDATE_DEFAULT_ACTION_FOR_CODE_REVIEW_DESCRIPTION'
+  value: DefaultActionForCodeReviewDescription
 }
 
 export interface GetDefaultOptionForVoiceInputMessage {
@@ -482,16 +482,16 @@ export type FrontendMessage =
   | SelectDefaultApiConfigurationMessage
   | GetCommitMessageInstructionsMessage
   | UpdateCommitMessageInstructionsMessage
-  | GetChangesDescriptionInstructionsMessage
-  | UpdateChangesDescriptionInstructionsMessage
+  | GetCodeReviewDescriptionInstructionsMessage
+  | UpdateCodeReviewDescriptionInstructionsMessage
   | GetAttachAsciiTreeOfContextMessage
   | UpdateAttachAsciiTreeOfContextMessage
-  | GetSelectAllChangesDescriptionsByDefaultMessage
-  | UpdateSelectAllChangesDescriptionsByDefaultMessage
+  | GetSelectAllCodeReviewDescriptionsByDefaultMessage
+  | UpdateSelectAllCodeReviewDescriptionsByDefaultMessage
   | GetDefaultActionForCommitMessageMessage
   | UpdateDefaultActionForCommitMessageMessage
-  | GetDefaultActionForChangesDescriptionMessage
-  | UpdateDefaultActionForChangesDescriptionMessage
+  | GetDefaultActionForCodeReviewDescriptionMessage
+  | UpdateDefaultActionForCodeReviewDescriptionMessage
   | GetDefaultOptionForVoiceInputMessage
   | UpdateDefaultOptionForVoiceInputMessage
   | GetUpdateCheckFrequencyMessage
@@ -578,8 +578,8 @@ export interface CommitMessageInstructionsMessage {
   default_instructions: string
 }
 
-export interface ChangesDescriptionInstructionsMessage {
-  command: 'CHANGES_DESCRIPTION_INSTRUCTIONS'
+export interface CodeReviewDescriptionInstructionsMessage {
+  command: 'CODE_REVIEW_DESCRIPTION_INSTRUCTIONS'
   instructions: string
   default_instructions: string
 }
@@ -589,8 +589,8 @@ export interface AttachAsciiTreeOfContextMessage {
   value: 'ask' | 'always' | 'never'
 }
 
-export interface SelectAllChangesDescriptionsByDefaultMessage {
-  command: 'SELECT_ALL_CHANGES_DESCRIPTIONS_BY_DEFAULT'
+export interface SelectAllCodeReviewDescriptionsByDefaultMessage {
+  command: 'SELECT_ALL_CODE_REVIEW_DESCRIPTIONS_BY_DEFAULT'
   enabled: boolean
 }
 
@@ -599,9 +599,9 @@ export interface DefaultActionForCommitMessageMessage {
   value: DefaultActionForCommitMessage
 }
 
-export interface DefaultActionForChangesDescriptionMessage {
-  command: 'DEFAULT_ACTION_FOR_CHANGES_DESCRIPTION'
-  value: DefaultActionForChangesDescription
+export interface DefaultActionForCodeReviewDescriptionMessage {
+  command: 'DEFAULT_ACTION_FOR_CODE_REVIEW_DESCRIPTION'
+  value: DefaultActionForCodeReviewDescription
 }
 
 export interface DefaultOptionForVoiceInputMessage {
@@ -809,11 +809,11 @@ export type BackendMessage =
   | ProvidersMessage
   | ApiConfigurationsMessage
   | CommitMessageInstructionsMessage
-  | ChangesDescriptionInstructionsMessage
+  | CodeReviewDescriptionInstructionsMessage
   | AttachAsciiTreeOfContextMessage
-  | SelectAllChangesDescriptionsByDefaultMessage
+  | SelectAllCodeReviewDescriptionsByDefaultMessage
   | DefaultActionForCommitMessageMessage
-  | DefaultActionForChangesDescriptionMessage
+  | DefaultActionForCodeReviewDescriptionMessage
   | DefaultOptionForVoiceInputMessage
   | UpdateCheckFrequencyMessage
   | MinimumReleaseAgeMessage

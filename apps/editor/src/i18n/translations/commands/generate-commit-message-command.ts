@@ -252,7 +252,7 @@ export const translations = {
     hu: 'Commit üzenet műveletek',
     bg: 'Действия с commit съобщение'
   },
-  'command.generate-commit-message-command.disabled-during-edits-review': {
+  'command.generate-commit-message-command.disabled-during-code-review': {
     en: 'Finish reviewing changes before committing.',
     pl: 'Dokończ przeglądanie zmian przed zakommitowaniem.',
     'zh-cn': '提交前请完成更改审查。',
@@ -306,42 +306,43 @@ export const translations = {
     hu: 'Commit üzenet kontextusa',
     bg: 'Контекст на commit съобщението'
   },
-  'command.generate-commit-message-command.select-changes-descriptions.title': {
-    en: 'Change Descriptions',
-    pl: 'Opisy zmian',
-    'zh-cn': '变更描述',
-    ja: '変更の説明',
-    'zh-tw': '變更描述',
-    de: 'Änderungsbeschreibungen',
-    es: 'Descripciones de cambios',
-    fr: 'Descriptions des modifications',
-    'pt-br': 'Descrições das alterações',
-    ru: 'Описания изменений',
-    ko: '변경 설명',
-    it: 'Descrizioni delle modifiche',
-    tr: 'Değişiklik açıklamaları',
-    cs: 'Popisy změn',
-    hu: 'Változások leírásai',
-    bg: 'Описания на промените'
-  },
-  'command.generate-commit-message-command.select-changes-descriptions.placeholder':
+  'command.generate-commit-message-command.select-code-review-descriptions.title':
     {
-      en: 'Choose change descriptions to include in the commit message',
-      pl: 'Wybierz opisy zmian do dołączenia do wiadomości commita',
-      'zh-cn': '选择要包含在提交信息中的变更描述',
-      ja: 'コミットメッセージに含める変更の説明を選択してください',
-      'zh-tw': '選擇要包含在提交訊息中的變更描述',
-      de: 'Wählen Sie Änderungsbeschreibungen für die Commit-Nachricht aus',
-      es: 'Elige descripciones de cambios para incluir en el mensaje de commit',
-      fr: 'Choisissez les descriptions des modifications à inclure dans le message de commit',
+      en: 'Code Review Descriptions',
+      pl: 'Opisy przeglądów kodu',
+      'zh-cn': '代码审查描述',
+      ja: 'コードレビューの説明',
+      'zh-tw': '程式碼審查描述',
+      de: 'Beschreibungen der Code-Reviews',
+      es: 'Descripciones de revisiones de código',
+      fr: 'Descriptions des revues de code',
+      'pt-br': 'Descrições das revisões de código',
+      ru: 'Описания обзоров кода',
+      ko: '코드 리뷰 설명',
+      it: 'Descrizioni delle revisioni del codice',
+      tr: 'Kod İncelemesi Açıklamaları',
+      cs: 'Popisy kontrol kódu',
+      hu: 'Kódáttekintések leírásai',
+      bg: 'Описания на прегледите на кода'
+    },
+  'command.generate-commit-message-command.select-code-review-descriptions.placeholder':
+    {
+      en: 'Choose code review descriptions to include in the commit message',
+      pl: 'Wybierz opisy przeglądów kodu do dołączenia do wiadomości commita',
+      'zh-cn': '选择要包含在提交信息中的代码审查描述',
+      ja: 'コミットメッセージに含めるコードレビューの説明を選択してください',
+      'zh-tw': '選擇要包含在提交訊息中的程式碼審查描述',
+      de: 'Wählen Sie Beschreibungen der Code-Reviews für die Commit-Nachricht aus',
+      es: 'Elige descripciones de revisiones de código para incluir en el mensaje de commit',
+      fr: 'Choisissez les descriptions des revues de code à inclure dans le message de commit',
       'pt-br':
-        'Escolha descrições das alterações para incluir na mensagem de commit',
-      ru: 'Выберите описания изменений для включения в сообщение коммита',
-      ko: '커밋 메시지에 포함할 변경 설명 선택',
-      it: 'Scegli le descrizioni delle modifiche da includere nel messaggio di commit',
-      tr: 'İşleme mesajına dahil edilecek değişiklik açıklamalarını seçin',
-      cs: 'Vyberte popisy změn, které chcete zahrnout do zprávy commitu',
-      hu: 'Válassza ki a commit üzenetbe belefoglalandó változások leírásait',
-      bg: 'Изберете описания на промените, които да включите в commit съобщението'
+        'Escolha descrições das revisões de código para incluir na mensagem de commit',
+      ru: 'Выберите описания обзоров кода для включения в сообщение коммита',
+      ko: '커밋 메시지에 포함할 코드 리뷰 설명 선택',
+      it: 'Scegli le descrizioni delle revisioni del codice da includere nel messaggio di commit',
+      tr: 'İşleme mesajına dahil edilecek kod incelemesi açıklamalarını seçin',
+      cs: 'Vyberte popisy kontrol kódu, které chcete zahrnout do zprávy commitu',
+      hu: 'Válassza ki a commit üzenetbe belefoglalandó kódáttekintési leírásokat',
+      bg: 'Изберете описания на прегледите на кода, които да включите в commit съобщението'
     }
 } as const
