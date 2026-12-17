@@ -591,7 +591,9 @@ export const MainView: React.FC<Props> = (props) => {
             past_tasks: t('prompt-field.past-tasks'),
             past_task: t('prompt-field.past-task'),
             clear_session: t('prompt-field.clear-session'),
-            complete_in_session: t('prompt-field.complete-in-session'),
+            complete_in_session: t(
+              'prompt-field.mark-as-completed-in-a-session'
+            ),
             new_tab: t('prompt-field.new-tab'),
             clear_tab: t('prompt-field.clear-tab'),
             close_tab: t('prompt-field.close-tab')
