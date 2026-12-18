@@ -88,15 +88,24 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   public message_listeners: ((message: BackendMessage) => void)[] = []
   public clipboard_has_applicable_response = false
 
+  private _is_non_empty_code_review_item(item: CodeReviewListItem): boolean {
+    return item.files !== undefined
+      ? item.files.length > 0
+      : Boolean(item.response.trim())
+  }
+
   public update_code_review_list(params?: { skip_webview_update?: boolean }) {
+    const non_empty_code_review_list = this.code_review_list.filter((item) =>
+      this._is_non_empty_code_review_item(item)
+    )
     this.extension_context.workspaceState.update(
       state_keys.CHATS_VIEW_CODE_REVIEW_LIST_STATE_KEY,
-      this.code_review_list
+      non_empty_code_review_list
     )
     if (!params?.skip_webview_update) {
       this.send_message({
         command: 'CODE_REVIEW_LIST',
-        history: this.code_review_list
+        history: non_empty_code_review_list
       })
     }
   }
@@ -286,9 +295,10 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     )
 
     this.code_review_list = this.extension_context.workspaceState
-      .get<
-        CodeReviewListItem[]
-      >(state_keys.CHATS_VIEW_CODE_REVIEW_LIST_STATE_KEY, [])
+      .get<CodeReviewListItem[]>(
+        state_keys.CHATS_VIEW_CODE_REVIEW_LIST_STATE_KEY,
+        []
+      )
       .map((item: any) => ({
         ...item,
         instructions: item.instructions ?? item.raw_instructions,
@@ -297,6 +307,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           item.overridden_instructions ??
           item.review_summary
       }))
+      .filter((item) => this._is_non_empty_code_review_item(item))
 
     this.edit_format =
       this.extension_context.workspaceState.get<EditFormat>(
@@ -781,7 +792,9 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           } else if (message.command === 'GET_CODE_REVIEW_LIST') {
             this.send_message({
               command: 'CODE_REVIEW_LIST',
-              history: this.code_review_list
+              history: this.code_review_list.filter((item) =>
+                this._is_non_empty_code_review_item(item)
+              )
             })
           } else if (message.command === 'SAVE_HISTORY') {
             await handlers.handle_save_history(this, message)

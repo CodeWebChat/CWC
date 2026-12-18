@@ -166,7 +166,16 @@ export const setup_apply_response = (params: {
         states: null
       })
 
-      let is_history_changed = false
+      const filtered_code_review_list =
+        params.prompt_view_provider.code_review_list.filter((item) =>
+          item.files !== undefined
+            ? item.files.length > 0
+            : Boolean(item.response.trim())
+        )
+      let is_history_changed =
+        filtered_code_review_list.length !==
+        params.prompt_view_provider.code_review_list.length
+      params.prompt_view_provider.code_review_list = filtered_code_review_list
       for (const item of params.prompt_view_provider.code_review_list) {
         if (item.is_not_looked_at) {
           item.is_not_looked_at = false

@@ -91,9 +91,21 @@ export const code_review_handler = async (params: {
       code_review_result === null ||
       code_review_result.accepted_files.length === 0
     ) {
+      const current_item = params.created_at
+        ? params.prompt_view_provider.code_review_list.find(
+            (item) => item.created_at === params.created_at
+          )
+        : undefined
+      const is_current_item_empty =
+        current_item !== undefined &&
+        (current_item.files !== undefined
+          ? current_item.files.length === 0
+          : !current_item.response.trim())
       const created_at_to_remove =
         code_review_result?.created_at ??
-        (params.original_states.length === 0 ? params.created_at : undefined)
+        (params.original_states.length === 0 || is_current_item_empty
+          ? params.created_at
+          : undefined)
       if (created_at_to_remove) {
         const history = params.prompt_view_provider.code_review_list
         const new_history = history.filter(
