@@ -1,4 +1,5 @@
 import { useState, useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import cn from '@shared/utils/classnames'
 import { Scrollable } from '../Scrollable'
 import styles from './DropdownMenu.module.scss'
@@ -179,10 +180,16 @@ export const DropdownMenu: React.FC<DropdownMenu.Props> = (props) => {
   )
 
   if (props.anchor_ref) {
-    return (
-      <div ref={dropdown_ref} style={anchor_style} className={styles.anchored}>
+    return createPortal(
+      <div
+        ref={dropdown_ref}
+        style={anchor_style}
+        className={styles.anchored}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         {menu}
-      </div>
+      </div>,
+      document.body
     )
   }
 

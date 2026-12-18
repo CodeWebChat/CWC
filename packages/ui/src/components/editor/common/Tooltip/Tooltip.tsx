@@ -5,7 +5,7 @@ import styles from './Tooltip.module.scss'
 type Props = {
   message: React.ReactNode
   align?: 'left' | 'right' | 'center'
-  position?: 'top' | 'bottom' | 'right'
+  position?: 'top' | 'bottom' | 'left' | 'right'
   is_warning?: boolean
   theme?: 'default' | 'warning'
   details?: React.ReactNode
@@ -34,6 +34,7 @@ export const Tooltip: React.FC<Props> = (params) => {
           (params.align || 'center') === 'center',
         [styles['tooltip--position-top']]: (params.position || 'top') === 'top',
         [styles['tooltip--position-bottom']]: params.position === 'bottom',
+        [styles['tooltip--position-left']]: params.position === 'left',
         [styles['tooltip--position-right']]: params.position === 'right',
         [styles['tooltip--warning']]: params.is_warning,
         [styles['tooltip--theme-warning']]: params.theme === 'warning'

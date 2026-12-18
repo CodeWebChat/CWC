@@ -6,6 +6,7 @@ import { prompt_field } from './prompt-field'
 import { main } from './main'
 import { selected_files } from './selected-files'
 import { footer } from './footer'
+import { layout } from './layout'
 import { modals } from './modals'
 import { code_review } from './code-review'
 
@@ -16,6 +17,7 @@ export const translations = {
   ...actions,
   ...prompt_field,
   ...footer,
+  ...layout,
   ...modals,
   ...main,
   ...selected_files,

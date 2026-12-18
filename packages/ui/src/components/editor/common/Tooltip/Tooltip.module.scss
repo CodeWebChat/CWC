@@ -88,6 +88,26 @@
     }
   }
 
+  &--position-left {
+    right: 100%;
+    top: 50%;
+
+    &::after {
+      right: -4px;
+      border-right: 1px solid var(--tooltip-border);
+      border-top: 1px solid var(--tooltip-border);
+    }
+
+    &.tooltip--align-center {
+      transform: translateY(-50%) translateX(-6px);
+
+      &::after {
+        top: 50%;
+        margin-top: -3.5px;
+      }
+    }
+  }
+
   &--position-right {
     left: 100%;
     top: 50%;

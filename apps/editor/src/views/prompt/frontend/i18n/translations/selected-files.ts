@@ -108,21 +108,21 @@ export const selected_files = {
     bg: 'Изчистване на контекста'
   },
   'selected-files.discover-codebase': {
-    en: 'Discover codebase',
-    pl: 'Eksploracja repo',
-    'zh-cn': '探索代码库',
-    ja: 'コードベースを探索',
-    'zh-tw': '探索程式碼庫',
-    de: 'Codebasis erkunden',
-    es: 'Explorar código base',
-    fr: 'Explorer la base de code',
-    'pt-br': 'Explorar base de código',
-    ru: 'Исследовать кодовую базу',
-    ko: '코드베이스 탐색',
-    it: 'Esplora il codice',
-    tr: 'Kod tabanını keşfet',
-    cs: 'Prozkoumat kódovou základnu',
-    hu: 'Kódbázis felfedezése',
-    bg: 'Разглеждане на кода'
+    en: 'Find relevant files',
+    pl: 'Znajdź odpowiednie pliki',
+    'zh-cn': '查找相关文件',
+    ja: '関連ファイルを検索',
+    'zh-tw': '尋找相關檔案',
+    de: 'Relevante Dateien finden',
+    es: 'Encontrar archivos relevantes',
+    fr: 'Trouver des fichiers pertinents',
+    'pt-br': 'Encontrar arquivos relevantes',
+    ru: 'Найти подходящие файлы',
+    ko: '관련 파일 찾기',
+    it: 'Trova file pertinenti',
+    tr: 'İlgili dosyaları bul',
+    cs: 'Najít relevantní soubory',
+    hu: 'Releváns fájlok keresése',
+    bg: 'Намиране на подходящи файлове'
   }
 } as const

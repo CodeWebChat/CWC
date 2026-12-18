@@ -16,11 +16,9 @@ type Props = {
 export const Footer: React.FC<Props> = (props) => {
   const {
     can_undo,
-    has_git_repository,
     has_changes_to_commit,
     on_undo_click,
     on_commit_click,
-    on_review_click,
     on_run_agent_click
   } = useContext(LayoutContext)
   const { t } = use_translation()
@@ -99,13 +97,6 @@ export const Footer: React.FC<Props> = (props) => {
           codicon="terminal"
           label={t('footer.action.run-agent')}
           tooltip_align="right"
-        />
-        <CompactableActionButton
-          is_compact={compact_step >= 5}
-          on_click={on_review_click}
-          disabled={!has_git_repository}
-          codicon="add"
-          label={t('footer.action.new-review')}
         />
       </div>
     </div>

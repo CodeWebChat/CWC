@@ -35,24 +35,6 @@ export const footer = {
     hu: 'Commitálás',
     bg: 'Потвърди'
   },
-  'footer.action.new-review': {
-    en: 'New review',
-    pl: 'Nowy przegląd',
-    'zh-cn': '新建审查',
-    ja: '新規レビュー',
-    'zh-tw': '新增審查',
-    de: 'Neue Überprüfung',
-    es: 'Nueva revisión',
-    fr: 'Nouvelle révision',
-    'pt-br': 'Nova revisão',
-    ru: 'Новый обзор',
-    ko: '새 리뷰',
-    it: 'Nuova revisione',
-    tr: 'Yeni inceleme',
-    cs: 'Nová kontrola',
-    hu: 'Új ellenőrzés',
-    bg: 'Нов преглед'
-  },
   'footer.action.undo': {
     en: 'Undo',
     pl: 'Cofnij',

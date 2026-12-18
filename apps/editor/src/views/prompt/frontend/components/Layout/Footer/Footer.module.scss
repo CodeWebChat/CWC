@@ -1,15 +1,10 @@
 .footer {
   position: relative;
-  z-index: -1; // Makes 'more' dropdown appear above
   display: flex;
   justify-content: space-between;
   padding: 8px;
   border-top: 1px solid var(--cwc-original-border-color);
   gap: 4px;
-
-  &:hover {
-    z-index: 0;
-  }
 
   @include modern-ui {
     padding: 6px 4px;
