@@ -546,151 +546,157 @@ const show_files_quick_pick = async (
   })
 }
 
-export const code_review_command = (): vscode.Disposable => {
-  return vscode.commands.registerCommand('codeWebChat.codeReview', async () => {
-    if (get_code_review_promise_resolve()) {
-      vscode.window.showInformationMessage(
-        t('command.code-review-command.disabled-during-code-review')
-      )
-      return
-    }
-
-    const workspace_folders = vscode.workspace.workspaceFolders
-    if (!workspace_folders || workspace_folders.length === 0) {
-      vscode.window.showErrorMessage(
-        t('command.apply-response-command.error.no-workspace-folder')
-      )
-      return
-    }
-
-    try {
-      if (vscode.workspace.textDocuments.some((doc) => doc.isDirty)) {
-        await vscode.workspace.saveAll()
-      }
-
-      const is_multi_root = workspace_folders.length > 1
-      const folder_results = await Promise.all(
-        workspace_folders.map((folder) =>
-          collect_folder_changes({
-            folder,
-            is_multi_root
-          })
-        )
-      )
-
-      const git_repo_roots = new Map<string, string>()
-      const file_changes: UncommittedFileChange[] = []
-      let is_git_clean = true
-
-      for (let i = 0; i < workspace_folders.length; i++) {
-        const result = folder_results[i]
-        if (!result) continue
-
-        git_repo_roots.set(workspace_folders[i].uri.fsPath, result.repo_root)
-        file_changes.push(...result.file_changes)
-        if (!result.is_clean) {
-          is_git_clean = false
-        }
-      }
-
-      if (git_repo_roots.size === 0) {
-        vscode.window.showWarningMessage(
-          t('common.warning.no-git-repository-found')
+export const new_code_review_command = (): vscode.Disposable => {
+  return vscode.commands.registerCommand(
+    'codeWebChat.newCodeReview',
+    async () => {
+      if (get_code_review_promise_resolve()) {
+        vscode.window.showInformationMessage(
+          t('command.code-review-command.disabled-during-code-review')
         )
         return
       }
 
-      let selected_changes: UncommittedFileChange[] = []
+      const workspace_folders = vscode.workspace.workspaceFolders
+      if (!workspace_folders || workspace_folders.length === 0) {
+        vscode.window.showErrorMessage(
+          t('command.apply-response-command.error.no-workspace-folder')
+        )
+        return
+      }
 
-      if (file_changes.length > 0) {
-        const picked = await show_files_quick_pick(file_changes)
-        if (!picked) {
-          return
-        }
-        if (get_code_review_promise_resolve()) {
-          vscode.window.showInformationMessage(
-            t('command.code-review-command.disabled-during-code-review')
-          )
-          return
-        }
-        selected_changes = picked
+      try {
         if (vscode.workspace.textDocuments.some((doc) => doc.isDirty)) {
           await vscode.workspace.saveAll()
         }
-      }
 
-      const original_states: OriginalFileState[] = (
-        await map_with_concurrency(
-          selected_changes,
-          COLLECT_CONCURRENCY,
-          async (change): Promise<OriginalFileState | null> => {
-            let current_content = change.current_content
-            let file_state: OriginalFileState['file_state'] =
-              change.kind === 'deleted'
-                ? 'deleted'
-                : change.kind === 'staged_new' || change.kind === 'untracked'
-                  ? 'new'
-                  : undefined
-
-            try {
-              current_content = await fs.promises.readFile(
-                change.abs_path,
-                'utf8'
-              )
-              if (change.kind !== 'staged_new' && change.kind !== 'untracked') {
-                if (current_content === change.original_content) {
-                  return null
-                }
-                if (change.kind === 'deleted') {
-                  file_state = undefined
-                }
-              }
-            } catch (err: any) {
-              if (err?.code === 'ENOENT') {
-                if (
-                  change.kind === 'staged_new' ||
-                  change.kind === 'untracked'
-                ) {
-                  return null
-                }
-                file_state = 'deleted'
-                current_content = ''
-              }
-            }
-
-            return {
-              file_path: change.rel_path,
-              workspace_name: change.folder.name,
-              content: change.original_content,
-              file_state,
-              proposed_content: current_content,
-              current_content,
-              unstage_on_undo: change.kind !== 'untracked' ? true : undefined
-            }
-          }
+        const is_multi_root = workspace_folders.length > 1
+        const folder_results = await Promise.all(
+          workspace_folders.map((folder) =>
+            collect_folder_changes({
+              folder,
+              is_multi_root
+            })
+          )
         )
-      ).filter((state): state is OriginalFileState => state !== null)
 
-      await apply_response({
-        response: '',
-        original_states,
-        is_from_code_review_command: true,
-        precomputed_git_baseline: {
-          repo_roots: git_repo_roots,
-          is_clean: is_git_clean
+        const git_repo_roots = new Map<string, string>()
+        const file_changes: UncommittedFileChange[] = []
+        let is_git_clean = true
+
+        for (let i = 0; i < workspace_folders.length; i++) {
+          const result = folder_results[i]
+          if (!result) continue
+
+          git_repo_roots.set(workspace_folders[i].uri.fsPath, result.repo_root)
+          file_changes.push(...result.file_changes)
+          if (!result.is_clean) {
+            is_git_clean = false
+          }
         }
-      })
-    } catch (error) {
-      Logger.error({
-        function_name: 'code_review_command',
-        message: 'Failed to review uncommitted changes',
-        data: error
-      })
-      vscode.window.showErrorMessage(
-        t('command.code-review-command.error.failed', {
-          error: error instanceof Error ? error.message : String(error)
+
+        if (git_repo_roots.size === 0) {
+          vscode.window.showWarningMessage(
+            t('common.warning.no-git-repository-found')
+          )
+          return
+        }
+
+        let selected_changes: UncommittedFileChange[] = []
+
+        if (file_changes.length > 0) {
+          const picked = await show_files_quick_pick(file_changes)
+          if (!picked) {
+            return
+          }
+          if (get_code_review_promise_resolve()) {
+            vscode.window.showInformationMessage(
+              t('command.code-review-command.disabled-during-code-review')
+            )
+            return
+          }
+          selected_changes = picked
+          if (vscode.workspace.textDocuments.some((doc) => doc.isDirty)) {
+            await vscode.workspace.saveAll()
+          }
+        }
+
+        const original_states: OriginalFileState[] = (
+          await map_with_concurrency(
+            selected_changes,
+            COLLECT_CONCURRENCY,
+            async (change): Promise<OriginalFileState | null> => {
+              let current_content = change.current_content
+              let file_state: OriginalFileState['file_state'] =
+                change.kind === 'deleted'
+                  ? 'deleted'
+                  : change.kind === 'staged_new' || change.kind === 'untracked'
+                    ? 'new'
+                    : undefined
+
+              try {
+                current_content = await fs.promises.readFile(
+                  change.abs_path,
+                  'utf8'
+                )
+                if (
+                  change.kind !== 'staged_new' &&
+                  change.kind !== 'untracked'
+                ) {
+                  if (current_content === change.original_content) {
+                    return null
+                  }
+                  if (change.kind === 'deleted') {
+                    file_state = undefined
+                  }
+                }
+              } catch (err: any) {
+                if (err?.code === 'ENOENT') {
+                  if (
+                    change.kind === 'staged_new' ||
+                    change.kind === 'untracked'
+                  ) {
+                    return null
+                  }
+                  file_state = 'deleted'
+                  current_content = ''
+                }
+              }
+
+              return {
+                file_path: change.rel_path,
+                workspace_name: change.folder.name,
+                content: change.original_content,
+                file_state,
+                proposed_content: current_content,
+                current_content,
+                unstage_on_undo: change.kind !== 'untracked' ? true : undefined
+              }
+            }
+          )
+        ).filter((state): state is OriginalFileState => state !== null)
+
+        await apply_response({
+          response: '',
+          original_states,
+          is_from_code_review_command: true,
+          precomputed_git_baseline: {
+            repo_roots: git_repo_roots,
+            is_clean: is_git_clean
+          }
         })
-      )
+      } catch (error) {
+        Logger.error({
+          function_name: 'new_code_review_command',
+          message: 'Failed to review uncommitted changes',
+          data: error
+        })
+        vscode.window.showErrorMessage(
+          t('command.code-review-command.error.failed', {
+            error: error instanceof Error ? error.message : String(error)
+          })
+        )
+      }
     }
-  })
+  )
 }

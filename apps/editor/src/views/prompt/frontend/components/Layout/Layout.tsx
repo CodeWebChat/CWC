@@ -44,7 +44,15 @@ export const Layout: React.FC<Props> = (props) => {
             <span className={cn('codicon', 'codicon-add')} />
           </button>
           {(is_hovered || is_focused) && (
-            <Tooltip message={t('layout.new-code-review')} position="left" />
+            <Tooltip
+              message={
+                has_git_repository
+                  ? t('layout.new-code-review')
+                  : t('layout.git-repository-required')
+              }
+              theme={!has_git_repository ? 'warning' : undefined}
+              position="left"
+            />
           )}
         </div>
       </div>

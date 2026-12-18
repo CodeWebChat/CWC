@@ -72,7 +72,6 @@ export const PromptAttachments: React.FC<Props> = (props) => {
             message={props.translations.context_is_empty}
             position="bottom"
             align="left"
-            is_warning
             theme="warning"
             translate={{ x: -2, y: 1 }}
             offset={7}

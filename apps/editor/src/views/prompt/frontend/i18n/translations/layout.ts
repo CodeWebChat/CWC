@@ -16,5 +16,23 @@ export const layout = {
     cs: 'Nová kontrola kódu',
     hu: 'Új kódellenőrzés',
     bg: 'Нов преглед на кода'
+  },
+  'layout.git-repository-required': {
+    en: 'Git repository required',
+    pl: 'Wymagane repozytorium Git',
+    'zh-cn': '需要 Git 仓库',
+    ja: 'Git リポジトリが必要です',
+    'zh-tw': '需要 Git 儲存庫',
+    de: 'Git-Repository erforderlich',
+    es: 'Se requiere un repositorio Git',
+    fr: 'Dépôt Git requis',
+    'pt-br': 'Repositório Git necessário',
+    ru: 'Требуется репозиторий Git',
+    ko: 'Git 저장소가 필요합니다',
+    it: 'Repository Git richiesto',
+    tr: 'Git deposu gerekli',
+    cs: 'Vyžadován Git repozitář',
+    hu: 'Git tároló szükséges',
+    bg: 'Изисква се Git хранилище'
   }
 } as const

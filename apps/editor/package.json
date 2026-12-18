@@ -410,8 +410,8 @@
         "category": "%codeWebChat.category%"
       },
       {
-        "command": "codeWebChat.codeReview",
-        "title": "%codeWebChat.codeReview.title%",
+        "command": "codeWebChat.newCodeReview",
+        "title": "%codeWebChat.newCodeReview.title%",
         "category": "%codeWebChat.category%"
       },
       {
