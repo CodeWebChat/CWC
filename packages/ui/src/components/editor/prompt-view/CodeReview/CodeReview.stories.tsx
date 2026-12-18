@@ -122,8 +122,7 @@ const InteractiveCodeReview = (props: any) => {
           props.instructions !== undefined &&
           trimmed === props.instructions.trim()
         set_code_review_description(
-          !is_identical &&
-            (trimmed.length > 0 || Boolean(props.instructions?.trim()))
+          !is_identical && (trimmed.length > 0 || !!props.instructions?.trim())
             ? trimmed
             : undefined
         )

@@ -91,7 +91,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   private _is_non_empty_code_review_item(item: CodeReviewListItem): boolean {
     return item.files !== undefined
       ? item.files.length > 0
-      : Boolean(item.response.trim())
+      : item.response.trim().length > 0
   }
 
   public update_code_review_list(params?: { skip_webview_update?: boolean }) {

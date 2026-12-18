@@ -16,7 +16,7 @@ export const handle_edit_code_review_description = async (
       trimmed === simplified_instructions)
   const code_review_description =
     !is_identical_to_instructions &&
-    (trimmed.length > 0 || Boolean(simplified_instructions))
+    (trimmed.length > 0 || !!simplified_instructions)
       ? trimmed
       : undefined
 

@@ -170,7 +170,7 @@ export const setup_apply_response = (params: {
         params.prompt_view_provider.code_review_list.filter((item) =>
           item.files !== undefined
             ? item.files.length > 0
-            : Boolean(item.response.trim())
+            : item.response.trim().length > 0
         )
       let is_history_changed =
         filtered_code_review_list.length !==

@@ -71,7 +71,7 @@ export const use_code_review_manager = (vscode: any) => {
       (trimmed === instructions.trim() || trimmed === simplified_instructions)
     const next_code_review_description =
       !is_identical_to_instructions &&
-      (trimmed.length > 0 || Boolean(simplified_instructions))
+      (trimmed.length > 0 || !!simplified_instructions)
         ? trimmed
         : undefined
 
