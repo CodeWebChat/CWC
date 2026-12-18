@@ -95,17 +95,17 @@ export const Footer: React.FC<Props> = (props) => {
         />
         <CompactableActionButton
           is_compact={compact_step >= 4}
-          on_click={on_review_click}
-          disabled={!has_git_repository}
-          codicon="add"
-          label={t('footer.action.new-review')}
-        />
-        <CompactableActionButton
-          is_compact={compact_step >= 5}
           on_click={on_run_agent_click}
           codicon="terminal"
           label={t('footer.action.run-agent')}
           tooltip_align="right"
+        />
+        <CompactableActionButton
+          is_compact={compact_step >= 5}
+          on_click={on_review_click}
+          disabled={!has_git_repository}
+          codicon="add"
+          label={t('footer.action.new-review')}
         />
       </div>
     </div>
