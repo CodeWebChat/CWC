@@ -710,8 +710,10 @@ export const Prompt = () => {
                   ),
                   no_description: t('code-review.no-description'),
                   restore_original: t('code-review.restore-original'),
-                  generate: t('code-review.generate')
+                  generate: t('code-review.generate'),
+                  run_agent: t('footer.action.run-agent')
                 }}
+                on_run_agent={handle_run_agent_action_click}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}
                 web_configuration_details={web_configuration_details}

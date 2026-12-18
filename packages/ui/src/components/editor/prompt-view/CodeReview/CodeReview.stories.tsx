@@ -114,6 +114,7 @@ const InteractiveCodeReview = (props: any) => {
         no_description: 'No description',
         restore_original: 'Restore original',
         generate: 'Generate',
+        run_agent: 'Run agent',
         ...props.translations
       }}
       on_edit_code_review_description={(value) => {
@@ -138,6 +139,7 @@ const InteractiveCodeReview = (props: any) => {
       on_discard_user_changes={log_action('on_discard_user_changes')}
       on_preview_generated_code={log_action('on_preview_generated_code')}
       on_fix_all_failed={log_action('on_fix_all_failed')}
+      on_run_agent={log_action('on_run_agent')}
     />
   )
 }

@@ -16,6 +16,7 @@ import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
 import { Textarea, TextareaActionButton } from '../../common/Textarea'
 import { ChatbotIcon } from '../../common/ChatbotIcon'
+import { DimmedTextButton } from '../../common/DimmedTextButton'
 import { StatusBar } from '../StatusBar'
 
 type Props = {
@@ -55,6 +56,7 @@ type Props = {
   created_at?: number
   on_edit_code_review_description: (value: string) => void
   on_generate_code_review_description: () => void
+  on_run_agent?: () => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -70,6 +72,7 @@ type Props = {
     no_description: string
     restore_original: string
     generate: string
+    run_agent: string
   }
 }
 
@@ -582,7 +585,12 @@ export const CodeReview: FC<Props> = (props) => {
           )}
           {files_in_code_review.length === 0 && (
             <div className={styles.empty}>
-              {props.translations.no_changes_to_review_yet}
+              <div>{props.translations.no_changes_to_review_yet}</div>
+              {props.on_run_agent && (
+                <DimmedTextButton on_click={props.on_run_agent}>
+                  {props.translations.run_agent}
+                </DimmedTextButton>
+              )}
             </div>
           )}
         </div>
