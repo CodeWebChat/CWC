@@ -49,6 +49,7 @@ export interface IWorkspaceProvider {
     file_path: string
     is_directory?: boolean
   }): boolean
+  is_path_hidden(params: { file_path: string }): boolean
   is_path_ignored(params: {
     file_path: string
     is_directory?: boolean
@@ -410,8 +411,7 @@ export class WorkspaceProvider
       return
     }
 
-    const relative_path = path.relative(workspace_root, changed_file_path)
-    if (relative_path.split(/[/\\]/).includes('.git')) {
+    if (this.is_path_hidden({ file_path: changed_file_path })) {
       return
     }
 
@@ -459,8 +459,7 @@ export class WorkspaceProvider
       return
     }
 
-    const relative_path = path.relative(workspace_root, created_file_path)
-    if (relative_path.split(/[/\\]/).includes('.git')) {
+    if (this.is_path_hidden({ file_path: created_file_path })) {
       return
     }
 
@@ -777,7 +776,10 @@ export class WorkspaceProvider
     const result: (FilteredDirectoryEntry & { is_ignored: boolean })[] = []
 
     for (const entry of dir_entries) {
-      if (entry.isSymbolicLink() || entry.name === '.git') {
+      if (
+        entry.isSymbolicLink() ||
+        this._ignore_manager.is_hidden_name(entry.name)
+      ) {
         continue
       }
 
@@ -819,13 +821,11 @@ export class WorkspaceProvider
         return []
       }
 
-      const relative_dir_path = path.relative(workspace_root, params.dir_path)
-      if (
-        relative_dir_path &&
-        relative_dir_path.split(/[/\\]/).includes('.git')
-      ) {
+      if (this.is_path_hidden({ file_path: params.dir_path })) {
         return []
       }
+
+      const relative_dir_path = path.relative(workspace_root, params.dir_path)
 
       if (
         is_selected_files_view &&
@@ -981,6 +981,10 @@ export class WorkspaceProvider
     workspace_root?: string
   }): boolean {
     return this._ignore_manager.is_excluded(params)
+  }
+
+  is_path_hidden(params: { file_path: string }): boolean {
+    return this._ignore_manager.is_path_hidden(params)
   }
 
   is_path_ignored(params: {

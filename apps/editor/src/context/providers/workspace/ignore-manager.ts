@@ -5,6 +5,8 @@ import { IGNORED_LOCK_FILES } from '@/constants/ignored-lock-files'
 import { Logger } from '@shared/utils/logger'
 import { Ignore, prefix_gitignore_rules } from '@/context/utils/ignore'
 
+const HIDDEN_ENTRIES_SET = new Set(['.git', '.DS_Store', 'node_modules'])
+
 export const to_ignore_target = (params: {
   target_path: string
   is_directory: boolean
@@ -28,11 +30,7 @@ export interface IgnoreManagerDeps {
 
 export class IgnoreManager implements vscode.Disposable {
   private _workspace_gitignores = new Map<string, Ignore>()
-  private _default_ignore_patterns = new Ignore().add([
-    'node_modules',
-    '.DS_Store',
-    ...IGNORED_LOCK_FILES
-  ])
+  private _default_ignore_patterns = new Ignore().add([...IGNORED_LOCK_FILES])
   private _gitignore_watcher: vscode.FileSystemWatcher
   private _gitignore_load_version = 0
   private _pending_gitignore_reconcile = false
@@ -105,7 +103,7 @@ export class IgnoreManager implements vscode.Disposable {
           for (const entry of entries) {
             if (entry.isSymbolicLink()) continue
 
-            if (entry.name === '.git' || entry.name === 'node_modules') continue
+            if (HIDDEN_ENTRIES_SET.has(entry.name)) continue
 
             const full_path = path.join(dir_path, entry.name)
 
@@ -169,6 +167,29 @@ export class IgnoreManager implements vscode.Disposable {
     this._deps.on_ignore_rules_changed(should_reconcile)
   }
 
+  is_hidden_name(name: string): boolean {
+    return HIDDEN_ENTRIES_SET.has(name)
+  }
+
+  is_path_hidden(params: { file_path: string }): boolean {
+    const workspace_root = this._deps.get_workspace_root_for_file(
+      params.file_path
+    )
+    if (!workspace_root) {
+      const basename = path.basename(params.file_path)
+      return !!basename && HIDDEN_ENTRIES_SET.has(basename)
+    }
+
+    const relative_path = path.relative(workspace_root, params.file_path)
+    if (!relative_path || relative_path.trim() === '') {
+      return false
+    }
+
+    return relative_path
+      .split(/[/\\]/)
+      .some((part) => HIDDEN_ENTRIES_SET.has(part))
+  }
+
   is_excluded(params: {
     relative_path: string
     workspace_root?: string
@@ -177,7 +198,11 @@ export class IgnoreManager implements vscode.Disposable {
       return false
     }
 
-    if (params.relative_path.split(/[/\\]/).some((part) => part === '.git')) {
+    if (
+      params.relative_path
+        .split(/[/\\]/)
+        .some((part) => HIDDEN_ENTRIES_SET.has(part))
+    ) {
       return true
     }
 
@@ -199,6 +224,10 @@ export class IgnoreManager implements vscode.Disposable {
     is_directory: boolean
     include_gitignore: boolean
   }): boolean {
+    if (this.is_path_hidden({ file_path: params.file_path })) {
+      return true
+    }
+
     const workspace_root = this._deps.get_workspace_root_for_file(
       params.file_path
     )
@@ -214,13 +243,6 @@ export class IgnoreManager implements vscode.Disposable {
 
     const relative_path = path.relative(workspace_root, params.file_path)
     if (!relative_path || relative_path.trim() === '') return false
-
-    if (
-      params.include_gitignore &&
-      relative_path.split(/[/\\]/).some((part) => part === '.git')
-    ) {
-      return true
-    }
 
     const target = to_ignore_target({
       target_path: relative_path,

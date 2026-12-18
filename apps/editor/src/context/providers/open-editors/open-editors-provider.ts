@@ -187,7 +187,10 @@ export class OpenEditorsProvider
       const workspace_root =
         this._workspace_provider.get_workspace_root_for_file(file_path)
 
-      if (!workspace_root) {
+      if (
+        !workspace_root ||
+        this._workspace_provider.is_path_hidden({ file_path })
+      ) {
         continue
       }
 
