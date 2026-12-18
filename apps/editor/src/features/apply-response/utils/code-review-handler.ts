@@ -10,6 +10,7 @@ import {
 } from '@shared/types/code-review-list-item'
 import { undo_files } from './file-operations'
 import { code_review } from './code-review'
+import { PrecomputedGitBaseline } from './code-review/types'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { update_undo_button_state } from './state-manager'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
@@ -42,6 +43,7 @@ export const code_review_handler = async (params: {
   is_code_at_cursor?: boolean
   is_from_agentic_cli?: boolean
   is_from_code_review_command?: boolean
+  precomputed_git_baseline?: PrecomputedGitBaseline
   sandbox_dir?: string
   on_code_review_started?: () => void
   on_kept?: (params: {
@@ -79,6 +81,7 @@ export const code_review_handler = async (params: {
       workspace_provider: params.workspace_provider,
       is_from_agentic_cli: params.is_from_agentic_cli,
       is_from_code_review_command: params.is_from_code_review_command,
+      precomputed_git_baseline: params.precomputed_git_baseline,
       sandbox_dir: params.sandbox_dir,
       on_code_review_started: params.on_code_review_started,
       skip_finish_message: true
@@ -379,6 +382,8 @@ const sync_workspace_selection_for_states = async (params: {
   workspace_provider: WorkspaceProvider
   states: OriginalFileState[]
 }) => {
+  if (params.states.length === 0) return
+
   const { workspace_map, default_workspace } = get_workspace_map_and_default()
   const paths = new Set<string>()
 
@@ -401,6 +406,8 @@ const sync_workspace_selection_for_states = async (params: {
     add(state.new_file_path, state.new_workspace_name ?? state.workspace_name)
     add(state.file_path_to_restore, state.restore_workspace_name)
   }
+
+  if (paths.size === 0) return
 
   await params.workspace_provider.sync_externally_changed_paths([...paths])
 }

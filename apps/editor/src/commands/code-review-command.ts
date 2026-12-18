@@ -5,7 +5,6 @@ import { execFile } from 'child_process'
 import { apply_response } from '@/features/apply-response/apply-response'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
 import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review'
-import { is_git_repository } from '@/utils/git-utils'
 import { is_binary_file } from '@/utils/is-binary'
 import { Logger } from '@shared/utils/logger'
 import { t } from '@/i18n'
@@ -178,55 +177,99 @@ const parse_raw_diff_entries = (
 const collect_folder_changes = async (params: {
   folder: vscode.WorkspaceFolder
   is_multi_root: boolean
-}): Promise<UncommittedFileChange[]> => {
+}): Promise<{
+  repo_root: string
+  file_changes: UncommittedFileChange[]
+  is_clean: boolean
+} | null> => {
   const cwd = params.folder.uri.fsPath
   const file_changes: UncommittedFileChange[] = []
 
-  const { ref: base_ref } = await get_base_ref(cwd)
+  const diff_args = (ref: string) => [
+    '-c',
+    'core.quotepath=false',
+    'diff',
+    '--raw',
+    '--no-renames',
+    '--relative',
+    '-z',
+    ref,
+    '--',
+    '.'
+  ]
 
-  let raw_diff_output = ''
-  try {
-    raw_diff_output = await exec_git(
+  const [toplevel_res, head_diff_res, untracked_res] = await Promise.all([
+    exec_git(['rev-parse', '--show-toplevel'], cwd)
+      .then((stdout) => stdout.trim())
+      .catch(() => null),
+    exec_git(diff_args('HEAD'), cwd)
+      .then((stdout) => ({ ok: true as const, stdout }))
+      .catch((err: any) =>
+        err.code === 1 && err.stdout
+          ? { ok: true as const, stdout: err.stdout.toString() as string }
+          : { ok: false as const, error: err }
+      ),
+    exec_git(
       [
         '-c',
         'core.quotepath=false',
-        'diff',
-        '--raw',
-        '--no-renames',
-        '--relative',
+        'ls-files',
         '-z',
-        base_ref,
+        '--others',
+        '--exclude-standard',
         '--',
         '.'
       ],
       cwd
     )
-  } catch (err: any) {
-    if (err.code === 1 && err.stdout) {
-      raw_diff_output = err.stdout.toString()
-    } else {
-      throw err
+      .then((stdout) => ({ ok: true as const, stdout }))
+      .catch((error) => ({ ok: false as const, error }))
+  ])
+
+  if (!toplevel_res) {
+    return null
+  }
+
+  const repo_root = path.resolve(toplevel_res)
+
+  if (!untracked_res.ok) {
+    throw untracked_res.error
+  }
+
+  let base_ref = 'HEAD'
+  let raw_diff_output = ''
+
+  if (head_diff_res.ok) {
+    raw_diff_output = head_diff_res.stdout
+  } else {
+    const resolved_base = await get_base_ref(cwd)
+    base_ref = resolved_base.ref
+    if (resolved_base.has_head) {
+      throw head_diff_res.error
+    }
+    try {
+      raw_diff_output = await exec_git(diff_args(base_ref), cwd)
+    } catch (err: any) {
+      if (err.code === 1 && err.stdout) {
+        raw_diff_output = err.stdout.toString()
+      } else {
+        throw err
+      }
     }
   }
 
-  const untracked_output = await exec_git(
-    [
-      '-c',
-      'core.quotepath=false',
-      'ls-files',
-      '-z',
-      '--others',
-      '--exclude-standard',
-      '--',
-      '.'
-    ],
-    cwd
-  )
-
   const raw_entries = parse_raw_diff_entries(raw_diff_output)
-  const untracked_rel_paths = untracked_output
+  const untracked_rel_paths = untracked_res.stdout
     .split('\0')
     .filter((f) => f.length > 0)
+
+  if (raw_entries.length === 0 && untracked_rel_paths.length === 0) {
+    return {
+      repo_root,
+      file_changes: [],
+      is_clean: true
+    }
+  }
 
   const seen_rel_paths = new Set<string>(raw_entries.map((e) => e.rel_path))
 
@@ -410,7 +453,11 @@ const collect_folder_changes = async (params: {
     }
   }
 
-  return file_changes
+  return {
+    repo_root,
+    file_changes,
+    is_clean: false
+  }
 }
 
 const show_files_quick_pick = async (
@@ -517,30 +564,40 @@ export const code_review_command = (): vscode.Disposable => {
     }
 
     try {
-      await vscode.workspace.saveAll()
+      if (vscode.workspace.textDocuments.some((doc) => doc.isDirty)) {
+        await vscode.workspace.saveAll()
+      }
 
-      const git_statuses = await Promise.all(
-        workspace_folders.map((folder) => is_git_repository(folder))
+      const is_multi_root = workspace_folders.length > 1
+      const folder_results = await Promise.all(
+        workspace_folders.map((folder) =>
+          collect_folder_changes({
+            folder,
+            is_multi_root
+          })
+        )
       )
 
-      if (!git_statuses.some(Boolean)) {
+      const git_repo_roots = new Map<string, string>()
+      const file_changes: UncommittedFileChange[] = []
+      let is_git_clean = true
+
+      for (let i = 0; i < workspace_folders.length; i++) {
+        const result = folder_results[i]
+        if (!result) continue
+
+        git_repo_roots.set(workspace_folders[i].uri.fsPath, result.repo_root)
+        file_changes.push(...result.file_changes)
+        if (!result.is_clean) {
+          is_git_clean = false
+        }
+      }
+
+      if (git_repo_roots.size === 0) {
         vscode.window.showWarningMessage(
           t('common.warning.no-git-repository-found')
         )
         return
-      }
-
-      const is_multi_root = workspace_folders.length > 1
-      const file_changes: UncommittedFileChange[] = []
-
-      for (let i = 0; i < workspace_folders.length; i++) {
-        if (!git_statuses[i]) continue
-
-        const folder_changes = await collect_folder_changes({
-          folder: workspace_folders[i],
-          is_multi_root
-        })
-        file_changes.push(...folder_changes)
       }
 
       let selected_changes: UncommittedFileChange[] = []
@@ -557,7 +614,9 @@ export const code_review_command = (): vscode.Disposable => {
           return
         }
         selected_changes = picked
-        await vscode.workspace.saveAll()
+        if (vscode.workspace.textDocuments.some((doc) => doc.isDirty)) {
+          await vscode.workspace.saveAll()
+        }
       }
 
       const original_states: OriginalFileState[] = (
@@ -615,7 +674,11 @@ export const code_review_command = (): vscode.Disposable => {
       await apply_response({
         response: '',
         original_states,
-        is_from_code_review_command: true
+        is_from_code_review_command: true,
+        precomputed_git_baseline: {
+          repo_roots: git_repo_roots,
+          is_clean: is_git_clean
+        }
       })
     } catch (error) {
       Logger.error({

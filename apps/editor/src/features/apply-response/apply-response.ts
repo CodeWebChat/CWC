@@ -659,6 +659,7 @@ export const setup_apply_response = (params: {
           is_code_at_cursor,
           is_from_agentic_cli: args?.is_from_agentic_cli,
           is_from_code_review_command: args?.is_from_code_review_command,
+          precomputed_git_baseline: args?.precomputed_git_baseline,
           sandbox_dir: args?.sandbox_dir ?? sandbox_session?.sandbox_dir,
           on_code_review_started:
             args?.on_code_review_started ??

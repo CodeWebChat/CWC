@@ -20,7 +20,7 @@ import {
   show_diff_with_actions,
   wait_for_code_review_decision
 } from './vscode-ui'
-import { PreparedFile, CodeReviewFile } from './types'
+import { PreparedFile, CodeReviewFile, PrecomputedGitBaseline } from './types'
 import { ItemInCodeReview } from '@shared/types/file-in-code-review'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import { get_workspace_map_and_default } from '../workspace'
@@ -39,6 +39,7 @@ export const code_review = async (params: {
   workspace_provider: WorkspaceProvider
   is_from_agentic_cli?: boolean
   is_from_code_review_command?: boolean
+  precomputed_git_baseline?: PrecomputedGitBaseline
   sandbox_dir?: string
   on_code_review_started?: () => void
   skip_finish_message?: boolean
@@ -158,7 +159,8 @@ export const code_review = async (params: {
       default_workspace,
       created_at: params.created_at,
       workspace_provider: params.workspace_provider,
-      is_from_code_review_command: params.is_from_code_review_command
+      is_from_code_review_command: params.is_from_code_review_command,
+      precomputed_git_baseline: params.precomputed_git_baseline
     })
 
     create_temp_files_with_original_content(prepared_files)

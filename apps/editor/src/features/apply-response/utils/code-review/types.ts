@@ -30,3 +30,8 @@ export type PreparedFile = {
   file_exists: boolean
   content_to_restore?: string
 }
+
+export type PrecomputedGitBaseline = {
+  repo_roots: Map<string, string>
+  is_clean: boolean
+}

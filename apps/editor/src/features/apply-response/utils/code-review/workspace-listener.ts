@@ -5,7 +5,7 @@ import { execFile } from 'child_process'
 import * as vscode from 'vscode'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { PreparedFile, CodeReviewFile } from './types'
+import { PreparedFile, CodeReviewFile, PrecomputedGitBaseline } from './types'
 import { get_diff_stats } from './diff-utils'
 import { remove_directory_if_empty } from '../file-operations'
 import { CodeReviewListItem } from '@shared/types/code-review-list-item'
@@ -145,6 +145,7 @@ export const setup_workspace_listeners = async (params: {
   created_at?: number
   workspace_provider: WorkspaceProvider
   is_from_code_review_command?: boolean
+  precomputed_git_baseline?: PrecomputedGitBaseline
 }) => {
   const deleted_files_content_cache = new Map<string, string>()
   const baseline_uncommitted_contents = new Map<string, string>()
@@ -257,112 +258,128 @@ export const setup_workspace_listeners = async (params: {
     return undefined
   }
 
-  const workspace_folders = vscode.workspace.workspaceFolders ?? []
-  await Promise.all(
-    workspace_folders.map(async (folder) => {
-      if (!(await is_git_repository(folder))) return
-      const cwd = folder.uri.fsPath
-      let repo_root = cwd
-      try {
-        const toplevel_buf = await exec_git_buffer(
-          ['rev-parse', '--show-toplevel'],
-          cwd
-        )
-        const toplevel = toplevel_buf.toString('utf8').trim()
-        if (toplevel) {
-          repo_root = path.resolve(toplevel)
-        }
-      } catch {
-        // Fallback to workspace folder
-      }
+  if (params.precomputed_git_baseline?.is_clean) {
+    for (const [cwd, repo_root] of params.precomputed_git_baseline.repo_roots) {
       git_repo_roots.set(cwd, repo_root)
-      try {
-        const status_buf = await exec_git_buffer(
-          [
-            '-c',
-            'core.quotepath=false',
-            'status',
-            '--porcelain',
-            '-z',
-            '-uall',
-            '--',
-            '.'
-          ],
-          cwd
-        )
-        const tokens = status_buf.toString('utf8').split('\0')
-        let i = 0
-        while (i < tokens.length) {
-          const token = tokens[i]
-          if (!token || token.length < 4) {
-            i++
-            continue
+    }
+  } else {
+    const workspace_folders = vscode.workspace.workspaceFolders ?? []
+    await Promise.all(
+      workspace_folders.map(async (folder) => {
+        const cwd = folder.uri.fsPath
+        let repo_root: string
+        if (params.precomputed_git_baseline) {
+          const known_root = params.precomputed_git_baseline.repo_roots.get(cwd)
+          if (!known_root) return
+          repo_root = known_root
+        } else {
+          if (!(await is_git_repository(folder))) return
+          repo_root = cwd
+          try {
+            const toplevel_buf = await exec_git_buffer(
+              ['rev-parse', '--show-toplevel'],
+              cwd
+            )
+            const toplevel = toplevel_buf.toString('utf8').trim()
+            if (toplevel) {
+              repo_root = path.resolve(toplevel)
+            }
+          } catch {
+            // Fallback to workspace folder
           }
-          const xy = token.slice(0, 2)
-          const rel_path = token.slice(3)
-          const is_rename_or_copy =
-            xy[0] === 'R' || xy[0] === 'C' || xy[1] === 'R' || xy[1] === 'C'
-          const orig_rel_path = is_rename_or_copy ? tokens[i + 1] : undefined
-          i += is_rename_or_copy ? 2 : 1
+        }
+        git_repo_roots.set(cwd, repo_root)
+        try {
+          const status_buf = await exec_git_buffer(
+            [
+              '-c',
+              'core.quotepath=false',
+              'status',
+              '--porcelain',
+              '-z',
+              '-uall',
+              '--',
+              '.'
+            ],
+            cwd
+          )
+          const tokens = status_buf.toString('utf8').split('\0')
+          let i = 0
+          while (i < tokens.length) {
+            const token = tokens[i]
+            if (!token || token.length < 4) {
+              i++
+              continue
+            }
+            const xy = token.slice(0, 2)
+            const rel_path = token.slice(3)
+            const is_rename_or_copy =
+              xy[0] === 'R' || xy[0] === 'C' || xy[1] === 'R' || xy[1] === 'C'
+            const orig_rel_path = is_rename_or_copy ? tokens[i + 1] : undefined
+            i += is_rename_or_copy ? 2 : 1
 
-          if (
-            orig_rel_path &&
-            (xy[0] === 'R' || xy[1] === 'R') &&
-            !is_binary_file(orig_rel_path)
-          ) {
-            const orig_abs_path = vscode.Uri.file(
-              path.join(repo_root, orig_rel_path)
+            if (
+              orig_rel_path &&
+              (xy[0] === 'R' || xy[1] === 'R') &&
+              !is_binary_file(orig_rel_path)
+            ) {
+              const orig_abs_path = vscode.Uri.file(
+                path.join(repo_root, orig_rel_path)
+              ).fsPath
+              if (
+                !params.prepared_files.some(
+                  (pf) => pf.sanitized_path === orig_abs_path
+                ) &&
+                !fs.existsSync(orig_abs_path)
+              ) {
+                baseline_deleted_files.add(orig_abs_path)
+              }
+            }
+
+            const abs_path = vscode.Uri.file(
+              path.join(repo_root, rel_path)
             ).fsPath
             if (
-              !params.prepared_files.some(
-                (pf) => pf.sanitized_path === orig_abs_path
-              ) &&
-              !fs.existsSync(orig_abs_path)
+              params.prepared_files.some((pf) => pf.sanitized_path === abs_path)
             ) {
-              baseline_deleted_files.add(orig_abs_path)
-            }
-          }
-
-          const abs_path = vscode.Uri.file(
-            path.join(repo_root, rel_path)
-          ).fsPath
-          if (
-            params.prepared_files.some((pf) => pf.sanitized_path === abs_path)
-          ) {
-            continue
-          }
-          const rel_from_cwd = normalize_path(path.relative(cwd, abs_path))
-          if (should_ignore_path(abs_path, rel_from_cwd, cwd)) {
-            continue
-          }
-          if (is_binary_file(rel_path)) {
-            continue
-          }
-
-          if (xy[1] === 'D' || (xy[0] === 'D' && !fs.existsSync(abs_path))) {
-            baseline_deleted_files.add(abs_path)
-            continue
-          }
-
-          try {
-            const stat = await fs.promises.lstat(abs_path)
-            if (!stat.isFile() || stat.size > MAX_EXTERNAL_FILE_BYTES) {
               continue
             }
-            const buffer = await fs.promises.readFile(abs_path)
-            if (is_binary_file(abs_path, buffer)) {
+            const rel_from_cwd = normalize_path(path.relative(cwd, abs_path))
+            if (should_ignore_path(abs_path, rel_from_cwd, cwd)) {
               continue
             }
-            baseline_uncommitted_contents.set(abs_path, buffer.toString('utf8'))
-          } catch {
-            // Ignore unreadable files
+            if (is_binary_file(rel_path)) {
+              continue
+            }
+
+            if (xy[1] === 'D' || (xy[0] === 'D' && !fs.existsSync(abs_path))) {
+              baseline_deleted_files.add(abs_path)
+              continue
+            }
+
+            try {
+              const stat = await fs.promises.lstat(abs_path)
+              if (!stat.isFile() || stat.size > MAX_EXTERNAL_FILE_BYTES) {
+                continue
+              }
+              const buffer = await fs.promises.readFile(abs_path)
+              if (is_binary_file(abs_path, buffer)) {
+                continue
+              }
+              baseline_uncommitted_contents.set(
+                abs_path,
+                buffer.toString('utf8')
+              )
+            } catch {
+              // Ignore unreadable files
+            }
           }
+        } catch {
+          // Ignore git status failures
         }
-      } catch {
-        // Ignore git status failures
-      }
-    })
-  )
+      })
+    )
+  }
 
   const remove_from_code_review = (
     file_path: string,

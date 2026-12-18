@@ -2,6 +2,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { OriginalFileState } from '../types/original-file-state'
+import { PrecomputedGitBaseline } from '../utils/code-review/types'
 import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
@@ -69,6 +70,7 @@ export type ApplyResponseArgs = {
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
   is_from_code_review_command?: boolean
+  precomputed_git_baseline?: PrecomputedGitBaseline
   edit_format?: string
   tab_id?: number
   sandbox_dir?: string
