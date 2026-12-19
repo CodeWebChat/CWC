@@ -11,25 +11,31 @@ export const AGENTS = {
   Antigravity: {
     docs_url: 'https://antigravity.google/docs/cli/headless/',
     homepage_url: 'https://antigravity.google/product/antigravity-cli/',
-    flags_placeholder: "--model 'Gemini 4 Hydrogen (Medium)'",
+    flags_placeholder: "--model 'Gemini Hydrogen (Medium)'",
     example_flags: [
-      "--model 'Gemini 4 Neon (XHigh)'",
-      "--model 'Gemini 4 Neon (High)'",
-      "--model 'Gemini 4 Neon (Medium)'",
-      "--model 'Gemini 4 Neon (Low)'",
-      "--model 'Gemini 4 Carbon (High)'",
-      "--model 'Gemini 4 Carbon (Medium)'",
-      "--model 'Gemini 4 Carbon (Low)'",
-      "--model 'Gemini 4 Argon (High)'",
-      "--model 'Gemini 4 Argon (Medium)'",
-      "--model 'Gemini 4 Argon (Low)'",
-      "--model 'Gemini 4 Hydrogen (XHigh)'",
-      "--model 'Gemini 4 Hydrogen (High)'",
-      "--model 'Gemini 4 Hydrogen (Medium)'",
-      "--model 'Gemini 4 Hydrogen (Low)'",
+      "--model 'Gemini Neon (XHigh)'",
+      "--model 'Gemini Neon (High)'",
+      "--model 'Gemini Neon (Medium)'",
+      "--model 'Gemini Neon (Low)'",
+
+      "--model 'Gemini Carbon (High)'",
+      "--model 'Gemini Carbon (Medium)'",
+      "--model 'Gemini Carbon (Low)'",
+
+      "--model 'Gemini Helium (XHigh)'",
+      "--model 'Gemini Helium (High)'",
+      "--model 'Gemini Helium (Medium)'",
+      "--model 'Gemini Helium (Low)'",
+
+      "--model 'Gemini Hydrogen (XHigh)'",
+      "--model 'Gemini Hydrogen (High)'",
+      "--model 'Gemini Hydrogen (Medium)'",
+      "--model 'Gemini Hydrogen (Low)'",
+
       '--model Claude Opus 5.5 (High)',
       '--model Claude Opus 5.5 (Medium)',
       '--model Claude Opus 5.5 (Low)',
+
       '--model Claude Sonnet 5.5 (High)',
       '--model Claude Sonnet 5.5 (Medium)',
       '--model Claude Sonnet 5.5 (Low)'

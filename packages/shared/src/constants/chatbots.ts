@@ -31,20 +31,30 @@ export const CHATBOTS = {
       'url-context': 'URL context'
     },
     models: {
-      'gemini-4-carbon': {
-        label: 'Gemini 4 Carbon',
+      'gemini-carbon': {
+        label: 'Gemini Carbon',
         supported_reasoning_efforts: ['Low', 'Medium', 'High']
       },
-      'gemini-4-argon': {
-        label: 'Gemini 4 Argon',
+      'gemini-argon': {
+        label: 'Gemini Argon',
         supported_reasoning_efforts: ['Low', 'Medium', 'High']
       },
-      'gemini-4-neon': {
-        label: 'Gemini 4 Neon',
+      'gemini-neon': {
+        label: 'Gemini Neon',
         supported_reasoning_efforts: ['Low', 'Medium', 'High', 'Extra High']
       },
-      'gemini-4-hydrogen': {
-        label: 'Gemini 4 Hydrogen',
+      'gemini-helium': {
+        label: 'Gemini Hydrogen',
+        supported_reasoning_efforts: [
+          'Minimal',
+          'Low',
+          'Medium',
+          'High',
+          'Extra High'
+        ]
+      },
+      'gemini-hydrogen': {
+        label: 'Gemini Hydrogen',
         supported_reasoning_efforts: ['Low', 'Medium', 'High', 'Extra High']
       },
       'gemini-pro-latest': {
@@ -110,7 +120,7 @@ export const CHATBOTS = {
     supports_reasoning_effort: true,
     supported_reasoning_efforts: ['Low', 'Medium', 'High'],
     models: {
-      hydrogen: { label: 'Hydrogen' },
+      helium: { label: 'Helium' },
       neon: { label: 'Neon' },
       carbon: { label: 'Carbon' }
     }

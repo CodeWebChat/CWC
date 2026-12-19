@@ -83,91 +83,132 @@ export const set_ranges_command = (
       const state_range_value = global_ranges_for_workspace[relative_path]
       const current_range = file_range_value || state_range_value
 
-      const new_ranges = await vscode.window.showInputBox({
-        prompt: t('command.set-ranges-command.prompt'),
-        title: t('command.set-ranges-command.title'),
-        placeHolder: t('command.set-ranges-command.placeholder'),
-        value: current_range,
-        validateInput: (value) => {
-          if (value.trim() === '') return null
+      const validate_ranges = (value: string): string | null => {
+        if (value.trim() === '') return null
 
-          const parts = value
-            .trim()
-            .split(/[\s,]+/)
-            .filter(Boolean)
-          const parsed_ranges: {
-            start: number
-            end: number
-            original: string
-          }[] = []
+        const parts = value
+          .trim()
+          .split(/[\s,]+/)
+          .filter(Boolean)
+        const parsed_ranges: {
+          start: number
+          end: number
+          original: string
+        }[] = []
 
-          for (const part of parts) {
-            const match = part.match(/^(\d+)?-(\d+)?$/)
-            if (!match) {
-              return t('command.set-ranges-command.validation.invalid-format', {
+        for (const part of parts) {
+          const match = part.match(/^(\d+)?-(\d+)?$/)
+          if (!match) {
+            return t('command.set-ranges-command.validation.invalid-format', {
+              part
+            })
+          }
+
+          const [, start_str, end_str] = match
+
+          if (!start_str && !end_str) {
+            return t('command.set-ranges-command.validation.invalid-range')
+          }
+
+          const start = start_str ? parseInt(start_str, 10) : null
+          const end = end_str ? parseInt(end_str, 10) : null
+
+          if (start !== null && start < 1) {
+            return t(
+              'command.set-ranges-command.validation.start-greater-than-0',
+              {
                 part
-              })
-            }
+              }
+            )
+          }
 
-            const [, start_str, end_str] = match
+          if (end !== null && end < 1) {
+            return t(
+              'command.set-ranges-command.validation.end-greater-than-0',
+              { part }
+            )
+          }
 
-            if (!start_str && !end_str) {
-              return t('command.set-ranges-command.validation.invalid-range')
-            }
-
-            const start = start_str ? parseInt(start_str, 10) : null
-            const end = end_str ? parseInt(end_str, 10) : null
-
-            if (start !== null && start < 1) {
+          if (start !== null && end !== null) {
+            if (start > end) {
               return t(
-                'command.set-ranges-command.validation.start-greater-than-0',
+                'command.set-ranges-command.validation.start-greater-than-end',
                 {
                   part
                 }
               )
             }
-
-            if (end !== null && end < 1) {
+            if (start === end) {
               return t(
-                'command.set-ranges-command.validation.end-greater-than-0',
+                'command.set-ranges-command.validation.start-equals-end',
                 { part }
               )
             }
+          }
+          parsed_ranges.push({
+            start: start ?? 1,
+            end: end ?? Number.MAX_SAFE_INTEGER,
+            original: part
+          })
+        }
+        parsed_ranges.sort((a, b) => a.start - b.start)
 
-            if (start !== null && end !== null) {
-              if (start > end) {
-                return t(
-                  'command.set-ranges-command.validation.start-greater-than-end',
-                  {
-                    part
-                  }
-                )
-              }
-              if (start === end) {
-                return t(
-                  'command.set-ranges-command.validation.start-equals-end',
-                  { part }
-                )
-              }
-            }
-            parsed_ranges.push({
-              start: start ?? 1,
-              end: end ?? Number.MAX_SAFE_INTEGER,
-              original: part
+        for (let i = 0; i < parsed_ranges.length - 1; i++) {
+          if (parsed_ranges[i].end >= parsed_ranges[i + 1].start) {
+            return t('command.set-ranges-command.validation.overlap', {
+              part1: parsed_ranges[i].original,
+              part2: parsed_ranges[i + 1].original
             })
           }
-          parsed_ranges.sort((a, b) => a.start - b.start)
-
-          for (let i = 0; i < parsed_ranges.length - 1; i++) {
-            if (parsed_ranges[i].end >= parsed_ranges[i + 1].start) {
-              return t('command.set-ranges-command.validation.overlap', {
-                part1: parsed_ranges[i].original,
-                part2: parsed_ranges[i + 1].original
-              })
-            }
-          }
-          return null
         }
+        return null
+      }
+
+      const input_box = vscode.window.createInputBox()
+      input_box.prompt = t('command.set-ranges-command.prompt')
+      input_box.title = t('command.set-ranges-command.title')
+      input_box.placeholder = t('command.set-ranges-command.placeholder')
+      input_box.value = current_range ?? ''
+      input_box.buttons = [
+        {
+          iconPath: new vscode.ThemeIcon('close'),
+          tooltip: t('common.close')
+        }
+      ]
+
+      const new_ranges = await new Promise<string | undefined>((resolve) => {
+        let accepted = false
+
+        input_box.onDidChangeValue((value) => {
+          input_box.validationMessage = validate_ranges(value) ?? undefined
+        })
+
+        input_box.onDidTriggerButton((button) => {
+          if (button.tooltip === t('common.close')) {
+            input_box.hide()
+          }
+        })
+
+        input_box.onDidAccept(() => {
+          const error = validate_ranges(input_box.value)
+          if (error) {
+            input_box.validationMessage = error
+            return
+          }
+          accepted = true
+          const value = input_box.value
+          input_box.hide()
+          resolve(value)
+        })
+
+        input_box.onDidHide(() => {
+          if (!accepted) {
+            resolve(undefined)
+          }
+          input_box.dispose()
+        })
+
+        input_box.show()
       })
 
       if (new_ranges === undefined) {
