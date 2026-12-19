@@ -127,37 +127,41 @@ export const Footer: React.FC<Props> = (props) => {
             [styles['floating-button--hidden']]:
               is_floating_button_effectively_hidden
           })}
-          onMouseEnter={() => set_is_hovered(true)}
-          onMouseMove={() => {
-            if (!is_hovered) set_is_hovered(true)
-          }}
-          onMouseLeave={() => set_is_hovered(false)}
         >
-          <button
-            onClick={on_review_click}
-            disabled={!has_git_repository}
-            aria-label={t('layout.new-code-review')}
-            onFocus={(e) => {
-              if (e.currentTarget.matches(':focus-visible')) {
-                set_is_focused(true)
-              }
+          <div
+            className={styles['floating-button__content']}
+            onMouseEnter={() => set_is_hovered(true)}
+            onMouseMove={() => {
+              if (!is_hovered) set_is_hovered(true)
             }}
-            onBlur={() => set_is_focused(false)}
+            onMouseLeave={() => set_is_hovered(false)}
           >
-            <span className={cn('codicon', 'codicon-add')} />
-          </button>
-          {!is_floating_button_effectively_hidden &&
-            (is_hovered || is_focused) && (
-              <Tooltip
-                message={
-                  has_git_repository
-                    ? t('layout.new-code-review')
-                    : t('layout.git-repository-required')
+            <button
+              onClick={on_review_click}
+              disabled={!has_git_repository}
+              aria-label={t('layout.new-code-review')}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(':focus-visible')) {
+                  set_is_focused(true)
                 }
-                theme={!has_git_repository ? 'warning' : undefined}
-                position="left"
-              />
-            )}
+              }}
+              onBlur={() => set_is_focused(false)}
+            >
+              <span className={cn('codicon', 'codicon-add')} />
+            </button>
+            {!is_floating_button_effectively_hidden &&
+              (is_hovered || is_focused) && (
+                <Tooltip
+                  message={
+                    has_git_repository
+                      ? t('layout.new-code-review')
+                      : t('layout.git-repository-required')
+                  }
+                  theme={!has_git_repository ? 'warning' : undefined}
+                  position="left"
+                />
+              )}
+          </div>
         </div>
       </div>
     </div>

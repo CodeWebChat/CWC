@@ -80,46 +80,51 @@
   .floating-button {
     position: absolute;
     display: flex;
-    bottom: 7px;
+    bottom: 0;
     right: 12px;
+    padding-bottom: 7px;
     pointer-events: auto;
     transition: transform var(--transition-duration-250)
       var(--transition-timing-function);
 
     &--hidden {
-      transform: translateY(calc(100% + 16px));
-      pointer-events: none;
+      transform: translateY(calc(100% - 7px));
     }
 
-    > button {
+    &__content {
+      position: relative;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background-color: var(--vscode-button-background);
-      color: var(--vscode-button-foreground);
-      box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.3));
 
-      > span {
-        transform: translate(0.5px, 0.5px);
-      }
+      > button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: var(--vscode-button-background);
+        color: var(--vscode-button-foreground);
+        box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.3));
 
-      &:hover {
-        background-color: var(--vscode-button-hoverBackground);
-      }
+        > span {
+          transform: translate(0.5px, 0.5px);
+        }
 
-      &:focus-visible {
-        outline-offset: 2px;
-        outline: 1px solid
-          color-mix(in srgb, var(--vscode-button-background) 50%, transparent);
-      }
+        &:hover {
+          background-color: var(--vscode-button-hoverBackground);
+        }
 
-      &:disabled {
-        opacity: var(--disabled-opacity);
-        cursor: default;
-        pointer-events: none;
+        &:focus-visible {
+          outline-offset: 2px;
+          outline: 1px solid
+            color-mix(in srgb, var(--vscode-button-background) 50%, transparent);
+        }
+
+        &:disabled {
+          opacity: var(--disabled-opacity);
+          cursor: default;
+          pointer-events: none;
+        }
       }
     }
   }
