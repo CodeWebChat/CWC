@@ -10,6 +10,7 @@ type Props = {
   on_mouse_down?: (e: any) => void
   href?: string
   title?: string
+  aria_label?: string
   label?: string
   style?: React.CSSProperties
   disabled?: boolean
@@ -57,6 +58,7 @@ export const IconButton: React.FC<Props> = (props) => {
         })}
         onMouseDown={props.on_mouse_down}
         title={props.title}
+        aria-label={props.aria_label}
         target="_blank"
         style={props.style}
         rel="noopener noreferrer"
@@ -76,6 +78,7 @@ export const IconButton: React.FC<Props> = (props) => {
         onMouseDown={props.on_mouse_down}
         onClick={props.on_click}
         title={props.title}
+        aria-label={props.aria_label}
         disabled={props.disabled}
         style={props.style}
       >
