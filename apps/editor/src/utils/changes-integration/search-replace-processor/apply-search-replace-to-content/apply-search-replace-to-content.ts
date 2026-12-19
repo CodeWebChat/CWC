@@ -2,8 +2,8 @@ import { Segment } from '../types'
 
 const INVISIBLE_CHARS_REGEX =
   /[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g
-const IGNORABLE_CHAR_REGEX =
-  /[\s\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/
+const CONTENT_INVISIBLE_CHARS_REGEX = /[\u200B\uFEFF]/g
+const IGNORABLE_CHAR_REGEX = /[\s\u200B\uFEFF]/
 const EQUALS_DIVIDER_REGEX = /^={7}$/
 const MAX_CONTEXT_LINES = 5
 
@@ -26,9 +26,14 @@ type LineIndexCache = {
 const strip_invisible = (text: string): string =>
   text.replace(INVISIBLE_CHARS_REGEX, '')
 
-const normalize_exact: Normalizer = (line) => strip_invisible(line).trimEnd()
+const strip_content_invisible = (text: string): string =>
+  text.replace(CONTENT_INVISIBLE_CHARS_REGEX, '')
 
-const normalize_strict: Normalizer = (line) => strip_invisible(line).trim()
+const normalize_exact: Normalizer = (line) =>
+  strip_content_invisible(line).trimEnd()
+
+const normalize_strict: Normalizer = (line) =>
+  strip_content_invisible(line).trim()
 
 const normalize_loose: Normalizer = (line) =>
   strip_invisible(line)
@@ -500,7 +505,7 @@ const build_replacement_text = (params: {
     const upd_gap = params.upd_structure.gaps[upd_idx]
     if (upd_gap.length > 0) {
       out +=
-        upd_gap.map(strip_invisible).join(params.line_ending) +
+        upd_gap.map(strip_content_invisible).join(params.line_ending) +
         params.line_ending
     }
     return out
@@ -536,7 +541,9 @@ const build_replacement_text = (params: {
       replacement_text += format_upd_gap(j)
     }
 
-    replacement_text += strip_invisible(params.upd_structure.non_blanks[j].text)
+    replacement_text += strip_content_invisible(
+      params.upd_structure.non_blanks[j].text
+    )
   }
 
   let original_start = params.match.original_start
@@ -551,7 +558,7 @@ const build_replacement_text = (params: {
         replacement_text += params.line_ending
       }
       replacement_text += extra_blank_lines
-        .map(strip_invisible)
+        .map(strip_content_invisible)
         .join(params.line_ending)
     } else {
       let to_remove = last_orig_gap.length - last_upd_gap.length

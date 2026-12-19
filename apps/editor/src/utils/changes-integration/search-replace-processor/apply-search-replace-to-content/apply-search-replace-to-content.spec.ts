@@ -147,5 +147,34 @@ describe('search-replace-parser', () => {
     it('ignores invisible formatting characters and normalizes list markers in loose mode', () => {
       run_test_case('invisible-chars-and-list-markers')
     })
+
+    it('preserves meaningful zero-width characters like ZWNJ and ZWJ in replacement text', () => {
+      const paragraph =
+        'برنامه\u200Cنویس\u200Cهای حرفه\u200Cای، هم\u200Cزمان متن\u200Cهای ساده\u200Cتری می\u200Cنویسند. 👩\u200D💻'
+      const original_content = `${paragraph}\n`
+      const markers_content = `<<<<<<< SEARCH\n${paragraph}\n=======\n${paragraph}\n\n${paragraph}\n>>>>>>> REPLACE`
+      const segments = parse_search_replace_segments(markers_content)
+
+      const result = apply_search_replace_to_content({
+        original_content,
+        segments
+      })
+
+      expect(result).toBe(`${paragraph}\n\n${paragraph}\n`)
+    })
+
+    it('prefers exact match on ZWNJ over a line without ZWNJ', () => {
+      const original_content = 'برنامهنویس\nبرنامه\u200Cنویس\n'
+      const markers_content =
+        '<<<<<<< SEARCH\nبرنامه\u200Cنویس\n=======\nبرنامه\u200Cنویسان\n>>>>>>> REPLACE'
+      const segments = parse_search_replace_segments(markers_content)
+
+      const result = apply_search_replace_to_content({
+        original_content,
+        segments
+      })
+
+      expect(result).toBe('برنامهنویس\nبرنامه\u200Cنویسان\n')
+    })
   })
 })

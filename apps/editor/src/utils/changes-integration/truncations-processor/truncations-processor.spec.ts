@@ -35,4 +35,16 @@ describe('truncations-processor', () => {
   it('handles truncations at the start and end of the file', () => {
     run_test_case('edge-truncations')
   })
+
+  it('preserves meaningful zero-width characters like ZWNJ and ZWJ', () => {
+    const original_text =
+      'برنامه\u200Cنویس\u200Cهای حرفه\u200Cای\nخط میانی\nپایان 👩\u200D💻\n'
+    const truncated_text =
+      'برنامه\u200Cنویس\u200Cهای حرفه\u200Cای\n// ...\nپایان 👩\u200D💻\nخط جدید می\u200Cماند\n'
+
+    const result = process_truncations(truncated_text, original_text)
+    expect(result).toBe(
+      'برنامه\u200Cنویس\u200Cهای حرفه\u200Cای\nخط میانی\nپایان 👩\u200D💻\nخط جدید می\u200Cماند\n'
+    )
+  })
 })

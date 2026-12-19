@@ -13,11 +13,9 @@ export const find_line_sequence = (params: {
   ) {
     let match = true
     for (let j = 0; j < params.sequence.length; j++) {
-      const orig_clean = params.lines[i + j].replace(
-        /[\u200B-\u200F\uFEFF]/g,
-        ''
-      )
-      if (orig_clean !== params.sequence[j]) {
+      const orig_clean = params.lines[i + j].replace(/[\u200B\uFEFF]/g, '')
+      const seq_clean = params.sequence[j].replace(/[\u200B\uFEFF]/g, '')
+      if (orig_clean !== seq_clean) {
         match = false
         break
       }
@@ -36,7 +34,8 @@ export const find_line_sequence = (params: {
         /[\u200B-\u200F\uFEFF]/g,
         ''
       )
-      if (orig_clean.trim() !== params.sequence[j].trim()) {
+      const seq_clean = params.sequence[j].replace(/[\u200B-\u200F\uFEFF]/g, '')
+      if (orig_clean.trim() !== seq_clean.trim()) {
         match = false
         break
       }
