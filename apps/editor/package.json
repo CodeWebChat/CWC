@@ -2,7 +2,7 @@
   "name": "gemini-coder",
   "displayName": "Code Web Chat",
   "description": "Blazing fast AI coding",
-  "version": "2026.1219.610",
+  "version": "2026.1219.611",
   "scripts": {
     "build": "tsx scripts/build.mts && tsx scripts/package.mts",
     "compile": "tsx scripts/build.mts",
