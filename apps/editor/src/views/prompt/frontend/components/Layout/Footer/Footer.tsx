@@ -127,6 +127,7 @@ export const Footer: React.FC<Props> = (props) => {
             [styles['floating-button--hidden']]:
               is_floating_button_effectively_hidden
           })}
+          onMouseEnter={handle_floating_button_mouse_enter}
         >
           <div
             className={styles['floating-button__content']}

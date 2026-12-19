@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const HIDE_TIMEOUT = 1000
+const HIDE_TIMEOUT = 500
 
 export const use_floating_button_visibility = (is_home_active?: boolean) => {
   const [is_visible, set_is_visible] = useState(false)
