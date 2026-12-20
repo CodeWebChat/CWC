@@ -799,17 +799,17 @@
       "view/item/context": [
         {
           "command": "codeWebChat.closeEditor",
-          "when": "view == codeWebChatViewOpenEditors && viewItem == openEditor",
+          "when": "view == codeWebChatViewOpenEditors && (viewItem == openEditor || viewItem == excludedOpenEditor)",
           "group": "inline"
         },
         {
           "command": "codeWebChat.rename",
-          "when": "view == codeWebChatViewOpenEditors && viewItem == openEditor",
+          "when": "view == codeWebChatViewOpenEditors && (viewItem == openEditor || viewItem == excludedOpenEditor)",
           "group": "1_modification@1"
         },
         {
           "command": "codeWebChat.delete",
-          "when": "view == codeWebChatViewOpenEditors && viewItem == openEditor",
+          "when": "view == codeWebChatViewOpenEditors && (viewItem == openEditor || viewItem == excludedOpenEditor)",
           "group": "1_modification@2"
         },
         {
@@ -819,7 +819,7 @@
         },
         {
           "command": "codeWebChat.selectParentFolder",
-          "when": "view == codeWebChatViewOpenEditors && viewItem == openEditor",
+          "when": "view == codeWebChatViewOpenEditors && (viewItem == openEditor || viewItem == excludedOpenEditor)",
           "group": "2_modification@1"
         },
         {
@@ -834,37 +834,37 @@
         },
         {
           "command": "codeWebChat.setRanges",
-          "when": "view == codeWebChatViewOpenEditors && viewItem == openEditor",
+          "when": "view == codeWebChatViewOpenEditors && (viewItem == openEditor || viewItem == excludedOpenEditor)",
           "group": "1_modification@3"
         },
         {
           "command": "codeWebChat.revealInExplorer",
-          "when": "view == codeWebChatViewOpenEditors && viewItem == openEditor",
+          "when": "view == codeWebChatViewOpenEditors && (viewItem == openEditor || viewItem == excludedOpenEditor)",
           "group": "3_external@1"
         },
         {
           "command": "codeWebChat.newFile",
-          "when": "view == codeWebChatViewWorkspace && (viewItem == directory || viewItem == workspaceRoot)",
+          "when": "view == codeWebChatViewWorkspace && (viewItem == directory || viewItem == excludedDirectory || viewItem == workspaceRoot || viewItem == excludedWorkspaceRoot)",
           "group": "1_creation@1"
         },
         {
           "command": "codeWebChat.newFolder",
-          "when": "view == codeWebChatViewWorkspace && (viewItem == directory || viewItem == workspaceRoot)",
+          "when": "view == codeWebChatViewWorkspace && (viewItem == directory || viewItem == excludedDirectory || viewItem == workspaceRoot || viewItem == excludedWorkspaceRoot)",
           "group": "1_creation@2"
         },
         {
           "command": "codeWebChat.rename",
-          "when": "view == codeWebChatViewWorkspace && viewItem != workspaceRoot",
+          "when": "view == codeWebChatViewWorkspace && viewItem != workspaceRoot && viewItem != excludedWorkspaceRoot",
           "group": "1_creation@3"
         },
         {
           "command": "codeWebChat.delete",
-          "when": "view == codeWebChatViewWorkspace && viewItem != workspaceRoot",
+          "when": "view == codeWebChatViewWorkspace && viewItem != workspaceRoot && viewItem != excludedWorkspaceRoot",
           "group": "1_creation@4"
         },
         {
           "command": "codeWebChat.referenceInPrompt",
-          "when": "view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles",
+          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == file || viewItem == contextFile || viewItem == directory || viewItem == contextDirectory || viewItem == workspaceRoot || viewItem == contextWorkspaceRoot)",
           "group": "1_insertion@1"
         },
         {
@@ -879,7 +879,7 @@
         },
         {
           "command": "codeWebChat.selectParentFolder",
-          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == file || viewItem == contextFile)",
+          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == file || viewItem == excludedFile || viewItem == contextFile)",
           "group": "1_modification@2"
         },
         {
@@ -894,12 +894,12 @@
         },
         {
           "command": "codeWebChat.setRanges",
-          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && viewItem == file",
+          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == file || viewItem == excludedFile)",
           "group": "1_creation@5"
         },
         {
           "command": "codeWebChat.findInFolder",
-          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == directory || viewItem == workspaceRoot || viewItem == contextDirectory || viewItem == contextWorkspaceRoot)",
+          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == directory || viewItem == excludedDirectory || viewItem == workspaceRoot || viewItem == excludedWorkspaceRoot || viewItem == contextDirectory || viewItem == contextWorkspaceRoot)",
           "group": "2_external@1"
         },
         {
@@ -909,12 +909,12 @@
         },
         {
           "command": "codeWebChat.openInIntegratedTerminal",
-          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == workspaceRoot || viewItem == directory || viewItem == contextWorkspaceRoot || viewItem == contextDirectory)",
+          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == workspaceRoot || viewItem == excludedWorkspaceRoot || viewItem == directory || viewItem == excludedDirectory || viewItem == contextWorkspaceRoot || viewItem == contextDirectory)",
           "group": "2_external@3"
         },
         {
           "command": "codeWebChat.removeFolderFromWorkspace",
-          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == workspaceRoot || viewItem == contextWorkspaceRoot) && workspaceFolderCount > 1",
+          "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == workspaceRoot || viewItem == excludedWorkspaceRoot || viewItem == contextWorkspaceRoot) && workspaceFolderCount > 1",
           "group": "2_external@4"
         }
       ]

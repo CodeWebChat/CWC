@@ -694,7 +694,7 @@ export class WorkspaceProvider
           isWorkspaceRoot: true
         })
       )
-      if (is_selected_files_view) {
+      if (is_selected_files_view && checkbox_state !== undefined) {
         const last_item = items[items.length - 1]
         last_item.contextValue = 'contextWorkspaceRoot'
       }
@@ -915,7 +915,7 @@ export class WorkspaceProvider
           range
         })
 
-        if (is_selected_files_view) {
+        if (is_selected_files_view && final_checkbox_state !== undefined) {
           item.contextValue = item.isDirectory
             ? 'contextDirectory'
             : 'contextFile'
@@ -1195,20 +1195,24 @@ export class FileItem extends vscode.TreeItem {
     this.tooltip = this.resourceUri.fsPath
     this.description = params.description
 
+    const is_excluded = this.checkboxState === undefined
+
     if (this.isWorkspaceRoot) {
-      this.contextValue = 'workspaceRoot'
+      this.contextValue = is_excluded
+        ? 'excludedWorkspaceRoot'
+        : 'workspaceRoot'
       this.command = {
         command: 'list.toggleExpand',
         title: 'Toggle Expand'
       }
     } else if (this.isDirectory) {
-      this.contextValue = 'directory'
+      this.contextValue = is_excluded ? 'excludedDirectory' : 'directory'
       this.command = {
         command: 'list.toggleExpand',
         title: 'Toggle Expand'
       }
     } else {
-      this.contextValue = 'file'
+      this.contextValue = is_excluded ? 'excludedFile' : 'file'
       this.command = {
         command: 'codeWebChat.openFileFromWorkspace',
         title: 'Open File',
@@ -1217,7 +1221,7 @@ export class FileItem extends vscode.TreeItem {
     }
 
     if (this.isOpenFile) {
-      this.contextValue = 'openEditor'
+      this.contextValue = is_excluded ? 'excludedOpenEditor' : 'openEditor'
     }
   }
 }
