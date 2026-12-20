@@ -1,5 +1,8 @@
 import * as vscode from 'vscode'
-import { TEMPORARY_CHECKPOINT_STATE_KEY } from '@/constants/state-keys'
+import {
+  LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
+  TEMPORARY_CHECKPOINT_STATE_KEY
+} from '@/constants/state-keys'
 import { get_checkpoint_path } from '@/features/checkpoints/utils'
 import { get_checkpoints } from '@/features/checkpoints/actions'
 import { Logger } from '@shared/utils/logger'
@@ -52,6 +55,10 @@ export const clear_all_checkpoints = async (
     }
     await extension_context.workspaceState.update(
       TEMPORARY_CHECKPOINT_STATE_KEY,
+      undefined
+    )
+    await extension_context.workspaceState.update(
+      LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
       undefined
     )
 

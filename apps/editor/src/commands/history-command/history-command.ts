@@ -1,5 +1,8 @@
 import * as vscode from 'vscode'
-import { TEMPORARY_CHECKPOINT_STATE_KEY } from '../../constants/state-keys'
+import {
+  LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
+  TEMPORARY_CHECKPOINT_STATE_KEY
+} from '../../constants/state-keys'
 import { WorkspaceProvider } from '../../context/providers/workspace/workspace-provider'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -106,7 +109,11 @@ export const history_command = (params: {
       }
 
       const show_quick_pick = async () => {
-        let checkpoint_to_highlight = args?.highlight_checkpoint
+        let timestamp_to_highlight =
+          args?.highlight_checkpoint?.timestamp ??
+          params.extension_context.workspaceState.get<number>(
+            LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY
+          )
         const quick_pick = vscode.window.createQuickPick<
           vscode.QuickPickItem & { id?: string; checkpoint?: Checkpoint }
         >()
@@ -261,19 +268,16 @@ export const history_command = (params: {
           }
 
           update_view()
-          if (checkpoint_to_highlight) {
+          if (timestamp_to_highlight !== undefined) {
             const item = (
               quick_pick.items as (vscode.QuickPickItem & {
                 checkpoint?: Checkpoint
               })[]
-            ).find(
-              (i) =>
-                i.checkpoint?.timestamp === checkpoint_to_highlight?.timestamp
-            )
+            ).find((i) => i.checkpoint?.timestamp === timestamp_to_highlight)
             if (item) {
               quick_pick.activeItems = [item]
-              checkpoint_to_highlight = undefined
             }
+            timestamp_to_highlight = undefined
           }
           quick_pick.busy = false
         }

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode'
 import {
   TEMPORARY_CHECKPOINT_STATE_KEY,
+  LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
   CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY,
   CONTEXT_SELECTED_PATHS_STATE_KEY,
   COMPLETED_TASKS_STATE_KEY
@@ -288,6 +289,18 @@ export const restore_checkpoint = async (params: {
           CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY,
           undefined
         )
+
+        if (params.checkpoint.trigger === 'temporary') {
+          await params.extension_context.workspaceState.update(
+            LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
+            undefined
+          )
+        } else if (params.checkpoint.trigger !== 'before-agentic-search') {
+          await params.extension_context.workspaceState.update(
+            LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
+            params.checkpoint.timestamp
+          )
+        }
 
         if (
           params.checkpoint.trigger === 'changes-reviewed' &&
