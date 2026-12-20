@@ -111,7 +111,7 @@ export const CHATBOTS = {
     url: 'https://gemini.google.com/app',
     supported_options: { 'temporary-chat': 'Temporary chat' },
     supports_url_override: true,
-    url_override_label: 'Gem URL',
+    url_override_label: 'Notebook URL',
     url_override_disabled_options: ['temporary-chat'],
     supports_reasoning_effort: true,
     supported_reasoning_efforts: ['Low', 'Medium', 'High'],
