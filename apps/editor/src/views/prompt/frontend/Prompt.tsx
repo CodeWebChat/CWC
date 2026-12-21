@@ -646,7 +646,7 @@ export const Prompt = () => {
                 {
                   icon: 'chevron-left',
                   title: has_changes_to_review
-                    ? t('code-review.stash')
+                    ? t('code-review.put-back')
                     : t('code-review.abort'),
                   on_click: () => {
                     post_message(vscode, {

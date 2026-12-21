@@ -126,7 +126,7 @@ export const main = {
     bg: 'Няма връзка'
   },
   'main.browser-connection.run-browser': {
-    en: 'Run browser',
+    en: 'Run Browser',
     pl: 'Uruchom przeglądarkę',
     'zh-cn': '运行浏览器',
     ja: 'ブラウザを実行',
