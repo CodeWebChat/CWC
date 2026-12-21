@@ -134,6 +134,7 @@ export const Footer: React.FC<Props> = (props) => {
           on_click={on_run_agent_click}
           codicon="terminal"
           label={t('footer.action.run-agent')}
+          tooltip_align="right"
         />
       </div>
     </div>

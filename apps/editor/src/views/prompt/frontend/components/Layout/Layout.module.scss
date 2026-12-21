@@ -42,15 +42,17 @@
   }
 
   @include landscape {
+    top: auto;
+    bottom: 6px;
     right: auto;
-    left: 36px;
+    left: 12px;
     opacity: 1;
     transform: none;
     pointer-events: auto;
     transition: none;
 
     @include modern-ui {
-      left: 34px;
+      left: 10px;
     }
   }
 }

@@ -35,6 +35,24 @@ export const header = {
     hu: 'Vissza',
     bg: 'Назад'
   },
+  'header.home': {
+    en: 'Home',
+    pl: 'Strona główna',
+    'zh-cn': '主页',
+    ja: 'ホーム',
+    'zh-tw': '主頁',
+    de: 'Startseite',
+    es: 'Inicio',
+    fr: 'Accueil',
+    'pt-br': 'Início',
+    ru: 'Главная',
+    ko: '홈',
+    it: 'Home',
+    tr: 'Ana Sayfa',
+    cs: 'Domů',
+    hu: 'Kezdőlap',
+    bg: 'Начало'
+  },
   'header.return': {
     en: 'Return',
     pl: 'Powrót',

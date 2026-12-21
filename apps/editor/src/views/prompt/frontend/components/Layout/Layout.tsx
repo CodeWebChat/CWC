@@ -55,9 +55,9 @@ export const Layout: React.FC<Props> = (props) => {
                   : t('layout.git-repository-required')
               }
               theme={!props.has_git_repository ? 'warning' : undefined}
-              position="bottom"
-              translate={{ x: 3 }}
-              align={is_landscape ? 'left' : 'right'}
+              position={is_landscape ? 'right' : 'bottom'}
+              translate={{ x: is_landscape ? undefined : 3 }}
+              align={is_landscape ? undefined : 'right'}
             />
           )}
         </div>

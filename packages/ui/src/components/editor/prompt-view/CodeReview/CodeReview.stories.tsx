@@ -110,11 +110,11 @@ const InteractiveCodeReview = (props: any) => {
           '{count} of {total_count} files applied with fallback',
         fix: 'Fix',
         fix_all: 'Fix all',
-        no_changes_to_review_yet: 'No changes to review yet...',
+        or_use_desktop_agent: '...or use a desktop client of choice',
         no_description: 'No description',
         restore_original: 'Restore original',
         generate: 'Generate',
-        run_agent: 'Run agent',
+        run_agent_in_terminal: 'Run agent in terminal',
         ...props.translations
       }}
       on_edit_code_review_description={(value) => {

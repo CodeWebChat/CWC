@@ -56,15 +56,15 @@ export const Header: React.FC<Props> = (props) => {
             <UiIconButton
               codicon_icon="chevron-left"
               on_click={props.on_show_home}
-              aria_label={t('header.back')}
+              aria_label={t('header.home')}
             />
             {props.has_update && <div className={styles.header__update_dot} />}
             {is_back_hovered && (
               <Tooltip
-                message={t('header.back')}
-                position="bottom"
-                translate={{ x: -3 }}
-                align="left"
+                message={t('header.home')}
+                position={props.is_landscape ? 'right' : 'bottom'}
+                translate={{ x: props.is_landscape ? undefined : -3 }}
+                align={props.is_landscape ? undefined : 'left'}
               />
             )}
           </div>

@@ -185,8 +185,6 @@ export const Home: React.FC<Props> = (props) => {
         </div>
       </div>
 
-      {is_landscape && <div className={styles.header__right} />}
-
       {!is_landscape && (
         <div
           ref={header_targets_ref}
