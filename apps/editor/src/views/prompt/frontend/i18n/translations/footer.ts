@@ -108,7 +108,7 @@ export const footer = {
     bg: 'История'
   },
   'footer.action.run-agent': {
-    en: 'Run agent',
+    en: 'Run Agent',
     pl: 'Uruchom agenta',
     'zh-cn': '运行智能体',
     ja: 'エージェントを実行',

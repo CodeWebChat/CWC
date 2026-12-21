@@ -218,7 +218,7 @@ export const code_review = {
     bg: 'Въведете нещо'
   },
   'code-review.run-agent-in-terminal': {
-    en: 'Run agent in terminal',
+    en: 'Run Agent in Terminal',
     pl: 'Uruchom agenta w terminalu',
     'zh-cn': '在终端中运行智能体',
     ja: 'ターミナルでエージェントを実行',

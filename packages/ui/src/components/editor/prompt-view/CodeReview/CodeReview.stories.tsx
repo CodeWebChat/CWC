@@ -114,7 +114,7 @@ const InteractiveCodeReview = (props: any) => {
         no_description: 'No description',
         restore_original: 'Restore original',
         generate: 'Generate',
-        run_agent_in_terminal: 'Run agent in terminal',
+        run_agent_in_terminal: 'Run Agent in Terminal',
         no_code_to_review_yet: 'No code to review yet...',
         ...props.translations
       }}
