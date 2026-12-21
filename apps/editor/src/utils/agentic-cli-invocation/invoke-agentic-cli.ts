@@ -264,6 +264,9 @@ export const invoke_agentic_cli = async (params: {
   default_agent_key?: keyof ConfigAgentConfigurationFormat
   invocation_count?: number
   allow_adding_invocations?: boolean
+  on_add_invocation_available?: (
+    add_invocation: (() => void) | undefined
+  ) => void
   target_folder?: string
   instructions?: string
   abort_signal?: AbortSignal
@@ -941,10 +944,8 @@ export const invoke_agentic_cli = async (params: {
 
       const initial_invocation_count = params.invocation_count || 1
       let total_invocations = 0
-      let active_invocations = 0
       let is_finished = false
       let cancelled_count = 0
-      let last_invocation_config_name = selected_config_name
       const agent_outputs: string[] = []
 
       output_channel.clear()
@@ -1212,61 +1213,21 @@ export const invoke_agentic_cli = async (params: {
         }) => {
           const index = total_invocations
           total_invocations++
-          active_invocations++
-          tasks.push(
-            run_invocation(index, invocation_agent).finally(() => {
-              active_invocations--
-            })
-          )
+          tasks.push(run_invocation(index, invocation_agent))
         }
 
-        const pick_agent_for_additional_invocation = async (): Promise<
-          | {
-              agent_info: CodingAgent
-              flags_string: string
-              config_name: string
-            }
-          | undefined
-        > => {
-          while (!is_finished) {
-            if (build_agent_picks().length === 0) {
-              show_no_agents_warning()
-              return undefined
-            }
+        const initial_invocation_agent = {
+          agent_info,
+          flags_string: flags_string || '',
+          config_name: selected_config_name
+        }
 
-            const selection = await show_agent_quick_pick({
-              title: t('utils.agentic-cli-invocation.agent.agents'),
-              active_config_name: last_invocation_config_name,
-              show_back_button: false,
-              ignore_focus_out: false,
-              on_hide_result: undefined,
-              abort_signal: params.abort_signal
-            })
-
-            if (!selection || selection === 'back' || is_finished) {
-              return undefined
-            }
-
-            const picked_agent_info = CLI_AGENTS.find(
-              (a) => a.cmd === selection.cmd
-            )
-            if (!picked_agent_info) {
-              return undefined
-            }
-
-            const is_installed = await ensure_agent_installed(picked_agent_info)
-            if (!is_installed) {
-              continue
-            }
-
-            return {
-              agent_info: picked_agent_info,
-              flags_string: selection.flag_value,
-              config_name: selection.config_name
-            }
+        const trigger_add_invocation = (from_notification: boolean) => {
+          if (is_finished) return
+          start_invocation(initial_invocation_agent)
+          if (from_notification) {
+            show_add_invocation_button()
           }
-
-          return undefined
         }
 
         const show_add_invocation_button = () => {
@@ -1278,31 +1239,19 @@ export const invoke_agentic_cli = async (params: {
             )
             .then((selection) => {
               if (selection !== label || is_finished) return
-              const selection_task = (async () => {
-                const picked = await pick_agent_for_additional_invocation()
-                if (is_finished) return
-                if (picked) {
-                  last_invocation_config_name = picked.config_name
-                  start_invocation(picked)
-                  show_add_invocation_button()
-                } else if (active_invocations > 0) {
-                  show_add_invocation_button()
-                }
-              })()
-              tasks.push(selection_task)
+              trigger_add_invocation(true)
             })
         }
 
         for (let i = 0; i < initial_invocation_count; i++) {
-          start_invocation({
-            agent_info,
-            flags_string: flags_string || '',
-            config_name: selected_config_name
-          })
+          start_invocation(initial_invocation_agent)
         }
 
         if (params.allow_adding_invocations) {
           show_add_invocation_button()
+          params.on_add_invocation_available?.(() =>
+            trigger_add_invocation(false)
+          )
         }
 
         let awaited_count = 0
@@ -1321,6 +1270,7 @@ export const invoke_agentic_cli = async (params: {
         break
       } finally {
         is_finished = true
+        params.on_add_invocation_available?.(undefined)
         await fs.promises
           .rm(temp_prompt_dir, { recursive: true, force: true })
           .catch(() => {})

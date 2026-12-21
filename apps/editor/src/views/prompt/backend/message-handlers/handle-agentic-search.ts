@@ -3,7 +3,6 @@ import { PromptViewProvider } from '../prompt-view-provider'
 import { Logger } from '@shared/utils/logger'
 import { t } from '@/i18n'
 import { agentic_search } from '@/features/agentic-search'
-import { LAST_AGENTIC_SEARCH_QUERY_STATE_KEY } from '@/constants/state-keys'
 import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review/vscode-ui'
 
 export const handle_agentic_search = async (
@@ -17,6 +16,10 @@ export const handle_agentic_search = async (
   }
 
   if (prompt_view_provider.agentic_search_state.in_progress) {
+    if (prompt_view_provider.agentic_search_state.add_invocation) {
+      prompt_view_provider.agentic_search_state.add_invocation()
+      return
+    }
     vscode.window.showInformationMessage(t('common.info.search-in-progress'))
     return
   }
@@ -28,21 +31,6 @@ export const handle_agentic_search = async (
       t('views.common.handlers.common.instructions-cannot-be-empty')
     )
     return
-  }
-
-  const last_query_state =
-    prompt_view_provider.extension_context.workspaceState.get<{
-      instructions: string
-      query: string
-    }>(LAST_AGENTIC_SEARCH_QUERY_STATE_KEY)
-
-  let initial_query = current_instructions
-  if (
-    last_query_state &&
-    typeof last_query_state === 'object' &&
-    last_query_state.instructions === current_instructions
-  ) {
-    initial_query = last_query_state.query
   }
 
   const config = vscode.workspace.getConfiguration('codeWebChat')
@@ -66,7 +54,7 @@ export const handle_agentic_search = async (
       extension_context: prompt_view_provider.extension_context,
       websocket_manager: prompt_view_provider.websocket_server_instance,
       prompt_view_provider,
-      query: initial_query,
+      query: current_instructions,
       current_instructions,
       completed_tasks:
         prompt_view_provider.prompt_type === 'edit'
@@ -76,7 +64,11 @@ export const handle_agentic_search = async (
       skip_additional_instructions_prompt:
         !auto_context_additional_instructions,
       skip_results_confirmation: !auto_context_confirmation,
-      abort_signal: prompt_view_provider.agentic_search_state.abort_signal
+      abort_signal: prompt_view_provider.agentic_search_state.abort_signal,
+      on_add_invocation_available: (add_invocation) => {
+        prompt_view_provider.agentic_search_state.add_invocation =
+          add_invocation ?? null
+      }
     })
 
     if (!result || result === 'back') return

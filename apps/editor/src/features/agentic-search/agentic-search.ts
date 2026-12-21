@@ -48,6 +48,9 @@ export const agentic_search = async (params: {
   folder_path?: string
   abort_signal?: AbortSignal
   show_back_button?: boolean
+  on_add_invocation_available?: (
+    add_invocation: (() => void) | undefined
+  ) => void
 }): Promise<
   | {
       selected_paths: string[]
@@ -173,13 +176,15 @@ export const agentic_search = async (params: {
           abort_signal: params.abort_signal,
           on_change: (value) => {
             query = value
-            params.extension_context.workspaceState.update(
-              LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
-              {
-                instructions: params.current_instructions,
-                query: value
-              }
-            )
+            if (!params.skip_prompt_if_not_empty) {
+              params.extension_context.workspaceState.update(
+                LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
+                {
+                  instructions: params.current_instructions,
+                  query: value
+                }
+              )
+            }
           }
         })
 
@@ -211,13 +216,15 @@ export const agentic_search = async (params: {
       continue
     }
 
-    await params.extension_context.workspaceState.update(
-      LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
-      {
-        instructions: params.current_instructions,
-        query
-      }
-    )
+    if (!params.skip_prompt_if_not_empty) {
+      await params.extension_context.workspaceState.update(
+        LAST_AGENTIC_SEARCH_QUERY_STATE_KEY,
+        {
+          instructions: params.current_instructions,
+          query
+        }
+      )
+    }
 
     const config = vscode.workspace.getConfiguration('codeWebChat')
     const default_invocation_count = config.inspect<number>(
@@ -244,6 +251,7 @@ export const agentic_search = async (params: {
           !skipped_prompt || has_workspace_step || params.show_back_button,
         invocation_count,
         allow_adding_invocations: true,
+        on_add_invocation_available: params.on_add_invocation_available,
         target_folder: selected_root,
         abort_signal: params.abort_signal,
         build_prompt: async () => {

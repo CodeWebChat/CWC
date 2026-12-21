@@ -3,6 +3,7 @@ export class AgenticSearchState {
   private _abort_controller: AbortController | null = null
   private _completion_promise: Promise<void> | null = null
   private _resolve_completion: (() => void) | null = null
+  private _add_invocation: (() => void) | null = null
 
   get in_progress(): boolean {
     return this._in_progress
@@ -20,6 +21,7 @@ export class AgenticSearchState {
         })
       }
     } else {
+      this._add_invocation = null
       if (this._abort_controller) {
         this._abort_controller.abort()
         this._abort_controller = null
@@ -34,6 +36,14 @@ export class AgenticSearchState {
 
   get abort_signal(): AbortSignal | undefined {
     return this._abort_controller?.signal
+  }
+
+  get add_invocation(): (() => void) | null {
+    return this._add_invocation
+  }
+
+  set add_invocation(fn: (() => void) | null) {
+    this._add_invocation = fn
   }
 
   async cancel() {
