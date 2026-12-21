@@ -27,7 +27,7 @@ export const TextareaActionButton: React.FC<{
           position="bottom"
           align="right"
           offset={6}
-          translate={{ x: 6 }}
+          translate={{ x: 5 }}
         />
       )}
       <button

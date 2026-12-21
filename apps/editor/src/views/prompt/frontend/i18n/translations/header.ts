@@ -17,6 +17,24 @@ export const header = {
     hu: 'Prompt típusok',
     bg: 'Типове промптове'
   },
+  'header.back': {
+    en: 'Back',
+    pl: 'Wstecz',
+    'zh-cn': '返回',
+    ja: '戻る',
+    'zh-tw': '返回',
+    de: 'Zurück',
+    es: 'Atrás',
+    fr: 'Retour',
+    'pt-br': 'Voltar',
+    ru: 'Назад',
+    ko: '뒤로',
+    it: 'Indietro',
+    tr: 'Geri',
+    cs: 'Zpět',
+    hu: 'Vissza',
+    bg: 'Назад'
+  },
   'header.return': {
     en: 'Return',
     pl: 'Powrót',

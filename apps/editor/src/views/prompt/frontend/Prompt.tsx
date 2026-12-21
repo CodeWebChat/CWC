@@ -486,13 +486,14 @@ export const Prompt = () => {
               left_actions={[
                 {
                   icon: 'chevron-left',
+                  title: t('configurations.discard'),
                   on_click: edit_web_configuration_back_click_handler
                 }
               ]}
               right_actions={[
                 {
                   icon: 'send',
-                  title: t('configurations.preview'),
+                  title: t('configurations.send'),
                   on_click: handle_preview_web_configuration,
                   disabled:
                     !is_connected ||
@@ -541,13 +542,14 @@ export const Prompt = () => {
               left_actions={[
                 {
                   icon: 'chevron-left',
+                  title: t('configurations.discard'),
                   on_click: edit_api_configuration_back_click_handler
                 }
               ]}
               right_actions={[
                 {
                   icon: 'send',
-                  title: t('configurations.preview'),
+                  title: t('configurations.send'),
                   on_click: handle_preview_api_configuration,
                   disabled:
                     !updated_api_configuration?.provider_name ||
@@ -601,13 +603,14 @@ export const Prompt = () => {
               left_actions={[
                 {
                   icon: 'chevron-left',
+                  title: t('configurations.discard'),
                   on_click: edit_cli_configuration_back_click_handler
                 }
               ]}
               right_actions={[
                 {
                   icon: 'send',
-                  title: t('configurations.preview'),
+                  title: t('configurations.send'),
                   on_click: handle_preview_cli_configuration,
                   disabled:
                     !updated_cli_configuration?.agent ||
@@ -642,6 +645,7 @@ export const Prompt = () => {
               left_actions={[
                 {
                   icon: 'chevron-left',
+                  title: t('code-review.stash'),
                   on_click: () => {
                     post_message(vscode, {
                       command: 'CODE_REVIEW',
@@ -655,6 +659,7 @@ export const Prompt = () => {
                   ? [
                       {
                         icon: 'close',
+                        title: t('code-review.drop'),
                         on_click: () => {
                           if (code_review_item_created_at) {
                             set_code_review_list((prev) =>
@@ -675,6 +680,7 @@ export const Prompt = () => {
                       },
                       {
                         icon: 'check',
+                        title: t('code-review.keep'),
                         disabled: is_keep_disabled,
                         is_focused: is_keep_focused,
                         on_click: () => {

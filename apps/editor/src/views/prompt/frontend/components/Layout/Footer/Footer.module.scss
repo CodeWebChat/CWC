@@ -19,6 +19,11 @@
     align-items: center;
   }
 
+  &__icon-button-wrapper {
+    position: relative;
+    display: flex;
+  }
+
   &__icon-button {
     --size: 24px;
     box-sizing: border-box;

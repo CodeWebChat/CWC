@@ -22,8 +22,6 @@ export const Layout: React.FC<Props> = (props) => {
   const is_landscape = use_is_landscape()
   const [is_new_code_review_hovered, set_is_new_code_review_hovered] =
     useState(false)
-  const [is_new_code_review_focused, set_is_new_code_review_focused] =
-    useState(false)
 
   return (
     <div className={styles.container}>
@@ -42,12 +40,6 @@ export const Layout: React.FC<Props> = (props) => {
               set_is_new_code_review_hovered(true)
           }}
           onMouseLeave={() => set_is_new_code_review_hovered(false)}
-          onFocus={(e) => {
-            if ((e.target as HTMLElement).matches(':focus-visible')) {
-              set_is_new_code_review_focused(true)
-            }
-          }}
-          onBlur={() => set_is_new_code_review_focused(false)}
         >
           <IconButton
             codicon_icon="add"
@@ -55,7 +47,7 @@ export const Layout: React.FC<Props> = (props) => {
             disabled={!props.has_git_repository}
             aria_label={t('layout.new-code-review')}
           />
-          {(is_new_code_review_hovered || is_new_code_review_focused) && (
+          {is_new_code_review_hovered && (
             <Tooltip
               message={
                 props.has_git_repository
@@ -63,7 +55,9 @@ export const Layout: React.FC<Props> = (props) => {
                   : t('layout.git-repository-required')
               }
               theme={!props.has_git_repository ? 'warning' : undefined}
-              position={is_landscape ? 'right' : 'left'}
+              position="bottom"
+              translate={{ x: 3 }}
+              align={is_landscape ? 'left' : 'right'}
             />
           )}
         </div>

@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Target } from '@shared/types/target'
 import { use_compacting } from '@shared/hooks'
 import { PromptType } from '@shared/types/prompt-type'
 import { IconAccentButton as UiIconAccentButton } from '@ui/components/editor/prompt-view/IconAccentButton'
 import { KeycapWrapper as UiKeycapWrapper } from '@ui/components/editor/common/KeycapWrapper'
 import { IconButton as UiIconButton } from '@ui/components/editor/common/IconButton'
+import { Tooltip } from '@ui/components/editor/common/Tooltip'
 import styles from './Header.module.scss'
 import { prompt_type_labels } from '../../prompt-type-labels'
 import { use_translation } from '@/views/prompt/frontend/i18n/use-translation'
@@ -33,6 +35,7 @@ export const Header: React.FC<Props> = (props) => {
   const { container_ref, compact_step } = use_compacting({
     is_disabled: props.is_landscape
   })
+  const [is_back_hovered, set_is_back_hovered] = useState(false)
 
   return (
     <div
@@ -42,12 +45,28 @@ export const Header: React.FC<Props> = (props) => {
     >
       <div className={styles.header__left}>
         <div className={styles.header__back}>
-          <div className={styles.header__back_wrapper}>
+          <div
+            className={styles.header__back_wrapper}
+            onMouseEnter={() => set_is_back_hovered(true)}
+            onMouseMove={() => {
+              if (!is_back_hovered) set_is_back_hovered(true)
+            }}
+            onMouseLeave={() => set_is_back_hovered(false)}
+          >
             <UiIconButton
               codicon_icon="chevron-left"
               on_click={props.on_show_home}
+              aria_label={t('header.back')}
             />
             {props.has_update && <div className={styles.header__update_dot} />}
+            {is_back_hovered && (
+              <Tooltip
+                message={t('header.back')}
+                position="bottom"
+                translate={{ x: -3 }}
+                align="left"
+              />
+            )}
           </div>
         </div>
 
