@@ -115,6 +115,7 @@ const InteractiveCodeReview = (props: any) => {
         restore_original: 'Restore original',
         generate: 'Generate',
         run_agent_in_terminal: 'Run agent in terminal',
+        no_code_to_review_yet: 'No code to review yet...',
         ...props.translations
       }}
       on_edit_code_review_description={(value) => {

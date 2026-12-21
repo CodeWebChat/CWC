@@ -127,6 +127,24 @@ export const code_review = {
     hu: 'Félretétel',
     bg: 'Отложи'
   },
+  'code-review.abort': {
+    en: 'Abort',
+    pl: 'Zaniechaj',
+    'zh-cn': '中止',
+    ja: '中止',
+    'zh-tw': '中止',
+    de: 'Abbrechen',
+    es: 'Abortar',
+    fr: 'Interrompre',
+    'pt-br': 'Abortar',
+    ru: 'Прервать',
+    ko: '중단',
+    it: 'Interrompi',
+    tr: 'İptal et',
+    cs: 'Přerušit',
+    hu: 'Megszakítás',
+    bg: 'Прекъсване'
+  },
   'code-review.drop': {
     en: 'Drop',
     pl: 'Porzuć',
@@ -306,5 +324,23 @@ export const code_review = {
     cs: 'Žádný popis',
     hu: 'Nincs leírás',
     bg: 'Няма описание'
+  },
+  'code-review.no-code-to-review-yet': {
+    en: 'No changes to review yet...',
+    pl: 'Nie ma jeszcze kodu do przejrzenia...',
+    'zh-cn': '暂无可审查的代码...',
+    ja: 'レビューするコードはまだありません...',
+    'zh-tw': '尚無可審查的程式碼...',
+    de: 'Noch kein Code zum Überprüfen...',
+    es: 'Aún no hay código para revisar...',
+    fr: 'Aucun code à revoir pour le moment...',
+    'pt-br': 'Ainda não há código para revisar...',
+    ru: 'Пока нет кода для обзора...',
+    ko: '아직 리뷰할 코드가 없습니다...',
+    it: 'Nessun codice da revisionare ancora...',
+    tr: 'Henüz incelenecek kod yok...',
+    cs: 'Zatím žádný kód ke kontrole...',
+    hu: 'Még nincs áttekinthető kód...',
+    bg: 'Все още няма код за преглед...'
   }
 } as const

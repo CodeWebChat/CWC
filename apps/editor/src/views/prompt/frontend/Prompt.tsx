@@ -645,7 +645,9 @@ export const Prompt = () => {
               left_actions={[
                 {
                   icon: 'chevron-left',
-                  title: t('code-review.stash'),
+                  title: has_changes_to_review
+                    ? t('code-review.stash')
+                    : t('code-review.abort'),
                   on_click: () => {
                     post_message(vscode, {
                       command: 'CODE_REVIEW',
@@ -737,7 +739,8 @@ export const Prompt = () => {
                   no_description: t('code-review.no-description'),
                   restore_original: t('code-review.restore-original'),
                   generate: t('code-review.generate'),
-                  run_agent_in_terminal: t('code-review.run-agent-in-terminal')
+                  run_agent_in_terminal: t('code-review.run-agent-in-terminal'),
+                  no_code_to_review_yet: t('code-review.no-code-to-review-yet')
                 }}
                 on_run_agent={handle_run_agent_action_click}
                 api_configuration_details={api_configuration_details}

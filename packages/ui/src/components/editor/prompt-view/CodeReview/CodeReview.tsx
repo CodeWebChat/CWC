@@ -73,6 +73,7 @@ type Props = {
     restore_original: string
     generate: string
     run_agent_in_terminal: string
+    no_code_to_review_yet: string
   }
 }
 
@@ -585,6 +586,7 @@ export const CodeReview: FC<Props> = (props) => {
           )}
           {files_in_code_review.length === 0 && (
             <div className={styles.empty}>
+              <div>{props.translations.no_code_to_review_yet}</div>
               {props.on_run_agent && (
                 <Button
                   is_small
