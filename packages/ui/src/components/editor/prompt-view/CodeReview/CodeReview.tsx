@@ -8,14 +8,12 @@ import {
   CliConfigurationDetails,
   WebConfigurationDetails
 } from '@shared/types/code-review-list-item'
-import { CHATBOTS } from '@shared/constants/chatbots'
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 import cn from '@shared/utils/classnames'
 import styles from './CodeReview.module.scss'
 import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
 import { Textarea, TextareaActionButton } from '../../common/Textarea'
-import { ChatbotIcon } from '../../common/ChatbotIcon'
 import { StatusBar } from '../StatusBar'
 
 type Props = {
@@ -260,78 +258,6 @@ export const CodeReview: FC<Props> = (props) => {
     set_description(value)
     props.on_edit_code_review_description(value)
   }
-
-  const { total_lines_added, total_lines_removed } = useMemo(() => {
-    const checked_files = files_in_code_review.filter((f) => f.is_checked)
-    return {
-      total_lines_added: checked_files.reduce(
-        (sum, f) => sum + f.lines_added,
-        0
-      ),
-      total_lines_removed: checked_files.reduce(
-        (sum, f) => sum + f.lines_removed,
-        0
-      )
-    }
-  }, [files_in_code_review])
-
-  const configuration = useMemo<{
-    title: string
-    details: string[]
-    chatbot?: keyof typeof CHATBOTS
-  } | null>(() => {
-    if (props.api_configuration_details) {
-      return {
-        title: props.api_configuration_details.model,
-        details: [
-          props.api_configuration_details.provider,
-          props.api_configuration_details.reasoning_effort
-        ].filter(Boolean) as string[]
-      }
-    }
-    if (props.cli_configuration_details) {
-      const { name, agent, flags } = props.cli_configuration_details
-      const is_unnamed = !name || /^\(\d+\)$/.test(name.trim())
-      const title = is_unnamed ? agent : name.replace(/ \(\d+\)$/, '')
-      const details = is_unnamed
-        ? ([flags].filter(Boolean) as string[])
-        : ([agent, flags].filter(Boolean) as string[])
-      return {
-        title,
-        details
-      }
-    }
-    if (props.web_configuration_details) {
-      const { name, chatbot, model, reasoning_effort } =
-        props.web_configuration_details
-      const is_unnamed = !name || /^\(\d+\)$/.test(name.trim())
-      const title = is_unnamed ? chatbot : name.replace(/ \(\d+\)$/, '')
-      const chatbot_key = chatbot as keyof typeof CHATBOTS
-      const model_display_name =
-        model && CHATBOTS[chatbot_key]
-          ? CHATBOTS[chatbot_key].models?.[model]?.label || model
-          : model
-      const details = is_unnamed
-        ? ([model_display_name, reasoning_effort].filter(Boolean) as string[])
-        : ([chatbot, model_display_name, reasoning_effort].filter(
-            Boolean
-          ) as string[])
-      return {
-        title,
-        details,
-        chatbot: chatbot_key
-      }
-    }
-    return null
-  }, [
-    props.api_configuration_details,
-    props.cli_configuration_details,
-    props.web_configuration_details
-  ])
-
-  const has_stats = total_lines_added > 0 || total_lines_removed > 0
-  const has_footer =
-    files_in_code_review.length > 0 && (configuration !== null || has_stats)
 
   const render_empty_state = () => {
     const message = props.translations.empty_state
@@ -619,41 +545,51 @@ export const CodeReview: FC<Props> = (props) => {
               <div>{render_empty_state()}</div>
             </div>
           )}
-        </div>
-        {has_footer && (
-          <div className={styles.footer}>
-            {configuration && (
-              <div
-                className={styles.footer__configuration}
-                title={[configuration.title, ...configuration.details].join(
-                  ' · '
-                )}
-              >
-                {configuration.chatbot && (
-                  <div className={styles.footer__configuration__icon}>
-                    <ChatbotIcon chatbot={configuration.chatbot} />
+          {props.api_configuration_details && (
+            <div className={styles.configuration}>
+              {[
+                props.api_configuration_details.provider,
+                props.api_configuration_details.model,
+                props.api_configuration_details.reasoning_effort
+              ]
+                .filter(Boolean)
+                .map((item, i) => (
+                  <div key={i} title={item!}>
+                    {item}
                   </div>
-                )}
-                <div className={styles.footer__configuration__text}>
-                  <span>{configuration.title}</span>
-                  {configuration.details.length > 0 && (
-                    <span>{configuration.details.join(' · ')}</span>
-                  )}
-                </div>
-              </div>
-            )}
-            {has_stats && (
-              <div className={styles.footer__stats}>
-                <span className={styles.footer__stats__added}>
-                  +{total_lines_added}
-                </span>
-                <span className={styles.footer__stats__removed}>
-                  -{total_lines_removed}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
+                ))}
+            </div>
+          )}
+          {props.cli_configuration_details && (
+            <div className={styles.configuration}>
+              {[
+                props.cli_configuration_details.agent,
+                props.cli_configuration_details.flags
+              ]
+                .filter(Boolean)
+                .map((item, i) => (
+                  <div key={i} title={item!}>
+                    {item}
+                  </div>
+                ))}
+            </div>
+          )}
+          {props.web_configuration_details && (
+            <div className={styles.configuration}>
+              {[
+                props.web_configuration_details.chatbot,
+                props.web_configuration_details.model,
+                props.web_configuration_details.reasoning_effort
+              ]
+                .filter(Boolean)
+                .map((item, i) => (
+                  <div key={i} title={item!}>
+                    {item}
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
       </div>
     </Scrollable>
   )

@@ -660,27 +660,6 @@ export const Prompt = () => {
                 has_changes_to_review
                   ? [
                       {
-                        icon: 'close',
-                        title: t('code-review.drop'),
-                        on_click: () => {
-                          if (code_review_item_created_at) {
-                            set_code_review_list((prev) =>
-                              prev.filter(
-                                (i) =>
-                                  i.created_at !== code_review_item_created_at
-                              )
-                            )
-                          }
-                          set_selected_history_item_created_at(undefined)
-                          post_message(vscode, {
-                            command: 'CODE_REVIEW',
-                            files: [],
-                            created_at: code_review_item_created_at,
-                            is_dropped: true
-                          })
-                        }
-                      },
-                      {
                         icon: 'check',
                         title: t('code-review.keep'),
                         disabled: is_keep_disabled,
