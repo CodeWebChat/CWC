@@ -14,7 +14,7 @@
 
 ## Quick start
 
-Get started coding with CWC in VS Code, VSCodium, Grok Build, etc. by running the installation script. It builds the extension locally from this public repository, protecting against compromised pre-built packages.
+Get started coding with CWC in VS Code, VSCodium, Grok Build, etc. by running the installation script. It builds the extension locally from this public repository, protecting against compromised pre-built package.
 
 **macOS/Linux/WSL**
 
@@ -73,7 +73,7 @@ Attached files ordered with the most recently modified ones last, followed by ta
 <details>
 <summary><strong>Zero context bloat</strong></summary>
 
-When refining instructions, old ones are not dragged in a session that inevitably face compactions.
+When refining instructions, old ones are not dragged in a session of an excessive reasoning and lower accuracy.
 
 </details>
 
