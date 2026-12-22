@@ -8,13 +8,13 @@
 
 <p align="center"><strong>Blazing fast AI coding</strong></p>
 
-<p align="center"><i>CWC lets you autofill chatbots, send API requests, or invoke CLIs with <a href="#markdown-prompts">markdown prompts</a> and seamlessly integrate responses for common use cases in VS Code, Antigravity, Grok Build, etc.</i></p>
+<p align="center"><i>CWC lets you autofill chatbots, send API requests, or invoke CLIs with <a href="#markdown-prompts">markdown prompts</a> and seamlessly integrate responses for common use cases in VS Code. It's free and privacy-first.</i></p>
 
 <p align="center"><img src="https://github.com/CodeWebChat/CWC/raw/HEAD/media/screenshot-1.png"></p>
 
 ## Quick start
 
-Get started building with CWC in VS Code, Antigravity, Grok Build, etc. by running the installation script.
+Get started building with CWC in VS Code, VSCodium, Grok Build, etc. by running the installation script.
 
 > [!NOTE]
 > The installation script builds the extension locally from this public repository, protecting against compromised pre-built packages.
