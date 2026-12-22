@@ -151,14 +151,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  gap: 8px;
   text-align: center;
-  padding: 0 12px;
+  padding: 0 24px;
   color: var(--cwc-text-color-dimmed);
 
   @include modern-ui {
-    padding: 0 10px;
+    padding: 0 22px;
+  }
+
+  &__link {
+    color: var(--vscode-textLink-foreground);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--vscode-textLink-activeForeground);
+      text-decoration: underline;
+    }
   }
 }
 

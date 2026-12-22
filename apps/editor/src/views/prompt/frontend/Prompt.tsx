@@ -735,12 +735,10 @@ export const Prompt = () => {
                   ),
                   fix: t('code-review.fix'),
                   fix_all: t('code-review.fix-all'),
-                  or_use_desktop_agent: t('code-review.or-use-desktop-agent'),
                   no_description: t('code-review.no-description'),
                   restore_original: t('code-review.restore-original'),
                   generate: t('code-review.generate'),
-                  run_agent_in_terminal: t('code-review.run-agent-in-terminal'),
-                  no_code_to_review_yet: t('code-review.no-code-to-review-yet')
+                  empty_state: t('code-review.empty-state')
                 }}
                 on_run_agent={handle_run_agent_action_click}
                 api_configuration_details={api_configuration_details}

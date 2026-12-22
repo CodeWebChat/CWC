@@ -217,42 +217,6 @@ export const code_review = {
     hu: 'Írjon valamit',
     bg: 'Въведете нещо'
   },
-  'code-review.run-agent-in-terminal': {
-    en: 'Run Agent in Terminal',
-    pl: 'Uruchom agenta w terminalu',
-    'zh-cn': '在终端中运行智能体',
-    ja: 'ターミナルでエージェントを実行',
-    'zh-tw': '在終端機中執行代理程式',
-    de: 'Agent im Terminal ausführen',
-    es: 'Ejecutar agente en la terminal',
-    fr: 'Exécuter un agent dans le terminal',
-    'pt-br': 'Executar agente no terminal',
-    ru: 'Запустить агента в терминале',
-    ko: '터미널에서 에이전트 실행',
-    it: 'Esegui agente nel terminale',
-    tr: 'Ajanı terminalde çalıştır',
-    cs: 'Spustit agenta v terminálu',
-    hu: 'Ügynök futtatása terminálban',
-    bg: 'Стартиране на агент в терминала'
-  },
-  'code-review.or-use-desktop-agent': {
-    en: '...or use a desktop client of choice',
-    pl: '...lub użyj dowolnego klienta desktopowego',
-    'zh-cn': '...或使用您选择的桌面客户端',
-    ja: '...またはお好みのデスクトップクライアントを使用',
-    'zh-tw': '...或使用您選擇的桌面用戶端',
-    de: '...oder verwenden Sie einen Desktop-Client Ihrer Wahl',
-    es: '...o usa un cliente de escritorio de tu elección',
-    fr: '...ou utilisez un client de bureau de votre choix',
-    'pt-br': '...ou use um cliente desktop de sua escolha',
-    ru: '...или используйте любой настольный клиент',
-    ko: '...또는 원하는 데스크톱 클라이언트 사용',
-    it: '...o usa un client desktop a tua scelta',
-    tr: '...veya tercih ettiğiniz bir masaüstü istemcisi kullanın',
-    cs: '...nebo použijte libovolného desktopového klienta',
-    hu: '...vagy használjon tetszőleges asztali klienst',
-    bg: '...или използвайте настолен клиент по избор'
-  },
   'code-review.describe-changes': {
     en: 'Describe changes',
     pl: 'Opisz zmiany',
@@ -325,22 +289,24 @@ export const code_review = {
     hu: 'Nincs leírás',
     bg: 'Няма описание'
   },
-  'code-review.no-code-to-review-yet': {
-    en: 'No changes to review yet...',
-    pl: 'Nie ma jeszcze kodu do przejrzenia...',
-    'zh-cn': '暂无可审查的代码...',
-    ja: 'レビューするコードはまだありません...',
-    'zh-tw': '尚無可審查的程式碼...',
-    de: 'Noch kein Code zum Überprüfen...',
-    es: 'Aún no hay código para revisar...',
-    fr: 'Aucun code à revoir pour le moment...',
-    'pt-br': 'Ainda não há código para revisar...',
-    ru: 'Пока нет кода для обзора...',
-    ko: '아직 리뷰할 코드가 없습니다...',
-    it: 'Nessun codice da revisionare ancora...',
-    tr: 'Henüz incelenecek kod yok...',
-    cs: 'Zatím žádný kód ke kontrole...',
-    hu: 'Még nincs áttekinthető kód...',
-    bg: 'Все още няма код за преглед...'
+  'code-review.empty-state': {
+    en: 'Start making edits manually, [run agent in terminal] or in your desktop app of choice',
+    pl: 'Zacznij wprowadzać zmiany ręcznie, [uruchom agenta w terminalu] lub w wybranej aplikacji desktopowej',
+    'zh-cn': '开始手动编辑，[在终端中运行智能体]，或使用您选择的桌面应用',
+    ja: '手動で編集を開始するか、[ターミナルでエージェントを実行]するか、お好みのデスクトップアプリを使用してください',
+    'zh-tw':
+      '開始手動編輯，[在終端機中執行代理程式]，或使用您選擇的桌面應用程式',
+    de: 'Beginnen Sie manuell mit Änderungen, [führen Sie einen Agenten im Terminal aus] oder nutzen Sie eine Desktop-App Ihrer Wahl',
+    es: 'Empieza a hacer cambios manualmente, [ejecuta un agente en la terminal] o en la aplicación de escritorio de tu elección',
+    fr: 'Commencez à faire des modifications manuellement, [exécutez un agent dans le terminal] ou dans l’application de bureau de votre choix',
+    'pt-br':
+      'Comece a fazer edições manualmente, [execute um agente no terminal] ou no aplicativo desktop de sua escolha',
+    ru: 'Начните вносить правки вручную, [запустите агента в терминале] или в выбранном настольном приложении',
+    ko: '수동으로 편집을 시작하거나, [터미널에서 에이전트를 실행]하거나, 원하는 데스크톱 앱에서 작업하세요',
+    it: 'Inizia a fare modifiche manualmente, [esegui un agente nel terminale] o nell’app desktop di tua scelta',
+    tr: 'Manuel olarak düzenlemeye başlayın, [ajanı terminalde çalıştırın] veya tercih ettiğiniz masaüstü uygulamasında devam edin',
+    cs: 'Začněte provádět úpravy ručně, [spusťte agenta v terminálu] nebo ve vámi zvolené desktopové aplikaci',
+    hu: 'Kezdjen el manuálisan szerkeszteni, [futtasson egy ügynököt a terminálban] vagy a választott asztali alkalmazásban',
+    bg: 'Започнете да правите редакции ръчно, [стартирайте агент в терминала] или в предпочитаното от вас настолно приложение'
   }
 } as const

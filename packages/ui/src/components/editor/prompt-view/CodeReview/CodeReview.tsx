@@ -16,7 +16,6 @@ import { TextItem, InlineFileItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
 import { Textarea, TextareaActionButton } from '../../common/Textarea'
 import { ChatbotIcon } from '../../common/ChatbotIcon'
-import { Button } from '../../common/Button'
 import { StatusBar } from '../StatusBar'
 
 type Props = {
@@ -68,12 +67,10 @@ type Props = {
     files_applied_with_fallback: string
     fix: string
     fix_all: string
-    or_use_desktop_agent: string
     no_description: string
     restore_original: string
     generate: string
-    run_agent_in_terminal: string
-    no_code_to_review_yet: string
+    empty_state: string
   }
 }
 
@@ -335,6 +332,35 @@ export const CodeReview: FC<Props> = (props) => {
   const has_footer =
     files_in_code_review.length > 0 && (configuration !== null || has_stats)
 
+  const render_empty_state = () => {
+    const message = props.translations.empty_state
+    const match = message.match(/^(.*)\[(.*?)\](.*)$/)
+    if (!match) {
+      return message
+    }
+    const [, before, link_text, after] = match
+    return (
+      <>
+        {before}
+        {props.on_run_agent ? (
+          <a
+            href="#"
+            className={styles['empty__link']}
+            onClick={(e) => {
+              e.preventDefault()
+              props.on_run_agent?.()
+            }}
+          >
+            {link_text}
+          </a>
+        ) : (
+          link_text
+        )}
+        {after}
+      </>
+    )
+  }
+
   return (
     <Scrollable
       top_shadow
@@ -586,17 +612,7 @@ export const CodeReview: FC<Props> = (props) => {
           )}
           {files_in_code_review.length === 0 && (
             <div className={styles.empty}>
-              <div>{props.translations.no_code_to_review_yet}</div>
-              {props.on_run_agent && (
-                <Button
-                  is_small
-                  codicon="terminal"
-                  on_click={props.on_run_agent}
-                >
-                  {props.translations.run_agent_in_terminal}
-                </Button>
-              )}
-              <div>{props.translations.or_use_desktop_agent}</div>
+              <div>{render_empty_state()}</div>
             </div>
           )}
         </div>
