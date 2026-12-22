@@ -352,7 +352,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
                     className={styles['top-right']}
                     style={{ visibility: 'hidden' }}
                   >
-                    {has_content && props.prompt_token_count > 250 && (
+                    {has_content && props.prompt_token_count > 100 && (
                       <div className={styles['top-right__prompt-token-count']}>
                         {display_token_count(props.prompt_token_count)}
                       </div>
@@ -395,7 +395,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
                   tabs_ref.current?.handle_mouse_leave()
                 }}
               >
-                {has_content && props.prompt_token_count > 250 && (
+                {has_content && props.prompt_token_count > 100 && (
                   <div className={styles['top-right__prompt-token-count']}>
                     {display_token_count(props.prompt_token_count)}
                   </div>
