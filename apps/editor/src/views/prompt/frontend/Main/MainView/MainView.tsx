@@ -24,6 +24,7 @@ import { SelectionState } from '@/views/prompt/types/messages'
 import { use_is_landscape } from '../../hooks/use-is-landscape'
 import { use_translation } from '../../i18n/use-translation'
 import { CHATBOTS } from '@shared/constants/chatbots'
+import { PROMPT_TOKEN_COUNT_DISPLAY_THRESHOLD } from '@/constants/values'
 
 type Props = {
   scroll_reset_key: number
@@ -500,6 +501,9 @@ export const MainView: React.FC<Props> = (props) => {
             is_edit_prompt_type
               ? props.edit_instructions_token_count
               : props.ask_instructions_token_count
+          }
+          prompt_token_count_display_threshold={
+            PROMPT_TOKEN_COUNT_DISPLAY_THRESHOLD
           }
           on_caret_position_set={props.on_caret_position_set}
           focus_and_select_key={props.chat_input_focus_and_select_key}

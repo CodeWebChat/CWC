@@ -101,6 +101,7 @@ export namespace PromptField {
     on_tab_restore?: () => void
     voice_input_push_to_talk?: boolean
     prompt_token_count: number
+    prompt_token_count_display_threshold?: number
     is_copy_only?: boolean
     target: Target
     active_border_color?: 'blue' | 'purple' | 'yellow'
@@ -164,6 +165,9 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
     !!props.value ||
     !!(props.selected_files && props.selected_files.length > 0) ||
     props.completed_tasks.length > 0
+  const show_prompt_token_count =
+    has_content &&
+    props.prompt_token_count > (props.prompt_token_count_display_threshold ?? 0)
 
   const {
     is_dropdown_open,
@@ -352,7 +356,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
                     className={styles['top-right']}
                     style={{ visibility: 'hidden' }}
                   >
-                    {has_content && props.prompt_token_count > 100 && (
+                    {show_prompt_token_count && (
                       <div className={styles['top-right__prompt-token-count']}>
                         {display_token_count(props.prompt_token_count)}
                       </div>
@@ -395,7 +399,7 @@ export const PromptField: React.FC<PromptField.Props> = (props) => {
                   tabs_ref.current?.handle_mouse_leave()
                 }}
               >
-                {has_content && props.prompt_token_count > 100 && (
+                {show_prompt_token_count && (
                   <div className={styles['top-right__prompt-token-count']}>
                     {display_token_count(props.prompt_token_count)}
                   </div>
