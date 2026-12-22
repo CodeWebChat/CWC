@@ -30,7 +30,6 @@ export const build_cli_prompt = async (params: {
     extension_context: params.prompt_view_provider.extension_context,
     workspace_provider: params.prompt_view_provider.workspace_provider,
     image_as_paths: true,
-    symbols_cache: params.prompt_view_provider.symbols_cache,
     copy_images_to_dir: params.temp_dir_path
   })
 

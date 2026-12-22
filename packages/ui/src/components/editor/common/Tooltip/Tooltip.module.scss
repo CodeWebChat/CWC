@@ -13,7 +13,6 @@
   background-color: var(--tooltip-bg);
   border: 1px solid var(--tooltip-border);
   box-shadow: 0 0 10px var(--vscode-widget-shadow);
-  pointer-events: none;
 
   &--theme-warning {
     --tooltip-bg: var(--vscode-inputValidation-warningBackground);

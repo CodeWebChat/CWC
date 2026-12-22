@@ -36,7 +36,10 @@ import { replace_symbols } from './utils/symbols/replace-symbols'
 import { SymbolCacheManager } from './utils/symbols/symbol-cache'
 import { AgenticSearchState } from '@/features/agentic-search'
 import { t } from '@/i18n'
-import { UPDATE_CHECK_INTERVAL } from '@/constants/values'
+import {
+  SYMBOL_CACHE_INVALIDATION_DEBOUNCE,
+  UPDATE_CHECK_INTERVAL
+} from '@/constants/values'
 import {
   get_valid_web_configurations,
   get_display_path_for_editor,
@@ -110,6 +113,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     }
   }
   public symbols_cache = new SymbolCacheManager()
+  private _symbol_invalidation_timeout: NodeJS.Timeout | null = null
+  private _pending_invalidation_prefixes = new Set<string>()
   public agentic_search_state: AgenticSearchState
   public completed_tasks: string[] = []
   public update_info: UpdateInfo = { is_available: false }
@@ -374,8 +379,35 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         handlers.handle_get_tasks(this)
         handlers.handle_get_notes(this)
         handlers.handle_get_workspace_state(this)
+        this.symbols_cache.delete_by_prefixes([
+          '#Changes(',
+          '#SavedContext(',
+          '#Skill('
+        ])
         this.send_token_count()
-      })
+      }),
+      vscode.workspace.onDidSaveTextDocument(() => {
+        this._schedule_symbol_cache_invalidation([
+          '#Changes(',
+          '#SavedContext(',
+          '#Skill('
+        ])
+      }),
+      this.workspace_provider.onDidChangeTreeData(() => {
+        this.symbols_cache.delete_by_prefixes([
+          '#Changes(',
+          '#SavedContext(',
+          '#Skill('
+        ])
+      }),
+      {
+        dispose: () => {
+          if (this._symbol_invalidation_timeout) {
+            clearTimeout(this._symbol_invalidation_timeout)
+            this._symbol_invalidation_timeout = null
+          }
+        }
+      }
     )
 
     const git_extension = vscode.extensions.getExtension('vscode.git')
@@ -388,6 +420,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             this.extension_context.subscriptions.push(
               repo.state.onDidChange(() => {
                 handlers.handle_get_workspace_state(this)
+                this._schedule_symbol_cache_invalidation(['#Changes('])
               })
             )
           }
@@ -663,6 +696,23 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     controllers.forEach((item) =>
       item.controller.abort('Code review finished.')
     )
+  }
+
+  private _schedule_symbol_cache_invalidation(prefixes: string[]) {
+    for (const prefix of prefixes) {
+      this._pending_invalidation_prefixes.add(prefix)
+    }
+    if (this._symbol_invalidation_timeout) {
+      clearTimeout(this._symbol_invalidation_timeout)
+    }
+    this._symbol_invalidation_timeout = setTimeout(() => {
+      this._symbol_invalidation_timeout = null
+      const pending = Array.from(this._pending_invalidation_prefixes)
+      this._pending_invalidation_prefixes.clear()
+      if (this.symbols_cache.delete_by_prefixes(pending) && this.webview_view) {
+        this.send_token_count()
+      }
+    }, SYMBOL_CACHE_INVALIDATION_DEBOUNCE)
   }
 
   async send_token_count() {

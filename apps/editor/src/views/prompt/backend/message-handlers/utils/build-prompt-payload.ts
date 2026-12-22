@@ -39,8 +39,7 @@ export const build_prompt_payload = async (params: {
     instructions: instructions_to_process,
     extension_context: params.prompt_view_provider.extension_context,
     workspace_provider: params.prompt_view_provider.workspace_provider,
-    remove_images: params.remove_images,
-    symbols_cache: params.prompt_view_provider.symbols_cache
+    remove_images: params.remove_images
   })
 
   const processed_instructions = processed_instructions_array[0]

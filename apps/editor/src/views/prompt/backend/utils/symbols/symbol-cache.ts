@@ -31,6 +31,17 @@ export class SymbolCacheManager {
     }
   }
 
+  delete_by_prefixes(prefixes: string[]): boolean {
+    let deleted = false
+    for (const key of this.cache.keys()) {
+      if (prefixes.some((prefix) => key.startsWith(prefix))) {
+        this.cache.delete(key)
+        deleted = true
+      }
+    }
+    return deleted
+  }
+
   clear(): void {
     this.cache.clear()
   }
