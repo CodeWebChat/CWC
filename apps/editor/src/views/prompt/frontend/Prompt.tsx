@@ -738,6 +738,7 @@ export const Prompt = () => {
                   no_description: t('code-review.no-description'),
                   restore_original: t('code-review.restore-original'),
                   generate: t('code-review.generate'),
+                  empty_state_heading: t('code-review.empty-state-heading'),
                   empty_state: t('code-review.empty-state')
                 }}
                 on_run_agent={handle_run_agent_action_click}

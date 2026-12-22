@@ -70,6 +70,7 @@ type Props = {
     no_description: string
     restore_original: string
     generate: string
+    empty_state_heading: string
     empty_state: string
   }
 }
@@ -612,6 +613,9 @@ export const CodeReview: FC<Props> = (props) => {
           )}
           {files_in_code_review.length === 0 && (
             <div className={styles.empty}>
+              <h2 className={styles['empty__heading']}>
+                {props.translations.empty_state_heading}
+              </h2>
               <div>{render_empty_state()}</div>
             </div>
           )}

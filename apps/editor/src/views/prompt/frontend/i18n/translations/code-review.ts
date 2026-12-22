@@ -289,24 +289,42 @@ export const code_review = {
     hu: 'Nincs leírás',
     bg: 'Няма описание'
   },
+  'code-review.empty-state-heading': {
+    en: 'No changes yet',
+    pl: 'Brak zmian',
+    'zh-cn': '暂无更改',
+    ja: '変更はまだありません',
+    'zh-tw': '尚無變更',
+    de: 'Noch keine Änderungen',
+    es: 'Aún no hay cambios',
+    fr: 'Aucune modification pour le moment',
+    'pt-br': 'Nenhuma alteração ainda',
+    ru: 'Изменений пока нет',
+    ko: '아직 변경 사항이 없습니다',
+    it: 'Nessuna modifica ancora',
+    tr: 'Henüz değişiklik yok',
+    cs: 'Zatím žádné změny',
+    hu: 'Még nincsenek változtatások',
+    bg: 'Все още няма промени'
+  },
   'code-review.empty-state': {
-    en: 'Start making edits manually, [run agent in terminal] or in your desktop app of choice',
-    pl: 'Zacznij wprowadzać zmiany ręcznie, [uruchom agenta w terminalu] lub w wybranej aplikacji desktopowej',
-    'zh-cn': '开始手动编辑，[在终端中运行智能体]，或使用您选择的桌面应用',
-    ja: '手動で編集を開始するか、[ターミナルでエージェントを実行]するか、お好みのデスクトップアプリを使用してください',
+    en: 'Start making edits manually, [run agent in terminal] or in your desktop app of choice.',
+    pl: 'Zacznij wprowadzać zmiany ręcznie, [uruchom agenta w terminalu] lub w wybranej aplikacji desktopowej.',
+    'zh-cn': '开始手动编辑，[在终端中运行智能体]，或使用您选择的桌面应用。',
+    ja: '手動で編集を開始するか、[ターミナルでエージェントを実行]するか、お好みのデスクトップアプリを使用してください。',
     'zh-tw':
-      '開始手動編輯，[在終端機中執行代理程式]，或使用您選擇的桌面應用程式',
-    de: 'Beginnen Sie manuell mit Änderungen, [führen Sie einen Agenten im Terminal aus] oder nutzen Sie eine Desktop-App Ihrer Wahl',
-    es: 'Empieza a hacer cambios manualmente, [ejecuta un agente en la terminal] o en la aplicación de escritorio de tu elección',
-    fr: 'Commencez à faire des modifications manuellement, [exécutez un agent dans le terminal] ou dans l’application de bureau de votre choix',
+      '開始手動編輯，[在終端機中執行代理程式]，或使用您選擇的桌面應用程式。',
+    de: 'Beginnen Sie manuell mit Änderungen, [führen Sie einen Agenten im Terminal aus] oder nutzen Sie eine Desktop-App Ihrer Wahl.',
+    es: 'Empieza a hacer cambios manualmente, [ejecuta un agente en la terminal] o en la aplicación de escritorio de tu elección.',
+    fr: 'Commencez à faire des modifications manuellement, [exécutez un agent dans le terminal] ou dans l’application de bureau de votre choix.',
     'pt-br':
-      'Comece a fazer edições manualmente, [execute um agente no terminal] ou no aplicativo desktop de sua escolha',
-    ru: 'Начните вносить правки вручную, [запустите агента в терминале] или в выбранном настольном приложении',
-    ko: '수동으로 편집을 시작하거나, [터미널에서 에이전트를 실행]하거나, 원하는 데스크톱 앱에서 작업하세요',
-    it: 'Inizia a fare modifiche manualmente, [esegui un agente nel terminale] o nell’app desktop di tua scelta',
-    tr: 'Manuel olarak düzenlemeye başlayın, [ajanı terminalde çalıştırın] veya tercih ettiğiniz masaüstü uygulamasında devam edin',
-    cs: 'Začněte provádět úpravy ručně, [spusťte agenta v terminálu] nebo ve vámi zvolené desktopové aplikaci',
-    hu: 'Kezdjen el manuálisan szerkeszteni, [futtasson egy ügynököt a terminálban] vagy a választott asztali alkalmazásban',
-    bg: 'Започнете да правите редакции ръчно, [стартирайте агент в терминала] или в предпочитаното от вас настолно приложение'
+      'Comece a fazer edições manualmente, [execute um agente no terminal] ou no aplicativo desktop de sua escolha.',
+    ru: 'Начните вносить правки вручную, [запустите агента в терминале] или в выбранном настольном приложении.',
+    ko: '수동으로 편집을 시작하거나, [터미널에서 에이전트를 실행]하거나, 원하는 데스크톱 앱에서 작업하세요.',
+    it: 'Inizia a fare modifiche manualmente, [esegui un agente nel terminale] o nell’app desktop di tua scelta.',
+    tr: 'Manuel olarak düzenlemeye başlayın, [ajanı terminalde çalıştırın] veya tercih ettiğiniz masaüstü uygulamasında devam edin.',
+    cs: 'Začněte provádět úpravy ručně, [spusťte agenta v terminálu] nebo ve vámi zvolené desktopové aplikaci.',
+    hu: 'Kezdjen el manuálisan szerkeszteni, [futtasson egy ügynököt a terminálban] vagy a választott asztali alkalmazásban.',
+    bg: 'Започнете да правите редакции ръчно, [стартирайте агент в терминала] или в предпочитаното от вас настолно приложение.'
   }
 } as const
