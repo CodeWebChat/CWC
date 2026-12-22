@@ -50,6 +50,13 @@ CWC works with your own chatbot accounts, API keys, and CLI tools.
 </details>
 
 <details>
+<summary><strong>Auto Context</strong></summary>
+
+[Agentic Search](#-agentic-search) selects relevant files via headless CLI invocation.
+
+</details>
+
+<details>
 <summary><strong>Fast responses</strong></summary>
 
 Selected files are sent alongside task instructions so the model has everything it needs from the start.
@@ -60,13 +67,6 @@ Selected files are sent alongside task instructions so the model has everything 
 <summary><strong>Prompt caching</strong></summary>
 
 Attached files ordered with the most recently modified ones last, followed by task instructions at the end.
-
-</details>
-
-<details>
-<summary><strong>Automatic context</strong></summary>
-
-[Agentic Search](#-agentic-search) discovers the codebase and selects relevant files for you, in tens of seconds.
 
 </details>
 
