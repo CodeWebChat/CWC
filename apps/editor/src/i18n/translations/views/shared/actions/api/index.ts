@@ -4,7 +4,6 @@ import { translations as pick_reasoning_effort } from './pick-reasoning-effort'
 import { translations as pick_extended_provider } from './pick-extended-provider'
 import { translations as update } from './update'
 import { translations as add_provider } from './add-provider'
-import { translations as delete_translations } from './delete'
 
 export const translations = {
   ...common,
@@ -12,6 +11,5 @@ export const translations = {
   ...pick_reasoning_effort,
   ...pick_extended_provider,
   ...update,
-  ...add_provider,
-  ...delete_translations
+  ...add_provider
 }

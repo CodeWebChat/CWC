@@ -20,30 +20,6 @@ export const remove = async (params: { name: string }): Promise<void> => {
   }
 
   const item_to_delete = current_web_configurations[index]
-  const item_name = item_to_delete.name
-  const is_unnamed = !item_name || /^\(\d+\)$/.test(item_name?.trim() ?? '')
-  const display_item_name = is_unnamed
-    ? t('views.shared.actions.web.delete.unnamed')
-    : item_name!
-
-  const delete_button = t('common.delete')
-  const result = await vscode.window.showWarningMessage(
-    t('common.confirm-action'),
-    {
-      modal: true,
-      detail: is_unnamed
-        ? t('common.confirm-delete-item', { item: 'chatbot' })
-        : t('common.confirm-delete-named-item', {
-            item: 'chatbot',
-            name: display_item_name
-          })
-    },
-    delete_button
-  )
-
-  if (result !== delete_button) {
-    return
-  }
 
   const updated_web_configurations = [...current_web_configurations]
   updated_web_configurations.splice(index, 1)

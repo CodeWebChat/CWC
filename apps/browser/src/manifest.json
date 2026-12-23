@@ -26,7 +26,6 @@
         "https://chat.deepseek.com/",
         "https://www.doubao.com/chat/",
         "https://gemini.google.com/*",
-        "https://github.com/copilot/*",
         "https://grok.com/*",
         "https://huggingface.co/chat/",
         "https://arena.ai/*",

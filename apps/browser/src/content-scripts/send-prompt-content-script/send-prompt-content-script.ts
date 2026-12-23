@@ -17,7 +17,6 @@ import {
   kimi,
   arena,
   together,
-  github_copilot,
   hugging_chat,
   z_ai
 } from './chatbots'
@@ -39,9 +38,6 @@ const is_chatgpt = current_url.startsWith(chatgpt_url)
 
 const copilot_url = 'https://copilot.com/chat'
 const is_copilot = current_url.startsWith(copilot_url)
-
-const github_copilot_url = 'https://github.com/copilot'
-const is_github_copilot = current_url.startsWith(github_copilot_url)
 
 const claude_url = 'https://claude.ai/'
 const is_claude = current_url.startsWith(claude_url)
@@ -98,8 +94,6 @@ if (is_ai_studio) {
   chatbot = chatgpt
 } else if (is_copilot) {
   chatbot = copilot
-} else if (is_github_copilot) {
-  chatbot = github_copilot
 } else if (is_claude) {
   chatbot = claude
 } else if (is_hugging_chat) {

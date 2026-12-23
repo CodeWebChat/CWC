@@ -8,7 +8,6 @@ import CodeWebChatText from '../../../../assets/icons/code-web-chat-text.svg'
 import Copilot from '../../../../assets/icons/copilot.svg'
 import Slash from '../../../../assets/icons/slash.svg'
 import DeepSeek from '../../../../assets/icons/deepseek.svg'
-import GithubCopilot from '../../../../assets/icons/github-copilot.svg'
 import DiscordLogo from '../../../../assets/icons/discord-logo.svg'
 import Doubao from '../../../../assets/icons/doubao.svg'
 import Gemini from '../../../../assets/icons/gemini.svg'
@@ -38,7 +37,6 @@ export namespace Icon {
     | 'DISCORD'
     | 'DOUBAO'
     | 'GEMINI'
-    | 'GITHUB_COPILOT'
     | 'GROK'
     | 'HASH_SIGN'
     | 'HUGGING_CHAT'
@@ -96,9 +94,6 @@ export const Icon: React.FC<Icon.Props> = ({ variant }) => {
       break
     case 'GEMINI':
       icon = <Gemini />
-      break
-    case 'GITHUB_COPILOT':
-      icon = <GithubCopilot />
       break
     case 'GROK':
       icon = <Grok />

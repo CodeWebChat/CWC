@@ -121,11 +121,6 @@ export const CHATBOTS = {
       carbon: { label: 'Carbon' }
     }
   } as Chatbot,
-  'GitHub Copilot': {
-    url: 'https://github.com/copilot',
-    supports_url_override: true,
-    url_override_label: 'Space URL'
-  } as Chatbot,
   Grok: {
     url: 'https://grok.com/',
     supports_url_override: true,
