@@ -661,7 +661,7 @@ export const Prompt = () => {
                   ? [
                       {
                         icon: 'check',
-                        title: t('code-review.keep'),
+                        title: t('code-review.keep-changes'),
                         disabled: is_keep_disabled,
                         is_focused: is_keep_focused,
                         on_click: () => {
