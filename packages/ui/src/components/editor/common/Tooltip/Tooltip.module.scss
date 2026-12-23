@@ -15,6 +15,10 @@
   box-shadow: 0 0 10px var(--vscode-widget-shadow);
   pointer-events: none;
 
+  &--fixed {
+    pointer-events: auto;
+  }
+
   &--theme-warning {
     --tooltip-bg: var(--vscode-inputValidation-warningBackground);
     --tooltip-arrow-bg: var(--vscode-inputValidation-warningBackground);

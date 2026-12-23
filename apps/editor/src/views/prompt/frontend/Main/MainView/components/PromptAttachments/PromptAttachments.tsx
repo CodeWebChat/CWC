@@ -75,6 +75,7 @@ export const PromptAttachments: React.FC<Props> = (props) => {
             theme="warning"
             translate={{ x: -2, y: 1 }}
             offset={7}
+            is_fixed
           />
         </div>
       )}
