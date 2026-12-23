@@ -345,5 +345,23 @@ export const translations = {
     cs: 'modelů',
     hu: 'modellek',
     bg: 'модели'
+  },
+  'api.system-instructions.title': {
+    en: 'System Instructions',
+    pl: 'Instrukcje systemowe',
+    'zh-cn': '系统指令',
+    ja: 'システム指示',
+    'zh-tw': '系統指令',
+    de: 'Systemanweisungen',
+    es: 'Instrucciones del sistema',
+    fr: 'Instructions système',
+    'pt-br': 'Instruções do Sistema',
+    ru: 'Системные инструкции',
+    ko: '시스템 지침',
+    it: 'Istruzioni di sistema',
+    tr: 'Sistem Talimatları',
+    cs: 'Systémové instrukce',
+    hu: 'Rendszer Utasítások',
+    bg: 'Системни инструкции'
   }
 } as const

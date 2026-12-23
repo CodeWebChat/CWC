@@ -1063,6 +1063,12 @@
           "scope": "resource",
           "default": false
         },
+        "codeWebChat.apiSystemInstructions": {
+          "type": "string",
+          "scope": "resource",
+          "default": "You're a helpful coding assistant.",
+          "restricted": true
+        },
         "codeWebChat.agents": {
           "type": "array",
           "scope": "application",

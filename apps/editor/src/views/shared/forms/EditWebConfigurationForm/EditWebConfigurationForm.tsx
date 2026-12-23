@@ -279,7 +279,7 @@ export const EditWebConfigurationForm: React.FC<Props> = (props) => {
             <UiField
               label={t('edit-web-configuration-form.system-instructions')}
               html_for="instructions"
-              info={t('edit-web-configuration-form.system-instructions.info')}
+              info={t('common.system-instructions-info')}
             >
               <UiTextarea
                 id="instructions"

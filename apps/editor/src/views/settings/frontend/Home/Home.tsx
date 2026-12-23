@@ -36,6 +36,7 @@ export type NavItem =
   | 'section:api'
   | 'section:api:group:providers'
   | 'section:api:group:models'
+  | 'section:api:group:system-instructions'
   | 'section:api:group:api-defaults'
   | 'section:cli'
   | 'section:cli:group:agents'
@@ -106,6 +107,10 @@ export const NAV_ITEMS_CONFIG: NavConfigItem[] = [
     label: 'api.configurations.title'
   },
   {
+    id: 'section:api:group:system-instructions',
+    label: 'api.system-instructions.title'
+  },
+  {
     id: 'section:api:group:api-defaults',
     label: 'common.defaults'
   },
@@ -135,6 +140,8 @@ type Props = {
   web_configurations: WebConfiguration[]
   cli_configurations: CliConfiguration[]
   defaults: Record<ApiFeature, string | null>
+  api_system_instructions: string
+  default_api_system_instructions: string
   commit_message_instructions: string
   default_commit_message_instructions: string
   code_review_description_instructions: string
@@ -218,6 +225,7 @@ type Props = {
   on_default_action_for_code_review_description_change: (
     value: DefaultActionForCodeReviewDescription
   ) => void
+  on_api_system_instructions_change: (instructions: string) => void
   on_gemini_user_id_change: (id: number | null) => void
   on_ai_studio_user_id_change: (id: number | null) => void
   on_send_with_shift_enter_change: (enabled: boolean) => void
@@ -282,6 +290,7 @@ export const Home: React.FC<Props> = (props) => {
     code_review_description_instructions,
     set_code_review_description_instructions
   ] = useState('')
+  const [api_system_instructions, set_api_system_instructions] = useState('')
   const [voice_instructions, set_voice_instructions] = useState('')
   const [agentic_search_instructions, set_agentic_search_instructions] =
     useState('')
@@ -309,6 +318,10 @@ export const Home: React.FC<Props> = (props) => {
       props.code_review_description_instructions || ''
     )
   }, [props.code_review_description_instructions])
+
+  useEffect(() => {
+    set_api_system_instructions(props.api_system_instructions || '')
+  }, [props.api_system_instructions])
 
   useEffect(() => {
     set_voice_instructions(props.voice_input_instructions || '')
@@ -355,7 +368,10 @@ export const Home: React.FC<Props> = (props) => {
                   const is_disabled =
                     (group.id === 'section:api:group:models' &&
                       props.providers.length === 0) ||
-                    (group.id === 'section:api:group:api-defaults' &&
+                    ([
+                      'section:api:group:system-instructions',
+                      'section:api:group:api-defaults'
+                    ].includes(group.id) &&
                       props.api_configurations.length === 0) ||
                     ([
                       'section:web:group:browser',
@@ -560,6 +576,27 @@ export const Home: React.FC<Props> = (props) => {
           on_toggle_pinned_api_configuration={
             props.on_toggle_pinned_api_configuration
           }
+          api_system_instructions={api_system_instructions}
+          set_api_system_instructions={set_api_system_instructions}
+          on_api_system_instructions_blur={() => {
+            props.on_api_system_instructions_change(api_system_instructions)
+            if (
+              api_system_instructions === '' &&
+              props.api_system_instructions ==
+                props.default_api_system_instructions
+            ) {
+              set_api_system_instructions(props.default_api_system_instructions)
+            }
+          }}
+          default_api_system_instructions={
+            props.default_api_system_instructions
+          }
+          on_restore_api_system_instructions={() => {
+            set_api_system_instructions(props.default_api_system_instructions)
+            props.on_api_system_instructions_change(
+              props.default_api_system_instructions
+            )
+          }}
         />
 
         <CliSection

@@ -96,6 +96,11 @@ export const use_settings = (vscode: any) => {
     default_action_for_code_review_description,
     set_default_action_for_code_review_description
   ] = useState<DefaultActionForCodeReviewDescription | undefined>(undefined)
+  const [api_system_instructions, set_api_system_instructions] = useState<
+    string | undefined
+  >(undefined)
+  const [default_api_system_instructions, set_default_api_system_instructions] =
+    useState<string | undefined>(undefined)
   const [gemini_user_id, set_gemini_user_id] = useState<
     number | null | undefined
   >(undefined)
@@ -119,6 +124,7 @@ export const use_settings = (vscode: any) => {
     post_message(vscode, { command: 'GET_FORWARDED_PORTS' })
     post_message(vscode, { command: 'GET_WEB_CONFIGURATIONS' })
     post_message(vscode, { command: 'GET_CLI_CONFIGURATIONS' })
+    post_message(vscode, { command: 'GET_API_SYSTEM_INSTRUCTIONS' })
     post_message(vscode, { command: 'GET_COMMIT_MESSAGE_INSTRUCTIONS' })
     post_message(vscode, {
       command: 'GET_CODE_REVIEW_DESCRIPTION_INSTRUCTIONS'
@@ -171,6 +177,9 @@ export const use_settings = (vscode: any) => {
       } else if (message.command === 'CLI_CONFIGURATIONS') {
         set_cli_configurations(message.cli_configurations)
         set_agent_defaults(message.defaults || {})
+      } else if (message.command === 'API_SYSTEM_INSTRUCTIONS') {
+        set_api_system_instructions(message.instructions)
+        set_default_api_system_instructions(message.default_instructions)
       } else if (message.command === 'COMMIT_MESSAGE_INSTRUCTIONS') {
         set_commit_message_instructions(message.instructions)
         set_default_commit_message_instructions(message.default_instructions)
@@ -491,6 +500,12 @@ export const use_settings = (vscode: any) => {
     })
   }
 
+  const handle_api_system_instructions_change = (instructions: string) =>
+    post_message(vscode, {
+      command: 'UPDATE_API_SYSTEM_INSTRUCTIONS',
+      instructions
+    })
+
   const handle_open_editor_settings = () =>
     post_message(vscode, { command: 'OPEN_EDITOR_SETTINGS' })
 
@@ -625,6 +640,8 @@ export const use_settings = (vscode: any) => {
     select_all_code_review_descriptions_by_default,
     default_action_for_commit_message,
     default_action_for_code_review_description,
+    api_system_instructions,
+    default_api_system_instructions,
     gemini_user_id,
     ai_studio_user_id,
     send_with_shift_enter,
@@ -660,6 +677,7 @@ export const use_settings = (vscode: any) => {
     handle_select_all_code_review_descriptions_by_default_change,
     handle_default_action_for_commit_message_change,
     handle_default_action_for_code_review_description_change,
+    handle_api_system_instructions_change,
     handle_open_editor_settings,
     handle_gemini_user_id_change,
     handle_ai_studio_user_id_change,

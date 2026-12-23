@@ -1,5 +1,6 @@
 import { translations as actions } from './actions'
 import { translations as common } from './common'
+import { translations as shared_common } from '../../../../shared/i18n/translations/common'
 import { translations as general } from './general'
 import { translations as sections } from './sections'
 import { translations as api } from './api'
@@ -11,6 +12,7 @@ import { translations as edit_template_form } from './edit-template-form'
 export const translations = {
   ...sections,
   ...actions,
+  ...shared_common,
   ...common,
   ...general,
   ...api,

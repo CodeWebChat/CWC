@@ -180,24 +180,6 @@ export const translations = {
     hu: 'Rendszer Utasítások',
     bg: 'Системни инструкции'
   },
-  'edit-web-configuration-form.system-instructions.info': {
-    en: 'Optional tone and style instructions for the model.',
-    pl: 'Opcjonalne instrukcje dotyczące tonu i stylu dla modelu.',
-    'zh-cn': '模型的可选语气和风格说明。',
-    ja: 'モデルのオプションのトーンとスタイルの指示。',
-    'zh-tw': '模型的可選語氣和風格說明。',
-    de: 'Optionale Ton- und Stilanweisungen für das Modell.',
-    es: 'Instrucciones opcionales de tono y estilo para el modelo.',
-    fr: 'Instructions optionnelles de ton et de style pour le modèle.',
-    'pt-br': 'Instruções opcionais de tom e estilo para o modelo.',
-    ru: 'Дополнительные инструкции по тону и стилю для модели.',
-    ko: '모델에 대한 선택적 어조 및 스타일 지침입니다.',
-    it: 'Istruzioni opzionali di tono e stile per il modello.',
-    tr: 'Model için isteğe bağlı ton ve stil talimatları.',
-    cs: 'Volitelné instrukce o tónu a stylu pro model.',
-    hu: 'Választható hangvételi és stílusutasítások a modell számára.',
-    bg: 'Опционални инструкции за тон и стил към модела.'
-  },
   'edit-web-configuration-form.system-instructions.placeholder': {
     en: "You're a helpful coding assistant.",
     pl: 'Jesteś pomocnym asystentem programowania.',

@@ -744,7 +744,7 @@ export const translations = {
     bg: "Инструкции за генериране на код във формат 'diff'."
   },
   'general.action.restore-default': {
-    en: 'Restore Default',
+    en: 'Restore default',
     pl: 'Przywróć domyślne',
     'zh-cn': '恢复默认',
     ja: 'デフォルトにリセット',

@@ -242,13 +242,25 @@ export const send_llm_message = async (params: {
   }
 
   try {
+    const config = vscode.workspace.getConfiguration('codeWebChat')
+    const system_instructions =
+      config.get<string>('apiSystemInstructions') ||
+      config.inspect<string>('apiSystemInstructions')?.defaultValue ||
+      ''
+    const existing_messages = Array.isArray(params.body?.messages)
+      ? params.body.messages
+      : []
+    const messages = system_instructions
+      ? [{ role: 'system', content: system_instructions }, ...existing_messages]
+      : existing_messages
+
     const {
       url: request_url,
       body: request_body,
       format: api_format
     } = build_chat_request({
       base_url: params.base_url,
-      body: { ...params.body, stream: true }
+      body: { ...params.body, messages, stream: true }
     })
 
     let buffer = ''
