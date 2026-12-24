@@ -6,7 +6,7 @@
    </picture>
 </p>
 
-<p align="center"><strong>Blazing fast AI coding</strong></p>
+<p align="center"><strong>Blazing fast coder</strong></p>
 
 <p align="center">CWC lets you <strong>autofill chatbots</strong>, <strong>send API requests</strong>, or <strong>invoke CLIs</strong> with <a href="#markdown-prompts">markdown prompts</a> and seamlessly integrate responses for common use cases <strong>in VS Code</strong>. It's free and privacy-first.</p>
 
