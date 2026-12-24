@@ -40,7 +40,7 @@ export const CHATBOTS = {
         supported_reasoning_efforts: ['Low', 'Medium', 'High', 'Extra High']
       },
       'gemini-helium': {
-        label: 'Gemini Hydrogen',
+        label: 'Gemini Helium',
         supported_reasoning_efforts: [
           'Minimal',
           'Low',
