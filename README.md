@@ -14,7 +14,7 @@
 
 ## Quick start
 
-Get started coding with CWC in VS Code, VSCodium, Grok Build, etc. by running the installation script. It builds the extension locally from this public repository, protecting against compromised pre-built package.
+Get started coding with CWC in VS Code, VSCodium, Grok Build, etc. by running the installation script. It builds the extension locally from this public repository, protecting against compromised pre-built packages.
 
 **macOS/Linux/WSL**
 
