@@ -9,11 +9,11 @@
   flex-direction: column;
   flex: 1;
   box-sizing: border-box;
-  padding: 4px 0 8px 0;
+  padding: 4px 0 12px 0;
   gap: 8px;
 
   @include modern-ui {
-    padding: 4px 0 8px 0;
+    padding: 4px 0 10px 0;
   }
 }
 
@@ -139,7 +139,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 4px;
 
   > div:first-child {
     margin-top: 0;
