@@ -3,6 +3,15 @@
   flex-direction: column;
   height: 100%;
   position: relative;
+
+  &--disabled {
+    opacity: var(--disabled-opacity);
+    user-select: none;
+
+    > * {
+      pointer-events: none;
+    }
+  }
 }
 
 .header {

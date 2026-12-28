@@ -18,6 +18,7 @@ export const file_blocks_parser = (params: {
   let current_content = ''
   let current_workspace_name: string | undefined = undefined
   let backtick_nesting_level = 0
+  let opening_backtick_count = 3
   let last_seen_file_path: string | null = null
   let header_path_already_used = false
   let current_block_mode: 'overwrite' | 'append' = 'overwrite'
@@ -44,7 +45,13 @@ export const file_blocks_parser = (params: {
         })
         current_text_block = ''
 
-        const after_backticks = line.substring(backtick_index + 3).trim()
+        let fence_end = backtick_index
+        while (fence_end < line.length && line[fence_end] === '`') {
+          fence_end++
+        }
+        opening_backtick_count = fence_end - backtick_index
+
+        const after_backticks = line.substring(fence_end).trim()
         const is_conflict_marker_on_opening_line =
           after_backticks.startsWith('<<<<<<<')
 
@@ -207,7 +214,19 @@ export const file_blocks_parser = (params: {
     } else if (state === 'CONTENT') {
       const trimmed_line = line.trim()
 
-      if (trimmed_line.startsWith('```') && trimmed_line !== '```') {
+      if (opening_backtick_count > 3) {
+        const closing_fence = '`'.repeat(opening_backtick_count)
+        const is_pure_closing_fence =
+          /^`+$/.test(trimmed_line) &&
+          trimmed_line.length >= opening_backtick_count
+        const is_trailing_closing_fence =
+          trimmed_line.endsWith(closing_fence) &&
+          !trimmed_line.startsWith(closing_fence)
+
+        if (is_pure_closing_fence || is_trailing_closing_fence) {
+          backtick_nesting_level = 0
+        }
+      } else if (trimmed_line.startsWith('```') && trimmed_line !== '```') {
         if (
           backtick_nesting_level === 1 &&
           current_file_name &&
@@ -287,9 +306,21 @@ export const file_blocks_parser = (params: {
 
       if (backtick_nesting_level <= 0) {
         let content_on_closing_line = ''
-        const last_backticks_index = line.lastIndexOf('```')
-        if (last_backticks_index !== -1) {
-          content_on_closing_line = line.substring(0, last_backticks_index)
+        let trailing_after_closing = ''
+        if (opening_backtick_count > 3) {
+          const trimmed_end = line.trimEnd()
+          let fence_start = trimmed_end.length
+          while (fence_start > 0 && trimmed_end[fence_start - 1] === '`') {
+            fence_start--
+          }
+          content_on_closing_line = line.substring(0, fence_start)
+          trailing_after_closing = line.substring(trimmed_end.length)
+        } else {
+          const last_backticks_index = line.lastIndexOf('```')
+          if (last_backticks_index !== -1) {
+            content_on_closing_line = line.substring(0, last_backticks_index)
+            trailing_after_closing = line.substring(last_backticks_index + 3)
+          }
         }
 
         if (content_on_closing_line.trim() !== '') {
@@ -301,6 +332,7 @@ export const file_blocks_parser = (params: {
         }
 
         state = 'TEXT'
+        opening_backtick_count = 3
 
         const cleaned_content = current_content
 
@@ -346,8 +378,14 @@ export const file_blocks_parser = (params: {
         current_file_name = ''
         current_content = ''
         current_workspace_name = undefined
-        if (last_backticks_index !== -1) {
-          current_text_block = line.substring(last_backticks_index + 3)
+        if (trailing_after_closing) {
+          current_text_block = trailing_after_closing
+        }
+      } else if (opening_backtick_count > 3) {
+        if (current_content) {
+          current_content += '\n' + line
+        } else {
+          current_content = line
         }
       } else {
         const lang_is_markdown =

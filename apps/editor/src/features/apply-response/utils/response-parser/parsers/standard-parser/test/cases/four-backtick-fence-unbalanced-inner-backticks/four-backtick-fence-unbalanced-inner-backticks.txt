@@ -1,0 +1,9 @@
+### Updated file: `docs/guide.mdx`
+
+````md
+<<<<<<< SEARCH
+```js
+=======
+```ts
+>>>>>>> REPLACE
+````

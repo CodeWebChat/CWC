@@ -30,6 +30,7 @@ export const use_code_review_manager = (vscode: any) => {
   const [is_started_from_empty_state, set_is_started_from_empty_state] =
     useState<boolean>(false)
   const [is_keep_focused, set_is_keep_focused] = useState<boolean>(false)
+  const [is_keeping, set_is_keeping] = useState<boolean>(false)
 
   const has_changes_to_review = !!items_in_code_review?.some(
     (f) => f.type === 'file'
@@ -42,6 +43,7 @@ export const use_code_review_manager = (vscode: any) => {
 
   useEffect(() => {
     if (
+      is_keeping ||
       is_keep_disabled ||
       !has_changes_to_review ||
       is_started_from_empty_state
@@ -54,7 +56,12 @@ export const use_code_review_manager = (vscode: any) => {
       set_is_keep_focused(true)
     }, 500)
     return () => clearTimeout(timeout)
-  }, [is_keep_disabled, has_changes_to_review, is_started_from_empty_state])
+  }, [
+    is_keeping,
+    is_keep_disabled,
+    has_changes_to_review,
+    is_started_from_empty_state
+  ])
 
   const handle_discard_user_changes_in_code_review = (file: {
     file_path: string
@@ -108,6 +115,7 @@ export const use_code_review_manager = (vscode: any) => {
         set_is_started_from_empty_state(
           !message.items.some((f) => f.type === 'file')
         )
+        set_is_keeping(false)
       } else if (message.command === 'UPDATE_FILE_IN_CODE_REVIEW') {
         set_items_in_code_review((current_items) => {
           const items = current_items ?? []
@@ -192,6 +200,7 @@ export const use_code_review_manager = (vscode: any) => {
         set_is_from_agentic_cli(false)
         set_is_from_code_review_command(false)
         set_is_started_from_empty_state(false)
+        set_is_keeping(false)
       }
     }
 
@@ -214,6 +223,8 @@ export const use_code_review_manager = (vscode: any) => {
     is_from_code_review_command,
     has_changes_to_review,
     is_keep_disabled,
-    is_keep_focused
+    is_keep_focused,
+    is_keeping,
+    set_is_keeping
   }
 }

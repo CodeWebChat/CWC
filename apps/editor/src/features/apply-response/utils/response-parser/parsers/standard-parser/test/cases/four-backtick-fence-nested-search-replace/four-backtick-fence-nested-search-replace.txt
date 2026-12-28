@@ -1,0 +1,24 @@
+### Updated file: `README.md`
+
+````markdown
+<<<<<<< SEARCH
+```bash
+pnpm run tile
+```
+=======
+```bash
+pnpm start
+```
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+```bash
+pnpm run tile -- --force --workers 4
+```
+=======
+```bash
+pnpm start -- --force --workers 4
+```
+>>>>>>> REPLACE
+````
+
+Updated the commands.

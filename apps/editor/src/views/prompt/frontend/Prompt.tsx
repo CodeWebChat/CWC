@@ -105,7 +105,9 @@ export const Prompt = () => {
     is_from_code_review_command,
     has_changes_to_review,
     is_keep_disabled,
-    is_keep_focused
+    is_keep_focused,
+    is_keeping,
+    set_is_keeping
   } = use_code_review_manager(vscode)
 
   const {
@@ -642,6 +644,7 @@ export const Prompt = () => {
           <div className={styles.slot}>
             <UiPage
               title={t('code-review.title')}
+              is_disabled={is_keeping}
               left_actions={[
                 {
                   icon: 'chevron-left',
@@ -649,6 +652,7 @@ export const Prompt = () => {
                     ? t('code-review.put-back')
                     : t('code-review.abort'),
                   on_click: () => {
+                    if (is_keeping) return
                     post_message(vscode, {
                       command: 'CODE_REVIEW',
                       files: []
@@ -665,6 +669,8 @@ export const Prompt = () => {
                         disabled: is_keep_disabled,
                         is_focused: is_keep_focused,
                         on_click: () => {
+                          if (is_keeping) return
+                          set_is_keeping(true)
                           const kept_files = items_in_code_review.filter(
                             (f) => f.type === 'file' && f.is_checked
                           ) as any

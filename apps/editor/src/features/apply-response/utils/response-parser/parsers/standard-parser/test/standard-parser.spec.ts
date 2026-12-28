@@ -256,5 +256,41 @@ describe('standard-parser', () => {
         content: text
       })
     })
+
+    it('parses four-backtick fenced code blocks containing nested triple-backtick search/replace edits', () => {
+      const test_case = 'four-backtick-fence-nested-search-replace'
+      const text = load_test_case_file(test_case, `${test_case}.txt`)
+      const result = parse_response({
+        response: text,
+        is_single_root_folder_workspace: true
+      })
+
+      expect(result).toHaveLength(2)
+      expect(result[0]).toMatchObject({
+        type: 'file',
+        file_path: 'README.md',
+        content: load_test_case_file(test_case, '1-file.txt')
+      })
+      expect(result[1]).toMatchObject({
+        type: 'text',
+        content: load_test_case_file(test_case, '2-text.txt')
+      })
+    })
+
+    it('parses four-backtick fenced code blocks with unbalanced inner triple-backticks', () => {
+      const test_case = 'four-backtick-fence-unbalanced-inner-backticks'
+      const text = load_test_case_file(test_case, `${test_case}.txt`)
+      const result = parse_response({
+        response: text,
+        is_single_root_folder_workspace: true
+      })
+
+      expect(result).toHaveLength(1)
+      expect(result[0]).toMatchObject({
+        type: 'file',
+        file_path: 'docs/guide.mdx',
+        content: load_test_case_file(test_case, '1-file.txt')
+      })
+    })
   })
 })

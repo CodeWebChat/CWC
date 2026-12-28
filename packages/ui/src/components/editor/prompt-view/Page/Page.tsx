@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import cn from '@shared/utils/classnames'
 import styles from './Page.module.scss'
 import { IconButton } from '../../common/IconButton'
 import { Tooltip } from '../../common/Tooltip'
@@ -15,32 +16,44 @@ type Props = {
   title?: string
   left_actions?: PageAction[]
   right_actions?: PageAction[]
+  is_disabled?: boolean
   children: React.ReactNode
 }
 
 const PageActionButton: React.FC<{
   action: PageAction
   align: 'left' | 'right'
-}> = ({ action, align }) => {
+  is_disabled?: boolean
+}> = ({ action, align, is_disabled }) => {
   const [is_hovered, set_is_hovered] = useState(false)
+
+  useEffect(() => {
+    if (is_disabled) {
+      set_is_hovered(false)
+    }
+  }, [is_disabled])
 
   return (
     <div
       className={styles.header__action}
-      onMouseEnter={() => set_is_hovered(true)}
+      onMouseEnter={() => {
+        if (!is_disabled) set_is_hovered(true)
+      }}
       onMouseMove={() => {
-        if (!is_hovered) set_is_hovered(true)
+        if (!is_disabled && !is_hovered) set_is_hovered(true)
       }}
       onMouseLeave={() => set_is_hovered(false)}
     >
       <IconButton
         codicon_icon={action.icon}
-        on_click={action.on_click}
+        on_click={() => {
+          if (!is_disabled) action.on_click()
+        }}
         disabled={action.disabled}
         aria_label={action.title}
-        is_focused={action.is_focused}
+        is_focused={!is_disabled && action.is_focused}
       />
-      {action.title && is_hovered && (
+      {action.title && is_hovered && !is_disabled && (
         <Tooltip
           message={action.title}
           position="bottom"
@@ -53,8 +66,17 @@ const PageActionButton: React.FC<{
 }
 
 export const Page: React.FC<Props> = (props) => {
+  const container_ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (container_ref.current) {
+      container_ref.current.inert = Boolean(props.is_disabled)
+    }
+  }, [props.is_disabled])
+
   useEffect(() => {
     const handle_mouse_up = (event: MouseEvent) => {
+      if (props.is_disabled) return
       if (event.button === 3) {
         const back_action = props.left_actions?.find(
           (action) => action.icon === 'chevron-left'
@@ -69,22 +91,37 @@ export const Page: React.FC<Props> = (props) => {
     return () => {
       window.removeEventListener('mouseup', handle_mouse_up)
     }
-  }, [props.left_actions])
+  }, [props.left_actions, props.is_disabled])
 
   return (
-    <div className={styles.container}>
+    <div
+      ref={container_ref}
+      className={cn(styles.container, {
+        [styles['container--disabled']]: props.is_disabled
+      })}
+    >
       <div className={styles.header}>
         {props.title && (
           <div className={styles.header__title}>{props.title}</div>
         )}
         <div className={styles.header__actions}>
           {props.left_actions?.map((action, index) => (
-            <PageActionButton key={index} action={action} align="left" />
+            <PageActionButton
+              key={index}
+              action={action}
+              align="left"
+              is_disabled={props.is_disabled}
+            />
           ))}
         </div>
         <div className={styles.header__actions}>
           {props.right_actions?.map((action, index) => (
-            <PageActionButton key={index} action={action} align="right" />
+            <PageActionButton
+              key={index}
+              action={action}
+              align="right"
+              is_disabled={props.is_disabled}
+            />
           ))}
         </div>
       </div>
