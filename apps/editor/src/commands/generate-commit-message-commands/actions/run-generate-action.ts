@@ -68,6 +68,7 @@ export const run_generate_action = async (params: {
   let files_staged_by_action = false
   let is_single_change_flow = false
   let show_quick_pick = false
+  let skip_default_manual = false
   let current_action: string | undefined = undefined
 
   const repository = await get_repository_for_commit({
@@ -170,8 +171,6 @@ export const run_generate_action = async (params: {
             return 'invoke-agent'
           case 'autofill-chatbot':
             return 'autofill'
-          case 'enter-manually':
-            return 'manual'
           case 'copy-prompt':
             return 'copy'
           default:
@@ -190,29 +189,6 @@ export const run_generate_action = async (params: {
         : whole_files_tokens
       const has_context_files =
         whole_files_with_context_tokens > whole_files_tokens
-      const has_context_step =
-        has_context_files || diffs_only_tokens < whole_files_tokens
-
-      const go_back_before_action = async (): Promise<
-        'context' | 'prompt_data' | 'return'
-      > => {
-        if (has_context_step) {
-          return 'context'
-        }
-
-        if (was_empty_stage) {
-          if (!show_back_button) {
-            await vscode.commands.executeCommand('git.unstageAll', repository)
-            return 'return'
-          }
-
-          await vscode.commands.executeCommand('git.unstageAll', repository)
-          files_staged_by_action = false
-          is_single_change_flow = false
-          return 'prompt_data'
-        }
-        return 'return'
-      }
 
       let skip_default_action = false
       let go_back_to_prompt_data = false
@@ -227,164 +203,181 @@ export const run_generate_action = async (params: {
 
       while (!action_completed) {
         if (step === 'context') {
+          if (default_action === 'enter-manually' && !skip_default_manual) {
+            current_action = 'manual'
+            show_quick_pick = false
+            step = 'execute'
+            continue
+          }
+
           final_api_prompt = prompt_whole_files.api_prompt
           final_api_prompt_part1 = prompt_whole_files.api_prompt_part1
           final_api_prompt_part2 = prompt_whole_files.api_prompt_part2
           final_chatbot_prompt = prompt_whole_files.chatbot_prompt
           final_cli_prompt = prompt_whole_files.cli_prompt
 
-          if (has_context_step) {
-            const whole_files_with_context_label = t(
-              'common.label.whole-files-with-context'
-            )
-            const whole_files_label = t('common.label.whole-files')
-            const diffs_only_label = t('common.label.diffs-only')
-            const last_selected_id =
-              params.extension_context.workspaceState.get<string>(
-                LAST_USE_CONTEXT_FILES_STATE_KEY,
-                'whole-files-with-context'
-              )
-
-            const answer = await new Promise<string | undefined | 'back'>(
-              (resolve) => {
-                const quick_pick = vscode.window.createQuickPick<
-                  vscode.QuickPickItem & { id: string }
-                >()
-
-                const items: (vscode.QuickPickItem & { id: string })[] = []
-
-                if (diffs_only_tokens < whole_files_tokens) {
-                  items.push({
-                    label: diffs_only_label,
-                    description: display_token_count(diffs_only_tokens),
-                    id: 'diffs-only'
-                  })
-                }
-
-                items.push({
-                  label: whole_files_label,
-                  description: display_token_count(whole_files_tokens),
-                  id: 'whole-files'
-                })
-
-                if (has_context_files) {
-                  items.push({
-                    label: whole_files_with_context_label,
-                    description: display_token_count(
-                      whole_files_with_context_tokens
-                    ),
-                    id: 'whole-files-with-context'
-                  })
-                }
-
-                quick_pick.items = items
-                quick_pick.activeItems = [
-                  quick_pick.items.find((i) => i.id === last_selected_id) ||
-                    quick_pick.items[quick_pick.items.length - 1]
-                ]
-                quick_pick.title = t(
-                  'command.generate-commit-message-command.attach-context-files.title'
-                )
-                quick_pick.placeholder = t(
-                  'common.placeholder.choose-what-to-include-in-prompt'
-                )
-                quick_pick.ignoreFocusOut = true
-                const close_button = {
-                  iconPath: new vscode.ThemeIcon('close'),
-                  tooltip: t('common.close')
-                }
-                quick_pick.buttons = [
-                  ...(show_back_button ? [vscode.QuickInputButtons.Back] : []),
-                  close_button
-                ]
-
-                let is_resolved = false
-
-                quick_pick.onDidTriggerButton((button) => {
-                  if (button === vscode.QuickInputButtons.Back) {
-                    is_resolved = true
-                    resolve('back')
-                    quick_pick.hide()
-                  } else if (button === close_button) {
-                    is_resolved = true
-                    resolve(undefined)
-                    quick_pick.hide()
-                  }
-                })
-
-                quick_pick.onDidAccept(() => {
-                  is_resolved = true
-                  resolve(quick_pick.selectedItems[0]?.id)
-                  quick_pick.hide()
-                })
-
-                quick_pick.onDidHide(() => {
-                  if (!is_resolved) {
-                    resolve(show_back_button ? 'back' : undefined)
-                  }
-                  quick_pick.dispose()
-                })
-
-                quick_pick.show()
-              }
-            )
-
-            if (answer === 'back') {
-              if (was_empty_stage) {
-                if (!show_back_button) {
-                  await vscode.commands.executeCommand(
-                    'git.unstageAll',
-                    repository
-                  )
-                  return
-                }
-                await vscode.commands.executeCommand(
-                  'git.unstageAll',
-                  repository
-                )
-                files_staged_by_action = false
-                is_single_change_flow = false
-                go_back_to_prompt_data = true
-                break
-              }
-              return
-            }
-
-            if (answer === undefined) {
-              if (was_empty_stage) {
-                await vscode.commands.executeCommand(
-                  'git.unstageAll',
-                  repository
-                )
-              }
-              return
-            }
-
-            params.extension_context.workspaceState.update(
+          const whole_files_with_context_label = t(
+            'common.label.whole-files-with-context'
+          )
+          const whole_files_label = t('common.label.whole-files')
+          const diffs_only_label = t('common.label.diffs-only')
+          const last_selected_id =
+            params.extension_context.workspaceState.get<string>(
               LAST_USE_CONTEXT_FILES_STATE_KEY,
-              answer
+              'whole-files-with-context'
             )
 
-            if (
-              answer === 'whole-files-with-context' &&
-              prompt_whole_files_with_context
-            ) {
-              final_api_prompt = prompt_whole_files_with_context.api_prompt
-              final_api_prompt_part1 =
-                prompt_whole_files_with_context.api_prompt_part1
-              final_api_prompt_part2 =
-                prompt_whole_files_with_context.api_prompt_part2
-              final_chatbot_prompt =
-                prompt_whole_files_with_context.chatbot_prompt
-              final_cli_prompt = prompt_whole_files_with_context.cli_prompt
-            } else if (answer === 'diffs-only') {
-              final_api_prompt = prompt_diffs_only.api_prompt
-              final_api_prompt_part1 = prompt_diffs_only.api_prompt_part1
-              final_api_prompt_part2 = prompt_diffs_only.api_prompt_part2
-              final_chatbot_prompt = prompt_diffs_only.chatbot_prompt
-              final_cli_prompt = prompt_diffs_only.cli_prompt
+          const answer = await new Promise<string | undefined | 'back'>(
+            (resolve) => {
+              const quick_pick = vscode.window.createQuickPick<
+                vscode.QuickPickItem & { id?: string }
+              >()
+
+              const items: (vscode.QuickPickItem & { id?: string })[] = [
+                {
+                  label: action_enter_manually,
+                  id: 'manual'
+                },
+                {
+                  label: '',
+                  kind: vscode.QuickPickItemKind.Separator
+                }
+              ]
+
+              if (diffs_only_tokens < whole_files_tokens) {
+                items.push({
+                  label: diffs_only_label,
+                  description: display_token_count(diffs_only_tokens),
+                  id: 'diffs-only'
+                })
+              }
+
+              items.push({
+                label: whole_files_label,
+                description: display_token_count(whole_files_tokens),
+                id: 'whole-files'
+              })
+
+              if (has_context_files) {
+                items.push({
+                  label: whole_files_with_context_label,
+                  description: display_token_count(
+                    whole_files_with_context_tokens
+                  ),
+                  id: 'whole-files-with-context'
+                })
+              }
+
+              quick_pick.items = items
+              quick_pick.activeItems = [
+                quick_pick.items.find((i) => i.id === last_selected_id) ||
+                  quick_pick.items[quick_pick.items.length - 1]
+              ]
+              quick_pick.title = t(
+                'command.generate-commit-message-command.attach-context-files.title'
+              )
+              quick_pick.placeholder = t(
+                'common.placeholder.choose-what-to-include-in-prompt'
+              )
+              quick_pick.ignoreFocusOut = true
+              const close_button = {
+                iconPath: new vscode.ThemeIcon('close'),
+                tooltip: t('common.close')
+              }
+              quick_pick.buttons = [
+                ...(show_back_button ? [vscode.QuickInputButtons.Back] : []),
+                close_button
+              ]
+
+              let is_resolved = false
+
+              quick_pick.onDidTriggerButton((button) => {
+                if (button === vscode.QuickInputButtons.Back) {
+                  is_resolved = true
+                  resolve('back')
+                  quick_pick.hide()
+                } else if (button === close_button) {
+                  is_resolved = true
+                  resolve(undefined)
+                  quick_pick.hide()
+                }
+              })
+
+              quick_pick.onDidAccept(() => {
+                is_resolved = true
+                resolve(quick_pick.selectedItems[0]?.id)
+                quick_pick.hide()
+              })
+
+              quick_pick.onDidHide(() => {
+                if (!is_resolved) {
+                  resolve(show_back_button ? 'back' : undefined)
+                }
+                quick_pick.dispose()
+              })
+
+              quick_pick.show()
             }
+          )
+
+          if (answer === 'back') {
+            if (was_empty_stage) {
+              if (!show_back_button) {
+                await vscode.commands.executeCommand(
+                  'git.unstageAll',
+                  repository
+                )
+                return
+              }
+              await vscode.commands.executeCommand('git.unstageAll', repository)
+              files_staged_by_action = false
+              is_single_change_flow = false
+              skip_default_manual = false
+              go_back_to_prompt_data = true
+              break
+            }
+            return
           }
+
+          if (answer === undefined) {
+            if (was_empty_stage) {
+              await vscode.commands.executeCommand('git.unstageAll', repository)
+            }
+            return
+          }
+
+          params.extension_context.workspaceState.update(
+            LAST_USE_CONTEXT_FILES_STATE_KEY,
+            answer
+          )
+
+          if (answer === 'manual') {
+            current_action = 'manual'
+            show_quick_pick = false
+            step = 'execute'
+            continue
+          }
+
+          if (
+            answer === 'whole-files-with-context' &&
+            prompt_whole_files_with_context
+          ) {
+            final_api_prompt = prompt_whole_files_with_context.api_prompt
+            final_api_prompt_part1 =
+              prompt_whole_files_with_context.api_prompt_part1
+            final_api_prompt_part2 =
+              prompt_whole_files_with_context.api_prompt_part2
+            final_chatbot_prompt =
+              prompt_whole_files_with_context.chatbot_prompt
+            final_cli_prompt = prompt_whole_files_with_context.cli_prompt
+          } else if (answer === 'diffs-only') {
+            final_api_prompt = prompt_diffs_only.api_prompt
+            final_api_prompt_part1 = prompt_diffs_only.api_prompt_part1
+            final_api_prompt_part2 = prompt_diffs_only.api_prompt_part2
+            final_chatbot_prompt = prompt_diffs_only.chatbot_prompt
+            final_cli_prompt = prompt_diffs_only.cli_prompt
+          }
+
           step = 'action'
         } else if (step === 'action') {
           if (!current_action) {
@@ -407,7 +400,6 @@ export const run_generate_action = async (params: {
                     ...(params.websocket_manager.is_connected_with_browser()
                       ? [{ label: action_autofill_chatbot, id: 'autofill' }]
                       : []),
-                    { label: action_enter_manually, id: 'manual' },
                     { label: action_copy_prompt, id: 'copy' }
                   ]
 
@@ -436,10 +428,7 @@ export const run_generate_action = async (params: {
                     { tokens: display_token_count(token_count) }
                   )
 
-                  const show_back_btn_here =
-                    show_back_button || has_context_step
-
-                  quick_pick.ignoreFocusOut = show_back_btn_here
+                  quick_pick.ignoreFocusOut = true
 
                   const close_button = {
                     iconPath: new vscode.ThemeIcon('close'),
@@ -447,9 +436,7 @@ export const run_generate_action = async (params: {
                   }
 
                   quick_pick.buttons = [
-                    ...(show_back_btn_here
-                      ? [vscode.QuickInputButtons.Back]
-                      : []),
+                    vscode.QuickInputButtons.Back,
                     close_button
                   ]
 
@@ -475,7 +462,7 @@ export const run_generate_action = async (params: {
 
                   quick_pick.onDidHide(() => {
                     if (!is_resolved) {
-                      resolve(show_back_btn_here ? 'back' : undefined)
+                      resolve('back')
                     }
                     quick_pick.dispose()
                   })
@@ -486,15 +473,8 @@ export const run_generate_action = async (params: {
 
               if (current_action === 'back') {
                 current_action = undefined
-                const back_target = await go_back_before_action()
-                if (back_target === 'context') {
-                  step = 'context'
-                  continue
-                } else if (back_target === 'prompt_data') {
-                  go_back_to_prompt_data = true
-                  break
-                }
-                return
+                step = 'context'
+                continue
               }
 
               if (!current_action) {
@@ -591,16 +571,12 @@ export const run_generate_action = async (params: {
 
               if (result === 'back') {
                 current_action = undefined
-                if (default_action !== 'ask' && !skip_default_action) {
-                  const back_target = await go_back_before_action()
-                  if (back_target === 'context') {
-                    step = 'context'
-                    continue
-                  } else if (back_target === 'prompt_data') {
-                    go_back_to_prompt_data = true
-                    break
-                  }
-                  return
+                if (
+                  map_default_action_to_id(default_action) &&
+                  !skip_default_action
+                ) {
+                  step = 'context'
+                  continue
                 }
                 step = 'action'
                 continue
@@ -665,16 +641,12 @@ export const run_generate_action = async (params: {
 
             if (invoke_cli_result === 'back') {
               current_action = undefined
-              if (default_action !== 'ask' && !skip_default_action) {
-                const back_target = await go_back_before_action()
-                if (back_target === 'context') {
-                  step = 'context'
-                  continue
-                } else if (back_target === 'prompt_data') {
-                  go_back_to_prompt_data = true
-                  break
-                }
-                return
+              if (
+                map_default_action_to_id(default_action) &&
+                !skip_default_action
+              ) {
+                step = 'context'
+                continue
               }
               step = 'action'
               continue
@@ -730,16 +702,12 @@ export const run_generate_action = async (params: {
 
             if (api_configuration_data === 'back') {
               current_action = undefined
-              if (default_action !== 'ask' && !skip_default_action) {
-                const back_target = await go_back_before_action()
-                if (back_target === 'context') {
-                  step = 'context'
-                  continue
-                } else if (back_target === 'prompt_data') {
-                  go_back_to_prompt_data = true
-                  break
-                }
-                return
+              if (
+                map_default_action_to_id(default_action) &&
+                !skip_default_action
+              ) {
+                step = 'context'
+                continue
               }
               step = 'action'
               continue
@@ -1187,6 +1155,9 @@ export const run_generate_action = async (params: {
       if (current_action === 'make-api') {
         show_quick_pick = true
       } else {
+        if (current_action === 'manual') {
+          skip_default_manual = true
+        }
         current_action = undefined
       }
       continue
