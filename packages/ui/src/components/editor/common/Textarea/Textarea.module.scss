@@ -35,6 +35,7 @@
   cursor: pointer;
   color: var(--vscode-icon-foreground);
   opacity: var(--dimmed-opacity);
+  border-radius: 3px;
 
   &::before {
     font-size: 15px;
@@ -42,6 +43,12 @@
 
   &:hover {
     opacity: 1;
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: 1px;
   }
 }
 
