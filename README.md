@@ -580,6 +580,8 @@ Respond with the audio transcription or the word INAUDIBLE, without explanations
 ### Checkpoints
 
 - `CWC: Create New Checkpoint` - Create a checkpoint of the workspace state.
+- `CWC: Restore Older Checkpoint` - Restore the next checkpoint on the list.
+- `CWC: Restore Newer Checkpoint` - Restore the previous checkpoint on the list.
 
 ### Misc
 

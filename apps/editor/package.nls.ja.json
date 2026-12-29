@@ -34,6 +34,8 @@
   "codeWebChat.referenceInPrompt.title": "プロンプトで参照",
   "codeWebChat.revealInExplorer.title": "エクスプローラーで表示",
   "codeWebChat.findInFolder.title": "フォルダー内を検索...",
+  "codeWebChat.restoreOlderCheckpoint.title": "古いチェックポイントを復元",
+  "codeWebChat.restoreNewerCheckpoint.title": "新しいチェックポイントを復元",
   "codeWebChat.createNewCheckpoint.title": "新しいチェックポイントを作成",
   "codeWebChat.checkpointsView.clearAll.title": "チェックポイントをクリア",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "チェックポイントを復元",

@@ -178,7 +178,10 @@ export const create_checkpoint = async (params: {
         checkpoints
       })
 
-      if (trigger !== 'before-agentic-search') {
+      if (
+        trigger !== 'before-agentic-search' &&
+        trigger !== 'before-code-reviewed'
+      ) {
         await params.extension_context.workspaceState.update(
           LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
           undefined

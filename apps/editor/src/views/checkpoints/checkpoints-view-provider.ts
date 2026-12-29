@@ -194,7 +194,8 @@ export class CheckpointsViewProvider
     const visible_checkpoints = checkpoints
       .filter(
         (c): c is Checkpoint & { trigger: VisibleCheckpointTrigger } =>
-          c.trigger !== 'before-agentic-search'
+          c.trigger !== 'before-agentic-search' &&
+          c.trigger !== 'before-code-reviewed'
       )
       .sort((a, b) => b.timestamp - a.timestamp)
 
@@ -248,14 +249,7 @@ export const register_checkpoints_view_commands = (params: {
     return undefined
   }
 
-  const ensure_can_use_checkpoints = async (): Promise<boolean> => {
-    if (get_code_review_promise_resolve()) {
-      vscode.window.showWarningMessage(
-        t('feature.checkpoints.disabled-during-code-review')
-      )
-      return false
-    }
-
+  const ensure_workspace_has_git = async (): Promise<boolean> => {
     if (
       !vscode.workspace.workspaceFolders ||
       vscode.workspace.workspaceFolders.length === 0
@@ -280,7 +274,7 @@ export const register_checkpoints_view_commands = (params: {
     vscode.commands.registerCommand(
       'codeWebChat.checkpointsView.restoreCheckpoint',
       async (arg?: CheckpointItem | Checkpoint) => {
-        if (!(await ensure_can_use_checkpoints())) return
+        if (!(await ensure_workspace_has_git())) return
 
         const checkpoint = extract_checkpoint(arg)
         if (!checkpoint) return
@@ -353,7 +347,14 @@ export const register_checkpoints_view_commands = (params: {
     vscode.commands.registerCommand(
       'codeWebChat.checkpointsView.clearAll',
       async () => {
-        if (!(await ensure_can_use_checkpoints())) return
+        if (get_code_review_promise_resolve()) {
+          vscode.window.showInformationMessage(
+            t('feature.checkpoints.disabled-during-code-review')
+          )
+          return
+        }
+
+        if (!(await ensure_workspace_has_git())) return
 
         const checkpoints = await get_checkpoints(params.extension_context)
 

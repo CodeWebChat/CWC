@@ -24,6 +24,7 @@ import {
   code_at_cursor_commands,
   close_editor_command,
   create_new_checkpoint_command,
+  restore_checkpoint_commands,
   close_all_editors_command,
   save_all_command,
   new_file_command,
@@ -187,6 +188,11 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
       websocket_manager: websocket_server_instance
     }),
     create_new_checkpoint_command({
+      extension_context,
+      workspace_context,
+      prompt_view_provider
+    }),
+    ...restore_checkpoint_commands({
       extension_context,
       workspace_context,
       prompt_view_provider

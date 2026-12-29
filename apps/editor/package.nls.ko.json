@@ -34,6 +34,8 @@
   "codeWebChat.referenceInPrompt.title": "프롬프트에서 참조",
   "codeWebChat.revealInExplorer.title": "탐색기에서 표시",
   "codeWebChat.findInFolder.title": "폴더에서 찾기...",
+  "codeWebChat.restoreOlderCheckpoint.title": "이전 체크포인트 복원",
+  "codeWebChat.restoreNewerCheckpoint.title": "최신 체크포인트 복원",
   "codeWebChat.createNewCheckpoint.title": "새 체크포인트 만들기",
   "codeWebChat.checkpointsView.clearAll.title": "체크포인트 지우기",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "체크포인트 복원",

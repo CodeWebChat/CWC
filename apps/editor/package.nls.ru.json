@@ -34,6 +34,8 @@
   "codeWebChat.referenceInPrompt.title": "Использовать в запросе",
   "codeWebChat.revealInExplorer.title": "Показать в проводнике",
   "codeWebChat.findInFolder.title": "Найти в папке...",
+  "codeWebChat.restoreOlderCheckpoint.title": "Восстановить более старую контрольную точку",
+  "codeWebChat.restoreNewerCheckpoint.title": "Восстановить более новую контрольную точку",
   "codeWebChat.createNewCheckpoint.title": "Создать новую контрольную точку",
   "codeWebChat.checkpointsView.clearAll.title": "Очистить контрольные точки",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "Восстановить контрольную точку",

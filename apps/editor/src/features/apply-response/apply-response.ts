@@ -820,18 +820,21 @@ export const setup_apply_response = (params: {
       )
       return false
     } finally {
-      is_in_progress = false
-      if (before_checkpoint) {
-        delete_checkpoint({
-          extension_context: params.extension_context,
-          prompt_view_provider: params.prompt_view_provider,
-          checkpoint_to_delete: before_checkpoint
-        })
-      }
-      if (resolve_command_lifecycle) {
-        resolve_command_lifecycle()
-        resolve_command_lifecycle = null
-        command_lifecycle_promise = null
+      try {
+        if (before_checkpoint) {
+          await delete_checkpoint({
+            extension_context: params.extension_context,
+            prompt_view_provider: params.prompt_view_provider,
+            checkpoint_to_delete: before_checkpoint
+          })
+        }
+      } finally {
+        is_in_progress = false
+        if (resolve_command_lifecycle) {
+          resolve_command_lifecycle()
+          resolve_command_lifecycle = null
+          command_lifecycle_promise = null
+        }
       }
     }
 
@@ -891,6 +894,25 @@ export const setup_apply_response = (params: {
       web_configuration_details: args?.web_configuration_details,
       tab_id: args?.tab_id
     })
+  }
+}
+
+export const abort_ongoing_code_review = async (): Promise<void> => {
+  while (is_in_progress && !get_code_review_promise_resolve()) {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+
+  const resolve_fn = get_code_review_promise_resolve()
+  if (resolve_fn) {
+    resolve_fn({ accepted_files: [] })
+  }
+
+  if (ongoing_code_review_cleanup_promise) {
+    await ongoing_code_review_cleanup_promise
+  }
+
+  if (command_lifecycle_promise) {
+    await command_lifecycle_promise
   }
 }
 

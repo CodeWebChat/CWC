@@ -531,5 +531,41 @@ export const translations = {
     cs: 'Zatím žádné kontrolní body.',
     hu: 'Még nincsenek ellenőrzőpontok.',
     bg: 'Все още няма контролни точки.'
+  },
+  'feature.checkpoints.info.no-older-checkpoint': {
+    en: 'No older checkpoint to restore.',
+    pl: 'Brak starszego punktu kontrolnego do przywrócenia.',
+    'zh-cn': '没有更早的检查点可恢复。',
+    ja: '復元できる古いチェックポイントがありません。',
+    'zh-tw': '沒有更早的檢查點可還原。',
+    de: 'Kein älterer Prüfpunkt zum Wiederherstellen vorhanden.',
+    es: 'No hay un punto de control anterior para restaurar.',
+    fr: 'Aucun point de contrôle plus ancien à restaurer.',
+    'pt-br': 'Nenhum ponto de verificação anterior para restaurar.',
+    ru: 'Нет более старой контрольной точки для восстановления.',
+    ko: '복원할 이전 체크포인트가 없습니다.',
+    it: 'Nessun punto di controllo precedente da ripristinare.',
+    tr: 'Geri yüklenecek daha eski bir kontrol noktası yok.',
+    cs: 'Žádný starší kontrolní bod k obnovení.',
+    hu: 'Nincs régebbi visszaállítható ellenőrzőpont.',
+    bg: 'Няма по-стара контролна точка за възстановяване.'
+  },
+  'feature.checkpoints.info.no-newer-checkpoint': {
+    en: 'No newer checkpoint to restore.',
+    pl: 'Brak nowszego punktu kontrolnego do przywrócenia.',
+    'zh-cn': '没有更新的检查点可恢复。',
+    ja: '復元できる新しいチェックポイントがありません。',
+    'zh-tw': '沒有更新的檢查點可還原。',
+    de: 'Kein neuerer Prüfpunkt zum Wiederherstellen vorhanden.',
+    es: 'No hay un punto de control más reciente para restaurar.',
+    fr: 'Aucun point de contrôle plus récent à restaurer.',
+    'pt-br': 'Nenhum ponto de verificação mais recente para restaurar.',
+    ru: 'Нет более новой контрольной точки для восстановления.',
+    ko: '복원할 최신 체크포인트가 없습니다.',
+    it: 'Nessun punto di controllo più recente da ripristinare.',
+    tr: 'Geri yüklenecek daha yeni bir kontrol noktası yok.',
+    cs: 'Žádný novější kontrolní bod k obnovení.',
+    hu: 'Nincs újabb visszaállítható ellenőrzőpont.',
+    bg: 'Няма по-нова контролна точка за възстановяване.'
   }
 } as const

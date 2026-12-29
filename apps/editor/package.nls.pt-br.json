@@ -34,6 +34,8 @@
   "codeWebChat.referenceInPrompt.title": "Referenciar no Prompt",
   "codeWebChat.revealInExplorer.title": "Revelar no Explorador",
   "codeWebChat.findInFolder.title": "Localizar na Pasta...",
+  "codeWebChat.restoreOlderCheckpoint.title": "Restaurar Checkpoint Anterior",
+  "codeWebChat.restoreNewerCheckpoint.title": "Restaurar Checkpoint Mais Recente",
   "codeWebChat.createNewCheckpoint.title": "Criar Novo Checkpoint",
   "codeWebChat.checkpointsView.clearAll.title": "Limpar Checkpoints",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "Restaurar Checkpoint",

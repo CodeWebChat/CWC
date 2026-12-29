@@ -34,6 +34,8 @@
   "codeWebChat.referenceInPrompt.title": "Hivatkozás a promptban",
   "codeWebChat.revealInExplorer.title": "Megjelenítés az Intézőben",
   "codeWebChat.findInFolder.title": "Keresés a mappában...",
+  "codeWebChat.restoreOlderCheckpoint.title": "Régebbi ellenőrzőpont visszaállítása",
+  "codeWebChat.restoreNewerCheckpoint.title": "Újabb ellenőrzőpont visszaállítása",
   "codeWebChat.createNewCheckpoint.title": "Új ellenőrzőpont létrehozása",
   "codeWebChat.checkpointsView.clearAll.title": "Ellenőrzőpontok törlése",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "Ellenőrzőpont visszaállítása",

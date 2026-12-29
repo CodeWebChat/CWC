@@ -15,7 +15,7 @@ export const create_new_checkpoint_command = (params: {
     'codeWebChat.createNewCheckpoint',
     async () => {
       if (get_code_review_promise_resolve()) {
-        vscode.window.showWarningMessage(
+        vscode.window.showInformationMessage(
           t('feature.checkpoints.disabled-during-code-review')
         )
         return

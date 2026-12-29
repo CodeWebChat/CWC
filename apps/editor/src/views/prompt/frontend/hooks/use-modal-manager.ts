@@ -61,6 +61,8 @@ export const use_modal_manager = () => {
         set_is_code_review_ongoing_modal_visible(true)
       } else if (message.command === 'CODE_REVIEW_STARTED') {
         set_progress_state(undefined)
+      } else if (message.command === 'CODE_REVIEW_FINISHED') {
+        set_is_code_review_ongoing_modal_visible(false)
       }
     }
 

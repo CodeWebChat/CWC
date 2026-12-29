@@ -34,6 +34,8 @@
   "codeWebChat.referenceInPrompt.title": "在提示词中引用",
   "codeWebChat.revealInExplorer.title": "在资源管理器视图中显示",
   "codeWebChat.findInFolder.title": "在文件夹中查找...",
+  "codeWebChat.restoreOlderCheckpoint.title": "恢复更早的检查点",
+  "codeWebChat.restoreNewerCheckpoint.title": "恢复更新的检查点",
   "codeWebChat.createNewCheckpoint.title": "创建新检查点",
   "codeWebChat.checkpointsView.clearAll.title": "清除检查点",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "恢复检查点",

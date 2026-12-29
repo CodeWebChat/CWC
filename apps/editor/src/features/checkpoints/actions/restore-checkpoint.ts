@@ -13,9 +13,10 @@ import { get_checkpoint_path } from '../utils'
 import { restore_workspace_snapshot } from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { code_review_promise_resolve } from '@/features/apply-response/utils/code-review'
-import { ongoing_code_review_cleanup_promise } from '@/features/apply-response/utils/code-review-handler'
-import { apply_response } from '@/features/apply-response/apply-response'
+import {
+  abort_ongoing_code_review,
+  apply_response
+} from '@/features/apply-response/apply-response'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
 import { t } from '@/i18n'
 import { get_error_message } from '@/utils/get-error-message'
@@ -51,6 +52,11 @@ export const restore_checkpoint = async (params: {
   const main_task = async (
     progress: vscode.Progress<{ message?: string; increment?: number }>
   ) => {
+    if (params.prompt_view_provider.code_review_switch_choice_resolver) {
+      params.prompt_view_provider.code_review_switch_choice_resolver(undefined)
+    }
+    await abort_ongoing_code_review()
+
     params.workspace_context.pause_file_watcher()
     try {
       if (
@@ -68,13 +74,6 @@ export const restore_checkpoint = async (params: {
         viewColumn: tab.view_column as vscode.ViewColumn,
         isActive: tab.is_active && tab.is_group_active
       }))
-
-      if (code_review_promise_resolve) {
-        code_review_promise_resolve({ accepted_files: [] })
-        if (ongoing_code_review_cleanup_promise) {
-          await ongoing_code_review_cleanup_promise
-        }
-      }
 
       if (!params.options?.skip_confirmation) {
         const checkpoints = await get_checkpoints(params.extension_context)
