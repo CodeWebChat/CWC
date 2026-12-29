@@ -1,4 +1,5 @@
 import { ChildProcessWithoutNullStreams } from 'child_process'
+import * as crypto from 'crypto'
 import * as vscode from 'vscode'
 import { WebSocketManager } from '@/services/websocket-manager'
 import {
@@ -169,6 +170,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
 
   private _last_handled_clipboard_code_review_description: string | undefined =
     undefined
+  private _hidden_clipboard_content_hash: string | undefined = undefined
 
   set_prompt_view_api_calls_manager(
     prompt_view_api_calls_manager: PromptViewApiCallsManager
@@ -615,6 +617,29 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     )
   }
 
+  private _hash_clipboard_content(content: string): string {
+    return crypto.createHash('sha256').update(content).digest('hex')
+  }
+
+  async hide_clipboard_applicable_response() {
+    try {
+      const clipboard_text = await vscode.env.clipboard.readText()
+      if (clipboard_text) {
+        this._hidden_clipboard_content_hash =
+          this._hash_clipboard_content(clipboard_text)
+      }
+    } catch {
+      // Ignore
+    }
+    if (this.clipboard_has_applicable_response) {
+      this.clipboard_has_applicable_response = false
+      this.send_message({
+        command: 'CLIPBOARD_HAS_APPLICABLE_RESPONSE',
+        value: false
+      })
+    }
+  }
+
   async check_clipboard_for_applicable_response(options?: {
     on_window_focus?: boolean
   }) {
@@ -622,6 +647,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       const clipboard_text = await vscode.env.clipboard.readText()
       if (!clipboard_text) {
         this._last_handled_clipboard_code_review_description = undefined
+        this._hidden_clipboard_content_hash = undefined
         if (this.clipboard_has_applicable_response) {
           this.clipboard_has_applicable_response = false
           this.send_message({
@@ -657,6 +683,19 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           this._last_handled_clipboard_code_review_description = undefined
         }
       }
+
+      const clipboard_hash = this._hash_clipboard_content(clipboard_text)
+      if (this._hidden_clipboard_content_hash === clipboard_hash) {
+        if (this.clipboard_has_applicable_response) {
+          this.clipboard_has_applicable_response = false
+          this.send_message({
+            command: 'CLIPBOARD_HAS_APPLICABLE_RESPONSE',
+            value: false
+          })
+        }
+        return
+      }
+      this._hidden_clipboard_content_hash = undefined
 
       const is_single_root_folder_workspace =
         (vscode.workspace.workspaceFolders?.length ?? 0) <= 1
@@ -1157,6 +1196,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             message.command === 'GET_CLIPBOARD_HAS_APPLICABLE_RESPONSE'
           ) {
             this.check_clipboard_for_applicable_response()
+          } else if (message.command === 'HIDE_CLIPBOARD_APPLICABLE_RESPONSE') {
+            await this.hide_clipboard_applicable_response()
           }
         } catch (error) {
           Logger.error({

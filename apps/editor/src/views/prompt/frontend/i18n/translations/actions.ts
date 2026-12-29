@@ -214,5 +214,23 @@ export const actions = {
     cs: 'Zrušit',
     hu: 'Mégse',
     bg: 'Отказ'
+  },
+  'action.hide': {
+    en: 'Hide',
+    pl: 'Ukryj',
+    'zh-cn': '隐藏',
+    ja: '非表示',
+    'zh-tw': '隱藏',
+    de: 'Ausblenden',
+    es: 'Ocultar',
+    fr: 'Masquer',
+    'pt-br': 'Ocultar',
+    ru: 'Скрыть',
+    ko: '숨기기',
+    it: 'Nascondi',
+    tr: 'Gizle',
+    cs: 'Skrýt',
+    hu: 'Elrejtés',
+    bg: 'Скриване'
   }
 } as const

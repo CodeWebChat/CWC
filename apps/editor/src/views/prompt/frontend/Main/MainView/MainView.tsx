@@ -156,6 +156,7 @@ type Props = {
   on_clear_completed_tasks: () => void
   has_update?: boolean
   clipboard_has_applicable_response: boolean
+  on_hide_clipboard_applicable_response: () => void
   on_run_browser: () => void
 }
 
@@ -448,6 +449,13 @@ export const MainView: React.FC<Props> = (props) => {
                 label: t('prompt-field.action.apply'),
                 title: t('prompt-field.action.apply'),
                 on_click: props.on_apply
+              },
+              {
+                id: 'hide',
+                icon: 'codicon-close-small',
+                label: t('action.hide'),
+                title: t('action.hide'),
+                on_click: props.on_hide_clipboard_applicable_response
               }
             ]}
           />

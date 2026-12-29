@@ -711,6 +711,10 @@ export interface GetClipboardHasApplicableResponseMessage extends BaseMessage {
   command: 'GET_CLIPBOARD_HAS_APPLICABLE_RESPONSE'
 }
 
+export interface HideClipboardApplicableResponseMessage extends BaseMessage {
+  command: 'HIDE_CLIPBOARD_APPLICABLE_RESPONSE'
+}
+
 export interface TargetsOrderMessage extends BaseMessage {
   command: 'TARGETS_ORDER'
   targets_order: Target[]
@@ -842,6 +846,7 @@ export type FrontendMessage =
   | GetTargetsOrderMessage
   | SaveTargetsOrderMessage
   | GetClipboardHasApplicableResponseMessage
+  | HideClipboardApplicableResponseMessage
 
 // === FROM BACKEND TO FRONTEND ===
 export interface InstructionsMessage extends BaseMessage {

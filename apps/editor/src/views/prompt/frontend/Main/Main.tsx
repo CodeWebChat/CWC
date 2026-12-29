@@ -859,6 +859,12 @@ export const Main: React.FC<Props> = (props) => {
       on_clear_completed_tasks={handle_clear_completed_tasks}
       has_update={props.has_update}
       clipboard_has_applicable_response={clipboard_has_applicable_response}
+      on_hide_clipboard_applicable_response={() => {
+        set_clipboard_has_applicable_response(false)
+        post_message(vscode, {
+          command: 'HIDE_CLIPBOARD_APPLICABLE_RESPONSE'
+        })
+      }}
       on_run_browser={props.on_run_browser}
     />
   )
