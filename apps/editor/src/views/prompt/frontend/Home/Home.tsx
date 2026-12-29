@@ -176,7 +176,7 @@ export const Home: React.FC<Props> = (props) => {
                 visibility: 'hidden',
                 pointerEvents: 'none',
                 width: 20,
-                height: 44,
+                height: 20,
                 flexShrink: 0
               }}
             />

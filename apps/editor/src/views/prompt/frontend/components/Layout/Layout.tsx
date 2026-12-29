@@ -18,7 +18,6 @@ type HeaderActionButtonProps = {
   tooltip_position: 'top' | 'bottom' | 'left' | 'right'
   tooltip_align?: 'left' | 'right' | 'center'
   tooltip_translate?: { x?: number; y?: number }
-  class_name?: string
 }
 
 const HeaderActionButton: React.FC<HeaderActionButtonProps> = (props) => {
@@ -26,7 +25,7 @@ const HeaderActionButton: React.FC<HeaderActionButtonProps> = (props) => {
 
   return (
     <div
-      className={cn(styles['header-actions__item'], props.class_name)}
+      className={styles['header-actions__item']}
       onMouseEnter={() => set_is_hovered(true)}
       onMouseMove={() => {
         if (!is_hovered) set_is_hovered(true)
@@ -55,8 +54,6 @@ const HeaderActionButton: React.FC<HeaderActionButtonProps> = (props) => {
 type Props = {
   children: React.ReactNode
   is_home_active?: boolean
-  has_git_repository: boolean
-  on_review_click: () => void
   is_header_actions_hidden?: boolean
   has_header_actions_transition?: boolean
 }
@@ -81,14 +78,6 @@ export const Layout: React.FC<Props> = (props) => {
       }
     : default_tooltip_props
 
-  const top_left_tooltip_props = is_target_selected_landscape
-    ? {
-        tooltip_position: 'bottom' as const,
-        tooltip_align: 'left' as const,
-        tooltip_translate: { x: -3 }
-      }
-    : default_tooltip_props
-
   return (
     <div className={styles.container}>
       <div className={styles.content}>
@@ -97,8 +86,7 @@ export const Layout: React.FC<Props> = (props) => {
           className={cn(styles['header-actions'], {
             [styles['header-actions--hidden']]: props.is_header_actions_hidden,
             [styles['header-actions--transition']]:
-              props.has_header_actions_transition,
-            [styles['header-actions--target-selected']]: !props.is_home_active
+              props.has_header_actions_transition
           })}
         >
           <HeaderActionButton
@@ -108,20 +96,6 @@ export const Layout: React.FC<Props> = (props) => {
             aria_label={t('layout.undo')}
             tooltip_message={t('layout.undo')}
             {...bottom_left_tooltip_props}
-          />
-          <HeaderActionButton
-            class_name={styles['header-actions__item--new-code-review']}
-            codicon_icon="add"
-            on_click={props.on_review_click}
-            disabled={!props.has_git_repository}
-            aria_label={t('layout.new-code-review')}
-            tooltip_message={
-              props.has_git_repository
-                ? t('layout.new-code-review')
-                : t('layout.git-repository-required')
-            }
-            tooltip_theme={!props.has_git_repository ? 'warning' : undefined}
-            {...top_left_tooltip_props}
           />
         </div>
       </div>

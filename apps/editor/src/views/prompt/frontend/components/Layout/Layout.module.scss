@@ -63,22 +63,5 @@
     @include modern-ui {
       left: 10px;
     }
-
-    &--target-selected {
-      flex-direction: row;
-      top: 6px;
-      align-items: flex-end;
-      pointer-events: none;
-
-      .header-actions__item {
-        pointer-events: auto;
-
-        &--new-code-review {
-          position: absolute;
-          top: 0;
-          left: 24px;
-        }
-      }
-    }
   }
 }

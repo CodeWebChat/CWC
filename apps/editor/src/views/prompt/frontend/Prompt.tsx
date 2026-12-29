@@ -274,10 +274,12 @@ export const Prompt = () => {
 
   const layout_context_value = {
     can_undo,
+    has_git_repository,
     has_changes_to_commit,
     target,
     on_undo_click: handle_undo_click,
     on_commit_click: handle_commit_action_click,
+    on_review_click: handle_review_action_click,
     on_run_agent_click: handle_run_agent_action_click
   }
 
@@ -299,8 +301,6 @@ export const Prompt = () => {
         >
           <Layout
             is_home_active={active_view === 'home'}
-            has_git_repository={has_git_repository}
-            on_review_click={handle_review_action_click}
             is_header_actions_hidden={
               active_view === 'home' && is_home_header_hidden
             }
