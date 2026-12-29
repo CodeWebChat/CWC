@@ -60,9 +60,15 @@ export class CheckpointItem extends vscode.TreeItem {
     this.id = checkpoint.timestamp.toString()
     this.description = description
 
-    this.iconPath = new vscode.ThemeIcon(
-      is_last_restored ? 'circle-filled' : 'circle-outline'
-    )
+    if (checkpoint.is_starred) {
+      this.iconPath = new vscode.ThemeIcon(
+        is_last_restored ? 'star-full' : 'star-empty'
+      )
+    } else {
+      this.iconPath = new vscode.ThemeIcon(
+        is_last_restored ? 'circle-large-filled' : 'circle-large'
+      )
+    }
 
     const tooltip = new vscode.MarkdownString()
     tooltip.appendMarkdown(`**${trigger_label}**`)
