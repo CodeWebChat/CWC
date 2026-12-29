@@ -1,7 +1,8 @@
 import * as vscode from 'vscode'
 import {
   TEMPORARY_CHECKPOINT_STATE_KEY,
-  CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY
+  CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY,
+  LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY
 } from '@/constants/state-keys'
 import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
 import type { Checkpoint, CheckpointTab, CheckpointTrigger } from '../types'
@@ -202,6 +203,13 @@ export const create_checkpoint = async (params: {
         extension_context: params.extension_context,
         checkpoints
       })
+
+      if (trigger !== 'before-agentic-search') {
+        await params.extension_context.workspaceState.update(
+          LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
+          undefined
+        )
+      }
 
       await params.extension_context.workspaceState.update(
         CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY,
