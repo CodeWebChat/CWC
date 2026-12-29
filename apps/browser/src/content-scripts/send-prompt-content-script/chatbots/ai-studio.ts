@@ -1,7 +1,7 @@
 import { Chatbot } from '../types/chatbot'
 import { CHATBOTS } from '@shared/constants/chatbots'
 import { show_response_ready_notification } from '../utils/show-response-ready-notification'
-import { bind_copy_button } from '../utils/bind-copy-button'
+import { bind_copy_button, reset_user_scroll } from '../utils/bind-copy-button'
 import { report_initialization_error } from '../utils/report-initialization-error'
 
 let active_ai_studio_observer: MutationObserver | null = null
@@ -222,6 +222,8 @@ export const ai_studio: Chatbot = {
     if (active_ai_studio_observer) {
       active_ai_studio_observer.disconnect()
     }
+
+    reset_user_scroll()
 
     // AI Studio is quite sluggish with showing already generated tokens,
     // therefore we handle waiting for finished response differently than

@@ -4,6 +4,98 @@ import { Message } from '@/types/messages'
 
 const bound_elements = new WeakSet<Element>()
 
+const SCROLL_KEYS = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+  ' '
+])
+
+let user_has_scrolled = false
+let scroll_listeners_attached = false
+
+const mark_user_scrolled = (e: Event) => {
+  if (e.isTrusted) {
+    user_has_scrolled = true
+  }
+}
+
+const handle_keydown = (e: KeyboardEvent) => {
+  if (!e.isTrusted || !SCROLL_KEYS.has(e.key)) return
+  const target = e.target as HTMLElement | null
+  if (
+    target &&
+    (target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.tagName === 'SELECT' ||
+      target.isContentEditable ||
+      (e.key === ' ' && target.tagName === 'BUTTON'))
+  ) {
+    return
+  }
+  user_has_scrolled = true
+}
+
+const handle_mousedown = (e: MouseEvent) => {
+  if (!e.isTrusted) return
+  const target = e.target as HTMLElement | null
+  if (!target) return
+
+  if (target === document.documentElement || target === document.body) {
+    if (
+      e.clientX >= document.documentElement.clientWidth ||
+      e.clientY >= document.documentElement.clientHeight
+    ) {
+      user_has_scrolled = true
+    }
+    return
+  }
+
+  const rect = target.getBoundingClientRect()
+  const on_vertical_scrollbar =
+    target.scrollHeight > target.clientHeight &&
+    e.clientX >= rect.left + target.clientLeft + target.clientWidth &&
+    e.clientX <= rect.right
+  const on_horizontal_scrollbar =
+    target.scrollWidth > target.clientWidth &&
+    e.clientY >= rect.top + target.clientTop + target.clientHeight &&
+    e.clientY <= rect.bottom
+
+  if (on_vertical_scrollbar || on_horizontal_scrollbar) {
+    user_has_scrolled = true
+  }
+}
+
+const ensure_user_scroll_listeners = () => {
+  if (scroll_listeners_attached) return
+  scroll_listeners_attached = true
+
+  window.addEventListener('wheel', mark_user_scrolled, {
+    capture: true,
+    passive: true
+  })
+  window.addEventListener('touchmove', mark_user_scrolled, {
+    capture: true,
+    passive: true
+  })
+  window.addEventListener('keydown', handle_keydown, {
+    capture: true,
+    passive: true
+  })
+  window.addEventListener('mousedown', handle_mousedown, {
+    capture: true,
+    passive: true
+  })
+}
+
+export const reset_user_scroll = () => {
+  ensure_user_scroll_listeners()
+  user_has_scrolled = false
+}
+
 const trigger_apply = (params: {
   client_id: string
   instructions?: string
@@ -80,10 +172,12 @@ export const bind_copy_button = (params: {
   })
 
   copy_button.focus({ preventScroll: true, focusVisible: true })
-  copy_button.scrollIntoView({
-    behavior: 'smooth',
-    block: 'center'
-  })
+  if (!user_has_scrolled) {
+    copy_button.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    })
+  }
 }
 
 let active_observer: MutationObserver | null = null
@@ -98,11 +192,16 @@ export const observe_for_responses = (params: {
     active_observer.disconnect()
   }
 
+  reset_user_scroll()
+
   let has_notified_response_ready = true
 
   const observer = new MutationObserver(() => {
     if (params.is_generating()) {
-      has_notified_response_ready = false
+      if (has_notified_response_ready) {
+        has_notified_response_ready = false
+        reset_user_scroll()
+      }
       return
     }
 
