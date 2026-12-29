@@ -174,13 +174,12 @@ export const Home: React.FC<Props> = (props) => {
             <div
               style={{
                 visibility: 'hidden',
-                pointerEvents: 'none'
+                pointerEvents: 'none',
+                width: 20,
+                height: 68,
+                flexShrink: 0
               }}
-            >
-              <div className={styles.header__icon}>
-                <span className="codicon codicon-home" />
-              </div>
-            </div>
+            />
           )}
         </div>
       </div>

@@ -308,10 +308,10 @@ export const Prompt = () => {
             is_home_active={active_view === 'home'}
             has_git_repository={has_git_repository}
             on_review_click={handle_review_action_click}
-            is_new_code_review_hidden={
+            is_header_actions_hidden={
               active_view === 'home' && is_home_header_hidden
             }
-            has_new_code_review_transition={
+            has_header_actions_transition={
               active_view === 'home' && has_home_header_transition
             }
           >

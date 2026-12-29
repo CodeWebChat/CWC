@@ -10,18 +10,12 @@ import { Tooltip } from '@ui/components/editor/common/Tooltip'
 import { use_dimmed_icons } from './hooks/use-dimmed-icons'
 
 type Props = {
-  on_history_click?: () => void
   is_home_active?: boolean
 }
 
 export const Footer: React.FC<Props> = (props) => {
-  const {
-    can_undo,
-    has_changes_to_commit,
-    on_undo_click,
-    on_commit_click,
-    on_run_agent_click
-  } = useContext(LayoutContext)
+  const { has_changes_to_commit, on_commit_click, on_run_agent_click } =
+    useContext(LayoutContext)
   const { t } = use_translation()
   const { container_ref, compact_step } = use_compacting()
 
@@ -110,27 +104,14 @@ export const Footer: React.FC<Props> = (props) => {
 
       <div className={styles.footer__actions}>
         <CompactableActionButton
-          is_compact={compact_step >= 2}
-          on_click={props.on_history_click}
-          codicon="history"
-          label={t('footer.action.history')}
-        />
-        <CompactableActionButton
           is_compact={compact_step >= 1}
-          on_click={on_undo_click}
-          disabled={!can_undo}
-          codicon="discard"
-          label={t('footer.action.undo')}
-        />
-        <CompactableActionButton
-          is_compact={compact_step >= 3}
           on_click={on_commit_click}
           disabled={!has_changes_to_commit}
           codicon="git-pull-request-comment"
-          label={t('footer.action.commit')}
+          label={t('footer.action.commit-changes')}
         />
         <CompactableActionButton
-          is_compact={compact_step >= 4}
+          is_compact={compact_step >= 2}
           on_click={on_run_agent_click}
           codicon="terminal"
           label={t('footer.action.run-agent')}

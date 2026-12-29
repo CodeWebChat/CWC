@@ -17,16 +17,24 @@
   position: relative;
 }
 
-.new-code-review {
+.header-actions {
   position: absolute;
   top: 6px;
   right: 12px;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   opacity: 1;
   transform: translateY(0);
 
   @include modern-ui {
     right: 10px;
+  }
+
+  &__item {
+    position: relative;
+    display: flex;
   }
 
   &--transition {
@@ -42,6 +50,7 @@
   }
 
   @include landscape {
+    flex-direction: column-reverse;
     top: auto;
     bottom: 6px;
     right: auto;
@@ -53,6 +62,23 @@
 
     @include modern-ui {
       left: 10px;
+    }
+
+    &--target-selected {
+      flex-direction: row;
+      top: 6px;
+      align-items: flex-end;
+      pointer-events: none;
+
+      .header-actions__item {
+        pointer-events: auto;
+
+        &--new-code-review {
+          position: absolute;
+          top: 0;
+          left: 24px;
+        }
+      }
     }
   }
 }

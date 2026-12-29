@@ -62,9 +62,9 @@ export const Header: React.FC<Props> = (props) => {
             {is_back_hovered && (
               <Tooltip
                 message={t('header.home')}
-                position={props.is_landscape ? 'right' : 'bottom'}
-                translate={{ x: props.is_landscape ? undefined : -3 }}
-                align={props.is_landscape ? undefined : 'left'}
+                position="bottom"
+                translate={{ x: -3 }}
+                align="left"
               />
             )}
           </div>
@@ -289,11 +289,12 @@ export const Header: React.FC<Props> = (props) => {
           <div
             style={{
               visibility: 'hidden',
-              pointerEvents: 'none'
+              pointerEvents: 'none',
+              width: 44,
+              height: 20,
+              flexShrink: 0
             }}
-          >
-            <UiIconButton codicon_icon="chevron-left" />
-          </div>
+          />
         )}
       </div>
 
