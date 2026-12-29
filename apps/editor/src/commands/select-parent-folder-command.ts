@@ -1,9 +1,9 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { show_parent_folder_quick_pick } from '../utils/show-parent-folder-quick-pick'
 
 export const select_parent_folder_command = (
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 ) => {
   return vscode.commands.registerCommand(
     'codeWebChat.selectParentFolder',
@@ -30,7 +30,7 @@ export const select_parent_folder_command = (
 
       await show_parent_folder_quick_pick({
         file_path: target_uri.fsPath,
-        workspace_provider,
+        workspace_context,
         show_close_button: true
       })
     }

@@ -185,7 +185,7 @@ export const create_update_code_review_from_sandbox_action = (
     response?: string
   }): Promise<boolean> => {
     ctx.set_syncing_from_sandbox(true)
-    ctx.params.workspace_provider.pause_file_watcher()
+    ctx.params.workspace_context.pause_file_watcher()
     try {
       const incoming_keys = new Set(
         changes.map((c) => `${c.workspace_name || ''}:${c.file_path}`)
@@ -238,7 +238,7 @@ export const create_update_code_review_from_sandbox_action = (
 
       return false
     } finally {
-      ctx.params.workspace_provider.resume_file_watcher()
+      ctx.params.workspace_context.resume_file_watcher()
       ctx.set_syncing_from_sandbox(false)
     }
   }

@@ -1,22 +1,4 @@
 export const layout = {
-  'layout.history': {
-    en: 'History',
-    pl: 'Historia',
-    'zh-cn': '历史',
-    ja: '履歴',
-    'zh-tw': '歷史',
-    de: 'Verlauf',
-    es: 'Historial',
-    fr: 'Historique',
-    'pt-br': 'Histórico',
-    ru: 'История',
-    ko: '기록',
-    it: 'Cronologia',
-    tr: 'Geçmiş',
-    cs: 'Historie',
-    hu: 'Előzmények',
-    bg: 'История'
-  },
   'layout.undo': {
     en: 'Undo',
     pl: 'Cofnij',

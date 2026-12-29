@@ -3,7 +3,7 @@ import * as os from 'os'
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { execFileSync } from 'child_process'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import {
   write_git_diff_to_file,
   get_git_info,
@@ -21,7 +21,7 @@ export interface WorkspaceSnapshotData {
 
 export const create_workspace_snapshot = async (params: {
   dest_dir_path: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   exclude_paths?: Set<string>
   override_contents?: Map<string, string | null>
 }): Promise<WorkspaceSnapshotData> => {
@@ -85,7 +85,7 @@ export const create_workspace_snapshot = async (params: {
 export const has_workspace_snapshot_changed = async (params: {
   source_dir_path: string
   snapshot_data: WorkspaceSnapshotData
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): Promise<boolean> => {
   if (!params.snapshot_data.uses_git || !params.snapshot_data.git_data) {
     return false
@@ -177,7 +177,7 @@ export const has_workspace_snapshot_changed = async (params: {
 export const restore_workspace_snapshot = async (params: {
   source_dir_path: string
   snapshot_data: WorkspaceSnapshotData
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   progress?: vscode.Progress<{ message?: string; increment?: number }>
 }) => {
   if (!params.snapshot_data.uses_git || !params.snapshot_data.git_data) {
@@ -240,7 +240,7 @@ export const restore_workspace_snapshot = async (params: {
               data: e
             })
             throw new Error(
-              t('command.history-command.error.reject-changes-failed', {
+              t('feature.checkpoints.error.reject-changes-failed', {
                 folder: folder.name
               })
             )
@@ -350,7 +350,7 @@ export const restore_workspace_snapshot = async (params: {
                 }
               )
               vscode.window.showWarningMessage(
-                t('command.history-command.warning.diff-apply-issues', {
+                t('feature.checkpoints.warning.diff-apply-issues', {
                   folder: folder.name
                 })
               )
@@ -361,7 +361,7 @@ export const restore_workspace_snapshot = async (params: {
                 data: reject_error
               })
               throw new Error(
-                t('command.history-command.error.diff-apply-failed', {
+                t('feature.checkpoints.error.diff-apply-failed', {
                   folder: folder.name
                 })
               )
@@ -449,7 +449,7 @@ export const restore_workspace_snapshot = async (params: {
                 }
               )
               vscode.window.showWarningMessage(
-                t('command.history-command.warning.diff-apply-issues', {
+                t('feature.checkpoints.warning.diff-apply-issues', {
                   folder: folder.name
                 })
               )
@@ -460,7 +460,7 @@ export const restore_workspace_snapshot = async (params: {
                 data: reject_error
               })
               throw new Error(
-                t('command.history-command.error.diff-apply-failed', {
+                t('feature.checkpoints.error.diff-apply-failed', {
                   folder: folder.name
                 })
               )
@@ -478,7 +478,7 @@ export const restore_workspace_snapshot = async (params: {
           source_dir: temp_git_dir_uri,
           dest_dir: folder.uri,
           root_path: folder.uri.fsPath,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           progress: params.progress
         })
       } catch (err) {

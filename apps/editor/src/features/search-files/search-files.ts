@@ -1,6 +1,6 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 import {
   LAST_SEARCH_FILES_FOR_CONTEXT_MODE_STATE_KEY,
@@ -19,7 +19,7 @@ import { get_code_review_promise_resolve } from '@/features/apply-response/utils
 
 export const search_files = async (params: {
   get_files: () => Promise<string[]>
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   agentic_search_state?: AgenticSearchState
@@ -67,7 +67,7 @@ export const search_files = async (params: {
     const search_in_results = async (matched_paths: string[]) => {
       return search_files({
         get_files: async () => matched_paths,
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
         show_back_button: true,
@@ -119,7 +119,7 @@ export const search_files = async (params: {
 
         const flow_params = {
           resolve_files,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           extension_context: params.extension_context,
           show_back_button: params.show_back_button,
           search_in_results,
@@ -139,7 +139,7 @@ export const search_files = async (params: {
           if (!is_search_in_selected && !params.is_sub_search) {
             if (!params.folder_path || params.is_workspace_action) {
               const currently_selected =
-                params.workspace_provider.get_selected_files()
+                params.workspace_context.get_selected_files()
 
               if (currently_selected.length === 0) {
                 vscode.window.showWarningMessage(
@@ -172,12 +172,12 @@ export const search_files = async (params: {
 
           flow_result = await perform_intelligent_search_mode({
             files,
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context,
             websocket_manager: params.websocket_manager,
             show_back_button: params.show_back_button,
             search_in_results,
-            is_search_in_selected: is_search_in_selected,
+            is_search_in_selected,
             is_sub_search: params.is_sub_search,
             folder_path: params.folder_path,
             get_file_content: params.get_file_content,
@@ -201,7 +201,7 @@ export const search_files = async (params: {
           params.agentic_search_state!.in_progress = true
           try {
             flow_result = await agentic_search({
-              workspace_provider: params.workspace_provider,
+              workspace_context: params.workspace_context,
               extension_context: params.extension_context,
               websocket_manager: params.websocket_manager,
               prompt_view_provider: params.prompt_view_provider!,

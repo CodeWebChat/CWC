@@ -28,7 +28,7 @@ export const handle_invoke_agentic_cli = async (
 
   if (
     prompt_view_provider.prompt_type === 'edit' &&
-    !prompt_view_provider.workspace_provider.get_selected_files().length
+    !prompt_view_provider.workspace_context.get_selected_files().length
   ) {
     show_context_cannot_be_empty_warning()
     return
@@ -38,7 +38,7 @@ export const handle_invoke_agentic_cli = async (
   const last_used_key = get_last_used_cli_configuration_key(prompt_type)
 
   const result = await invoke_agentic_cli({
-    workspace_provider: prompt_view_provider.workspace_provider,
+    workspace_context: prompt_view_provider.workspace_context,
     extension_context: prompt_view_provider.extension_context,
     notification_title: t(
       'views.prompt.handlers.handle-invoke-agentic-cli.title'

@@ -17,8 +17,7 @@ import { build_user_content } from '../../../utils/build-user-content'
 import { get_code_at_cursor_api_configuration } from './get-code-at-cursor-config'
 import { show_ghost_text } from './show-ghost-text'
 import { PromptBuilder } from '../../../utils/prompt-builder'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
-import { OpenEditorsProvider } from '@/context/providers/open-editors/open-editors-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { WebSocketManager } from '@/services/websocket-manager'
 import { show_configurations_quick_pick } from '@/utils/show-configurations-quick-pick'
 import {
@@ -33,8 +32,7 @@ import { ConfigWebConfigurationFormat } from '@/utils/web-configuration-format-c
 import { is_openai_base_url } from '../../../utils/provider-base-url'
 
 export const perform_code_at_cursor = async (params: {
-  workspace_provider: WorkspaceProvider
-  open_editors_provider: OpenEditorsProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   with_completion_instructions: boolean
@@ -241,8 +239,7 @@ export const perform_code_at_cursor = async (params: {
   const column = position.character
 
   const collected = await FilesCollector.collect_files({
-    workspace_provider: params.workspace_provider,
-    open_editors_provider: params.open_editors_provider,
+    workspace_context: params.workspace_context,
     exclude_paths: [active_file_path_fs]
   })
 
@@ -373,7 +370,7 @@ export const perform_code_at_cursor = async (params: {
     })
 
     const invoke_cli_result = await invoke_agentic_cli({
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       extension_context: params.extension_context,
       build_prompt: async () => cli_prompt,
       notification_title: t('command.code-at-cursor-command.progress.title'),
@@ -388,13 +385,12 @@ export const perform_code_at_cursor = async (params: {
 
     if (invoke_cli_result === 'back') {
       return perform_code_at_cursor({
-        workspace_provider: params.workspace_provider,
-        open_editors_provider: params.open_editors_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
         with_completion_instructions: params.with_completion_instructions,
         show_quick_pick: true,
-        completion_instructions: completion_instructions
+        completion_instructions
       })
     }
 
@@ -454,7 +450,7 @@ export const perform_code_at_cursor = async (params: {
       editor,
       position,
       decoded_completion,
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       active_file_path_fs,
       completion_instructions
     })
@@ -646,7 +642,7 @@ export const perform_code_at_cursor = async (params: {
             editor,
             position,
             decoded_completion,
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             active_file_path_fs,
             completion_instructions
           })

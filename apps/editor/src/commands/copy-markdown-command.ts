@@ -4,17 +4,13 @@ import { PromptBuilder } from '../utils/prompt-builder'
 import { is_binary_file } from '../utils/is-binary'
 import { MAX_TEXT_FILE_SIZE } from '@/constants/values'
 import { FilesCollector } from '../utils/files-collector'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
-import { OpenEditorsProvider } from '../context/providers/open-editors/open-editors-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '../i18n'
 import { Logger } from '@shared/utils/logger'
 import { get_error_message } from '@/utils/get-error-message'
 import { apply_range_to_content } from '@/context/helpers/apply-range-to-content'
 
-export const copy_markdown_commands = (
-  workspace_provider: WorkspaceProvider,
-  open_editors_provider: OpenEditorsProvider
-) => {
+export const copy_markdown_commands = (workspace_context: WorkspaceContext) => {
   return [
     vscode.commands.registerCommand('codeWebChat.copyMarkdown', async () => {
       let other_files = ''
@@ -22,8 +18,7 @@ export const copy_markdown_commands = (
 
       try {
         const collected = await FilesCollector.collect_files({
-          workspace_provider,
-          open_editors_provider
+          workspace_context
         })
         other_files = collected.other_files
         recent_files = collected.recent_files
@@ -57,8 +52,8 @@ export const copy_markdown_commands = (
     vscode.commands.registerCommand(
       'codeWebChat.copyMarkdownOpenEditors',
       async () => {
-        if (!open_editors_provider) return
-        const selected_files = open_editors_provider.get_selected_files()
+        const selected_files =
+          workspace_context.get_selected_open_editor_files()
 
         if (selected_files.length === 0) {
           vscode.window.showWarningMessage(
@@ -90,7 +85,7 @@ export const copy_markdown_commands = (
               display_path = vscode.workspace.asRelativePath(file_path)
             }
 
-            const range = workspace_provider.get_range(file_path)
+            const range = workspace_context.get_range(file_path)
             const stats = await vscode.workspace.fs.stat(file_uri)
 
             if (

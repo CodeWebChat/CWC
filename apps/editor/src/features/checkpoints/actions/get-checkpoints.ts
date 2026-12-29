@@ -69,7 +69,7 @@ export const get_checkpoints = async (
         extension_context
       })
       await vscode.workspace.fs.stat(vscode.Uri.file(checkpoint_path))
-      if (checkpoint.trigger !== 'temporary') valid_checkpoints.push(checkpoint)
+      valid_checkpoints.push(checkpoint)
     } catch {
       state_updated = true
     }

@@ -24,7 +24,7 @@ export const use_web_configuration_editing = (vscode: any) => {
       post_message(vscode, {
         command: 'UPDATE_WEB_CONFIGURATION',
         updating_web_configuration: updating_web_configuration!,
-        updated_web_configuration: updated_web_configuration,
+        updated_web_configuration,
         origin: 'cancel',
         is_new: is_new_web_configuration
       })
@@ -38,7 +38,7 @@ export const use_web_configuration_editing = (vscode: any) => {
       post_message(vscode, {
         command: 'UPDATE_WEB_CONFIGURATION',
         updating_web_configuration: updating_web_configuration!,
-        updated_web_configuration: updated_web_configuration,
+        updated_web_configuration,
         origin: 'save',
         is_new: is_new_web_configuration,
         insertion_index: web_configuration_insertion_index

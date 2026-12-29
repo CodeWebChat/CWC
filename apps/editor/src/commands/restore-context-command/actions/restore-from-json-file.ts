@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { SavedContext } from '@/types/context'
 import { Logger } from '@shared/utils/logger'
 import {
@@ -19,7 +19,7 @@ import { normalize_path } from '@/utils/normalize-path'
 import { WebSocketManager } from '@/services/websocket-manager'
 
 export const restore_from_json_file = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   on_context_selected: () => void
@@ -58,7 +58,7 @@ export const restore_from_json_file = async (params: {
             const roots = context_to_roots.get(context.name) || []
             const { description } = await create_context_description({
               context,
-              workspace_provider: params.workspace_provider,
+              workspace_context: params.workspace_context,
               roots
             })
 
@@ -236,7 +236,7 @@ export const restore_from_json_file = async (params: {
       if (selection.context) {
         const result = await select_context_paths({
           context: selection.context,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           extension_context: params.extension_context,
           websocket_manager: params.websocket_manager,
           update_context_paths: async (remaining_files: string[]) => {
@@ -267,7 +267,7 @@ export const restore_from_json_file = async (params: {
                 const condensed_paths = condense_paths({
                   paths: files,
                   workspace_root: root,
-                  workspace_provider: params.workspace_provider
+                  workspace_context: params.workspace_context
                 })
                 const relative_paths = condensed_paths.map(normalize_path)
                 contexts.unshift({

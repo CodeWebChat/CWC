@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { Logger } from '@shared/utils/logger'
 import { t } from '../../i18n'
 import { get_referencing_files_for_position } from './utils/get-referencing-files-for-position'
@@ -10,7 +10,7 @@ import { get_error_message } from '@/utils/get-error-message'
 
 const handle_reference_selection = async (params: {
   matched_files: { file_path: string; range: vscode.Range }[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
 }) => {
@@ -23,7 +23,7 @@ const handle_reference_selection = async (params: {
 
   const selected_paths = await prompt_for_referencing_files({
     matched_files: params.matched_files,
-    workspace_provider: params.workspace_provider,
+    workspace_context: params.workspace_context,
     extension_context: params.extension_context,
     websocket_manager: params.websocket_manager
   })
@@ -38,7 +38,7 @@ const handle_reference_selection = async (params: {
       .map((m) => m.file_path)
       .filter((file_path) => !selected_paths_set.has(file_path))
   )
-  const selected_files = params.workspace_provider.get_selected_files()
+  const selected_files = params.workspace_context.get_selected_files()
   const filtered_selected_files = selected_files.filter(
     (file) => !unselected_files_set.has(file)
   )
@@ -51,11 +51,11 @@ const handle_reference_selection = async (params: {
     data: { paths: selected_paths }
   })
 
-  await params.workspace_provider.set_selected_files(paths_to_apply)
+  await params.workspace_context.set_selected_files(paths_to_apply)
 }
 
 export const select_referencing_files_commands = (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext,
   websocket_manager: WebSocketManager
 ) => {
@@ -156,7 +156,7 @@ export const select_referencing_files_commands = (
               return await get_referencing_files_for_position({
                 uri: search_uri,
                 position: search_position,
-                workspace_provider,
+                workspace_context,
                 ignore_paths,
                 target_uris
               })
@@ -169,7 +169,7 @@ export const select_referencing_files_commands = (
         }
 
         if (do_whole_file_search) {
-          const starting_uris = await workspace_provider.get_all_files_for_uri(
+          const starting_uris = await workspace_context.get_all_files_for_uri(
             target_uri!
           )
 
@@ -196,7 +196,7 @@ export const select_referencing_files_commands = (
               })
               return await get_referencing_files_for_uris({
                 uris: starting_uris,
-                workspace_provider,
+                workspace_context,
                 ignore_paths: starting_uris.map((u) => u.fsPath),
                 progress,
                 token
@@ -211,7 +211,7 @@ export const select_referencing_files_commands = (
 
         await handle_reference_selection({
           matched_files,
-          workspace_provider,
+          workspace_context,
           extension_context,
           websocket_manager
         })
@@ -235,7 +235,7 @@ export const select_referencing_files_commands = (
       'codeWebChat.selectReferencingFilesForSelected',
       async () => {
         try {
-          const selected_files = workspace_provider.get_selected_files()
+          const selected_files = workspace_context.get_selected_files()
 
           if (selected_files.length === 0) {
             vscode.window.showInformationMessage(
@@ -263,7 +263,7 @@ export const select_referencing_files_commands = (
               })
               return await get_referencing_files_for_uris({
                 uris,
-                workspace_provider,
+                workspace_context,
                 ignore_paths: selected_files,
                 progress,
                 token
@@ -277,7 +277,7 @@ export const select_referencing_files_commands = (
 
           await handle_reference_selection({
             matched_files,
-            workspace_provider,
+            workspace_context,
             extension_context,
             websocket_manager
           })

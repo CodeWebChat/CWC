@@ -1,8 +1,7 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { t } from '../i18n'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
-import { OpenEditorsProvider } from '../context/providers/open-editors/open-editors-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { AsciiTree } from '../utils/ascii-tree'
 import { LAST_COPY_PATHS_FORMAT_STATE_KEY } from '../constants/state-keys'
 import { normalize_path } from '../utils/normalize-path'
@@ -121,13 +120,12 @@ const resolve_format = async (
 }
 
 export const copy_paths_commands = (
-  workspace_provider: WorkspaceProvider,
-  open_editors_provider: OpenEditorsProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext
 ) => {
   return [
     vscode.commands.registerCommand('codeWebChat.copyPaths', async () => {
-      const selected_files = workspace_provider.get_selected_files()
+      const selected_files = workspace_context.get_selected_files()
 
       if (selected_files.length === 0) {
         vscode.window.showWarningMessage(
@@ -149,8 +147,8 @@ export const copy_paths_commands = (
     vscode.commands.registerCommand(
       'codeWebChat.copyPathsOpenEditors',
       async () => {
-        if (!open_editors_provider) return
-        const selected_files = open_editors_provider.get_selected_files()
+        const selected_files =
+          workspace_context.get_selected_open_editor_files()
 
         if (selected_files.length === 0) {
           vscode.window.showWarningMessage(

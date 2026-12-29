@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { SavedContext } from '@/types/context'
 import { Logger } from '@shared/utils/logger'
 import {
@@ -18,7 +18,7 @@ import { WebSocketManager } from '@/services/websocket-manager'
 let active_deletion_timestamp: number | undefined
 
 export const restore_from_workspace_state = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   on_context_selected: () => void
@@ -58,7 +58,7 @@ export const restore_from_workspace_state = async (params: {
             const roots = context_to_roots.get(context.name) || []
             const { description } = await create_context_description({
               context,
-              workspace_provider: params.workspace_provider,
+              workspace_context: params.workspace_context,
               roots
             })
 
@@ -338,7 +338,7 @@ export const restore_from_workspace_state = async (params: {
 
       const result = await select_context_paths({
         context: context_to_apply,
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
         update_context_paths: async (remaining_files: string[]) => {
@@ -364,7 +364,7 @@ export const restore_from_workspace_state = async (params: {
               const condensed_paths = condense_paths({
                 paths: files,
                 workspace_root: root,
-                workspace_provider: params.workspace_provider
+                workspace_context: params.workspace_context
               })
               const relative_paths = condensed_paths.map(normalize_path)
               root_contexts.unshift({

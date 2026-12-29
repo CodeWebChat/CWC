@@ -69,11 +69,11 @@ export const setup_workspace_listeners = async (
         ? `${relative_path}/`
         : relative_path
     return (
-      params.workspace_provider.is_ignored_by_patterns({
+      params.workspace_context.is_ignored_by_patterns({
         file_path: abs_path,
         is_directory
       }) ||
-      params.workspace_provider.is_excluded({
+      params.workspace_context.is_excluded({
         relative_path: excluded_target,
         workspace_root
       })
@@ -124,12 +124,12 @@ export const setup_workspace_listeners = async (
     operation: () => Promise<void>
   ): Promise<void> => {
     mark_internal_write(file_path)
-    params.workspace_provider.pause_file_watcher()
+    params.workspace_context.pause_file_watcher()
     try {
       await operation()
       mark_internal_write(file_path)
     } finally {
-      params.workspace_provider.resume_file_watcher()
+      params.workspace_context.resume_file_watcher()
     }
   }
 

@@ -3,7 +3,7 @@ import { t } from '@/i18n'
 import { create_safe_path } from '@/utils/path-sanitizer'
 import { PatchRepairItem } from '../../utils/response-parser'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { set_file_applied_with_patch_repair } from '../../utils/code-review/workspace-listener'
 import {
   get_workspace_map_and_default,
@@ -15,7 +15,7 @@ import { OriginalFileState } from '../../types/original-file-state'
 export const handle_patch_repair = async (params: {
   patch_items: PatchRepairItem[]
   prompt_view_provider: PromptViewProvider
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): Promise<void> => {
   const { workspace_map, default_workspace } = get_workspace_map_and_default()
 
@@ -24,7 +24,7 @@ export const handle_patch_repair = async (params: {
       OriginalFileState[]
     >(LAST_REVIEWED_CHANGES_STATE_KEY)
 
-  params.workspace_provider.pause_file_watcher()
+  params.workspace_context.pause_file_watcher()
   try {
     for (const patch_item of params.patch_items) {
       const workspace_root = resolve_workspace_root({
@@ -80,6 +80,6 @@ export const handle_patch_repair = async (params: {
       title: t('command.apply-response-command.success.patched-successfully')
     })
   } finally {
-    params.workspace_provider.resume_file_watcher()
+    params.workspace_context.resume_file_watcher()
   }
 }

@@ -2,7 +2,7 @@ import fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { natural_sort } from '@/utils/natural-sort'
 import { normalize_path } from '@/utils/normalize-path'
 
@@ -20,12 +20,12 @@ const FOLDER_BUTTON: vscode.QuickInputButton = {
 }
 
 const select_parent_folder = async (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   file_path: string,
   format_path: (p: string) => string
 ): Promise<QuickPickItem | 'back' | undefined> => {
   const workspace_root =
-    workspace_provider.get_workspace_root_for_file(file_path)
+    workspace_context.get_workspace_root_for_file(file_path)
   if (!workspace_root) return undefined
 
   const folders: QuickPickItem[] = []
@@ -78,17 +78,17 @@ const select_parent_folder = async (
 }
 
 const add_to_context_if_needed = async (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   file_path: string
 ) => {
-  const current_checked = workspace_provider.get_selected_files()
+  const current_checked = workspace_context.get_selected_files()
   if (!current_checked.includes(file_path)) {
-    await workspace_provider.set_selected_files([...current_checked, file_path])
+    await workspace_context.set_selected_files([...current_checked, file_path])
   }
 }
 
 const browse_all_files = async (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   workspace_roots: string[],
   format_path: (p: string) => string,
   show_back_button: boolean = true
@@ -110,7 +110,7 @@ const browse_all_files = async (
   try {
     const all_files: string[] = []
     for (const root of workspace_roots) {
-      const files = await workspace_provider.find_all_files(root)
+      const files = await workspace_context.find_all_files(root)
       all_files.push(...files)
     }
 
@@ -155,7 +155,7 @@ const browse_all_files = async (
         is_navigating = true
         quick_pick.hide()
         const selected = await select_parent_folder(
-          workspace_provider,
+          workspace_context,
           e.item.absolute_path,
           format_path
         )
@@ -186,16 +186,16 @@ const browse_all_files = async (
 }
 
 const at_sign_quick_pick = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): Promise<string | undefined> => {
-  const workspace_roots = params.workspace_provider.get_workspace_roots()
+  const workspace_roots = params.workspace_context.get_workspace_roots()
 
   const format_path = (p: string) => {
     let relative_path = p
-    const root = params.workspace_provider.get_workspace_root_for_file(p)
+    const root = params.workspace_context.get_workspace_root_for_file(p)
     if (root) {
       if (workspace_roots.length > 1) {
-        const ws_name = params.workspace_provider.get_workspace_name(root)
+        const ws_name = params.workspace_context.get_workspace_name(root)
         relative_path = path.join(ws_name, path.relative(root, p))
       } else {
         relative_path = path.relative(root, p)
@@ -204,11 +204,11 @@ const at_sign_quick_pick = async (params: {
     return normalize_path(relative_path)
   }
 
-  const selected_paths = params.workspace_provider.get_all_selected_paths()
+  const selected_paths = params.workspace_context.get_all_selected_paths()
 
   if (selected_paths.length === 0) {
     const browsed_item = await browse_all_files(
-      params.workspace_provider,
+      params.workspace_context,
       workspace_roots,
       format_path,
       false
@@ -216,7 +216,7 @@ const at_sign_quick_pick = async (params: {
     if (browsed_item && browsed_item !== 'back') {
       if (!browsed_item.is_folder) {
         await add_to_context_if_needed(
-          params.workspace_provider,
+          params.workspace_context,
           browsed_item.absolute_path
         )
       }
@@ -294,7 +294,7 @@ const at_sign_quick_pick = async (params: {
             is_navigating = true
             quick_pick.hide()
             const selected = await select_parent_folder(
-              params.workspace_provider,
+              params.workspace_context,
               e.item.absolute_path,
               format_path
             )
@@ -347,7 +347,7 @@ const at_sign_quick_pick = async (params: {
 
     if (choice.full_path === 'BROWSE_ALL_FILES') {
       const browsed_item = await browse_all_files(
-        params.workspace_provider,
+        params.workspace_context,
         workspace_roots,
         format_path,
         true
@@ -370,7 +370,7 @@ const at_sign_quick_pick = async (params: {
   if (selected_path_item) {
     if (!selected_path_item.is_folder) {
       await add_to_context_if_needed(
-        params.workspace_provider,
+        params.workspace_context,
         selected_path_item.absolute_path
       )
     }
@@ -383,7 +383,7 @@ export const handle_at_sign_quick_pick = async (
   prompt_view_provider: PromptViewProvider
 ): Promise<void> => {
   const replacement = await at_sign_quick_pick({
-    workspace_provider: prompt_view_provider.workspace_provider
+    workspace_context: prompt_view_provider.workspace_context
   })
 
   if (!replacement) {

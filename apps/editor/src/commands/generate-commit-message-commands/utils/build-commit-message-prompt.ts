@@ -10,14 +10,14 @@ import {
   DIFF_PLACEHOLDERS
 } from '@/constants/values'
 import { PromptBuilder } from '@/utils/prompt-builder'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 
 export const build_commit_message_prompt = async (params: {
   diff: string
   repository: GitRepository
   context_files_part1?: string[]
   context_files_part2?: string[]
-  workspace_provider?: WorkspaceProvider
+  workspace_context?: WorkspaceContext
   diffs_only?: boolean
 }): Promise<{
   api_prompt: string
@@ -105,22 +105,22 @@ export const build_commit_message_prompt = async (params: {
 
         let is_ignored = false
 
-        if (file_path && params.workspace_provider) {
+        if (file_path && params.workspace_context) {
           const absolute_path = vscode.Uri.joinPath(
             params.repository.rootUri,
             file_path
           ).fsPath
           const workspace_root =
-            params.workspace_provider.get_workspace_root_for_file(absolute_path)
+            params.workspace_context.get_workspace_root_for_file(absolute_path)
           const relative_path = workspace_root
             ? path.relative(workspace_root, absolute_path)
             : file_path
           if (
-            params.workspace_provider.is_ignored_by_patterns({
+            params.workspace_context.is_ignored_by_patterns({
               file_path: absolute_path,
               is_directory: false
             }) ||
-            params.workspace_provider.is_excluded({
+            params.workspace_context.is_excluded({
               relative_path,
               workspace_root
             })
@@ -207,22 +207,22 @@ export const build_commit_message_prompt = async (params: {
   const read_context_files = async (files: string[]): Promise<string> => {
     const results = await Promise.all(
       files.map(async (file_path) => {
-        if (params.workspace_provider) {
+        if (params.workspace_context) {
           const absolute_path = vscode.Uri.joinPath(
             params.repository.rootUri,
             file_path
           ).fsPath
           const workspace_root =
-            params.workspace_provider.get_workspace_root_for_file(absolute_path)
+            params.workspace_context.get_workspace_root_for_file(absolute_path)
           const relative_path = workspace_root
             ? path.relative(workspace_root, absolute_path)
             : file_path
           if (
-            params.workspace_provider.is_ignored_by_patterns({
+            params.workspace_context.is_ignored_by_patterns({
               file_path: absolute_path,
               is_directory: false
             }) ||
-            params.workspace_provider.is_excluded({
+            params.workspace_context.is_excluded({
               relative_path,
               workspace_root
             })

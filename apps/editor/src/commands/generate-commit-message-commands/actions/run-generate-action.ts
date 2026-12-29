@@ -9,7 +9,7 @@ import axios from 'axios'
 import { CommitMessageDetails } from '../../../utils/commit-message-details'
 import { MAX_CODE_REVIEW_DESCRIPTION_CHARS_IN_COMMIT_MESSAGE } from '@/constants/values'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { create_checkpoint } from '@/features/checkpoints/actions'
 import { AsciiTree } from '../../../utils/ascii-tree'
 import {
@@ -49,7 +49,7 @@ export const run_generate_action = async (params: {
   source_control?: vscode.SourceControl
   extension_context: vscode.ExtensionContext
   prompt_view_provider: PromptViewProvider
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   websocket_manager: WebSocketManager
   provided_text?: string
 }) => {
@@ -92,7 +92,7 @@ export const run_generate_action = async (params: {
       stage_all_if_none_staged: !!params.source_control,
       selection_state,
       extension_context: params.extension_context,
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       websocket_manager: params.websocket_manager,
       files_staged_by_action,
       is_single_change_flow: files_staged_by_action
@@ -624,7 +624,7 @@ export const run_generate_action = async (params: {
 
           if (action === 'invoke-agent') {
             const invoke_cli_result = await invoke_agentic_cli({
-              workspace_provider: params.workspace_provider,
+              workspace_context: params.workspace_context,
               extension_context: params.extension_context,
               build_prompt: async () => final_cli_prompt!,
               notification_title: t(
@@ -1203,7 +1203,7 @@ export const run_generate_action = async (params: {
 
       const subject_line = commit_message_value.split('\n')[0].trim()
       create_checkpoint({
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
         trigger: 'commit',

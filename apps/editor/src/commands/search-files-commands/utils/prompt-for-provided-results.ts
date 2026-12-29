@@ -1,10 +1,10 @@
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 import { show_search_results_quick_pick } from '@/features/search-files/utils/show-search-results-quick-pick'
 
 export const prompt_for_provided_results = async (params: {
   files: { path: string; checked: boolean }[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   restored_selected_paths?: string[]
   restored_unmatched_paths?: string[]
   is_search_in_selected?: boolean
@@ -21,7 +21,7 @@ export const prompt_for_provided_results = async (params: {
   | 'cancel'
   | undefined
 > => {
-  const currently_selected = params.workspace_provider.get_selected_files()
+  const currently_selected = params.workspace_context.get_selected_files()
 
   const matched_paths = params.files.map((f) => f.path)
 
@@ -38,7 +38,7 @@ export const prompt_for_provided_results = async (params: {
   return await show_search_results_quick_pick({
     matched_items: params.files,
     unmatched_selected_paths: unmatched_selected_files,
-    workspace_provider: params.workspace_provider,
+    workspace_context: params.workspace_context,
     title: base_title,
     show_back_button: false,
     restored_selected_paths: params.restored_selected_paths

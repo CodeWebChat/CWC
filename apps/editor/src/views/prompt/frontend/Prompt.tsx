@@ -214,13 +214,6 @@ export const Prompt = () => {
     return undefined
   }
 
-  const handle_history_click = () => {
-    post_message(vscode, {
-      command: 'EXECUTE_COMMAND',
-      command_id: 'codeWebChat.history'
-    })
-  }
-
   const handle_undo_click = () => {
     post_message(vscode, {
       command: 'UNDO'
@@ -304,7 +297,6 @@ export const Prompt = () => {
           })}
         >
           <Layout
-            on_history_click={handle_history_click}
             is_home_active={active_view === 'home'}
             has_git_repository={has_git_repository}
             on_review_click={handle_review_action_click}

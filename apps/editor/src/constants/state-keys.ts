@@ -19,7 +19,6 @@ export const LAST_SELECTED_GIT_REPOSITORY_STATE_KEY =
   'last-selected-git-repository'
 
 export const CHECKPOINTS_WORKSPACE_ID_STATE_KEY = 'checkpoints-workspace-id'
-export const TEMPORARY_CHECKPOINT_STATE_KEY = 'temporary-checkpoint'
 export const LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY =
   'last-restored-checkpoint-timestamp'
 export const CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY =

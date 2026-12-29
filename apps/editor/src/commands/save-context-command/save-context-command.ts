@@ -1,18 +1,18 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { select_context_source } from '@/features/context-restoration'
 import { save_to_workspace_state } from './actions/save-to-workspace-state'
 import { save_to_json_file } from './actions/save-to-json-file'
 import { t } from '@/i18n'
 
 export const save_context_command = (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
 }): vscode.Disposable => {
   return vscode.commands.registerCommand(
     'codeWebChat.saveContext',
     async () => {
-      const selected_files = params.workspace_provider.get_selected_files()
+      const selected_files = params.workspace_context.get_selected_files()
       if (selected_files.length === 0) {
         vscode.window.showInformationMessage(
           t('command.save-context-command.nothing-in-context-to-save')
@@ -37,12 +37,12 @@ export const save_context_command = (params: {
 
         if (source === 'internal') {
           action_result = await save_to_workspace_state({
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context
           })
         } else if (source === 'file') {
           action_result = await save_to_json_file({
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context
           })
         }

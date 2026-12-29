@@ -13,7 +13,6 @@ import { translations as new_folder_command } from './new-folder-command'
 import { translations as rename_command } from './rename-command'
 import { translations as select_modified_files_command } from './select-modified-files-command'
 import { translations as select_files_of_commit_command } from './select-files-of-commit-command'
-import { translations as history_command } from './history-command'
 import { translations as select_clipboard_paths_command } from './select-clipboard-paths-command'
 import { translations as select_imported_files_command } from './select-imported-files-command'
 import { translations as copy_paths_command } from './copy-paths-command'
@@ -45,7 +44,6 @@ export const translations = {
   ...rename_command,
   ...select_modified_files_command,
   ...select_files_of_commit_command,
-  ...history_command,
   ...select_clipboard_paths_command,
   ...select_imported_files_command,
   ...copy_paths_command,

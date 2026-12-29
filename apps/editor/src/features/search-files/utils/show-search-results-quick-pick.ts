@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 import { create_search_regex } from './create-search-regex'
 import { show_parent_folder_quick_pick } from '@/utils/show-parent-folder-quick-pick'
@@ -11,7 +11,7 @@ import { display_token_count } from '@shared/utils/display-token-count'
 export const show_search_results_quick_pick = async (params: {
   matched_items: { path: string; checked?: boolean }[]
   unmatched_selected_paths: string[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   title: string
   show_back_button: boolean
   hide_search_in_results_button?: boolean
@@ -54,14 +54,14 @@ export const show_search_results_quick_pick = async (params: {
     tooltip: t('common.search-in-selected-results')
   }
 
-  const currently_selected = params.workspace_provider.get_selected_files()
+  const currently_selected = params.workspace_context.get_selected_files()
   const is_multi_root =
-    params.workspace_provider.get_workspace_roots().length > 1
+    params.workspace_context.get_workspace_roots().length > 1
 
   const mapped_items = await map_files_to_quick_pick_items({
     files: params.matched_items,
     is_multi_root,
-    workspace_provider: params.workspace_provider,
+    workspace_context: params.workspace_context,
     open_file_button,
     add_parent_folder_button
   })
@@ -69,14 +69,14 @@ export const show_search_results_quick_pick = async (params: {
   const quick_pick_items = group_quick_pick_items({
     mapped_items,
     is_multi_root,
-    workspace_provider: params.workspace_provider
+    workspace_context: params.workspace_context
   }) as (vscode.QuickPickItem & { file_path?: string; checked?: boolean })[]
 
   if (params.unmatched_selected_paths.length > 0) {
     const mapped_unmatched_items = await map_files_to_quick_pick_items({
       files: params.unmatched_selected_paths.map((path) => ({ path })),
       is_multi_root,
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       open_file_button,
       add_parent_folder_button
     })
@@ -84,7 +84,7 @@ export const show_search_results_quick_pick = async (params: {
     const unmatched_quick_pick_items = group_quick_pick_items({
       mapped_items: mapped_unmatched_items,
       is_multi_root: false,
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       label_prefix: t('feature.search-files.results.unmatched')
     }) as (vscode.QuickPickItem & { file_path?: string })[]
 
@@ -262,7 +262,7 @@ export const show_search_results_quick_pick = async (params: {
 
         const result = await show_parent_folder_quick_pick({
           file_path: e.item.file_path,
-          workspace_provider: params.workspace_provider
+          workspace_context: params.workspace_context
         })
 
         is_showing_folder_quick_pick = false
@@ -270,7 +270,7 @@ export const show_search_results_quick_pick = async (params: {
         handle_parent_folder_result({
           result,
           quick_pick,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           item: e.item,
           on_cancel: () => {
             is_resolved = true

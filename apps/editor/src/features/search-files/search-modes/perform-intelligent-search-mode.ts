@@ -1,6 +1,6 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 import {
   LAST_SEARCH_FILES_INTELLIGENT_QUERY_STATE_KEY,
@@ -34,7 +34,7 @@ import { get_markdown_backticks } from '@/utils/get-markdown-backticks'
 
 export const perform_intelligent_search_mode = async (params: {
   files: string[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   search_in_results: (
@@ -98,7 +98,7 @@ export const perform_intelligent_search_mode = async (params: {
     }
 
     const analysis = await analyze_files({
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       files: params.files,
       get_file_content: params.get_file_content
     })
@@ -265,16 +265,16 @@ export const perform_intelligent_search_mode = async (params: {
 
           let display_folder_path = params.folder_path
           if (params.folder_path) {
-            const root = params.workspace_provider.get_workspace_root_for_file(
+            const root = params.workspace_context.get_workspace_root_for_file(
               params.folder_path
             )
             if (root) {
               const rel = path
                 .relative(root, params.folder_path)
                 .replace(/\\/g, '/')
-              if (params.workspace_provider.get_workspace_roots().length > 1) {
+              if (params.workspace_context.get_workspace_roots().length > 1) {
                 const ws_name =
-                  params.workspace_provider.get_workspace_name(root)
+                  params.workspace_context.get_workspace_name(root)
                 display_folder_path = rel ? `${ws_name}/${rel}` : ws_name
               } else {
                 display_folder_path = rel || '.'
@@ -431,7 +431,7 @@ export const perform_intelligent_search_mode = async (params: {
           const cli_prompt = `# Files\n\n${md_files}# Task\n\n${base_instructions}\n\n# Output formatting\n\n${ai_file_search_format_instructions}\n\n# Requirements\n\n- ${cli_edit_ask_requirements.preloaded_context}\n- ${cli_edit_ask_requirements.disable_tool_calling}\n\n# Query\n\n${search_term}`
 
           const invoke_cli_result = await invoke_agentic_cli({
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context,
             build_prompt: async () => cli_prompt,
             notification_title: t('common.title.intelligent-search'),
@@ -532,7 +532,7 @@ export const perform_intelligent_search_mode = async (params: {
               files: params.files,
               extracted_files: api_result,
               analysis,
-              workspace_provider: params.workspace_provider,
+              workspace_context: params.workspace_context,
               restored_selected_paths,
               restored_unmatched_paths,
               is_search_in_selected: params.is_search_in_selected,

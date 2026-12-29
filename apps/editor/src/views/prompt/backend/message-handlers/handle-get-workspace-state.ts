@@ -46,7 +46,7 @@ export const handle_get_workspace_state = (
   prompt_view_provider.send_message({
     command: 'WORKSPACE_STATE',
     folder_count:
-      prompt_view_provider.workspace_provider.get_workspace_roots().length,
+      prompt_view_provider.workspace_context.get_workspace_roots().length,
     has_git_repository,
     has_changes_to_commit
   })

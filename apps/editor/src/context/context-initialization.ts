@@ -1,9 +1,5 @@
 import * as vscode from 'vscode'
-import {
-  WorkspaceProvider,
-  FileItem
-} from './providers/workspace/workspace-provider'
-import { OpenEditorsProvider } from './providers/open-editors/open-editors-provider'
+import { WorkspaceContext } from './workspace-context'
 import { SharedContextState } from './shared-context-state'
 import { EventEmitter } from 'events'
 import {
@@ -11,7 +7,12 @@ import {
   DUPLICATE_WORKSPACE_CONTEXT_STATE_KEY,
   type DuplicateWorkspaceContext
 } from '../constants/state-keys'
-import { SelectedFilesProvider } from './providers/selected-files/selected-files-provider'
+import {
+  WorkspaceViewProvider,
+  FileItem
+} from '@/views/workspace/workspace-view-provider'
+import { SelectedFilesViewProvider } from '@/views/selected-files/selected-files-view-provider'
+import { OpenEditorsViewProvider } from '@/views/open-editors/open-editors-view-provider'
 
 export const token_count_emitter = new EventEmitter()
 
@@ -85,8 +86,7 @@ const restore_duplicated_workspace_context = async (
 export const context_initialization = async (
   extension_context: vscode.ExtensionContext
 ): Promise<{
-  workspace_provider: WorkspaceProvider
-  open_editors_provider: OpenEditorsProvider
+  workspace_context: WorkspaceContext
   shared_context_state: SharedContextState
 }> => {
   await restore_duplicated_workspace_context(extension_context)
@@ -97,23 +97,24 @@ export const context_initialization = async (
 
   const shared_context_state = new SharedContextState()
 
-  const workspace_provider = new WorkspaceProvider({
+  const workspace_context = new WorkspaceContext({
     workspace_folders,
     extension_context
   })
-  const selected_files_provider = new SelectedFilesProvider(workspace_provider)
-  extension_context.subscriptions.push(selected_files_provider)
 
-  const open_editors_provider = new OpenEditorsProvider({
-    workspace_folders,
-    workspace_provider
-  })
+  const workspace_view_provider = new WorkspaceViewProvider(workspace_context)
+  const selected_files_view_provider = new SelectedFilesViewProvider(
+    workspace_context
+  )
+  const open_editors_view_provider = new OpenEditorsViewProvider(
+    workspace_context
+  )
 
   const update_view_badges = async () => {
     let context_token_count = 0
-    if (selected_files_provider && selected_files_view) {
+    if (selected_files_view_provider && selected_files_view) {
       context_token_count =
-        await workspace_provider.get_selected_files_token_count()
+        await workspace_context.get_selected_files_token_count()
 
       workspace_view.badge = {
         value: round_token_count_for_badge(context_token_count),
@@ -145,10 +146,7 @@ export const context_initialization = async (
     }
   })
 
-  shared_context_state.set_providers({
-    workspace_provider,
-    open_editors_provider
-  })
+  shared_context_state.set_workspace_context(workspace_context)
 
   extension_context.subscriptions.push({
     dispose: () => shared_context_state.dispose()
@@ -159,24 +157,24 @@ export const context_initialization = async (
   ) => {
     view.onDidChangeCheckboxState(async (e) => {
       for (const [item, state] of e.items) {
-        await workspace_provider!.update_checkbox_state({ item, state })
+        await workspace_context.update_checkbox_state({ item, state })
       }
     })
 
     view.onDidCollapseElement(() => {
-      workspace_provider!.refresh()
+      workspace_context.refresh()
     })
   }
 
   workspace_view = vscode.window.createTreeView('codeWebChatViewWorkspace', {
-    treeDataProvider: workspace_provider,
+    treeDataProvider: workspace_view_provider,
     manageCheckboxStateManually: true
   })
 
   let selected_files_view = vscode.window.createTreeView(
     'codeWebChatViewSelectedFiles',
     {
-      treeDataProvider: selected_files_provider,
+      treeDataProvider: selected_files_view_provider,
       manageCheckboxStateManually: true
     }
   )
@@ -187,14 +185,16 @@ export const context_initialization = async (
   const open_editors_view = vscode.window.createTreeView(
     'codeWebChatViewOpenEditors',
     {
-      treeDataProvider: open_editors_provider,
+      treeDataProvider: open_editors_view_provider,
       manageCheckboxStateManually: true
     }
   )
 
   extension_context.subscriptions.push(
-    workspace_provider,
-    open_editors_provider,
+    workspace_context,
+    workspace_view_provider,
+    selected_files_view_provider,
+    open_editors_view_provider,
     workspace_view,
     selected_files_view,
     open_editors_view
@@ -222,12 +222,12 @@ export const context_initialization = async (
     vscode.commands.registerCommand(
       'codeWebChat.expandContextFolders',
       async () => {
-        workspace_provider.set_selected_files_view_collapsible_state(
+        selected_files_view_provider.set_collapsible_state(
           vscode.TreeItemCollapsibleState.Expanded
         )
         selected_files_view = await recreate_tree_view({
           view_id: 'codeWebChatViewSelectedFiles',
-          provider: selected_files_provider,
+          provider: selected_files_view_provider,
           current_view: selected_files_view
         })
       }
@@ -235,12 +235,12 @@ export const context_initialization = async (
     vscode.commands.registerCommand(
       'codeWebChat.collapseContextFolders',
       async () => {
-        workspace_provider.set_selected_files_view_collapsible_state(
+        selected_files_view_provider.set_collapsible_state(
           vscode.TreeItemCollapsibleState.Collapsed
         )
         selected_files_view = await recreate_tree_view({
           view_id: 'codeWebChatViewSelectedFiles',
-          provider: selected_files_provider,
+          provider: selected_files_view_provider,
           current_view: selected_files_view
         })
       }
@@ -248,27 +248,27 @@ export const context_initialization = async (
     vscode.commands.registerCommand(
       'codeWebChat.collapseWorkspaceFolders',
       async () => {
-        workspace_provider.set_workspace_view_collapsible_state(
+        workspace_view_provider.set_collapsible_state(
           vscode.TreeItemCollapsibleState.Collapsed
         )
         workspace_view = await recreate_tree_view({
           view_id: 'codeWebChatViewWorkspace',
-          provider: workspace_provider,
+          provider: workspace_view_provider,
           current_view: workspace_view
         })
       }
     ),
     vscode.commands.registerCommand('codeWebChat.clearContext', async () => {
-      await workspace_provider.clear_selected_files()
+      await workspace_context.clear_selected_files()
     }),
     vscode.commands.registerCommand('codeWebChat.selectAllFiles', async () => {
-      const all_files = await workspace_provider.find_all_workspace_files()
-      await workspace_provider.set_selected_files(all_files)
+      const all_files = await workspace_context.find_all_workspace_files()
+      await workspace_context.set_selected_files(all_files)
     }),
     vscode.commands.registerCommand(
       'codeWebChat.checkAllOpenEditors',
       async () => {
-        await open_editors_provider!.select_all()
+        await open_editors_view_provider.select_all()
       }
     ),
     vscode.commands.registerCommand(
@@ -286,15 +286,15 @@ export const context_initialization = async (
 
   open_editors_view.onDidChangeCheckboxState(async (e) => {
     for (const [item, state] of e.items) {
-      await open_editors_provider!.update_checkbox_state({ item, state })
+      await open_editors_view_provider.update_checkbox_state({ item, state })
     }
   })
 
   extension_context.subscriptions.push(
-    workspace_provider.onDidChangeSelectedFiles(() => {
+    workspace_context.onDidChangeSelectedFiles(() => {
       schedule_update_view_badges()
     }),
-    workspace_provider.onDidChangeTreeData(() => {
+    workspace_context.onDidChange(() => {
       schedule_update_view_badges()
     }),
     vscode.window.tabGroups.onDidChangeTabs(() => {
@@ -302,12 +302,10 @@ export const context_initialization = async (
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(async () => {
       if (vscode.workspace.workspaceFolders) {
-        await workspace_provider.update_workspace_folders(
+        await workspace_context.update_workspace_folders(
           vscode.workspace.workspaceFolders
         )
-        open_editors_provider.update_workspace_folders(
-          vscode.workspace.workspaceFolders
-        )
+        open_editors_view_provider.refresh()
         schedule_update_view_badges()
       }
     })
@@ -323,8 +321,7 @@ export const context_initialization = async (
     })
 
   return {
-    workspace_provider,
-    open_editors_provider,
+    workspace_context,
     shared_context_state
   }
 }

@@ -69,6 +69,13 @@
           "initialSize": 3
         },
         {
+          "id": "codeWebChatViewCheckpoints",
+          "name": "Checkpoints",
+          "icon": "resources/activity-bar-icon.svg",
+          "visibility": "collapsed",
+          "initialSize": 1
+        },
+        {
           "id": "promptView",
           "name": "Prompt",
           "type": "webview",
@@ -272,15 +279,40 @@
         "icon": "$(search)"
       },
       {
-        "command": "codeWebChat.history",
-        "title": "%codeWebChat.history.title%",
+        "command": "codeWebChat.createNewCheckpoint",
+        "title": "%codeWebChat.createNewCheckpoint.title%",
         "category": "%codeWebChat.category%",
+        "icon": "$(add)"
+      },
+      {
+        "command": "codeWebChat.checkpointsView.clearAll",
+        "title": "%codeWebChat.checkpointsView.clearAll.title%",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "codeWebChat.checkpointsView.restoreCheckpoint",
+        "title": "%codeWebChat.checkpointsView.restoreCheckpoint.title%",
         "icon": "$(history)"
       },
       {
-        "command": "codeWebChat.createNewCheckpoint",
-        "title": "%codeWebChat.createNewCheckpoint.title%",
-        "category": "%codeWebChat.category%"
+        "command": "codeWebChat.checkpointsView.star",
+        "title": "%codeWebChat.checkpointsView.star.title%",
+        "icon": "$(star-empty)"
+      },
+      {
+        "command": "codeWebChat.checkpointsView.unstar",
+        "title": "%codeWebChat.checkpointsView.unstar.title%",
+        "icon": "$(star-full)"
+      },
+      {
+        "command": "codeWebChat.checkpointsView.editDescription",
+        "title": "%codeWebChat.checkpointsView.editDescription.title%",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "codeWebChat.checkpointsView.deleteCheckpoint",
+        "title": "%codeWebChat.checkpointsView.deleteCheckpoint.title%",
+        "icon": "$(trash)"
       },
       {
         "command": "codeWebChat.settings",
@@ -608,6 +640,30 @@
         {
           "command": "codeWebChat.openWebsitePreviewUrl",
           "when": "codeWebChat.websitePreviewActive"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.clearAll",
+          "when": "false"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.restoreCheckpoint",
+          "when": "false"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.star",
+          "when": "false"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.unstar",
+          "when": "false"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.editDescription",
+          "when": "false"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.deleteCheckpoint",
+          "when": "false"
         }
       ],
       "view/title": [
@@ -775,6 +831,16 @@
           "command": "codeWebChat.installSpecificVersion",
           "when": "view == promptView",
           "group": "2_more@2"
+        },
+        {
+          "command": "codeWebChat.createNewCheckpoint",
+          "when": "view == codeWebChatViewCheckpoints",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.clearAll",
+          "when": "view == codeWebChatViewCheckpoints",
+          "group": "navigation@2"
         }
       ],
       "scm/title": [
@@ -916,6 +982,51 @@
           "command": "codeWebChat.removeFolderFromWorkspace",
           "when": "(view == codeWebChatViewWorkspace || view == codeWebChatViewSelectedFiles) && (viewItem == workspaceRoot || viewItem == excludedWorkspaceRoot || viewItem == contextWorkspaceRoot) && workspaceFolderCount > 1",
           "group": "2_external@4"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.star",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointManual)",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.unstar",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointStarred || viewItem == checkpointManualStarred)",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.editDescription",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "group": "inline@2"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.deleteCheckpoint",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStarred || viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "group": "inline@3"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.restoreCheckpoint",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStarred || viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "group": "1_action@1"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.star",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointManual)",
+          "group": "2_modification@1"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.unstar",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointStarred || viewItem == checkpointManualStarred)",
+          "group": "2_modification@1"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.editDescription",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "group": "2_modification@2"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.deleteCheckpoint",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStarred || viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "group": "3_delete@1"
         }
       ]
     },

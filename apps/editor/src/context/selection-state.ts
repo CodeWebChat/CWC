@@ -6,7 +6,7 @@ import {
   walk_ancestors
 } from '@/context/helpers/walk-ancestors'
 import { to_ignore_target } from './ignore-manager'
-import type { FilteredDirectoryEntry } from './workspace-provider'
+import type { FilteredDirectoryEntry } from './workspace-context'
 
 export type PathStat = {
   is_file: boolean

@@ -1,19 +1,16 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import {
-  WorkspaceProvider,
-  FileItem
-} from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 
 export const show_parent_folder_quick_pick = async (params: {
   file_path: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   show_close_button?: boolean
 }): Promise<
   'added' | 'back' | 'cancel' | 'no_folders' | 'no_workspace_root'
 > => {
-  const workspace_root = params.workspace_provider.get_workspace_root_for_file(
+  const workspace_root = params.workspace_context.get_workspace_root_for_file(
     params.file_path
   )
 
@@ -86,16 +83,11 @@ export const show_parent_folder_quick_pick = async (params: {
       const selected = folder_quick_pick.selectedItems[0]
       if (selected) {
         folder_accepted = true
-        const file_item = new FileItem({
-          label: path.basename(selected.full_path),
-          resourceUri: vscode.Uri.file(selected.full_path),
-          collapsibleState: vscode.TreeItemCollapsibleState.Collapsed,
-          isDirectory: true,
-          checkboxState: vscode.TreeItemCheckboxState.Unchecked
-        })
-
-        await params.workspace_provider.update_checkbox_state({
-          item: file_item,
+        await params.workspace_context.update_checkbox_state({
+          item: {
+            resourceUri: vscode.Uri.file(selected.full_path),
+            isDirectory: true
+          },
           state: vscode.TreeItemCheckboxState.Checked
         })
         folder_quick_pick.hide()

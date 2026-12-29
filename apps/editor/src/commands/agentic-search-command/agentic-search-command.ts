@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { WebSocketManager } from '@/services/websocket-manager'
 import { agentic_search, AgenticSearchState } from '@/features/agentic-search'
 import { t } from '@/i18n'
@@ -8,7 +8,7 @@ import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { get_code_review_promise_resolve } from '@/features/apply-response/utils/code-review/vscode-ui'
 
 export const agentic_search_command = (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   agentic_search_state: AgenticSearchState
@@ -34,7 +34,7 @@ export const agentic_search_command = (params: {
       params.agentic_search_state.in_progress = true
       try {
         const result = await agentic_search({
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           extension_context: params.extension_context,
           websocket_manager: params.websocket_manager,
           prompt_view_provider: params.prompt_view_provider,
@@ -45,8 +45,7 @@ export const agentic_search_command = (params: {
 
         if (!result || result === 'back') return
 
-        const currently_selected =
-          params.workspace_provider.get_selected_files()
+        const currently_selected = params.workspace_context.get_selected_files()
 
         const unchecked_paths = result.matched_paths.filter(
           (file_path) => !result.selected_paths.includes(file_path)
@@ -59,7 +58,7 @@ export const agentic_search_command = (params: {
           ])
         ]
 
-        await params.workspace_provider.set_selected_files(paths_to_apply)
+        await params.workspace_context.set_selected_files(paths_to_apply)
 
         Logger.info({
           message: `Selected ${result.selected_paths.length} files from agentic search.`,

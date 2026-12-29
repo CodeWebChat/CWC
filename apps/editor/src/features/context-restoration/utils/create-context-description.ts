@@ -1,28 +1,26 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { SavedContext } from '@/types/context'
-import { WorkspaceProvider } from '../../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { resolve_context_paths } from './resolve-context-paths'
 import { display_token_count } from '@shared/utils/display-token-count'
 
 export const create_context_description = async (params: {
   context: SavedContext
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   roots: string[]
 }): Promise<{ description: string; resolved_paths: string[] }> => {
   const primary_workspace_root =
-    params.workspace_provider.get_workspace_roots()[0] || ''
+    params.workspace_context.get_workspace_roots()[0] || ''
 
   const resolved_paths = await resolve_context_paths({
     context: params.context,
     workspace_root: primary_workspace_root,
-    workspace_provider: params.workspace_provider
+    workspace_context: params.workspace_context
   })
 
   const token_counts = await Promise.all(
-    resolved_paths.map((p) =>
-      params.workspace_provider.calculate_file_tokens(p)
-    )
+    resolved_paths.map((p) => params.workspace_context.calculate_file_tokens(p))
   )
   const total_tokens = token_counts.reduce((acc, tc) => acc + tc, 0)
   const formatted_tokens = display_token_count(total_tokens)

@@ -1,8 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { natural_sort } from '@/utils/natural-sort'
-import { OpenEditorsProvider } from '@/context/providers/open-editors/open-editors-provider'
 import { is_binary_file } from './is-binary'
 import { MAX_TEXT_FILE_SIZE } from '@/constants/values'
 import { normalize_path } from './normalize-path'
@@ -11,12 +10,11 @@ import { apply_range_to_content } from '@/context/helpers/apply-range-to-content
 
 export namespace FilesCollector {
   export const collect_files = async (params: {
-    workspace_provider: WorkspaceProvider
-    open_editors_provider?: OpenEditorsProvider
+    workspace_context: WorkspaceContext
     additional_paths?: string[]
     exclude_paths?: string[]
   }): Promise<{ other_files: string; recent_files: string }> => {
-    const workspace_roots = params.workspace_provider.get_workspace_roots()
+    const workspace_roots = params.workspace_context.get_workspace_roots()
     const additional_paths = (params.additional_paths ?? []).map((p) => {
       if (workspace_roots.length > 0) {
         return path.join(workspace_roots[0], p)
@@ -26,9 +24,9 @@ export namespace FilesCollector {
 
     const context_files_list: string[] = []
 
-    const workspace_files = params.workspace_provider.get_selected_files()
+    const workspace_files = params.workspace_context.get_selected_files()
     const open_editor_files =
-      params.open_editors_provider?.get_selected_files() || []
+      params.workspace_context.get_selected_open_editor_files()
     context_files_list.push(
       ...workspace_files,
       ...open_editor_files,
@@ -42,7 +40,7 @@ export namespace FilesCollector {
     // Sort context files based on modification time and selection timestamp
     const { other_files: other_paths, recent_files: recent_paths } =
       sort_context_files({
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         files: context_files
       })
 
@@ -55,7 +53,7 @@ export namespace FilesCollector {
 
           if (stats.isDirectory()) continue
 
-          const range = params.workspace_provider.get_range(file_path)
+          const range = params.workspace_context.get_range(file_path)
           let is_binary =
             is_binary_file(file_path) ||
             (!range && stats.size > MAX_TEXT_FILE_SIZE)
@@ -76,7 +74,7 @@ export namespace FilesCollector {
           }
 
           const workspace_root =
-            params.workspace_provider.get_workspace_root_for_file(file_path)
+            params.workspace_context.get_workspace_root_for_file(file_path)
 
           let display_path = normalize_path(file_path)
           if (workspace_root) {
@@ -87,7 +85,7 @@ export namespace FilesCollector {
             display_path = relative_path
             if (workspace_roots.length > 1) {
               const workspace_name =
-                params.workspace_provider.get_workspace_name(workspace_root)
+                params.workspace_context.get_workspace_name(workspace_root)
               display_path = `${workspace_name}/${relative_path}`
             }
           }
@@ -112,7 +110,7 @@ export namespace FilesCollector {
   }
 
   export const sort_context_files = (params: {
-    workspace_provider: WorkspaceProvider
+    workspace_context: WorkspaceContext
     files: string[]
   }): {
     other_files: string[]

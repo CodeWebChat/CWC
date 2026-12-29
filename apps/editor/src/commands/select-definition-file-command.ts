@@ -1,11 +1,11 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { Logger } from '@shared/utils/logger'
 import { t } from '../i18n'
 import { get_error_message } from '@/utils/get-error-message'
 
 export const select_definition_file_command = (
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 ) => {
   return vscode.commands.registerCommand(
     'codeWebChat.selectDefinitionFile',
@@ -50,25 +50,25 @@ export const select_definition_file_command = (
 
         const file_path = definition_uri.fsPath
 
-        if (!workspace_provider.get_workspace_root_for_file(file_path)) {
+        if (!workspace_context.get_workspace_root_for_file(file_path)) {
           vscode.window.showWarningMessage(
             t('command.select-definition-file-command.outside-workspace')
           )
           return
         }
 
-        if (workspace_provider.is_ignored_by_patterns({ file_path })) {
+        if (workspace_context.is_ignored_by_patterns({ file_path })) {
           vscode.window.showWarningMessage(
             t('command.select-definition-file-command.ignored')
           )
           return
         }
 
-        const current_selected = workspace_provider.get_selected_files()
+        const current_selected = workspace_context.get_selected_files()
 
         let added = false
         if (!current_selected.includes(file_path)) {
-          await workspace_provider.set_selected_files([
+          await workspace_context.set_selected_files([
             ...current_selected,
             file_path
           ])

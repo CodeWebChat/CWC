@@ -1,11 +1,11 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { prompt_for_imported_files } from './utils/prompt-for-imported-files'
 import { t } from '@/i18n'
 import { WebSocketManager } from '@/services/websocket-manager'
 
 export const select_imported_files_commands = (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext,
   websocket_manager: WebSocketManager
 ) => {
@@ -32,7 +32,7 @@ export const select_imported_files_commands = (
         if (!target_uri) return
 
         const starting_uris =
-          await workspace_provider.get_all_files_for_uri(target_uri)
+          await workspace_context.get_all_files_for_uri(target_uri)
 
         if (starting_uris.length === 0) {
           vscode.window.showInformationMessage(t('common.info.no-files-found'))
@@ -41,27 +41,27 @@ export const select_imported_files_commands = (
 
         const result = await prompt_for_imported_files({
           starting_uris,
-          workspace_provider,
+          workspace_context,
           extension_context,
           websocket_manager
         })
 
         if (result) {
-          const selected_files = workspace_provider.get_selected_files()
+          const selected_files = workspace_context.get_selected_files()
           const paths_to_apply = [
             ...new Set([
               ...selected_files.filter((p) => !result.shown_paths.includes(p)),
               ...result.selected_paths
             ])
           ]
-          await workspace_provider.set_selected_files(paths_to_apply)
+          await workspace_context.set_selected_files(paths_to_apply)
         }
       }
     ),
     vscode.commands.registerCommand(
       'codeWebChat.selectImportedFilesForSelected',
       async () => {
-        const selected_files = workspace_provider.get_selected_files()
+        const selected_files = workspace_context.get_selected_files()
 
         if (selected_files.length === 0) {
           vscode.window.showInformationMessage(t('common.info.no-files-found'))
@@ -74,20 +74,20 @@ export const select_imported_files_commands = (
 
         const result = await prompt_for_imported_files({
           starting_uris,
-          workspace_provider,
+          workspace_context,
           extension_context,
           websocket_manager
         })
 
         if (result) {
-          const selected_files = workspace_provider.get_selected_files()
+          const selected_files = workspace_context.get_selected_files()
           const paths_to_apply = [
             ...new Set([
               ...selected_files.filter((p) => !result.shown_paths.includes(p)),
               ...result.selected_paths
             ])
           ]
-          await workspace_provider.set_selected_files(paths_to_apply)
+          await workspace_context.set_selected_files(paths_to_apply)
         }
       }
     )

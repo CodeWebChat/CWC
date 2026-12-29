@@ -1,6 +1,6 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { display_token_count } from '@shared/utils/display-token-count'
 import { t } from '@/i18n'
 import { show_parent_folder_quick_pick } from '@/utils/show-parent-folder-quick-pick'
@@ -9,7 +9,7 @@ import { WebSocketManager } from '@/services/websocket-manager'
 
 export const prompt_for_referencing_files = async (params: {
   matched_files: { file_path: string; range: vscode.Range }[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
 }): Promise<string[] | undefined> => {
@@ -26,7 +26,7 @@ export const prompt_for_referencing_files = async (params: {
     tooltip: t('common.select-parent-folder')
   }
 
-  const currently_selected = params.workspace_provider.get_selected_files()
+  const currently_selected = params.workspace_context.get_selected_files()
 
   const quick_pick_items: (vscode.QuickPickItem & {
     file_path: string
@@ -34,7 +34,7 @@ export const prompt_for_referencing_files = async (params: {
   })[] = await Promise.all(
     matched_files.map(async ({ file_path, range }) => {
       const workspace_root =
-        params.workspace_provider.get_workspace_root_for_file(file_path)
+        params.workspace_context.get_workspace_root_for_file(file_path)
       const relative_path = workspace_root
         ? path.relative(workspace_root, file_path)
         : file_path
@@ -44,7 +44,7 @@ export const prompt_for_referencing_files = async (params: {
       const display_dir = dir_name === '.' ? '' : dir_name
 
       const token_count =
-        await params.workspace_provider.calculate_file_tokens(file_path)
+        await params.workspace_context.calculate_file_tokens(file_path)
       const formatted_token_count = display_token_count(token_count)
 
       const buttons: vscode.QuickInputButton[] = []
@@ -59,7 +59,7 @@ export const prompt_for_referencing_files = async (params: {
           ? `${formatted_token_count} · ${display_dir}`
           : formatted_token_count,
         file_path,
-        token_count: token_count,
+        token_count,
         range,
         buttons
       }
@@ -179,7 +179,7 @@ export const prompt_for_referencing_files = async (params: {
 
           const result = await show_parent_folder_quick_pick({
             file_path: e.item.file_path,
-            workspace_provider: params.workspace_provider
+            workspace_context: params.workspace_context
           })
 
           is_showing_folder_quick_pick = false
@@ -195,7 +195,7 @@ export const prompt_for_referencing_files = async (params: {
 
             if (result === 'added') {
               const updated_selected =
-                params.workspace_provider.get_selected_files()
+                params.workspace_context.get_selected_files()
               current_selected = current_items.filter(
                 (item) =>
                   updated_selected.includes(item.file_path) ||
@@ -228,7 +228,7 @@ export const prompt_for_referencing_files = async (params: {
     if (selected_items === 'search') {
       const search_result = await search_files({
         get_files: async () => current_selected_items.map((i) => i.file_path),
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
         show_back_button: true,

@@ -54,7 +54,6 @@ const HeaderActionButton: React.FC<HeaderActionButtonProps> = (props) => {
 
 type Props = {
   children: React.ReactNode
-  on_history_click?: () => void
   is_home_active?: boolean
   has_git_repository: boolean
   on_review_click: () => void
@@ -102,13 +101,6 @@ export const Layout: React.FC<Props> = (props) => {
             [styles['header-actions--target-selected']]: !props.is_home_active
           })}
         >
-          <HeaderActionButton
-            codicon_icon="history"
-            on_click={props.on_history_click}
-            aria_label={t('layout.history')}
-            tooltip_message={t('layout.history')}
-            {...bottom_left_tooltip_props}
-          />
           <HeaderActionButton
             codicon_icon="discard"
             on_click={on_undo_click}

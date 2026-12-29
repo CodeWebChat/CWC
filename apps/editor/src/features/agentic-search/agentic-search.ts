@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 import {
   LAST_SELECTED_WORKSPACE_IN_AGENTIC_SEARCH_STATE_KEY,
@@ -27,15 +27,15 @@ import {
 } from '@/utils/agentic-cli-invocation'
 import {
   create_checkpoint,
-  delete_checkpoint
+  delete_checkpoint,
+  restore_checkpoint
 } from '@/features/checkpoints/actions'
 import { get_checkpoint_path } from '@/features/checkpoints/utils'
-import { restore_checkpoint } from '@/commands/history-command/actions/restore-checkpoint'
 import { Checkpoint } from '@/features/checkpoints/types'
 import { has_workspace_snapshot_changed } from '@/utils/workspace-snapshot'
 
 export const agentic_search = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   prompt_view_provider: PromptViewProvider
@@ -65,7 +65,7 @@ export const agentic_search = async (params: {
     return undefined
   }
 
-  const roots = params.workspace_provider.get_workspace_roots()
+  const roots = params.workspace_context.get_workspace_roots()
 
   if (roots.length === 0) {
     return undefined
@@ -100,7 +100,7 @@ export const agentic_search = async (params: {
         )
 
       const workspace_result = await prompt_for_workspace({
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         roots,
         last_selected_root,
         show_back_button: params.show_back_button,
@@ -239,7 +239,7 @@ export const agentic_search = async (params: {
     let result: any
     try {
       result = await invoke_agentic_cli({
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         notification_title: t('feature.agentic-search.title.agentic-search'),
         execution_mode: 'headless',
@@ -271,7 +271,7 @@ export const agentic_search = async (params: {
             await replace_symbols({
               instructions: instructions_to_process,
               extension_context: params.extension_context,
-              workspace_provider: params.workspace_provider,
+              workspace_context: params.workspace_context,
               image_as_paths: true
             })
 
@@ -309,7 +309,7 @@ export const agentic_search = async (params: {
 
           try {
             snapshot_checkpoint = await create_checkpoint({
-              workspace_provider: params.workspace_provider,
+              workspace_context: params.workspace_context,
               extension_context: params.extension_context,
               prompt_view_provider: params.prompt_view_provider,
               trigger: 'before-agentic-search',
@@ -341,13 +341,13 @@ export const agentic_search = async (params: {
               uses_git: snapshot_checkpoint.uses_git ?? false,
               git_data: snapshot_checkpoint.git_data
             },
-            workspace_provider: params.workspace_provider
+            workspace_context: params.workspace_context
           })
 
           if (has_changed) {
             await restore_checkpoint({
               checkpoint: snapshot_checkpoint,
-              workspace_provider: params.workspace_provider,
+              workspace_context: params.workspace_context,
               extension_context: params.extension_context,
               prompt_view_provider: params.prompt_view_provider,
               options: { skip_confirmation: true, hide_notification: true }
@@ -403,7 +403,7 @@ export const agentic_search = async (params: {
     let workspace_files: string[] = []
 
     if (params.folder_path) {
-      const files_in_root = await params.workspace_provider.find_all_files(
+      const files_in_root = await params.workspace_context.find_all_files(
         selected_root!
       )
 
@@ -412,14 +412,14 @@ export const agentic_search = async (params: {
       )
     } else {
       const all_workspace_files = await get_all_workspace_files({
-        workspace_provider: params.workspace_provider
+        workspace_context: params.workspace_context
       })
 
       workspace_files = all_workspace_files
 
       if (roots.length > 1 && selected_root) {
         const workspace_name =
-          params.workspace_provider.get_workspace_name(selected_root)
+          params.workspace_context.get_workspace_name(selected_root)
         const prefix = `${workspace_name}/`
         const root_files = workspace_files.filter((f) => f.startsWith(prefix))
         workspace_files = root_files.map((f) => f.substring(prefix.length))
@@ -474,7 +474,7 @@ export const agentic_search = async (params: {
       const selected_items = await show_search_results_quick_pick({
         matched_items: absolute_paths.map((path) => ({ path })),
         unmatched_selected_paths: [],
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         title: t('views.prompt.handlers.handle-agentic-search.results'),
         show_back_button: true,
         restored_selected_paths,
@@ -493,7 +493,7 @@ export const agentic_search = async (params: {
       if ('action' in selected_items) {
         const sub_search_result = await search_files({
           get_files: async () => selected_items.matched_paths,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           extension_context: params.extension_context,
           websocket_manager: params.websocket_manager,
           show_back_button: true,

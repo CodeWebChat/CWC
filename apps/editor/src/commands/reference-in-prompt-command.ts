@@ -1,17 +1,17 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { t } from '@/i18n'
 
 export const reference_in_prompt_command = (params: {
   prompt_view_provider: PromptViewProvider | undefined
-  workspace_provider: WorkspaceProvider | undefined
+  workspace_context: WorkspaceContext | undefined
 }) => {
   return vscode.commands.registerCommand(
     'codeWebChat.referenceInPrompt',
     async (uri?: any) => {
-      if (!params.prompt_view_provider || !params.workspace_provider) {
+      if (!params.prompt_view_provider || !params.workspace_context) {
         return
       }
 
@@ -30,7 +30,7 @@ export const reference_in_prompt_command = (params: {
       const file_path = active_uri.fsPath
 
       const workspace_root =
-        params.workspace_provider.get_workspace_root_for_file(file_path)
+        params.workspace_context.get_workspace_root_for_file(file_path)
 
       if (!workspace_root) {
         vscode.window.showWarningMessage(
@@ -41,9 +41,9 @@ export const reference_in_prompt_command = (params: {
 
       let relative_path = path.relative(workspace_root, file_path)
 
-      if (params.workspace_provider.get_workspace_roots().length > 1) {
+      if (params.workspace_context.get_workspace_roots().length > 1) {
         const workspace_name =
-          params.workspace_provider.get_workspace_name(workspace_root)
+          params.workspace_context.get_workspace_name(workspace_root)
         relative_path = path.join(workspace_name, relative_path)
       }
 

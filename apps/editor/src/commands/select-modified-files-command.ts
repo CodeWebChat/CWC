@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { Logger } from '@shared/utils/logger'
 import { t } from '@/i18n'
 import { search_files } from '@/features/search-files'
@@ -9,7 +9,7 @@ import { WebSocketManager } from '@/services/websocket-manager'
 import { display_token_count } from '@shared/utils/display-token-count'
 
 export const select_modified_files_command = (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext,
   websocket_manager: WebSocketManager
 ): vscode.Disposable => {
@@ -62,16 +62,16 @@ export const select_modified_files_command = (
           return
         }
 
-        const workspace_roots = workspace_provider.get_workspace_roots()
+        const workspace_roots = workspace_context.get_workspace_roots()
 
         while (true) {
-          const currently_selected = workspace_provider.get_selected_files()
+          const currently_selected = workspace_context.get_selected_files()
           const currently_selected_set = new Set(currently_selected)
 
           const quick_pick_items = await Promise.all(
             existing_modified_files.map(async (file_path) => {
               const token_count =
-                await workspace_provider.calculate_file_tokens(file_path)
+                await workspace_context.calculate_file_tokens(file_path)
 
               const formatted_token_count = display_token_count(token_count)
               const relative_path = path.relative(
@@ -88,7 +88,7 @@ export const select_modified_files_command = (
                   : formatted_token_count,
                 picked: currently_selected_set.has(file_path),
                 file_path,
-                token_count: token_count,
+                token_count,
                 buttons: [
                   {
                     iconPath: new vscode.ThemeIcon(
@@ -208,7 +208,7 @@ export const select_modified_files_command = (
             const search_result = await search_files({
               get_files: async () =>
                 current_selected_items.map((i) => i.file_path),
-              workspace_provider,
+              workspace_context,
               extension_context,
               websocket_manager,
               show_back_button: true
@@ -259,7 +259,7 @@ export const select_modified_files_command = (
             data: { paths: selected_paths }
           })
 
-          await workspace_provider.set_selected_files(paths_to_apply)
+          await workspace_context.set_selected_files(paths_to_apply)
 
           vscode.window.showInformationMessage(
             t('common.success.context-updated')

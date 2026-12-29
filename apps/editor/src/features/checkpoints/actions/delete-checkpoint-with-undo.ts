@@ -1,13 +1,12 @@
 import * as vscode from 'vscode'
-import type { Checkpoint } from '@/features/checkpoints/types'
-import { get_checkpoint_path } from '@/features/checkpoints/utils'
-import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
+import type { Checkpoint } from '../types'
+import { get_checkpoint_path } from '../utils'
 import { t } from '@/i18n'
 import { get_error_message } from '@/utils/get-error-message'
 import {
   load_checkpoints_metadata,
   save_checkpoints_metadata
-} from '@/features/checkpoints/utils/checkpoints-metadata'
+} from '../utils/checkpoints-metadata'
 
 export type ActiveDeleteOperation = {
   finalize: () => Promise<void>
@@ -17,12 +16,8 @@ export type ActiveDeleteOperation = {
 export const delete_checkpoint_with_undo = async (params: {
   extension_context: vscode.ExtensionContext
   checkpoint: Checkpoint
-  prompt_view_provider: PromptViewProvider
   get_active_operation: () => ActiveDeleteOperation | null
   set_active_operation: (op: ActiveDeleteOperation | null) => void
-  on_did_update_checkpoints?: (checkpoints: Checkpoint[]) => void
-  on_before_show_message?: () => void
-  on_after_show_message?: () => void
 }): Promise<boolean> => {
   if (params.get_active_operation()) {
     await params.get_active_operation()!.finalize()
@@ -40,8 +35,6 @@ export const delete_checkpoint_with_undo = async (params: {
     checkpoints: updated_checkpoints
   })
 
-  params.on_did_update_checkpoints?.(updated_checkpoints)
-
   const finalize = async () => {
     try {
       const checkpoint_path = get_checkpoint_path({
@@ -53,7 +46,7 @@ export const delete_checkpoint_with_undo = async (params: {
       })
     } catch (error) {
       vscode.window.showWarningMessage(
-        t('command.history-command.warning.could-not-delete', {
+        t('feature.checkpoints.warning.could-not-delete', {
           error: get_error_message(error)
         })
       )
@@ -63,13 +56,11 @@ export const delete_checkpoint_with_undo = async (params: {
   const operation = { timestamp: params.checkpoint.timestamp, finalize }
   params.set_active_operation(operation)
 
-  params.on_before_show_message?.()
   const undo_action = t('common.undo')
   const choice = await vscode.window.showInformationMessage(
     t('common.success.item-deleted', { item: 'Checkpoint' }),
     undo_action
   )
-  params.on_after_show_message?.()
 
   const current_active_op = params.get_active_operation()
 
@@ -90,13 +81,9 @@ export const delete_checkpoint_with_undo = async (params: {
         checkpoints: current_checkpoints
       })
 
-      params.on_did_update_checkpoints?.(current_checkpoints)
-
-      params.on_before_show_message?.()
       await vscode.window.showInformationMessage(
-        t('command.history-command.success.restored')
+        t('feature.checkpoints.success.restored')
       )
-      params.on_after_show_message?.()
 
       params.set_active_operation(null)
       return true
@@ -106,11 +93,9 @@ export const delete_checkpoint_with_undo = async (params: {
       return false
     }
   } else if (choice === undo_action) {
-    params.on_before_show_message?.()
     await vscode.window.showInformationMessage(
-      t('command.history-command.error.could-not-undo')
+      t('feature.checkpoints.error.could-not-undo')
     )
-    params.on_after_show_message?.()
     return false
   }
 

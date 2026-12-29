@@ -449,6 +449,24 @@ export const translations = {
     hu: 'Alá',
     bg: 'Отдолу'
   },
+  'common.accept': {
+    en: 'Accept',
+    pl: 'Akceptuj',
+    'zh-cn': '接受',
+    ja: '承認',
+    'zh-tw': '接受',
+    de: 'Akzeptieren',
+    es: 'Aceptar',
+    fr: 'Accepter',
+    'pt-br': 'Aceitar',
+    ru: 'Принять',
+    ko: '수락',
+    it: 'Accetta',
+    tr: 'Kabul Et',
+    cs: 'Přijmout',
+    hu: 'Elfogadás',
+    bg: 'Приемане'
+  },
   'common.close': {
     en: 'Close',
     pl: 'Zamknij',

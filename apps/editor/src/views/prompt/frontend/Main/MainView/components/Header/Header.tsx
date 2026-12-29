@@ -290,7 +290,7 @@ export const Header: React.FC<Props> = (props) => {
             style={{
               visibility: 'hidden',
               pointerEvents: 'none',
-              width: 44,
+              width: 20,
               height: 20,
               flexShrink: 0
             }}

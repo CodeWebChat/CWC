@@ -125,7 +125,7 @@ export const get_api_configuration = async (params: {
       params.prompt_view_provider.send_message({
         command: 'SELECTED_API_CONFIGURATION_CHANGED',
         prompt_type: params.prompt_type,
-        id: id
+        id
       })
     }
     selected_api_configuration = api_configuration

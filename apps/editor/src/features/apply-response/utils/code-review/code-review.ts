@@ -22,7 +22,7 @@ import {
 } from './vscode-ui'
 import { PreparedFile, CodeReviewFile, PrecomputedGitBaseline } from './types'
 import { ItemInCodeReview } from '@shared/types/file-in-code-review'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { get_workspace_map_and_default } from '../workspace'
 
 export const code_review = async (params: {
@@ -36,7 +36,7 @@ export const code_review = async (params: {
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   is_from_agentic_cli?: boolean
   is_from_code_review_command?: boolean
   precomputed_git_baseline?: PrecomputedGitBaseline
@@ -158,7 +158,7 @@ export const code_review = async (params: {
       workspace_map,
       default_workspace,
       created_at: params.created_at,
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       is_from_code_review_command: params.is_from_code_review_command,
       precomputed_git_baseline: params.precomputed_git_baseline
     })

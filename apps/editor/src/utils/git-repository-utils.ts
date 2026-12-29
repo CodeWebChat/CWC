@@ -10,7 +10,7 @@ import {
 import { PromptBuilder } from './prompt-builder'
 import { display_token_count } from '@shared/utils/display-token-count'
 import { is_prompt_empty_or_only_symbols } from '@shared/utils/simplify-prompt-symbols'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { WebSocketManager } from '@/services/websocket-manager'
 import { search_files } from '@/features/search-files'
 import { CommitMessageDetails } from './commit-message-details'
@@ -249,7 +249,7 @@ export const prepare_staged_changes = async (params: {
   repository: GitRepository
   stage_all_if_none_staged?: boolean
   selection_state?: { files?: string[] }
-  workspace_provider?: WorkspaceProvider
+  workspace_context?: WorkspaceContext
   extension_context?: vscode.ExtensionContext
   websocket_manager?: WebSocketManager
 }): Promise<string | null> => {
@@ -496,7 +496,7 @@ export const prepare_staged_changes = async (params: {
             }
 
             quick_pick.buttons =
-              params.workspace_provider &&
+              params.workspace_context &&
               params.extension_context &&
               params.websocket_manager
                 ? [search_button, close_button]
@@ -559,7 +559,7 @@ export const prepare_staged_changes = async (params: {
 
         if (selected === 'search') {
           if (
-            !params.workspace_provider ||
+            !params.workspace_context ||
             !params.extension_context ||
             !params.websocket_manager
           ) {
@@ -572,7 +572,7 @@ export const prepare_staged_changes = async (params: {
               const item = items.find((i) => i.fsPath === file_path)
               return item?.file_content
             },
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context,
             websocket_manager: params.websocket_manager,
             show_back_button: true,

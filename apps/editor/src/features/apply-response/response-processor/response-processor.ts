@@ -29,7 +29,7 @@ import { update_undo_button_state } from '../utils/state-manager'
 import { check_for_conflict_markers } from '../utils/file-checks'
 import { handle_search_replace } from './handlers/search-replace-handler'
 import { handle_truncated_edit } from './handlers/truncated-handler'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { natural_sort } from '@/utils/natural-sort'
 import { t } from '@/i18n'
 import { is_truncation_line } from '@/utils/changes-integration/truncations-processor/utils/is-truncation-line'
@@ -87,7 +87,7 @@ export const process_response = async (params: {
   response_items: ResponseItem[]
   extension_context: vscode.ExtensionContext
   prompt_view_provider: PromptViewProvider
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   websocket_manager: WebSocketManager
 }): Promise<CodeReviewData | null> => {
   const on_progress = (progress: number) => {
@@ -121,12 +121,12 @@ export const process_response = async (params: {
       (f) => f.type === 'file'
     ) as FileInCodeReview[]
     if (files.length > 0) {
-      params.workspace_provider.pause_file_watcher()
+      params.workspace_context.pause_file_watcher()
       let result: { success: boolean; original_states?: OriginalFileState[] }
       try {
         result = await handle_restore_code_review(files)
       } finally {
-        params.workspace_provider.resume_file_watcher()
+        params.workspace_context.resume_file_watcher()
       }
       if (result.success && result.original_states) {
         const augmented_states = result.original_states.map((state) => {
@@ -177,7 +177,7 @@ export const process_response = async (params: {
 
     const current_selected_files = shared_context_state.get_selected_files()
 
-    const workspace_roots = params.workspace_provider.get_workspace_roots()
+    const workspace_roots = params.workspace_context.get_workspace_roots()
 
     const files_for_code_review: {
       file_path: string
@@ -209,7 +209,7 @@ export const process_response = async (params: {
 
             if (is_multi_root) {
               const workspace_name =
-                params.workspace_provider.get_workspace_name(root)
+                params.workspace_context.get_workspace_name(root)
               const prefix = `${workspace_name}/`
               if (rel_path.startsWith(prefix)) {
                 potential_rel_path = rel_path.substring(prefix.length)
@@ -229,7 +229,7 @@ export const process_response = async (params: {
 
             local_files.push({
               file_path: rel_path,
-              absolute_path: absolute_path,
+              absolute_path,
               is_checked
             })
           }
@@ -270,7 +270,7 @@ export const process_response = async (params: {
             : ''
 
         for (const root of workspace_roots) {
-          if (params.workspace_provider.get_workspace_name(root) === ws_name) {
+          if (params.workspace_context.get_workspace_name(root) === ws_name) {
             resolved_folder_path = rel_path ? path.join(root, rel_path) : root
             break
           }
@@ -348,7 +348,7 @@ export const process_response = async (params: {
 
     const total_patches = patches.length
 
-    params.workspace_provider.pause_file_watcher()
+    params.workspace_context.pause_file_watcher()
     try {
       for (let i = 0; i < total_patches; i++) {
         on_progress(Math.round((i / total_patches) * 100))
@@ -423,7 +423,7 @@ export const process_response = async (params: {
 
       return null
     } finally {
-      params.workspace_provider.resume_file_watcher()
+      params.workspace_context.resume_file_watcher()
     }
   } else {
     const files = params.response_items.filter(
@@ -474,7 +474,7 @@ export const process_response = async (params: {
     let final_original_states: OriginalFileState[] | null = null
     let is_operation_successful = false
 
-    params.workspace_provider.pause_file_watcher()
+    params.workspace_context.pause_file_watcher()
     try {
       if (selected_mode_label === 'Fast replace') {
         const result = await handle_fast_replace({ files, on_progress })
@@ -554,7 +554,7 @@ export const process_response = async (params: {
         return null
       }
     } finally {
-      params.workspace_provider.resume_file_watcher()
+      params.workspace_context.resume_file_watcher()
     }
 
     if (is_operation_successful && final_original_states) {

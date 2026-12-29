@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import {
   replace_changes_symbol,
   replace_commit_symbol
@@ -16,7 +16,7 @@ import { SymbolCacheManager } from './symbol-cache'
 export const replace_symbols = async (params: {
   instructions: string[]
   extension_context: vscode.ExtensionContext
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   remove_images?: boolean
   image_as_paths?: boolean
   symbols_cache?: SymbolCacheManager
@@ -77,7 +77,7 @@ export const replace_symbols = async (params: {
     const result = await replace_saved_context_symbol({
       instructions: processed_instructions,
       extension_context: params.extension_context,
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       symbols_cache: params.symbols_cache
     })
     processed_instructions = result.instructions
@@ -121,7 +121,7 @@ export const replace_symbols = async (params: {
   if (processed_instructions.some((i) => i.includes('#Fragment('))) {
     processed_instructions = await replace_fragment_symbol({
       instructions: processed_instructions,
-      workspace_provider: params.workspace_provider
+      workspace_context: params.workspace_context
     })
   }
 

@@ -28,7 +28,7 @@ export const build_cli_prompt = async (params: {
   } = await replace_symbols({
     instructions: instructions_to_process,
     extension_context: params.prompt_view_provider.extension_context,
-    workspace_provider: params.prompt_view_provider.workspace_provider,
+    workspace_context: params.prompt_view_provider.workspace_context,
     image_as_paths: true,
     copy_images_to_dir: params.temp_dir_path
   })
@@ -37,7 +37,7 @@ export const build_cli_prompt = async (params: {
   const processed_completed_tasks = processed_instructions_array.slice(1)
 
   const roots =
-    params.prompt_view_provider.workspace_provider.get_workspace_roots()
+    params.prompt_view_provider.workspace_context.get_workspace_roots()
 
   if (!selected_root) {
     const last_selected_root =
@@ -51,13 +51,13 @@ export const build_cli_prompt = async (params: {
   }
 
   const selected_files =
-    params.prompt_view_provider.workspace_provider.get_selected_files()
+    params.prompt_view_provider.workspace_context.get_selected_files()
 
   let files_context = ''
 
   for (const f of selected_files) {
     const root =
-      params.prompt_view_provider.workspace_provider.get_workspace_root_for_file(
+      params.prompt_view_provider.workspace_context.get_workspace_root_for_file(
         f
       )
     let relative_path = f
@@ -67,7 +67,7 @@ export const build_cli_prompt = async (params: {
       const temp_rel =
         roots.length > 1
           ? path.join(
-              params.prompt_view_provider.workspace_provider.get_workspace_name(
+              params.prompt_view_provider.workspace_context.get_workspace_name(
                 root
               ),
               rel

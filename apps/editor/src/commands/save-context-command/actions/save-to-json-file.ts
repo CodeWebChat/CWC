@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import {
   load_and_merge_file_contexts,
   get_contexts_file_path,
@@ -18,7 +18,7 @@ import { t } from '@/i18n'
 import { normalize_path } from '@/utils/normalize-path'
 
 export const save_to_json_file = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
 }): Promise<'back' | void> => {
   let { merged: file_contexts, context_to_roots } =
@@ -51,7 +51,7 @@ export const save_to_json_file = async (params: {
         const roots = context_to_roots.get(context.name) || []
         const { description } = await create_context_description({
           context,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           roots
         })
 
@@ -207,7 +207,7 @@ export const save_to_json_file = async (params: {
       continue
     }
 
-    const selected_files = params.workspace_provider.get_selected_files()
+    const selected_files = params.workspace_context.get_selected_files()
     const files_by_workspace = group_files_by_workspace(selected_files)
 
     if (selection.label === LABEL_SAVE_NEW_CONTEXT) {
@@ -229,7 +229,7 @@ export const save_to_json_file = async (params: {
         const condensed_paths = condense_paths({
           paths: files,
           workspace_root: root,
-          workspace_provider: params.workspace_provider
+          workspace_context: params.workspace_context
         })
         const relative_paths = condensed_paths.map(normalize_path)
 
@@ -288,7 +288,7 @@ export const save_to_json_file = async (params: {
               const condensed_paths = condense_paths({
                 paths: files,
                 workspace_root: root,
-                workspace_provider: params.workspace_provider
+                workspace_context: params.workspace_context
               })
               relative_paths = condensed_paths.map(normalize_path)
             }

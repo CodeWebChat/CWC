@@ -314,7 +314,7 @@ const stop_recording = async (prompt_view_provider: PromptViewProvider) => {
         const cli_prompt = `${files_context}# Task\n\n${voice_input_task_instructions}\n\nAudio file: \`${temp_audio_path.replace(/\\/g, '/')}\`\n\n# Output formatting\n\n${voice_input_output_formatting}\n\n# Requirements\n\n${req_str}`
 
         const invoke_cli_result = await invoke_agentic_cli({
-          workspace_provider: prompt_view_provider.workspace_provider,
+          workspace_context: prompt_view_provider.workspace_context,
           extension_context: prompt_view_provider.extension_context,
           build_prompt: async () => cli_prompt,
           notification_title: t(
@@ -366,7 +366,7 @@ const stop_recording = async (prompt_view_provider: PromptViewProvider) => {
               default_api_configuration:
                 await providers_manager.get_default_voice_input_api_configuration(),
               caller_name: 'stop_recording',
-              show_quick_pick: show_quick_pick
+              show_quick_pick
             })
 
             if (api_configuration_result === 'back') {

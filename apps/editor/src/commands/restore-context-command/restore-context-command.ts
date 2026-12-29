@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { select_context_source } from '@/features/context-restoration'
 import { restore_from_workspace_state } from './actions/restore-from-workspace-state'
 import { restore_from_json_file } from './actions/restore-from-json-file'
@@ -7,7 +7,7 @@ import { t } from '@/i18n'
 import { WebSocketManager } from '@/services/websocket-manager'
 
 export const restore_context_command = (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   on_context_selected: () => void
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
@@ -32,7 +32,7 @@ export const restore_context_command = (params: {
 
         if (source === 'internal') {
           action_result = await restore_from_workspace_state({
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context,
             websocket_manager: params.websocket_manager,
             on_context_selected: params.on_context_selected,
@@ -40,7 +40,7 @@ export const restore_context_command = (params: {
           })
         } else if (source === 'file') {
           action_result = await restore_from_json_file({
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context,
             websocket_manager: params.websocket_manager,
             on_context_selected: params.on_context_selected,

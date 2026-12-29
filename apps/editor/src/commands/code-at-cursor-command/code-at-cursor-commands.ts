@@ -2,15 +2,13 @@ import * as fs from 'fs'
 import * as vscode from 'vscode'
 import { create_safe_path } from '@/utils/path-sanitizer'
 import { show_ghost_text } from './utils/show-ghost-text'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
-import { OpenEditorsProvider } from '@/context/providers/open-editors/open-editors-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
 import { perform_code_at_cursor } from './utils/perform-code-at-cursor'
 import { WebSocketManager } from '@/services/websocket-manager'
 
 export const code_at_cursor_commands = (params: {
-  workspace_provider: WorkspaceProvider
-  open_editors_provider: OpenEditorsProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
 }) => {
@@ -83,7 +81,7 @@ export const code_at_cursor_commands = (params: {
           editor,
           position,
           decoded_completion,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           active_file_path_fs: safe_path
         })
       }
@@ -107,8 +105,7 @@ export const code_at_cursor_commands = (params: {
     ),
     vscode.commands.registerCommand('codeWebChat.codeAtCursor', async () =>
       perform_code_at_cursor({
-        workspace_provider: params.workspace_provider,
-        open_editors_provider: params.open_editors_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
         with_completion_instructions: false,
@@ -119,8 +116,7 @@ export const code_at_cursor_commands = (params: {
       'codeWebChat.codeAtCursorWithInstructions',
       async () =>
         perform_code_at_cursor({
-          workspace_provider: params.workspace_provider,
-          open_editors_provider: params.open_editors_provider,
+          workspace_context: params.workspace_context,
           extension_context: params.extension_context,
           websocket_manager: params.websocket_manager,
           with_completion_instructions: true,
@@ -129,8 +125,7 @@ export const code_at_cursor_commands = (params: {
     ),
     vscode.commands.registerCommand('codeWebChat.codeAtCursorUsing', async () =>
       perform_code_at_cursor({
-        workspace_provider: params.workspace_provider,
-        open_editors_provider: params.open_editors_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
         with_completion_instructions: false,
@@ -141,8 +136,7 @@ export const code_at_cursor_commands = (params: {
       'codeWebChat.codeAtCursorWithInstructionsUsing',
       async () =>
         perform_code_at_cursor({
-          workspace_provider: params.workspace_provider,
-          open_editors_provider: params.open_editors_provider,
+          workspace_context: params.workspace_context,
           extension_context: params.extension_context,
           websocket_manager: params.websocket_manager,
           with_completion_instructions: true,

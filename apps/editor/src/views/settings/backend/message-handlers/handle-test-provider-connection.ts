@@ -44,7 +44,7 @@ export const handle_test_provider_connection = async (
         const fetcher = new ModelFetcher()
         await fetcher.get_models({
           base_url,
-          api_key: api_key
+          api_key
         })
         vscode.window.showInformationMessage(
           t('views.settings.handlers.handle-test-provider-connection.success')

@@ -57,7 +57,7 @@ export const apply_file_relocations = async (
           old_path: state.file_path,
           new_path: state.new_file_path,
           old_workspace_root: workspace_root,
-          new_workspace_root: new_workspace_root
+          new_workspace_root
         })
       } else if (new_exists) {
         success = true

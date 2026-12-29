@@ -44,7 +44,7 @@ export const accept_checkpoint = async (params: {
       )
       return
     }
-    checkpoint_to_update.trigger = 'changes-reviewed'
+    checkpoint_to_update.trigger = 'code-reviewed'
     checkpoint_to_update.code_review_item_created_at =
       params.created_at_for_code_review
     if ('description' in params) {
@@ -52,7 +52,7 @@ export const accept_checkpoint = async (params: {
         .filter((_, i) => i !== checkpoint_index)
         .sort((a, b) => b.timestamp - a.timestamp)
       checkpoint_to_update.description = get_incremented_description({
-        trigger: 'changes-reviewed',
+        trigger: 'code-reviewed',
         description: params.description,
         checkpoints: other_checkpoints
       })

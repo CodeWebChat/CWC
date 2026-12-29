@@ -1,14 +1,14 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { SavedContext } from '@/types/context'
-import { WorkspaceProvider } from '../../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { Logger } from '@shared/utils/logger'
 import { resolve_glob_patterns } from './resolve-glob-patterns'
 
 export const resolve_context_paths = async (params: {
   context: SavedContext
   workspace_root: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): Promise<string[]> => {
   const workspace_folders = vscode.workspace.workspaceFolders || []
   const workspace_map = new Map<string, string>()
@@ -48,6 +48,6 @@ export const resolve_context_paths = async (params: {
 
   return resolve_glob_patterns({
     patterns: absolute_paths,
-    workspace_provider: params.workspace_provider
+    workspace_context: params.workspace_context
   })
 }

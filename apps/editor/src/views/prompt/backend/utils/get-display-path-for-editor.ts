@@ -1,23 +1,23 @@
 import * as path from 'path'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { normalize_path } from '@/utils/normalize-path'
 
 export const get_display_path_for_editor = (
   file_path: string,
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 ): string => {
   const workspace_root =
-    workspace_provider.get_workspace_root_for_file(file_path)
+    workspace_context.get_workspace_root_for_file(file_path)
 
   if (workspace_root) {
     const relative_path = normalize_path(
       path.relative(workspace_root, file_path)
     )
-    const workspace_roots = workspace_provider.get_workspace_roots()
+    const workspace_roots = workspace_context.get_workspace_roots()
 
     if (workspace_roots.length > 1) {
       const workspace_name =
-        workspace_provider.get_workspace_name(workspace_root)
+        workspace_context.get_workspace_name(workspace_root)
       return `${workspace_name}/${relative_path}`
     } else {
       return relative_path

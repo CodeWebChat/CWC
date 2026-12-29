@@ -1,7 +1,7 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { SavedContext } from '@/types/context'
-import { WorkspaceProvider } from '../../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { resolve_context_paths } from './resolve-context-paths'
 import { t } from '@/i18n'
 import { display_token_count } from '@shared/utils/display-token-count'
@@ -12,17 +12,17 @@ let active_deletion_timestamp: number | undefined
 
 export const select_context_paths = async (params: {
   context: SavedContext
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   update_context_paths?: (remaining_files: string[]) => Promise<void>
 }): Promise<'back' | void> => {
   const primary_workspace_root =
-    params.workspace_provider.get_workspace_roots()[0]!
+    params.workspace_context.get_workspace_roots()[0]!
   let resolved_paths = await resolve_context_paths({
     context: params.context,
     workspace_root: primary_workspace_root,
-    workspace_provider: params.workspace_provider
+    workspace_context: params.workspace_context
   })
 
   const delete_button = {
@@ -42,17 +42,17 @@ export const select_context_paths = async (params: {
       paths: string[]
       selected_paths_override?: Set<string>
     }) => {
-      const currently_selected = params.workspace_provider.get_selected_files()
+      const currently_selected = params.workspace_context.get_selected_files()
       const currently_selected_set =
         local_params.selected_paths_override || new Set(currently_selected)
 
       return Promise.all(
         local_params.paths.map(async (file_path) => {
           const token_count =
-            await params.workspace_provider.calculate_file_tokens(file_path)
+            await params.workspace_context.calculate_file_tokens(file_path)
           const formatted_token_count = display_token_count(token_count)
           const workspace_root =
-            params.workspace_provider.get_workspace_root_for_file(file_path)
+            params.workspace_context.get_workspace_root_for_file(file_path)
           const relative_path = workspace_root
             ? path.relative(workspace_root, file_path)
             : file_path
@@ -78,7 +78,7 @@ export const select_context_paths = async (params: {
             picked: currently_selected_set.has(file_path),
             file_path,
             buttons,
-            token_count: token_count
+            token_count
           }
         })
       )
@@ -241,7 +241,7 @@ export const select_context_paths = async (params: {
     if (!Array.isArray(list_selection) && 'search' in list_selection) {
       const search_result = await search_files({
         get_files: async () => list_selection.search,
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
         show_back_button: true,
@@ -259,11 +259,11 @@ export const select_context_paths = async (params: {
 
       const select_paths_set = new Set(resolved_paths)
       const current_selected_files =
-        params.workspace_provider.get_selected_files()
+        params.workspace_context.get_selected_files()
       const final_selected = current_selected_files
         .filter((p) => !select_paths_set.has(p))
         .concat(search_result.selected_paths)
-      await params.workspace_provider.set_selected_files([
+      await params.workspace_context.set_selected_files([
         ...new Set(final_selected)
       ])
       return undefined
@@ -273,11 +273,11 @@ export const select_context_paths = async (params: {
       const new_selected = list_selection.map((i) => i.file_path)
       const select_paths_set = new Set(resolved_paths)
       const current_selected_files =
-        params.workspace_provider.get_selected_files()
+        params.workspace_context.get_selected_files()
       const final_selected = current_selected_files
         .filter((p) => !select_paths_set.has(p))
         .concat(new_selected)
-      await params.workspace_provider.set_selected_files([
+      await params.workspace_context.set_selected_files([
         ...new Set(final_selected)
       ])
       return undefined

@@ -1,6 +1,6 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { display_token_count } from '@shared/utils/display-token-count'
 import { is_valid_uri } from './is-valid-uri'
 import { get_imports_for_uri } from '@/utils/get-imports-for-uri'
@@ -11,7 +11,7 @@ import { WebSocketManager } from '@/services/websocket-manager'
 
 export const prompt_for_imported_files = async (params: {
   starting_uris: vscode.Uri[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
 }): Promise<
@@ -58,7 +58,7 @@ export const prompt_for_imported_files = async (params: {
         for (const uri_str of imports) {
           if (!visited_uris.has(uri_str)) {
             visited_uris.add(uri_str)
-            if (is_valid_uri(uri_str, params.workspace_provider)) {
+            if (is_valid_uri(uri_str, params.workspace_context)) {
               immediate_uris.add(uri_str)
               queue.push(vscode.Uri.parse(uri_str))
             }
@@ -120,25 +120,25 @@ export const prompt_for_imported_files = async (params: {
       uris.map(async (uri) => {
         const file_path = uri.fsPath
         const workspace_root =
-          params.workspace_provider.get_workspace_root_for_file(file_path)!
+          params.workspace_context.get_workspace_root_for_file(file_path)!
         const relative_path = path.relative(workspace_root, file_path)
         const dir_name = path.dirname(relative_path)
         const has_parent_folder = dir_name !== '.'
         let display_dir = dir_name === '.' ? '' : dir_name
 
-        if (params.workspace_provider.get_workspace_roots().length > 1) {
+        if (params.workspace_context.get_workspace_roots().length > 1) {
           const workspace_name =
-            params.workspace_provider.get_workspace_name(workspace_root)
+            params.workspace_context.get_workspace_name(workspace_root)
           display_dir = display_dir
             ? `${workspace_name}/${display_dir}`
             : workspace_name
         }
 
         const token_count =
-          await params.workspace_provider.calculate_file_tokens(file_path)
+          await params.workspace_context.calculate_file_tokens(file_path)
         const formatted_token_count = display_token_count(token_count)
 
-        const selected_files = params.workspace_provider.get_selected_files()
+        const selected_files = params.workspace_context.get_selected_files()
         const is_picked = selected_files.includes(file_path)
 
         const buttons: vscode.QuickInputButton[] = []
@@ -153,8 +153,8 @@ export const prompt_for_imported_files = async (params: {
             ? `${formatted_token_count} · ${display_dir}`
             : formatted_token_count,
           picked: is_picked,
-          uri: uri,
-          token_count: token_count,
+          uri,
+          token_count,
           tokens: token_count,
           buttons
         }
@@ -327,7 +327,7 @@ export const prompt_for_imported_files = async (params: {
 
           const result = await show_parent_folder_quick_pick({
             file_path: e.item.uri.fsPath,
-            workspace_provider: params.workspace_provider
+            workspace_context: params.workspace_context
           })
 
           is_showing_folder_quick_pick = false
@@ -343,7 +343,7 @@ export const prompt_for_imported_files = async (params: {
 
             if (result === 'added') {
               const selectred_files =
-                params.workspace_provider.get_selected_files()
+                params.workspace_context.get_selected_files()
               current_selected = current_items.filter(
                 (item) =>
                   (item.uri && selectred_files.includes(item.uri.fsPath)) ||
@@ -421,7 +421,7 @@ export const prompt_for_imported_files = async (params: {
             for (const uri_str of imports) {
               if (!visited_uris.has(uri_str)) {
                 visited_uris.add(uri_str)
-                if (is_valid_uri(uri_str, params.workspace_provider)) {
+                if (is_valid_uri(uri_str, params.workspace_context)) {
                   recursive_uris.add(uri_str)
                   queue.push(vscode.Uri.parse(uri_str))
                   total++
@@ -448,7 +448,7 @@ export const prompt_for_imported_files = async (params: {
         .map((i) => i.uri!.fsPath)
       const search_result = await search_files({
         get_files: async () => selected_uris,
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
         show_back_button: true,

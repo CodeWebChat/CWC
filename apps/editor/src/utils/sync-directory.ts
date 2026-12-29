@@ -1,11 +1,11 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 
 const count_non_excluded_in_directory = async (params: {
   dir_uri: vscode.Uri
   root_path: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): Promise<number> => {
   let count = 0
   const entries = await vscode.workspace.fs.readDirectory(params.dir_uri)
@@ -13,18 +13,18 @@ const count_non_excluded_in_directory = async (params: {
   for (const [name, type] of entries) {
     const child_uri = vscode.Uri.joinPath(params.dir_uri, name)
     const workspace_root =
-      params.workspace_provider.get_workspace_root_for_file(child_uri.fsPath) ||
+      params.workspace_context.get_workspace_root_for_file(child_uri.fsPath) ||
       params.root_path
     const relative_path = path.relative(workspace_root, child_uri.fsPath)
     const is_symlink = (type & vscode.FileType.SymbolicLink) !== 0
     const is_directory = !is_symlink && (type & vscode.FileType.Directory) !== 0
 
     if (
-      params.workspace_provider.is_excluded({
+      params.workspace_context.is_excluded({
         relative_path: is_directory ? `${relative_path}/` : relative_path,
         workspace_root
       }) ||
-      params.workspace_provider.is_ignored_by_patterns({
+      params.workspace_context.is_ignored_by_patterns({
         file_path: child_uri.fsPath,
         is_directory
       })
@@ -48,7 +48,7 @@ const count_non_excluded_in_directory = async (params: {
 const delete_non_excluded_in_directory = async (params: {
   dir_uri: vscode.Uri
   root_path: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   progress?: vscode.Progress<{ message?: string; increment?: number }>
   _increment?: number
 }): Promise<void> => {
@@ -57,18 +57,18 @@ const delete_non_excluded_in_directory = async (params: {
   for (const [name, type] of entries) {
     const child_uri = vscode.Uri.joinPath(params.dir_uri, name)
     const workspace_root =
-      params.workspace_provider.get_workspace_root_for_file(child_uri.fsPath) ||
+      params.workspace_context.get_workspace_root_for_file(child_uri.fsPath) ||
       params.root_path
     const relative_path = path.relative(workspace_root, child_uri.fsPath)
     const is_symlink = (type & vscode.FileType.SymbolicLink) !== 0
     const is_directory = !is_symlink && (type & vscode.FileType.Directory) !== 0
 
     if (
-      params.workspace_provider.is_excluded({
+      params.workspace_context.is_excluded({
         relative_path: is_directory ? `${relative_path}/` : relative_path,
         workspace_root
       }) ||
-      params.workspace_provider.is_ignored_by_patterns({
+      params.workspace_context.is_ignored_by_patterns({
         file_path: child_uri.fsPath,
         is_directory
       })
@@ -99,7 +99,7 @@ const count_sync_operations = async (params: {
   source_dir: vscode.Uri
   dest_dir: vscode.Uri
   root_path: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): Promise<number> => {
   let count = 0
 
@@ -119,20 +119,19 @@ const count_sync_operations = async (params: {
     if (!source_map.has(name)) {
       const dest_uri = vscode.Uri.joinPath(params.dest_dir, name)
       const workspace_root =
-        params.workspace_provider.get_workspace_root_for_file(
-          dest_uri.fsPath
-        ) || params.root_path
+        params.workspace_context.get_workspace_root_for_file(dest_uri.fsPath) ||
+        params.root_path
       const relative_path = path.relative(workspace_root, dest_uri.fsPath)
       const is_symlink = (type & vscode.FileType.SymbolicLink) !== 0
       const is_directory =
         !is_symlink && (type & vscode.FileType.Directory) !== 0
 
       if (
-        params.workspace_provider.is_excluded({
+        params.workspace_context.is_excluded({
           relative_path: is_directory ? `${relative_path}/` : relative_path,
           workspace_root
         }) ||
-        params.workspace_provider.is_ignored_by_patterns({
+        params.workspace_context.is_ignored_by_patterns({
           file_path: dest_uri.fsPath,
           is_directory
         })
@@ -143,7 +142,7 @@ const count_sync_operations = async (params: {
         count += await count_non_excluded_in_directory({
           dir_uri: dest_uri,
           root_path: params.root_path,
-          workspace_provider: params.workspace_provider
+          workspace_context: params.workspace_context
         })
       } else {
         count++
@@ -184,7 +183,7 @@ export const sync_directory = async (params: {
   source_dir: vscode.Uri
   dest_dir: vscode.Uri
   root_path: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   progress?: vscode.Progress<{ message?: string; increment?: number }>
   _increment?: number
 }) => {
@@ -219,20 +218,19 @@ export const sync_directory = async (params: {
     if (!source_map.has(name)) {
       const dest_uri = vscode.Uri.joinPath(params.dest_dir, name)
       const workspace_root =
-        params.workspace_provider.get_workspace_root_for_file(
-          dest_uri.fsPath
-        ) || params.root_path
+        params.workspace_context.get_workspace_root_for_file(dest_uri.fsPath) ||
+        params.root_path
       const relative_path = path.relative(workspace_root, dest_uri.fsPath)
       const is_symlink = (type & vscode.FileType.SymbolicLink) !== 0
       const is_directory =
         !is_symlink && (type & vscode.FileType.Directory) !== 0
 
       if (
-        params.workspace_provider.is_excluded({
+        params.workspace_context.is_excluded({
           relative_path: is_directory ? `${relative_path}/` : relative_path,
           workspace_root
         }) ||
-        params.workspace_provider.is_ignored_by_patterns({
+        params.workspace_context.is_ignored_by_patterns({
           file_path: dest_uri.fsPath,
           is_directory
         })
@@ -244,7 +242,7 @@ export const sync_directory = async (params: {
         await delete_non_excluded_in_directory({
           dir_uri: dest_uri,
           root_path: params.root_path,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           progress: params.progress,
           _increment: params._increment
         })

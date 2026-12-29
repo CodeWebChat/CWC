@@ -14,7 +14,7 @@ import { PrecomputedGitBaseline } from './code-review/types'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { update_undo_button_state } from './state-manager'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { normalize_path } from '@/utils/normalize-path'
 import {
   get_workspace_map_and_default,
@@ -28,7 +28,7 @@ export const code_review_handler = async (params: {
   original_states: OriginalFileState[]
   chat_response: string
   prompt_view_provider: PromptViewProvider
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   original_editor_state?: {
     file_path: string
@@ -63,7 +63,7 @@ export const code_review_handler = async (params: {
 
   try {
     await sync_workspace_selection_for_states({
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       states: params.original_states
     })
 
@@ -78,7 +78,7 @@ export const code_review_handler = async (params: {
       api_configuration_details: params.api_configuration_details,
       cli_configuration_details: params.cli_configuration_details,
       web_configuration_details: params.web_configuration_details,
-      workspace_provider: params.workspace_provider,
+      workspace_context: params.workspace_context,
       is_from_agentic_cli: params.is_from_agentic_cli,
       is_from_code_review_command: params.is_from_code_review_command,
       precomputed_git_baseline: params.precomputed_git_baseline,
@@ -139,22 +139,22 @@ export const code_review_handler = async (params: {
           })
         }
       }
-      params.workspace_provider.pause_file_watcher()
+      params.workspace_context.pause_file_watcher()
       try {
         await undo_files({
           original_states: params.original_states
         })
         await sync_workspace_selection_for_states({
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           states: params.original_states
         })
         await restore_selection_for_states({
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           states: params.original_states,
           selected_paths_before: params.selected_paths_before
         })
       } finally {
-        params.workspace_provider.resume_file_watcher()
+        params.workspace_context.resume_file_watcher()
       }
       update_undo_button_state({
         extension_context: params.extension_context,
@@ -168,22 +168,22 @@ export const code_review_handler = async (params: {
     }
 
     if (code_review_result.rejected_states.length > 0) {
-      params.workspace_provider.pause_file_watcher()
+      params.workspace_context.pause_file_watcher()
       try {
         await undo_files({
           original_states: code_review_result.rejected_states
         })
         await sync_workspace_selection_for_states({
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           states: code_review_result.rejected_states
         })
         await restore_selection_for_states({
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           states: code_review_result.rejected_states,
           selected_paths_before: params.selected_paths_before
         })
       } finally {
-        params.workspace_provider.resume_file_watcher()
+        params.workspace_context.resume_file_watcher()
       }
     }
 
@@ -222,11 +222,11 @@ export const code_review_handler = async (params: {
 
         if (newly_created_files.length > 0) {
           const current_selected =
-            params.workspace_provider.get_all_selected_paths()
+            params.workspace_context.get_all_selected_paths()
           const new_selected = Array.from(
             new Set([...current_selected, ...newly_created_files])
           )
-          await params.workspace_provider.set_selected_files(new_selected)
+          await params.workspace_context.set_selected_files(new_selected)
         }
       }
 
@@ -248,10 +248,10 @@ export const code_review_handler = async (params: {
 
       const selected_files_by_workspace = new Map<string, string[]>()
       if (!params.is_from_code_review_command) {
-        const selected_files = params.workspace_provider.get_selected_files()
+        const selected_files = params.workspace_context.get_selected_files()
         for (const file of selected_files) {
           const workspace_root =
-            params.workspace_provider.get_workspace_root_for_file(file)
+            params.workspace_context.get_workspace_root_for_file(file)
           if (workspace_root) {
             const relative_path = path.isAbsolute(file)
               ? normalize_path(path.relative(workspace_root, file))
@@ -350,7 +350,7 @@ export const code_review_handler = async (params: {
 }
 
 const restore_selection_for_states = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   states: OriginalFileState[]
   selected_paths_before?: string[]
 }) => {
@@ -384,14 +384,14 @@ const restore_selection_for_states = async (params: {
 
   if (to_restore.length == 0) return
 
-  const current_selected = params.workspace_provider.get_all_selected_paths()
-  await params.workspace_provider.set_selected_files(
+  const current_selected = params.workspace_context.get_all_selected_paths()
+  await params.workspace_context.set_selected_files(
     Array.from(new Set([...current_selected, ...to_restore]))
   )
 }
 
 const sync_workspace_selection_for_states = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   states: OriginalFileState[]
 }) => {
   if (params.states.length === 0) return
@@ -421,5 +421,5 @@ const sync_workspace_selection_for_states = async (params: {
 
   if (paths.size === 0) return
 
-  await params.workspace_provider.sync_externally_changed_paths([...paths])
+  await params.workspace_context.sync_externally_changed_paths([...paths])
 }

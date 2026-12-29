@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import {
   resolve_context_paths,
   load_and_merge_global_contexts,
@@ -14,7 +14,7 @@ import { get_markdown_backticks } from '@/utils/get-markdown-backticks'
 export const replace_saved_context_symbol = async (params: {
   instructions: string[]
   extension_context: vscode.ExtensionContext
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   symbols_cache?: SymbolCacheManager
 }): Promise<{ instructions: string[]; context_definitions: string }> => {
   const regex = /#SavedContext\(([^)]+)\)/g
@@ -85,9 +85,8 @@ export const replace_saved_context_symbol = async (params: {
 
       const paths = await resolve_context_paths({
         context: saved_context,
-        workspace_root:
-          params.workspace_provider.get_workspace_roots()[0] || '',
-        workspace_provider: params.workspace_provider
+        workspace_root: params.workspace_context.get_workspace_roots()[0] || '',
+        workspace_context: params.workspace_context
       })
 
       let files_markdown = ''
@@ -95,8 +94,7 @@ export const replace_saved_context_symbol = async (params: {
         try {
           if (fs.existsSync(p) && fs.statSync(p).isFile()) {
             const content = fs.readFileSync(p, 'utf-8')
-            const root =
-              params.workspace_provider.get_workspace_root_for_file(p)
+            const root = params.workspace_context.get_workspace_root_for_file(p)
             const relative_path = root ? path.relative(root, p) : p
 
             const backticks = get_markdown_backticks(content)

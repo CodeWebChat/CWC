@@ -24,7 +24,7 @@ export const use_cli_configuration_editing = (vscode: any) => {
       post_message(vscode, {
         command: 'UPDATE_CLI_CONFIGURATION',
         updating_cli_configuration: updating_cli_configuration!,
-        updated_cli_configuration: updated_cli_configuration,
+        updated_cli_configuration,
         origin: 'cancel',
         is_new: is_new_cli_configuration
       })
@@ -38,7 +38,7 @@ export const use_cli_configuration_editing = (vscode: any) => {
       post_message(vscode, {
         command: 'UPDATE_CLI_CONFIGURATION',
         updating_cli_configuration: updating_cli_configuration!,
-        updated_cli_configuration: updated_cli_configuration,
+        updated_cli_configuration,
         origin: 'save',
         is_new: is_new_cli_configuration,
         insertion_index: cli_configuration_insertion_index

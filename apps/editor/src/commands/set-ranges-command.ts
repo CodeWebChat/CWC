@@ -1,10 +1,8 @@
 import * as fs from 'fs/promises'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import {
-  WorkspaceProvider,
-  FileItem
-} from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
+import { FileItem } from '@/views/workspace/file-item'
 import { LAST_RANGES_SAVE_LOCATION_STATE_KEY } from '../constants/state-keys'
 import { t } from '../i18n'
 import { get_error_message } from '@/utils/get-error-message'
@@ -13,7 +11,7 @@ import { RangesStorage } from '../utils/global-workspace-storage'
 import { normalize_path } from '../utils/normalize-path'
 
 export const set_ranges_command = (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext
 ) => {
   return vscode.commands.registerCommand(
@@ -255,7 +253,7 @@ export const set_ranges_command = (
         }
 
         if (changed) {
-          await workspace_provider.load_all_ranges()
+          await workspace_context.load_all_ranges()
         }
         return
       }
@@ -368,7 +366,7 @@ export const set_ranges_command = (
           }
         }
 
-        await workspace_provider.load_all_ranges()
+        await workspace_context.load_all_ranges()
       }
     }
   )

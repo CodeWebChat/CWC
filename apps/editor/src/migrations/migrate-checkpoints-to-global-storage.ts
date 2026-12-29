@@ -102,34 +102,6 @@ export async function migrate_checkpoints_to_global_storage(
       })
     }
 
-    const temp_checkpoint = extension_context.workspaceState.get<Checkpoint>(
-      'temporary-checkpoint'
-    )
-
-    if (temp_checkpoint) {
-      const old_temp_path = path.join(
-        extension_context.globalStorageUri.fsPath,
-        'checkpoints',
-        `cwc-checkpoint-${temp_checkpoint.timestamp}`
-      )
-      const new_temp_path = get_checkpoint_path({
-        timestamp: temp_checkpoint.timestamp,
-        extension_context
-      })
-
-      try {
-        await vscode.workspace.fs.createDirectory(
-          vscode.Uri.file(path.dirname(new_temp_path))
-        )
-        await vscode.workspace.fs.rename(
-          vscode.Uri.file(old_temp_path),
-          vscode.Uri.file(new_temp_path)
-        )
-      } catch {
-        // Ignore
-      }
-    }
-
     await extension_context.workspaceState.update(MIGRATION_ID, true)
     await extension_context.workspaceState.update(
       CHECKPOINTS_STATE_KEY,

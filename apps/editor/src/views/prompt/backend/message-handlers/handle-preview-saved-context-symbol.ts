@@ -12,7 +12,7 @@ export const handle_preview_saved_context_symbol = async (params: {
     const { context_definitions } = await replace_saved_context_symbol({
       instructions: [instruction],
       extension_context: params.prompt_view_provider.extension_context,
-      workspace_provider: params.prompt_view_provider.workspace_provider
+      workspace_context: params.prompt_view_provider.workspace_context
     })
 
     if (context_definitions) {

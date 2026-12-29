@@ -23,7 +23,7 @@ import {
   select_workspace_file_command,
   code_at_cursor_commands,
   close_editor_command,
-  history_command,
+  create_new_checkpoint_command,
   close_all_editors_command,
   save_all_command,
   new_file_command,
@@ -60,11 +60,15 @@ import { AgenticSearchState } from './features/agentic-search'
 import { checkpoints_cleanup } from './features/checkpoints/utils'
 import { setup_apply_response } from './features/apply-response/apply-response'
 import { PersistentPromptStorage } from './views/prompt/backend/utils/persistent-prompt-storage'
+import {
+  CheckpointsViewProvider,
+  register_checkpoints_view_commands
+} from './views/checkpoints/checkpoints-view-provider'
 
 let websocket_server_instance: WebSocketManager | null = null
 
 export const activate = async (extension_context: vscode.ExtensionContext) => {
-  const { workspace_provider, open_editors_provider, shared_context_state } =
+  const { workspace_context, shared_context_state } =
     await context_initialization(extension_context)
 
   websocket_server_instance = new WebSocketManager(extension_context)
@@ -108,9 +112,8 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
 
   const prompt_view_provider = new PromptViewProvider({
     extension_uri: extension_context.extensionUri,
-    workspace_provider,
-    open_editors_provider,
-    extension_context: extension_context,
+    workspace_context,
+    extension_context,
     websocket_server_instance,
     shared_context_state,
     agentic_search_state
@@ -133,13 +136,32 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
   setup_apply_response({
     extension_context,
     prompt_view_provider,
-    workspace_provider,
+    workspace_context,
     prompt_view_api_calls_manager,
     websocket_manager: websocket_server_instance,
     agentic_search_state
   })
 
+  const checkpoints_view_provider = new CheckpointsViewProvider(
+    extension_context
+  )
+  const checkpoints_view = vscode.window.createTreeView(
+    'codeWebChatViewCheckpoints',
+    {
+      treeDataProvider: checkpoints_view_provider,
+      showCollapseAll: false
+    }
+  )
+  checkpoints_view_provider.set_tree_view(checkpoints_view)
+
   extension_context.subscriptions.push(
+    checkpoints_view_provider,
+    checkpoints_view,
+    ...register_checkpoints_view_commands({
+      extension_context,
+      workspace_context,
+      prompt_view_provider
+    }),
     vscode.window.registerWebviewViewProvider(
       'promptView',
       prompt_view_provider,
@@ -158,16 +180,15 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
         }
       }
     ),
-    reference_in_prompt_command({ prompt_view_provider, workspace_provider }),
+    reference_in_prompt_command({ prompt_view_provider, workspace_context }),
     ...code_at_cursor_commands({
-      workspace_provider,
-      open_editors_provider,
+      workspace_context,
       extension_context,
       websocket_manager: websocket_server_instance
     }),
-    ...history_command({
+    create_new_checkpoint_command({
       extension_context,
-      workspace_provider,
+      workspace_context,
       prompt_view_provider
     }),
     check_for_updates_command(prompt_view_provider),
@@ -186,12 +207,8 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
   )
 
   extension_context.subscriptions.push(
-    ...copy_markdown_commands(workspace_provider, open_editors_provider),
-    ...copy_paths_commands(
-      workspace_provider,
-      open_editors_provider,
-      extension_context
-    ),
+    ...copy_markdown_commands(workspace_context),
+    ...copy_paths_commands(workspace_context, extension_context),
     open_file_from_workspace_command(),
     close_editor_command(),
     close_all_editors_command(),
@@ -199,66 +216,66 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     new_file_command(),
     new_folder_command(),
     save_context_command({
-      workspace_provider,
+      workspace_context,
       extension_context
     }),
     restore_context_command({
-      workspace_provider,
+      workspace_context,
       extension_context,
       websocket_manager: websocket_server_instance,
       on_context_selected: () => {}
     }),
     select_modified_files_command(
-      workspace_provider,
+      workspace_context,
       extension_context,
       websocket_server_instance
     ),
     select_files_of_commit_command(
-      workspace_provider,
+      workspace_context,
       extension_context,
       websocket_server_instance
     ),
     select_clipboard_paths_command(
-      workspace_provider,
+      workspace_context,
       extension_context,
       websocket_server_instance
     ),
-    select_parent_folder_command(workspace_provider),
+    select_parent_folder_command(workspace_context),
     rename_command(),
     delete_command(),
-    select_workspace_file_command(workspace_provider),
-    set_ranges_command(workspace_provider, extension_context),
+    select_workspace_file_command(workspace_context),
+    set_ranges_command(workspace_context, extension_context),
     ...select_imported_files_commands(
-      workspace_provider,
+      workspace_context,
       extension_context,
       websocket_server_instance
     ),
-    duplicate_workspace_command(workspace_provider, extension_context),
+    duplicate_workspace_command(workspace_context, extension_context),
     copy_merge_commit_details_command(),
     ...select_referencing_files_commands(
-      workspace_provider,
+      workspace_context,
       extension_context,
       websocket_server_instance
     ),
     ...search_files_commands(
-      workspace_provider,
+      workspace_context,
       extension_context,
       websocket_server_instance,
       agentic_search_state,
       prompt_view_provider
     ),
     agentic_search_command({
-      workspace_provider,
+      workspace_context,
       extension_context,
       websocket_manager: websocket_server_instance,
       agentic_search_state,
       prompt_view_provider
     }),
     run_agent_in_terminal_command({
-      workspace_provider,
+      workspace_context,
       extension_context
     }),
-    select_definition_file_command(workspace_provider),
+    select_definition_file_command(workspace_context),
     open_url_command({
       command: 'codeWebChat.visitWebsite',
       url: 'https://codeweb.chat/'
@@ -284,7 +301,7 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     generate_commit_message_commands(
       extension_context,
       prompt_view_provider,
-      workspace_provider,
+      workspace_context,
       websocket_server_instance
     ),
     vscode.commands.registerCommand(

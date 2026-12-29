@@ -1,23 +1,17 @@
 import * as vscode from 'vscode'
 import {
-  TEMPORARY_CHECKPOINT_STATE_KEY,
   LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
   CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY,
   CONTEXT_SELECTED_PATHS_STATE_KEY,
   COMPLETED_TASKS_STATE_KEY
 } from '@/constants/state-keys'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
-import type { Checkpoint } from '@/features/checkpoints/types'
-import {
-  create_checkpoint,
-  delete_checkpoint,
-  get_checkpoints
-} from '@/features/checkpoints/actions'
-import { create_temporary_checkpoint } from './create-temporary-checkpoint'
-import { get_checkpoint_path } from '@/features/checkpoints/utils'
+import { WorkspaceContext } from '@/context/workspace-context'
+import type { Checkpoint } from '../types'
+import { create_checkpoint } from './create-checkpoint'
+import { get_checkpoints } from './get-checkpoints'
+import { get_checkpoint_path } from '../utils'
 import { restore_workspace_snapshot } from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
-import { Logger } from '@shared/utils/logger'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { code_review_promise_resolve } from '@/features/apply-response/utils/code-review'
 import { ongoing_code_review_cleanup_promise } from '@/features/apply-response/utils/code-review-handler'
@@ -26,10 +20,11 @@ import { CommitMessageDetails } from '@/utils/commit-message-details'
 import { t } from '@/i18n'
 import { get_error_message } from '@/utils/get-error-message'
 import { CodeReviewListItem } from '@shared/types/code-review-list-item'
+import { notify_checkpoints_changed } from '../utils/checkpoints-metadata'
 
 export const restore_checkpoint = async (params: {
   checkpoint: Checkpoint
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   prompt_view_provider: PromptViewProvider
   options?: {
@@ -56,10 +51,10 @@ export const restore_checkpoint = async (params: {
   const main_task = async (
     progress: vscode.Progress<{ message?: string; increment?: number }>
   ) => {
-    params.workspace_provider.pause_file_watcher()
+    params.workspace_context.pause_file_watcher()
     try {
       if (
-        params.checkpoint.trigger === 'changes-reviewed' &&
+        params.checkpoint.trigger === 'code-reviewed' &&
         params.checkpoint.description
       ) {
         CommitMessageDetails.remove({
@@ -74,74 +69,26 @@ export const restore_checkpoint = async (params: {
         isActive: tab.is_active && tab.is_group_active
       }))
 
-      let temp_checkpoint: Checkpoint | undefined
-      try {
-        if (code_review_promise_resolve) {
-          code_review_promise_resolve({ accepted_files: [] })
-          if (ongoing_code_review_cleanup_promise) {
-            await ongoing_code_review_cleanup_promise
-          }
+      if (code_review_promise_resolve) {
+        code_review_promise_resolve({ accepted_files: [] })
+        if (ongoing_code_review_cleanup_promise) {
+          await ongoing_code_review_cleanup_promise
         }
+      }
 
-        if (!params.options?.skip_confirmation) {
-          const checkpoints = await get_checkpoints(params.extension_context)
-          if (
-            checkpoints.length > 0 &&
-            checkpoints[0].trigger !== 'before-checkpoint-restored'
-          ) {
-            await create_checkpoint({
-              workspace_provider: params.workspace_provider,
-              extension_context: params.extension_context,
-              prompt_view_provider: params.prompt_view_provider,
-              trigger: 'before-checkpoint-restored'
-            })
-          }
-
-          const old_temp_checkpoint =
-            params.extension_context.workspaceState.get<Checkpoint>(
-              TEMPORARY_CHECKPOINT_STATE_KEY
-            )
-          if (old_temp_checkpoint) {
-            try {
-              const checkpoint_path = get_checkpoint_path({
-                timestamp: old_temp_checkpoint.timestamp,
-                extension_context: params.extension_context
-              })
-              await vscode.workspace.fs.delete(
-                vscode.Uri.file(checkpoint_path),
-                {
-                  recursive: true
-                }
-              )
-            } catch (error) {
-              Logger.warn({
-                function_name: 'restore_checkpoint',
-                message: 'Could not delete old temporary checkpoint file',
-                data: error
-              })
-            }
-          }
-
-          temp_checkpoint = await create_temporary_checkpoint({
-            workspace_provider: params.workspace_provider,
-            extension_context: params.extension_context
+      if (!params.options?.skip_confirmation) {
+        const checkpoints = await get_checkpoints(params.extension_context)
+        if (
+          checkpoints.length > 0 &&
+          checkpoints[0].trigger !== 'before-checkpoint-restored'
+        ) {
+          await create_checkpoint({
+            workspace_context: params.workspace_context,
+            extension_context: params.extension_context,
+            prompt_view_provider: params.prompt_view_provider,
+            trigger: 'before-checkpoint-restored'
           })
-          await params.extension_context.workspaceState.update(
-            TEMPORARY_CHECKPOINT_STATE_KEY,
-            temp_checkpoint
-          )
         }
-      } catch (err) {
-        vscode.window.showErrorMessage(
-          t('command.history-command.error.create-temp-failed', {
-            error: get_error_message(err)
-          })
-        )
-        await params.extension_context.workspaceState.update(
-          TEMPORARY_CHECKPOINT_STATE_KEY,
-          undefined
-        )
-        return
       }
 
       try {
@@ -161,7 +108,7 @@ export const restore_checkpoint = async (params: {
             uses_git: params.checkpoint.uses_git ?? false,
             git_data: params.checkpoint.git_data
           },
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           progress
         })
 
@@ -191,7 +138,7 @@ export const restore_checkpoint = async (params: {
           params.prompt_view_provider.code_review_list = loaded_history
           params.prompt_view_provider.update_code_review_list()
         } else if (
-          params.checkpoint.trigger !== 'before-changes-reviewed' &&
+          params.checkpoint.trigger !== 'before-code-reviewed' &&
           params.checkpoint.trigger !== 'before-agentic-search'
         ) {
           params.prompt_view_provider.code_review_list = []
@@ -225,7 +172,7 @@ export const restore_checkpoint = async (params: {
               command: 'COMPLETED_TASKS',
               completed_tasks: loaded_completed_tasks
             })
-          } else if (params.checkpoint.trigger !== 'temporary') {
+          } else {
             params.prompt_view_provider.completed_tasks = []
             await params.extension_context.workspaceState.update(
               COMPLETED_TASKS_STATE_KEY,
@@ -280,7 +227,7 @@ export const restore_checkpoint = async (params: {
             CONTEXT_SELECTED_PATHS_STATE_KEY,
             params.checkpoint.selected_files
           )
-          params.workspace_provider.load_selected_files_state()
+          params.workspace_context.load_selected_files_state()
         }
 
         params.prompt_view_provider.send_token_count()
@@ -290,20 +237,16 @@ export const restore_checkpoint = async (params: {
           undefined
         )
 
-        if (params.checkpoint.trigger === 'temporary') {
-          await params.extension_context.workspaceState.update(
-            LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
-            undefined
-          )
-        } else if (params.checkpoint.trigger !== 'before-agentic-search') {
+        if (params.checkpoint.trigger !== 'before-agentic-search') {
           await params.extension_context.workspaceState.update(
             LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
             params.checkpoint.timestamp
           )
+          notify_checkpoints_changed()
         }
 
         if (
-          params.checkpoint.trigger === 'changes-reviewed' &&
+          params.checkpoint.trigger === 'code-reviewed' &&
           params.checkpoint.code_review_item_created_at &&
           loaded_history.length > 0
         ) {
@@ -335,42 +278,25 @@ export const restore_checkpoint = async (params: {
           undefined
         )
         vscode.window.showErrorMessage(
-          t('command.history-command.error.restore-failed', {
+          t('feature.checkpoints.error.restore-failed', {
             error: get_error_message(err)
           })
         )
-        if (temp_checkpoint) {
-          await delete_checkpoint({
-            extension_context: params.extension_context,
-            checkpoint_to_delete: temp_checkpoint,
-            prompt_view_provider: params.prompt_view_provider
-          })
-          await params.extension_context.workspaceState.update(
-            TEMPORARY_CHECKPOINT_STATE_KEY,
-            undefined
-          )
-        }
         throw err
       }
-
-      return temp_checkpoint
     } finally {
-      params.workspace_provider.resume_file_watcher()
+      params.workspace_context.resume_file_watcher()
     }
   }
 
-  const title = params.options?.skip_confirmation
-    ? t('command.history-command.progress.reverting')
-    : t('command.history-command.progress.restoring')
-  let temp_check: Checkpoint | undefined
   try {
     if (params.options?.hide_notification) {
-      temp_check = await main_task({ report: () => {} })
+      await main_task({ report: () => {} })
     } else {
-      temp_check = await vscode.window.withProgress(
+      await vscode.window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title,
+          title: t('feature.checkpoints.progress.restoring'),
           cancellable: false
         },
         main_task
@@ -380,37 +306,9 @@ export const restore_checkpoint = async (params: {
     return
   }
 
-  const message = params.options?.skip_confirmation
-    ? t('command.history-command.success.reverted')
-    : t('command.history-command.success.restored')
-
-  if (temp_check) {
-    const action_label = t('command.history-command.action.revert')
-    let action: string | undefined
-    if (!params.options?.hide_notification) {
-      action = await vscode.window.showInformationMessage(message, action_label)
-    }
-    if (action === action_label) {
-      await restore_checkpoint({
-        checkpoint: temp_check,
-        workspace_provider: params.workspace_provider,
-        extension_context: params.extension_context,
-        prompt_view_provider: params.prompt_view_provider,
-        options: { skip_confirmation: true }
-      })
-      await params.extension_context.workspaceState.update(
-        TEMPORARY_CHECKPOINT_STATE_KEY,
-        undefined
-      )
-      await delete_checkpoint({
-        extension_context: params.extension_context,
-        checkpoint_to_delete: temp_check,
-        prompt_view_provider: params.prompt_view_provider
-      })
-    }
-  } else {
-    if (!params.options?.hide_notification) {
-      vscode.window.showInformationMessage(message)
-    }
+  if (!params.options?.hide_notification) {
+    vscode.window.showInformationMessage(
+      t('feature.checkpoints.success.restored')
+    )
   }
 }

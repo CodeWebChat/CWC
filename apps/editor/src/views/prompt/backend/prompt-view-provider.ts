@@ -7,8 +7,7 @@ import {
   InstructionsState
 } from '../types/messages'
 import { PromptViewApiCallsManager } from '@/services/prompt-view-api-calls-manager'
-import { OpenEditorsProvider } from '@/context/providers/open-editors/open-editors-provider'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { token_count_emitter } from '@/context/context-initialization'
 import { EditFormat } from '@shared/types/edit-format'
 import { TerminalInteractivity } from '@shared/types/terminal-interactivity'
@@ -57,8 +56,7 @@ import { TasksStorage, NotesStorage } from '@/utils/global-workspace-storage'
 
 export class PromptViewProvider implements vscode.WebviewViewProvider {
   public readonly extension_uri: vscode.Uri
-  public readonly workspace_provider: WorkspaceProvider
-  public readonly open_editors_provider: OpenEditorsProvider
+  public readonly workspace_context: WorkspaceContext
   public readonly extension_context: vscode.ExtensionContext
   public readonly websocket_server_instance: WebSocketManager
   public readonly shared_context_state: SharedContextState
@@ -248,16 +246,14 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
 
   constructor(params: {
     extension_uri: vscode.Uri
-    workspace_provider: WorkspaceProvider
-    open_editors_provider: OpenEditorsProvider
+    workspace_context: WorkspaceContext
     extension_context: vscode.ExtensionContext
     websocket_server_instance: WebSocketManager
     shared_context_state: SharedContextState
     agentic_search_state: AgenticSearchState
   }) {
     this.extension_uri = params.extension_uri
-    this.workspace_provider = params.workspace_provider
-    this.open_editors_provider = params.open_editors_provider
+    this.workspace_context = params.workspace_context
     this.extension_context = params.extension_context
     this.websocket_server_instance = params.websocket_server_instance
     this.shared_context_state = params.shared_context_state
@@ -393,7 +389,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
           '#Skill('
         ])
       }),
-      this.workspace_provider.onDidChangeTreeData(() => {
+      this.workspace_context.onDidChange(() => {
         this.symbols_cache.delete_by_prefixes([
           '#Changes(',
           '#SavedContext(',
@@ -522,7 +518,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       if (current_file_path) {
         display_path = get_display_path_for_editor(
           current_file_path,
-          this.workspace_provider
+          this.workspace_context
         )
       }
 
@@ -665,7 +661,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       const is_single_root_folder_workspace =
         (vscode.workspace.workspaceFolders?.length ?? 0) <= 1
       const workspace_files = await get_all_workspace_files({
-        workspace_provider: this.workspace_provider
+        workspace_context: this.workspace_context
       })
 
       const is_applicable = is_response_applicable({
@@ -722,14 +718,14 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
         ...this.completed_tasks
       ],
       extension_context: this.extension_context,
-      workspace_provider: this.workspace_provider,
+      workspace_context: this.workspace_context,
       remove_images: true,
       symbols_cache: this.symbols_cache
     })
     const ask_instructions_result = await replace_symbols({
       instructions: [this.current_ask_about_context_instruction.trim()],
       extension_context: this.extension_context,
-      workspace_provider: this.workspace_provider,
+      workspace_context: this.workspace_context,
       remove_images: true,
       symbols_cache: this.symbols_cache
     })
@@ -739,7 +735,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
       .map((file_path) =>
         format_workspace_display_path({
           file_path,
-          workspace_provider: this.workspace_provider
+          workspace_context: this.workspace_context
         })
       )
 

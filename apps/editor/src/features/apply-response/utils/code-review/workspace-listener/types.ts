@@ -1,7 +1,7 @@
 import * as vscode from 'vscode'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { PreparedFile, PrecomputedGitBaseline } from '../types'
 import { CodeReviewState } from './code-review-state'
 import { GitBaselineTracker } from './utils/git-baseline'
@@ -21,7 +21,7 @@ export type SetupWorkspaceListenersParams = {
   workspace_map: Map<string, string>
   default_workspace: string
   created_at?: number
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   is_from_code_review_command?: boolean
   precomputed_git_baseline?: PrecomputedGitBaseline
 }

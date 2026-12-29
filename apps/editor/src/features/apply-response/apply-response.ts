@@ -3,11 +3,11 @@ import {
   accept_checkpoint,
   create_checkpoint,
   delete_checkpoint,
-  get_checkpoints
+  get_checkpoints,
+  restore_checkpoint
 } from '@/features/checkpoints/actions'
-import { restore_checkpoint } from '@/commands/history-command/actions/restore-checkpoint'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { get_code_review_promise_resolve } from './utils/code-review'
 import { build_history_files } from './utils/code-review/build-history-files'
 import {
@@ -87,7 +87,7 @@ const sandbox_sessions_by_created_at = new Map<
 export const setup_apply_response = (params: {
   extension_context: vscode.ExtensionContext
   prompt_view_provider: PromptViewProvider
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   prompt_view_api_calls_manager: PromptViewApiCallsManager
   websocket_manager: WebSocketManager
   agentic_search_state: AgenticSearchState
@@ -117,7 +117,7 @@ export const setup_apply_response = (params: {
       const checkpoints = await get_checkpoints(params.extension_context)
       const interrupted_checkpoints = checkpoints.filter(
         (c) =>
-          c.trigger === 'before-changes-reviewed' ||
+          c.trigger === 'before-code-reviewed' ||
           c.trigger === 'before-agentic-search'
       )
 
@@ -144,7 +144,7 @@ export const setup_apply_response = (params: {
         try {
           await restore_checkpoint({
             checkpoint: cp,
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context,
             prompt_view_provider: params.prompt_view_provider,
             options: { skip_confirmation: true, hide_notification: true }
@@ -254,7 +254,7 @@ export const setup_apply_response = (params: {
           (vscode.workspace.workspaceFolders?.length ?? 0) <= 1
 
         const workspace_files = await get_all_workspace_files({
-          workspace_provider: params.workspace_provider
+          workspace_context: params.workspace_context
         })
 
         response_items = parse_response({
@@ -329,7 +329,7 @@ export const setup_apply_response = (params: {
         await handle_patch_repair({
           patch_items: patch_repair_items,
           prompt_view_provider: params.prompt_view_provider,
-          workspace_provider: params.workspace_provider
+          workspace_context: params.workspace_context
         })
         if (args?.tab_id !== undefined) {
           params.websocket_manager.send_code_review_accepted(args.tab_id)
@@ -549,10 +549,10 @@ export const setup_apply_response = (params: {
           })
 
           before_checkpoint = await create_checkpoint({
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             extension_context: params.extension_context,
             prompt_view_provider: params.prompt_view_provider,
-            trigger: 'before-changes-reviewed',
+            trigger: 'before-code-reviewed',
             description: args?.instructions,
             hide_notification: true
           })
@@ -560,7 +560,7 @@ export const setup_apply_response = (params: {
       }
 
       const selected_paths_before_apply =
-        params.workspace_provider.get_all_selected_paths()
+        params.workspace_context.get_all_selected_paths()
 
       const code_review_data = await process_response({
         args,
@@ -568,7 +568,7 @@ export const setup_apply_response = (params: {
         response_items,
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
-        workspace_provider: params.workspace_provider,
+        workspace_context: params.workspace_context,
         websocket_manager: params.websocket_manager
       })
 
@@ -656,7 +656,7 @@ export const setup_apply_response = (params: {
           original_states: code_review_data.original_states,
           chat_response: code_review_data.response,
           prompt_view_provider: params.prompt_view_provider,
-          workspace_provider: params.workspace_provider,
+          workspace_context: params.workspace_context,
           extension_context: params.extension_context,
           original_editor_state: args?.original_editor_state,
           instructions: args?.instructions,
@@ -721,10 +721,10 @@ export const setup_apply_response = (params: {
                 }
               }
               before_checkpoint = await create_checkpoint({
-                workspace_provider: params.workspace_provider,
+                workspace_context: params.workspace_context,
                 extension_context: params.extension_context,
                 prompt_view_provider: params.prompt_view_provider,
-                trigger: 'before-changes-reviewed',
+                trigger: 'before-code-reviewed',
                 description: code_review_description,
                 hide_notification: true,
                 exclude_paths,
@@ -850,7 +850,7 @@ export const setup_apply_response = (params: {
     const is_single_root_folder_workspace =
       (vscode.workspace.workspaceFolders?.length ?? 0) <= 1
     const workspace_files = await get_all_workspace_files({
-      workspace_provider: params.workspace_provider
+      workspace_context: params.workspace_context
     })
 
     const is_applicable = is_response_applicable({

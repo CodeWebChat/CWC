@@ -19,7 +19,7 @@ export function use_context_menu<T>() {
       set_context_menu({
         x: event.clientX,
         y: event.clientY,
-        data: data
+        data
       })
     },
     []

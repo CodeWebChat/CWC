@@ -19,8 +19,7 @@ export const build_prompt_payload = async (params: {
   let collected_files = ''
 
   const collected = await FilesCollector.collect_files({
-    workspace_provider: params.prompt_view_provider.workspace_provider,
-    open_editors_provider: params.prompt_view_provider.open_editors_provider
+    workspace_context: params.prompt_view_provider.workspace_context
   })
   other_files = collected.other_files
   recent_files = collected.recent_files
@@ -38,7 +37,7 @@ export const build_prompt_payload = async (params: {
   } = await replace_symbols({
     instructions: instructions_to_process,
     extension_context: params.prompt_view_provider.extension_context,
-    workspace_provider: params.prompt_view_provider.workspace_provider,
+    workspace_context: params.prompt_view_provider.workspace_context,
     remove_images: params.remove_images
   })
 

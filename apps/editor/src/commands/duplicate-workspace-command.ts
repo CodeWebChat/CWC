@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import {
   EDIT_FORMAT_STATE_KEY,
   DUPLICATE_WORKSPACE_CONTEXT_STATE_KEY,
@@ -7,13 +7,13 @@ import {
 } from '../constants/state-keys'
 
 export const duplicate_workspace_command = (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext
 ) => {
   return vscode.commands.registerCommand(
     'codeWebChat.duplicateWorkspace',
     async () => {
-      const export_state = workspace_provider.get_export_state()
+      const export_state = workspace_context.get_export_state()
 
       const workspace_root_folders =
         vscode.workspace.workspaceFolders?.map((folder) => folder.uri.fsPath) ??

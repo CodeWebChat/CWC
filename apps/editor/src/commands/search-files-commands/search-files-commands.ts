@@ -1,6 +1,6 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { Logger } from '@shared/utils/logger'
 import { t } from '@/i18n'
 import { search_files } from '@/features/search-files'
@@ -13,7 +13,7 @@ import { get_target_folder_path } from './utils/get-target-folder-path'
 let search_in_progress = false
 
 export const search_files_commands = (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext,
   websocket_manager: WebSocketManager,
   agentic_search_state: AgenticSearchState,
@@ -34,7 +34,7 @@ export const search_files_commands = (
       (file_path) => !params.result.selected_paths.includes(file_path)
     )
 
-    const currently_selected = workspace_provider.get_selected_files()
+    const currently_selected = workspace_context.get_selected_files()
     const currently_selected_in_folder = currently_selected.filter((f) =>
       params.resolved_all_files.includes(f)
     )
@@ -79,7 +79,7 @@ export const search_files_commands = (
       ]
     }
 
-    await workspace_provider.set_selected_files(paths_to_apply)
+    await workspace_context.set_selected_files(paths_to_apply)
 
     Logger.info({
       message: `Selected ${params.result.selected_paths.length} files from search.`,
@@ -108,7 +108,7 @@ export const search_files_commands = (
         let resolved_all_files: string[] = []
 
         if (options.is_search_in_selected) {
-          const currently_selected = workspace_provider.get_selected_files()
+          const currently_selected = workspace_context.get_selected_files()
           if (options.folder_path) {
             resolved_all_files = currently_selected.filter((f) => {
               const relative = path.relative(options.folder_path!, f)
@@ -119,13 +119,13 @@ export const search_files_commands = (
           }
         } else {
           if (options.folder_path) {
-            resolved_all_files = await workspace_provider.find_all_files(
+            resolved_all_files = await workspace_context.find_all_files(
               options.folder_path
             )
           } else {
-            const roots = workspace_provider.get_workspace_roots()
+            const roots = workspace_context.get_workspace_roots()
             for (const root of roots) {
-              const result = await workspace_provider.find_all_files(root)
+              const result = await workspace_context.find_all_files(root)
               resolved_all_files.push(...result)
             }
           }
@@ -145,7 +145,7 @@ export const search_files_commands = (
         while (true) {
           const result = await prompt_for_provided_results({
             files: options.provided_files,
-            workspace_provider,
+            workspace_context,
             restored_selected_paths,
             restored_unmatched_paths,
             is_search_in_selected: options.is_search_in_selected,
@@ -157,7 +157,7 @@ export const search_files_commands = (
           if ('action' in result) {
             const sub_search_result = await search_files({
               get_files: async () => result.matched_paths,
-              workspace_provider,
+              workspace_context,
               extension_context,
               websocket_manager,
               show_back_button: true,
@@ -198,12 +198,12 @@ export const search_files_commands = (
         if (all_files) return all_files
         const files: string[] = []
         if (folder_path) {
-          const result = await workspace_provider.find_all_files(folder_path)
+          const result = await workspace_context.find_all_files(folder_path)
           files.push(...result)
         } else {
-          const roots = workspace_provider.get_workspace_roots()
+          const roots = workspace_context.get_workspace_roots()
           for (const root of roots) {
-            const result = await workspace_provider.find_all_files(root)
+            const result = await workspace_context.find_all_files(root)
             files.push(...result)
           }
         }
@@ -214,7 +214,7 @@ export const search_files_commands = (
       while (true) {
         const result = await search_files({
           get_files: get_files_lazy,
-          workspace_provider,
+          workspace_context,
           extension_context,
           websocket_manager,
           agentic_search_state,
@@ -247,7 +247,7 @@ export const search_files_commands = (
     }
     search_in_progress = true
     try {
-      const currently_selected = workspace_provider.get_selected_files()
+      const currently_selected = workspace_context.get_selected_files()
       if (currently_selected.length === 0) {
         vscode.window.showWarningMessage(
           t('command.search-files-command.warning.no-files-selected')
@@ -277,7 +277,7 @@ export const search_files_commands = (
       while (true) {
         const result = await search_files({
           get_files: get_files_lazy,
-          workspace_provider,
+          workspace_context,
           extension_context,
           websocket_manager,
           is_search_in_selected: true,

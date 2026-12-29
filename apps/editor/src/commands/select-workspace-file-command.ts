@@ -1,6 +1,6 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { natural_sort } from '../utils/natural-sort'
 import { t } from '../i18n'
 import { show_parent_folder_quick_pick } from '../utils/show-parent-folder-quick-pick'
@@ -13,10 +13,10 @@ let last_search_query = ''
 let last_interacted_path: string | undefined = undefined
 
 export const select_workspace_file_command = (
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 ) => {
   return vscode.commands.registerCommand('codeWebChat.selectFile', async () => {
-    const workspace_roots = workspace_provider.get_workspace_roots()
+    const workspace_roots = workspace_context.get_workspace_roots()
     if (workspace_roots.length === 0) {
       return
     }
@@ -25,7 +25,7 @@ export const select_workspace_file_command = (
 
     if (workspace_roots.length > 1) {
       const items: vscode.QuickPickItem[] = workspace_roots.map((root) => ({
-        label: workspace_provider.get_workspace_name(root),
+        label: workspace_context.get_workspace_name(root),
         description: root
       }))
 
@@ -115,7 +115,7 @@ export const select_workspace_file_command = (
 
         const result = await show_parent_folder_quick_pick({
           file_path: item.full_path,
-          workspace_provider
+          workspace_context
         })
 
         is_showing_folder_quick_pick = false
@@ -159,13 +159,13 @@ export const select_workspace_file_command = (
     try {
       const all_files: string[] = []
       for (const root of roots_to_index) {
-        const files = await workspace_provider.find_all_files(root)
+        const files = await workspace_context.find_all_files(root)
         all_files.push(...files)
       }
 
       const items: FileQuickPickItem[] = all_files.map((file_path) => {
         const workspace_root =
-          workspace_provider.get_workspace_root_for_file(file_path)
+          workspace_context.get_workspace_root_for_file(file_path)
 
         const relative_path = workspace_root
           ? path.relative(workspace_root, file_path)
@@ -181,7 +181,7 @@ export const select_workspace_file_command = (
 
         if (roots_to_index.length > 1 && workspace_root) {
           const workspace_name =
-            workspace_provider.get_workspace_name(workspace_root)
+            workspace_context.get_workspace_name(workspace_root)
           directory = directory
             ? `${workspace_name} · ${directory}`
             : workspace_name
@@ -235,9 +235,9 @@ export const select_workspace_file_command = (
         const selected = quick_pick.selectedItems[0]
         if (selected) {
           last_interacted_path = selected.full_path
-          const selected_files = workspace_provider.get_selected_files()
+          const selected_files = workspace_context.get_selected_files()
           if (!selected_files.includes(selected.full_path)) {
-            await workspace_provider.set_selected_files([
+            await workspace_context.set_selected_files([
               ...selected_files,
               selected.full_path
             ])

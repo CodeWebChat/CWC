@@ -1,17 +1,17 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as glob from 'glob'
-import { WorkspaceProvider } from '../../../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { Logger } from '@shared/utils/logger'
 
 export const resolve_glob_patterns = async (params: {
   patterns: string[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): Promise<string[]> => {
   const all_files_in_cache = new Set<string>()
 
-  for (const root of params.workspace_provider.get_workspace_roots()) {
-    const files = await params.workspace_provider.find_all_files(root)
+  for (const root of params.workspace_context.get_workspace_roots()) {
+    const files = await params.workspace_context.find_all_files(root)
     files.forEach((file) => all_files_in_cache.add(file))
   }
 

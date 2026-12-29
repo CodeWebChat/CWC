@@ -1,13 +1,13 @@
 import * as vscode from 'vscode'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { run_generate_action } from './actions/run-generate-action'
 import { WebSocketManager } from '@/services/websocket-manager'
 
 export const generate_commit_message_commands = (
   extension_context: vscode.ExtensionContext,
   prompt_view_provider: PromptViewProvider,
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   websocket_manager: WebSocketManager
 ) => {
   const generate_command = vscode.commands.registerCommand(
@@ -18,7 +18,7 @@ export const generate_commit_message_commands = (
         should_commit: false,
         extension_context,
         prompt_view_provider,
-        workspace_provider,
+        workspace_context,
         websocket_manager
       })
     }
@@ -32,7 +32,7 @@ export const generate_commit_message_commands = (
         should_commit: true,
         extension_context,
         prompt_view_provider,
-        workspace_provider,
+        workspace_context,
         websocket_manager
       })
     }
@@ -46,7 +46,7 @@ export const generate_commit_message_commands = (
           should_commit: true,
           extension_context,
           prompt_view_provider,
-          workspace_provider,
+          workspace_context,
           websocket_manager,
           provided_text: text
         })

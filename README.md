@@ -577,10 +577,9 @@ Respond with the audio transcription or the word INAUDIBLE, without explanations
 
 - `CWC: Commit Changes...` - Generate commit message in your preferred style and commit.
 
-### History
+### Checkpoints
 
-- `CWC: History` - Manage saved states of the workspace.
-- `CWC: Create New Checkpoint` - Create a history entry of the workspace state.
+- `CWC: Create New Checkpoint` - Create a checkpoint of the workspace state.
 
 ### Misc
 

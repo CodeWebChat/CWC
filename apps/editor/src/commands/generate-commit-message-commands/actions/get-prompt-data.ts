@@ -8,7 +8,7 @@ import {
 import { build_commit_message_prompt } from '../utils/build-commit-message-prompt'
 import { CommitMessageDetails } from '../../../utils/commit-message-details'
 import { normalize_path } from '@/utils/normalize-path'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { FilesCollector } from '@/utils/files-collector'
 import { WebSocketManager } from '@/services/websocket-manager'
 
@@ -17,7 +17,7 @@ export const get_prompt_data = async (params: {
   stage_all_if_none_staged: boolean
   selection_state?: { files?: string[] }
   extension_context: vscode.ExtensionContext
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   websocket_manager: WebSocketManager
   files_staged_by_action?: boolean
   is_single_change_flow?: boolean
@@ -43,7 +43,7 @@ export const get_prompt_data = async (params: {
     repository: params.repository,
     stage_all_if_none_staged: params.stage_all_if_none_staged,
     selection_state: params.selection_state,
-    workspace_provider: params.workspace_provider,
+    workspace_context: params.workspace_context,
     extension_context: params.extension_context,
     websocket_manager: params.websocket_manager
   })
@@ -124,7 +124,7 @@ export const get_prompt_data = async (params: {
   )
 
   const sorted_files = FilesCollector.sort_context_files({
-    workspace_provider: params.workspace_provider,
+    workspace_context: params.workspace_context,
     files: absolute_context_files
   })
 
@@ -138,14 +138,14 @@ export const get_prompt_data = async (params: {
   const prompt_diffs_only = await build_commit_message_prompt({
     diff,
     repository: params.repository,
-    workspace_provider: params.workspace_provider,
+    workspace_context: params.workspace_context,
     diffs_only: true
   })
 
   const prompt_whole_files = await build_commit_message_prompt({
     diff,
     repository: params.repository,
-    workspace_provider: params.workspace_provider,
+    workspace_context: params.workspace_context,
     diffs_only: false
   })
 
@@ -168,7 +168,7 @@ export const get_prompt_data = async (params: {
       repository: params.repository,
       context_files_part1,
       context_files_part2,
-      workspace_provider: params.workspace_provider
+      workspace_context: params.workspace_context
     })
   }
 

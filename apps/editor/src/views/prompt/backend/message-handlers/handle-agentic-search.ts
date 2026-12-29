@@ -50,7 +50,7 @@ export const handle_agentic_search = async (
   prompt_view_provider.agentic_search_state.in_progress = true
   try {
     const result = await agentic_search({
-      workspace_provider: prompt_view_provider.workspace_provider,
+      workspace_context: prompt_view_provider.workspace_context,
       extension_context: prompt_view_provider.extension_context,
       websocket_manager: prompt_view_provider.websocket_server_instance,
       prompt_view_provider,
@@ -74,7 +74,7 @@ export const handle_agentic_search = async (
     if (!result || result === 'back') return
 
     const currently_selected =
-      prompt_view_provider.workspace_provider.get_selected_files()
+      prompt_view_provider.workspace_context.get_selected_files()
 
     const unchecked_paths = result.matched_paths.filter(
       (file_path) => !result.selected_paths.includes(file_path)
@@ -87,7 +87,7 @@ export const handle_agentic_search = async (
       ])
     ]
 
-    await prompt_view_provider.workspace_provider.set_selected_files(
+    await prompt_view_provider.workspace_context.set_selected_files(
       paths_to_apply
     )
 

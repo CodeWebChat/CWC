@@ -62,7 +62,7 @@ export const handle_generate_code_review_description = async (
   let context_files_part1: string[] = []
   let context_files_part2: string[] = []
   if (!active_context.is_from_code_review_command) {
-    const selected_paths = prompt_view_provider.workspace_provider
+    const selected_paths = prompt_view_provider.workspace_context
       .get_all_selected_paths()
       .filter((p) => {
         if (target_sanitized_paths.has(p)) return false
@@ -75,7 +75,7 @@ export const handle_generate_code_review_description = async (
 
     if (selected_paths.length > 0) {
       const sorted = FilesCollector.sort_context_files({
-        workspace_provider: prompt_view_provider.workspace_provider,
+        workspace_context: prompt_view_provider.workspace_context,
         files: selected_paths
       })
       context_files_part1 = sorted.other_files
@@ -85,13 +85,13 @@ export const handle_generate_code_review_description = async (
 
   const prompt_diffs_only = await build_code_review_description_prompt({
     prepared_files: target_prepared_files,
-    workspace_provider: prompt_view_provider.workspace_provider,
+    workspace_context: prompt_view_provider.workspace_context,
     diffs_only: true
   })
 
   const prompt_whole_files = await build_code_review_description_prompt({
     prepared_files: target_prepared_files,
-    workspace_provider: prompt_view_provider.workspace_provider,
+    workspace_context: prompt_view_provider.workspace_context,
     diffs_only: false
   })
 
@@ -111,7 +111,7 @@ export const handle_generate_code_review_description = async (
         prepared_files: target_prepared_files,
         context_files_part1,
         context_files_part2,
-        workspace_provider: prompt_view_provider.workspace_provider,
+        workspace_context: prompt_view_provider.workspace_context,
         diffs_only: false
       })
   }
@@ -528,7 +528,7 @@ export const handle_generate_code_review_description = async (
 
       if (action === 'invoke-agent') {
         const invoke_cli_result = await invoke_agentic_cli({
-          workspace_provider: prompt_view_provider.workspace_provider,
+          workspace_context: prompt_view_provider.workspace_context,
           extension_context: prompt_view_provider.extension_context,
           build_prompt: async () => final_cli_prompt!,
           notification_title: t(

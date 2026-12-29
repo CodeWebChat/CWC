@@ -2,15 +2,14 @@ import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { CONTEXT_SELECTED_PATHS_STATE_KEY } from '@/constants/state-keys'
-import { natural_sort } from '@/utils/natural-sort'
 import { Logger } from '@shared/utils/logger'
-import { display_token_count } from '@shared/utils/display-token-count'
 import { TokenCalculator } from './token-calculator'
 import {
   is_within_root,
   walk_ancestors
 } from '@/context/helpers/walk-ancestors'
 import { is_directory_path } from '@/context/helpers/fs-path-checks'
+import { get_open_editor_uris } from '@/context/helpers/get-open-editor-uris'
 import { IgnoreManager, to_ignore_target } from './ignore-manager'
 import { RangeManager } from './range-manager'
 import { SelectionState, type PathStat } from './selection-state'
@@ -36,7 +35,11 @@ export type FilteredDirectoryEntry = {
   is_file: boolean
 }
 
-export interface IWorkspaceProvider {
+export type WorkspaceDirectoryEntry = FilteredDirectoryEntry & {
+  is_ignored: boolean
+}
+
+export interface IWorkspaceContext {
   get_workspace_roots(): string[]
   get_workspace_root_for_file(file_path: string): string | undefined
   get_workspace_name(root_path: string): string
@@ -69,18 +72,9 @@ export interface IWorkspaceProvider {
   refresh(): void
 }
 
-export class WorkspaceProvider
-  implements
-    vscode.TreeDataProvider<FileItem>,
-    vscode.Disposable,
-    IWorkspaceProvider
-{
-  private _on_did_change_tree_data: vscode.EventEmitter<
-    FileItem | undefined | null | void
-  > = new vscode.EventEmitter<FileItem | undefined | null | void>()
-  readonly onDidChangeTreeData: vscode.Event<
-    FileItem | undefined | null | void
-  > = this._on_did_change_tree_data.event
+export class WorkspaceContext implements vscode.Disposable, IWorkspaceContext {
+  private _on_did_change = new vscode.EventEmitter<void>()
+  readonly onDidChange = this._on_did_change.event
 
   private _extension_context: vscode.ExtensionContext
   private _workspace_roots: string[] = []
@@ -99,10 +93,6 @@ export class WorkspaceProvider
   public gitignore_initialization: Promise<void>
   public ranges_initialization: Promise<void>
   public readonly initialization: Promise<void>
-  private _selected_files_view_collapsible_state: vscode.TreeItemCollapsibleState =
-    vscode.TreeItemCollapsibleState.Expanded
-  private _workspace_view_collapsible_state: vscode.TreeItemCollapsibleState =
-    vscode.TreeItemCollapsibleState.Collapsed
   private _is_file_watcher_paused = false
   private _resume_file_watcher_timeout: NodeJS.Timeout | null = null
   private _is_deferring_reconcile = false
@@ -116,16 +106,6 @@ export class WorkspaceProvider
 
   is_initialized(): boolean {
     return this._selection_state.is_initialized()
-  }
-
-  set_selected_files_view_collapsible_state(
-    state: vscode.TreeItemCollapsibleState
-  ) {
-    this._selected_files_view_collapsible_state = state
-  }
-
-  set_workspace_view_collapsible_state(state: vscode.TreeItemCollapsibleState) {
-    this._workspace_view_collapsible_state = state
   }
 
   constructor(params: {
@@ -338,7 +318,7 @@ export class WorkspaceProvider
     this._range_manager.dispose()
     this._selection_save_handler.dispose()
     this._selection_state.dispose()
-    this._on_did_change_tree_data.dispose()
+    this._on_did_change.dispose()
     if (this._refresh_timeout) {
       clearTimeout(this._refresh_timeout)
     }
@@ -506,7 +486,7 @@ export class WorkspaceProvider
       clearTimeout(this._refresh_timeout)
       this._refresh_timeout = null
     }
-    this._on_did_change_tree_data.fire()
+    this._on_did_change.fire()
   }
 
   private _schedule_refresh() {
@@ -517,7 +497,7 @@ export class WorkspaceProvider
     this._refresh_timeout = setTimeout(() => {
       this._refresh_timeout = null
       if (!this._is_disposed) {
-        this._on_did_change_tree_data.fire()
+        this._on_did_change.fire()
       }
     }, 1500)
   }
@@ -550,158 +530,6 @@ export class WorkspaceProvider
     await this._selection_state.clear_selected_files()
   }
 
-  getTreeItem(element: FileItem): vscode.TreeItem {
-    const total_token_count = element.tokenCount
-    const selected_token_count = element.selectedTokenCount
-
-    const formatted_total =
-      total_token_count !== undefined && total_token_count > 0
-        ? display_token_count(total_token_count)
-        : undefined
-
-    const formatted_selected =
-      selected_token_count !== undefined && selected_token_count > 0
-        ? display_token_count(selected_token_count)
-        : undefined
-
-    let display_description = ''
-
-    const is_fully_selected =
-      element.checkboxState === vscode.TreeItemCheckboxState.Checked ||
-      (element.isDirectory &&
-        formatted_selected &&
-        selected_token_count === total_token_count)
-
-    if (element.isDirectory) {
-      if (formatted_total) {
-        if (
-          !is_fully_selected &&
-          formatted_selected &&
-          selected_token_count! < total_token_count!
-        ) {
-          display_description = `${formatted_total} · ${formatted_selected} selected`
-        } else {
-          display_description = formatted_total
-        }
-      }
-    } else {
-      display_description = formatted_total ?? ''
-    }
-
-    if (!element.isDirectory && element.range) {
-      display_description += `${
-        display_description ? ' · ' : ''
-      }${element.range}`
-    }
-    const trimmed_description = display_description.trim()
-    element.description =
-      trimmed_description === '' ? undefined : trimmed_description
-
-    return element
-  }
-
-  async getChildren(element?: FileItem): Promise<FileItem[]> {
-    return this._get_children({ element, is_selected_files_view: false })
-  }
-
-  async getSelectedFilesViewChildren(element?: FileItem): Promise<FileItem[]> {
-    return this._get_children({ element, is_selected_files_view: true })
-  }
-
-  private async _get_children(params?: {
-    element?: FileItem
-    is_selected_files_view?: boolean
-  }): Promise<FileItem[]> {
-    await this.initialization
-
-    const is_selected_files_view = params?.is_selected_files_view ?? false
-
-    if (params?.element) {
-      return this._get_files_and_directories({
-        dir_path: params.element.resourceUri.fsPath,
-        is_selected_files_view
-      })
-    }
-
-    if (this._workspace_roots.length === 0) {
-      return []
-    }
-
-    if (this._workspace_roots.length === 1) {
-      const single_root = this._workspace_roots[0]
-      if (!fs.existsSync(single_root)) {
-        return []
-      }
-      return this._get_files_and_directories({
-        dir_path: single_root,
-        is_selected_files_view
-      })
-    }
-
-    return this._get_workspace_folder_items(is_selected_files_view)
-  }
-
-  private async _get_workspace_folder_items(
-    is_selected_files_view = false
-  ): Promise<FileItem[]> {
-    const items: FileItem[] = []
-    for (let i = 0; i < this._workspace_roots.length; i++) {
-      const root = this._workspace_roots[i]
-
-      if (!fs.existsSync(root)) {
-        continue
-      }
-
-      if (is_selected_files_view) {
-        const state = this.get_checkbox_state(root)
-        const is_partially_selected = this.is_partially_selected(root)
-        if (
-          state !== vscode.TreeItemCheckboxState.Checked &&
-          !is_partially_selected
-        ) {
-          continue
-        }
-      }
-
-      const uri = vscode.Uri.file(root)
-      const name = this._workspace_names[i]
-
-      const total_tokens =
-        await this._token_calculator.calculate_directory_tokens(root)
-      const selected_tokens =
-        await this._token_calculator.calculate_directory_selected_tokens(root)
-
-      let checkbox_state: vscode.TreeItemCheckboxState | undefined =
-        this.get_checkbox_state(root)
-
-      if (total_tokens.file_count === 0) {
-        checkbox_state = undefined
-      }
-
-      items.push(
-        new FileItem({
-          label: name,
-          resourceUri: uri,
-          collapsibleState: is_selected_files_view
-            ? this._selected_files_view_collapsible_state
-            : this._workspace_view_collapsible_state,
-          isDirectory: true,
-          checkboxState: checkbox_state,
-          isSymbolicLink: false,
-          isOpenFile: false,
-          tokenCount: total_tokens.total,
-          selectedTokenCount: selected_tokens,
-          isWorkspaceRoot: true
-        })
-      )
-      if (is_selected_files_view && checkbox_state !== undefined) {
-        const last_item = items[items.length - 1]
-        last_item.contextValue = 'contextWorkspaceRoot'
-      }
-    }
-    return items
-  }
-
   async load_all_ranges(): Promise<void> {
     await this._range_manager.load_all_ranges()
   }
@@ -716,6 +544,16 @@ export class WorkspaceProvider
 
   async calculate_file_tokens(file_path: string): Promise<number> {
     return this._token_calculator.calculate_file_tokens(file_path)
+  }
+
+  async calculate_directory_tokens(
+    dir_path: string
+  ): Promise<{ total: number; file_count: number }> {
+    return this._token_calculator.calculate_directory_tokens(dir_path)
+  }
+
+  async calculate_directory_selected_tokens(dir_path: string): Promise<number> {
+    return this._token_calculator.calculate_directory_selected_tokens(dir_path)
   }
 
   async get_filtered_directory_entries(
@@ -761,9 +599,9 @@ export class WorkspaceProvider
     return filtered
   }
 
-  private async _get_workspace_directory_entries(
+  async get_workspace_directory_entries(
     dir_path: string
-  ): Promise<(FilteredDirectoryEntry & { is_ignored: boolean })[]> {
+  ): Promise<WorkspaceDirectoryEntry[]> {
     const workspace_root = this.get_workspace_root_for_file(dir_path)
     if (!workspace_root) {
       return []
@@ -773,7 +611,7 @@ export class WorkspaceProvider
       withFileTypes: true
     })
 
-    const result: (FilteredDirectoryEntry & { is_ignored: boolean })[] = []
+    const result: WorkspaceDirectoryEntry[] = []
 
     for (const entry of dir_entries) {
       if (
@@ -809,132 +647,8 @@ export class WorkspaceProvider
     return result
   }
 
-  private async _get_files_and_directories(params: {
-    dir_path: string
-    is_selected_files_view?: boolean
-  }): Promise<FileItem[]> {
-    const is_selected_files_view = params.is_selected_files_view ?? false
-    const items: FileItem[] = []
-    try {
-      const workspace_root = this.get_workspace_root_for_file(params.dir_path)
-      if (!workspace_root) {
-        return []
-      }
-
-      if (this.is_path_hidden({ file_path: params.dir_path })) {
-        return []
-      }
-
-      const relative_dir_path = path.relative(workspace_root, params.dir_path)
-
-      if (
-        is_selected_files_view &&
-        params.dir_path !== workspace_root &&
-        this.is_excluded({
-          relative_path: to_ignore_target({
-            target_path: relative_dir_path,
-            is_directory: true
-          }),
-          workspace_root
-        })
-      ) {
-        return []
-      }
-
-      const entries: (FilteredDirectoryEntry & { is_ignored?: boolean })[] =
-        is_selected_files_view
-          ? await this.get_filtered_directory_entries(params.dir_path)
-          : await this._get_workspace_directory_entries(params.dir_path)
-
-      entries.sort((a, b) => {
-        if (a.is_directory && !b.is_directory) return -1
-        if (!a.is_directory && b.is_directory) return 1
-        return natural_sort(a.name, b.name)
-      })
-
-      for (const entry of entries) {
-        const { full_path, is_directory } = entry
-        const is_ignored = entry.is_ignored ?? false
-
-        if (is_selected_files_view) {
-          const state = this.get_checkbox_state(full_path)
-          const is_partially_selected = this.is_partially_selected(full_path)
-
-          if (
-            state !== vscode.TreeItemCheckboxState.Checked &&
-            !(is_directory && is_partially_selected)
-          ) {
-            continue
-          }
-        }
-
-        const uri = vscode.Uri.file(full_path)
-
-        let token_count: number | undefined
-        let selected_tokens: number | undefined
-        let final_checkbox_state: vscode.TreeItemCheckboxState | undefined
-        let range: string | undefined
-
-        if (!is_ignored) {
-          const checkbox_state = this.get_checkbox_state(full_path)
-          let is_empty_directory = false
-
-          if (is_directory) {
-            const dir_tokens =
-              await this._token_calculator.calculate_directory_tokens(full_path)
-            token_count = dir_tokens.total
-            is_empty_directory = dir_tokens.file_count === 0
-            selected_tokens =
-              await this._token_calculator.calculate_directory_selected_tokens(
-                full_path
-              )
-          } else {
-            token_count =
-              await this._token_calculator.calculate_file_tokens(full_path)
-          }
-
-          range = this._range_manager.get_range(full_path)
-          final_checkbox_state = is_empty_directory ? undefined : checkbox_state
-        }
-
-        const item = new FileItem({
-          label: entry.name,
-          resourceUri: uri,
-          collapsibleState: is_directory
-            ? is_selected_files_view
-              ? this._selected_files_view_collapsible_state
-              : this._workspace_view_collapsible_state
-            : vscode.TreeItemCollapsibleState.None,
-          isDirectory: is_directory,
-          checkboxState: final_checkbox_state,
-          isSymbolicLink: false,
-          isOpenFile: false,
-          tokenCount: token_count,
-          selectedTokenCount: selected_tokens,
-          isWorkspaceRoot: false,
-          range
-        })
-
-        if (is_selected_files_view && final_checkbox_state !== undefined) {
-          item.contextValue = item.isDirectory
-            ? 'contextDirectory'
-            : 'contextFile'
-        }
-
-        items.push(item)
-      }
-    } catch (error) {
-      Logger.error({
-        function_name: '_get_files_and_directories',
-        message: `Error reading directory ${params.dir_path}`,
-        data: error
-      })
-    }
-    return items
-  }
-
   async update_checkbox_state(params: {
-    item: Pick<FileItem, 'resourceUri' | 'isDirectory'>
+    item: { resourceUri: vscode.Uri; isDirectory: boolean }
     state: vscode.TreeItemCheckboxState
   }): Promise<void> {
     await this.initialization
@@ -964,6 +678,13 @@ export class WorkspaceProvider
 
   get_selected_files(): string[] {
     return this._selection_state.get_selected_files()
+  }
+
+  get_selected_open_editor_files(): string[] {
+    const selected_set = new Set(this.get_selected_files())
+    return get_open_editor_uris()
+      .map((uri) => uri.fsPath)
+      .filter((file_path) => selected_set.has(file_path))
   }
 
   get_all_selected_paths(): string[] {
@@ -1150,78 +871,5 @@ export class WorkspaceProvider
         }
       })
     })
-  }
-}
-
-export class FileItem extends vscode.TreeItem {
-  public readonly label: string
-  public readonly resourceUri: vscode.Uri
-  public collapsibleState: vscode.TreeItemCollapsibleState
-  public isDirectory: boolean
-  public checkboxState: vscode.TreeItemCheckboxState | undefined
-  public isSymbolicLink: boolean
-  public isOpenFile: boolean
-  public tokenCount?: number
-  public selectedTokenCount?: number
-  public isWorkspaceRoot: boolean
-  public range?: string
-
-  constructor(params: {
-    label: string
-    resourceUri: vscode.Uri
-    collapsibleState: vscode.TreeItemCollapsibleState
-    isDirectory: boolean
-    checkboxState: vscode.TreeItemCheckboxState | undefined
-    isSymbolicLink?: boolean
-    isOpenFile?: boolean
-    tokenCount?: number
-    selectedTokenCount?: number
-    description?: string
-    isWorkspaceRoot?: boolean
-    range?: string
-  }) {
-    super(params.label, params.collapsibleState)
-    this.label = params.label
-    this.resourceUri = params.resourceUri
-    this.collapsibleState = params.collapsibleState
-    this.isDirectory = params.isDirectory
-    this.checkboxState = params.checkboxState
-    this.isSymbolicLink = params.isSymbolicLink ?? false
-    this.isOpenFile = params.isOpenFile ?? false
-    this.tokenCount = params.tokenCount
-    this.selectedTokenCount = params.selectedTokenCount
-    this.isWorkspaceRoot = params.isWorkspaceRoot ?? false
-    this.range = params.range
-    this.tooltip = this.resourceUri.fsPath
-    this.description = params.description
-
-    const is_excluded = this.checkboxState === undefined
-
-    if (this.isWorkspaceRoot) {
-      this.contextValue = is_excluded
-        ? 'excludedWorkspaceRoot'
-        : 'workspaceRoot'
-      this.command = {
-        command: 'list.toggleExpand',
-        title: 'Toggle Expand'
-      }
-    } else if (this.isDirectory) {
-      this.contextValue = is_excluded ? 'excludedDirectory' : 'directory'
-      this.command = {
-        command: 'list.toggleExpand',
-        title: 'Toggle Expand'
-      }
-    } else {
-      this.contextValue = is_excluded ? 'excludedFile' : 'file'
-      this.command = {
-        command: 'codeWebChat.openFileFromWorkspace',
-        title: 'Open File',
-        arguments: [this.resourceUri]
-      }
-    }
-
-    if (this.isOpenFile) {
-      this.contextValue = is_excluded ? 'excludedOpenEditor' : 'openEditor'
-    }
   }
 }

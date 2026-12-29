@@ -1,9 +1,9 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 
 export const prompt_for_workspace = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   roots: string[]
   last_selected_root?: string
   show_back_button?: boolean
@@ -14,7 +14,7 @@ export const prompt_for_workspace = async (params: {
   }
 
   const picks = params.roots.map((root) => ({
-    label: params.workspace_provider.get_workspace_name(root),
+    label: params.workspace_context.get_workspace_name(root),
     description: root,
     root
   }))

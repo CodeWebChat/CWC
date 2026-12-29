@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 
 export const handle_parent_folder_result = (params: {
   result:
@@ -10,7 +10,7 @@ export const handle_parent_folder_result = (params: {
     | 'cancel'
     | undefined
   quick_pick: vscode.QuickPick<vscode.QuickPickItem & { file_path?: string }>
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   item: vscode.QuickPickItem & { file_path?: string }
   on_cancel: () => void
 }) => {
@@ -24,7 +24,7 @@ export const handle_parent_folder_result = (params: {
     let current_selected = params.quick_pick.selectedItems
 
     if (params.result === 'added') {
-      const currently_selected = params.workspace_provider.get_selected_files()
+      const currently_selected = params.workspace_context.get_selected_files()
       current_selected = current_items.filter(
         (i) =>
           (i.file_path && currently_selected.includes(i.file_path)) ||

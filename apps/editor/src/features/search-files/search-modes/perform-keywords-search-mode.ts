@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 import {
   LAST_SEARCH_FILES_KEYWORDS_TARGET_STATE_KEY,
@@ -15,7 +15,7 @@ import { prompt_for_search_results } from '../utils/prompt-for-search-results'
 
 export const perform_keywords_search_mode = async (params: {
   resolve_files: () => Promise<string[]>
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   show_back_button?: boolean
   search_in_results: (
@@ -202,7 +202,7 @@ export const perform_keywords_search_mode = async (params: {
             search_term,
             search_mode: 'keywords',
             keywords_target,
-            workspace_provider: params.workspace_provider,
+            workspace_context: params.workspace_context,
             restored_selected_paths,
             restored_unmatched_paths,
             is_search_in_selected: params.is_search_in_selected,

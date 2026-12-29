@@ -680,7 +680,7 @@ export const apply_git_patch = async (
 
       return {
         success: true,
-        original_states: original_states,
+        original_states,
         diff_application_method
       }
     } else {

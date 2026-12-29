@@ -2,7 +2,7 @@ import * as vscode from 'vscode'
 import * as os from 'os'
 import * as fs from 'fs'
 import * as path from 'path'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { t } from '@/i18n'
 import { spawn } from 'child_process'
 import { CLI_AGENTS } from './agents'
@@ -242,7 +242,7 @@ const ensure_agent_installed = async (
 }
 
 export const invoke_agentic_cli = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   build_prompt: (
     selected_root: string,
@@ -283,7 +283,7 @@ export const invoke_agentic_cli = async (params: {
   | undefined
   | 'back'
 > => {
-  const roots = params.workspace_provider.get_workspace_roots()
+  const roots = params.workspace_context.get_workspace_roots()
 
   if (roots.length === 0) {
     return undefined
@@ -485,17 +485,17 @@ export const invoke_agentic_cli = async (params: {
         const files_array: string[] = []
 
         if (params.copy_selected_files) {
-          const selected_files = params.workspace_provider.get_selected_files()
+          const selected_files = params.workspace_context.get_selected_files()
 
           for (const file_path of selected_files) {
             const root =
-              params.workspace_provider.get_workspace_root_for_file(file_path)
+              params.workspace_context.get_workspace_root_for_file(file_path)
             if (!root) continue
             const rel = path.relative(root, file_path)
             const dest_rel =
               roots.length > 1
                 ? path.join(
-                    params.workspace_provider.get_workspace_name(root),
+                    params.workspace_context.get_workspace_name(root),
                     rel
                   )
                 : rel
@@ -557,7 +557,7 @@ export const invoke_agentic_cli = async (params: {
           selected_root = roots[0]
         } else {
           const picks = roots.map((root) => ({
-            label: params.workspace_provider.get_workspace_name(root),
+            label: params.workspace_context.get_workspace_name(root),
             description: root,
             root
           }))
@@ -1327,7 +1327,7 @@ export const invoke_agentic_cli = async (params: {
 }
 
 export const open_agentic_cli_in_terminal = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   agent_state_key?: string
   last_selected_workspace_state_key: string
@@ -1383,14 +1383,14 @@ export const open_agentic_cli_in_terminal = async (params: {
       )
     }
 
-    const roots = params.workspace_provider.get_workspace_roots()
+    const roots = params.workspace_context.get_workspace_roots()
     let selected_root: string | undefined
 
     if (roots.length === 1) {
       selected_root = roots[0]
     } else if (roots.length > 1) {
       const picks = roots.map((root) => ({
-        label: params.workspace_provider.get_workspace_name(root),
+        label: params.workspace_context.get_workspace_name(root),
         description: root,
         root
       }))

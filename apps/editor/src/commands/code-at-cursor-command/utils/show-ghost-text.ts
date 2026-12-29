@@ -1,26 +1,26 @@
 import * as vscode from 'vscode'
 import * as path from 'path'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { normalize_path } from '@/utils/normalize-path'
 
 export const show_ghost_text = async (params: {
   editor: vscode.TextEditor
   position: vscode.Position
   decoded_completion: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   active_file_path_fs: string
   completion_instructions?: string
 }) => {
-  const workspace_root = params.workspace_provider.get_workspace_root_for_file(
+  const workspace_root = params.workspace_context.get_workspace_root_for_file(
     params.active_file_path_fs
   )
   const selected_files: string[] = []
 
   if (workspace_root) {
-    const selected_files = params.workspace_provider.get_selected_files()
+    const selected_files = params.workspace_context.get_selected_files()
     for (const file of selected_files) {
       const file_workspace_root =
-        params.workspace_provider.get_workspace_root_for_file(file)
+        params.workspace_context.get_workspace_root_for_file(file)
       if (file_workspace_root === workspace_root) {
         const relative_path = normalize_path(
           path.relative(workspace_root, file)

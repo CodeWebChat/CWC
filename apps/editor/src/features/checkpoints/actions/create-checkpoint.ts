@@ -1,10 +1,9 @@
 import * as vscode from 'vscode'
 import {
-  TEMPORARY_CHECKPOINT_STATE_KEY,
   CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY,
   LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY
 } from '@/constants/state-keys'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import type { Checkpoint, CheckpointTab, CheckpointTrigger } from '../types'
 import { get_checkpoints, remove_old_checkpoints } from './get-checkpoints'
 import { get_checkpoint_path, get_incremented_description } from '../utils'
@@ -18,7 +17,7 @@ import { get_error_message } from '@/utils/get-error-message'
 import { save_checkpoints_metadata } from '../utils/checkpoints-metadata'
 
 export const create_checkpoint = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
   prompt_view_provider: PromptViewProvider
   trigger?: CheckpointTrigger
@@ -49,31 +48,6 @@ export const create_checkpoint = async (params: {
       return undefined
     }
 
-    const old_temp_checkpoint =
-      params.extension_context.workspaceState.get<Checkpoint>(
-        TEMPORARY_CHECKPOINT_STATE_KEY
-      )
-    if (old_temp_checkpoint) {
-      try {
-        const checkpoint_path = get_checkpoint_path({
-          timestamp: old_temp_checkpoint.timestamp,
-          extension_context: params.extension_context
-        })
-        await vscode.workspace.fs.delete(vscode.Uri.file(checkpoint_path), {
-          recursive: true
-        })
-      } catch (error) {
-        Logger.warn({
-          function_name: 'create_checkpoint',
-          message: 'Could not delete old temporary checkpoint file',
-          data: error
-        })
-      }
-      await params.extension_context.workspaceState.update(
-        TEMPORARY_CHECKPOINT_STATE_KEY,
-        undefined
-      )
-    }
     const timestamp = Date.now()
 
     let new_checkpoint: Checkpoint | undefined
@@ -95,7 +69,7 @@ export const create_checkpoint = async (params: {
         dest_dir_path: checkpoint_dir_path,
         exclude_paths: params.exclude_paths,
         override_contents: params.override_contents,
-        workspace_provider: params.workspace_provider
+        workspace_context: params.workspace_context
       })
 
       if (
@@ -153,7 +127,7 @@ export const create_checkpoint = async (params: {
         description: final_description,
         uses_git: snapshot_data.uses_git,
         git_data: snapshot_data.git_data,
-        selected_files: params.workspace_provider.get_all_selected_paths(),
+        selected_files: params.workspace_context.get_all_selected_paths(),
         active_tabs
       }
 

@@ -1,11 +1,11 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 
 export const replace_fragment_symbol = async (params: {
   instructions: string[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): Promise<string[]> => {
   return Promise.all(
     params.instructions.map(async (instruction) => {
@@ -27,7 +27,7 @@ export const replace_fragment_symbol = async (params: {
         try {
           let absolute_path = file_path
           if (!path.isAbsolute(file_path)) {
-            const roots = params.workspace_provider.get_workspace_roots()
+            const roots = params.workspace_context.get_workspace_roots()
             for (const root of roots) {
               const test_path = path.join(root, file_path)
               if (fs.existsSync(test_path)) {
@@ -37,7 +37,7 @@ export const replace_fragment_symbol = async (params: {
 
               if (roots.length > 1) {
                 const workspace_name =
-                  params.workspace_provider.get_workspace_name(root)
+                  params.workspace_context.get_workspace_name(root)
                 const prefix = `${workspace_name}/`
                 const prefix_win = `${workspace_name}\\`
 

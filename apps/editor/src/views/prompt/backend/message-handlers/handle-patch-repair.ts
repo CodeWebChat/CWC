@@ -270,7 +270,7 @@ export const handle_patch_repair = async (params: {
     cli_prompt += `# Task\n\n${patch_repair_task_instructions}`
 
     const invoke_cli_result = await invoke_agentic_cli({
-      workspace_provider: params.prompt_view_provider.workspace_provider,
+      workspace_context: params.prompt_view_provider.workspace_context,
       extension_context: params.prompt_view_provider.extension_context,
       build_prompt: async () => cli_prompt,
       notification_title: 'Patch Repair',
@@ -512,7 +512,7 @@ export const handle_patch_repair = async (params: {
             provider: api_provider,
             model: patch_repair_api_configuration.model,
             reasoning_effort: patch_repair_api_configuration.reasoning_effort,
-            file_path: file_path,
+            file_path,
             file_content: file_state.content,
             instruction: instructions,
             abort_signal: abort_controller.signal,

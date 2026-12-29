@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 
 export const group_files_by_workspace = (
   selected_files: string[]
@@ -31,7 +31,7 @@ export const group_files_by_workspace = (
 export const condense_paths = (params: {
   paths: string[]
   workspace_root: string
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
 }): string[] => {
   const relative_paths = params.paths.map((p) =>
     path.relative(params.workspace_root, p)
@@ -76,7 +76,7 @@ export const condense_paths = (params: {
         const is_directory = fs.lstatSync(abs_entry_path).isDirectory()
 
         const current_workspace_root =
-          params.workspace_provider.get_workspace_root_for_file(
+          params.workspace_context.get_workspace_root_for_file(
             abs_entry_path
           ) || params.workspace_root
         const relative_entry_path = path.relative(
@@ -84,7 +84,7 @@ export const condense_paths = (params: {
           abs_entry_path
         )
         if (
-          params.workspace_provider.is_excluded({
+          params.workspace_context.is_excluded({
             relative_path: is_directory
               ? `${relative_entry_path}/`
               : relative_entry_path,
@@ -95,7 +95,7 @@ export const condense_paths = (params: {
         }
 
         if (
-          params.workspace_provider.is_ignored_by_patterns({
+          params.workspace_context.is_ignored_by_patterns({
             file_path: abs_entry_path,
             is_directory
           })

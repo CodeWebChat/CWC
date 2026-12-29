@@ -1,11 +1,11 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { Logger } from '@shared/utils/logger'
 import { get_imports_for_uri } from '@/utils/get-imports-for-uri'
 
 export const get_referencing_files_for_uris = async (params: {
   uris: vscode.Uri[]
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   ignore_paths: string[]
   progress: vscode.Progress<{ message?: string; increment?: number }>
   token: vscode.CancellationToken
@@ -107,10 +107,8 @@ export const get_referencing_files_for_uris = async (params: {
             const file_path = loc.uri.fsPath
             if (params.ignore_paths.includes(file_path)) continue
             if (
-              params.workspace_provider.get_workspace_root_for_file(
-                file_path
-              ) &&
-              !params.workspace_provider.is_ignored_by_patterns({ file_path })
+              params.workspace_context.get_workspace_root_for_file(file_path) &&
+              !params.workspace_context.is_ignored_by_patterns({ file_path })
             ) {
               if (!file_map.has(file_path)) {
                 let imports = cached_imports.get(file_path)

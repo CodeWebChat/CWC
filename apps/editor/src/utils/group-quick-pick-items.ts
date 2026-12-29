@@ -1,12 +1,12 @@
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 
 export const group_quick_pick_items = <
   T extends vscode.QuickPickItem & { workspace_name?: string }
 >(params: {
   mapped_items: T[]
   is_multi_root: boolean
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   label_prefix?: string
 }): T[] => {
   const quick_pick_items: T[] = []

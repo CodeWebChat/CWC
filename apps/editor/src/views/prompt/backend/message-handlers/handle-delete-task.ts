@@ -100,7 +100,7 @@ export const handle_delete_task = async (
 ): Promise<void> => {
   const broadcast_tasks = (all_data: Record<string, Task[]>) => {
     const workspace_roots =
-      prompt_view_provider.workspace_provider.get_workspace_roots()
+      prompt_view_provider.workspace_context.get_workspace_roots()
     const tasks: Record<string, Task[]> = {}
     for (const root of workspace_roots) {
       tasks[root] = all_data[root] || []

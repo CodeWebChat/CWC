@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { get_all_workspace_files } from '@/context/helpers/get-all-workspace-files'
 import { display_token_count } from '@shared/utils/display-token-count'
 import { t } from '@/i18n'
@@ -12,7 +12,7 @@ import { WebSocketManager } from '@/services/websocket-manager'
 import { get_error_message } from '@/utils/get-error-message'
 
 export const select_clipboard_paths_command = (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext,
   websocket_manager: WebSocketManager
 ) => {
@@ -26,7 +26,7 @@ export const select_clipboard_paths_command = (
           return
         }
 
-        const workspace_roots = workspace_provider.get_workspace_roots()
+        const workspace_roots = workspace_context.get_workspace_roots()
 
         if (workspace_roots.length === 0) {
           vscode.window.showInformationMessage('No workspace is open.')
@@ -34,7 +34,7 @@ export const select_clipboard_paths_command = (
         }
 
         const all_workspace_files = await get_all_workspace_files({
-          workspace_provider
+          workspace_context
         })
 
         const workspaces_with_paths: {
@@ -48,7 +48,7 @@ export const select_clipboard_paths_command = (
           let prefix = ''
 
           if (workspace_roots.length > 1) {
-            const workspace_name = workspace_provider.get_workspace_name(root)
+            const workspace_name = workspace_context.get_workspace_name(root)
             prefix = `${workspace_name}/`
 
             const root_files = workspace_files.filter((f) =>
@@ -81,7 +81,7 @@ export const select_clipboard_paths_command = (
           if (absolute_paths.length > 0) {
             workspaces_with_paths.push({
               root,
-              name: workspace_provider.get_workspace_name(root),
+              name: workspace_context.get_workspace_name(root),
               absolute_paths
             })
           }
@@ -99,7 +99,7 @@ export const select_clipboard_paths_command = (
 
         let absolute_paths: string[] = []
         const final_selected_paths: string[] = []
-        let accumulated_selected_files = workspace_provider.get_selected_files()
+        let accumulated_selected_files = workspace_context.get_selected_files()
         let has_updates = false
 
         while (current_step !== 'finish') {
@@ -179,12 +179,12 @@ export const select_clipboard_paths_command = (
             })[] = await Promise.all(
               absolute_paths.map(async (file_path) => {
                 const token_count =
-                  await workspace_provider.calculate_file_tokens(file_path)
+                  await workspace_context.calculate_file_tokens(file_path)
 
                 const formatted_token_count = display_token_count(token_count)
 
                 const root =
-                  workspace_provider.get_workspace_root_for_file(file_path)
+                  workspace_context.get_workspace_root_for_file(file_path)
                 const relative_path = root
                   ? path.relative(root, file_path)
                   : file_path
@@ -193,7 +193,7 @@ export const select_clipboard_paths_command = (
 
                 if (root && workspace_roots.length > 1) {
                   const workspace_name =
-                    workspace_provider.get_workspace_name(root)
+                    workspace_context.get_workspace_name(root)
                   display_dir = display_dir
                     ? `${workspace_name}/${display_dir}`
                     : workspace_name
@@ -205,7 +205,7 @@ export const select_clipboard_paths_command = (
                     ? `${formatted_token_count} · ${display_dir}`
                     : formatted_token_count,
                   file_path,
-                  token_count: token_count,
+                  token_count,
                   buttons: [
                     {
                       iconPath: new vscode.ThemeIcon('go-to-file'),
@@ -342,7 +342,7 @@ export const select_clipboard_paths_command = (
                 const search_result = await search_files({
                   get_files: async () =>
                     current_selected_items.map((i) => i.file_path),
-                  workspace_provider,
+                  workspace_context,
                   extension_context,
                   websocket_manager,
                   show_back_button: true
@@ -407,9 +407,7 @@ export const select_clipboard_paths_command = (
         }
 
         if (has_updates) {
-          await workspace_provider.set_selected_files(
-            accumulated_selected_files
-          )
+          await workspace_context.set_selected_files(accumulated_selected_files)
 
           vscode.window.showInformationMessage(
             t('common.success.context-updated')

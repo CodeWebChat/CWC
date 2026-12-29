@@ -83,6 +83,12 @@ export const checkpoints_cleanup = async (
   }
 }
 
+const checkpoints_changed_emitter = new vscode.EventEmitter<void>()
+export const on_did_change_checkpoints = checkpoints_changed_emitter.event
+export const notify_checkpoints_changed = () => {
+  checkpoints_changed_emitter.fire()
+}
+
 export const save_checkpoints_metadata = async (params: {
   extension_context: vscode.ExtensionContext
   checkpoints: Checkpoint[]
@@ -98,6 +104,7 @@ export const save_checkpoints_metadata = async (params: {
       new TextEncoder().encode(JSON.stringify(params.checkpoints, null, 2))
     )
     await vscode.workspace.fs.rename(temp_uri, uri, { overwrite: true })
+    notify_checkpoints_changed()
   } catch (error) {
     Logger.error({
       function_name: 'save_checkpoints_metadata',

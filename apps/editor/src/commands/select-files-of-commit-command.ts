@@ -2,7 +2,7 @@ import { execFileSync } from 'child_process'
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '../context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { GIT_LOG_SINCE_DURATION } from '../constants/values'
 import { get_git_repository } from '@/utils/git-repository-utils'
 import { Logger } from '@shared/utils/logger'
@@ -16,7 +16,7 @@ import { get_error_message } from '@/utils/get-error-message'
 import { is_valid_git_branch_name } from '@/utils/is-valid-git-branch-name'
 
 export const select_files_of_commit_command = (
-  workspace_provider: WorkspaceProvider,
+  workspace_context: WorkspaceContext,
   extension_context: vscode.ExtensionContext,
   websocket_manager: WebSocketManager
 ): vscode.Disposable => {
@@ -352,14 +352,14 @@ export const select_files_of_commit_command = (
 
             // Inner loop for file selection
             while (true) {
-              const currently_selected = workspace_provider.get_selected_files()
+              const currently_selected = workspace_context.get_selected_files()
               const currently_selected_set = new Set(currently_selected)
 
               const create_items = async (files: typeof valid_normal_files) => {
                 return await Promise.all(
                   files.map(async (f) => {
                     const token_count =
-                      await workspace_provider.calculate_file_tokens(
+                      await workspace_context.calculate_file_tokens(
                         f.absolute_path
                       )
                     const formatted_token_count =
@@ -517,7 +517,7 @@ export const select_files_of_commit_command = (
 
                       const result = await show_parent_folder_quick_pick({
                         file_path: e.item.file_path,
-                        workspace_provider
+                        workspace_context
                       })
 
                       is_showing_folder_quick_pick = false
@@ -533,7 +533,7 @@ export const select_files_of_commit_command = (
 
                         if (result === 'added') {
                           const selected_files =
-                            workspace_provider.get_selected_files()
+                            workspace_context.get_selected_files()
                           current_selected = current_items.filter(
                             (item: any) =>
                               (item.file_path &&
@@ -589,7 +589,7 @@ export const select_files_of_commit_command = (
                 const search_result = await search_files({
                   get_files: async () =>
                     current_selected_items.map((i) => i.file_path),
-                  workspace_provider,
+                  workspace_context,
                   extension_context,
                   websocket_manager,
                   show_back_button: true
@@ -642,7 +642,7 @@ export const select_files_of_commit_command = (
                 ...new Set([...currently_selected, ...selected_paths])
               ]
 
-              await workspace_provider.set_selected_files(paths_to_apply)
+              await workspace_context.set_selected_files(paths_to_apply)
 
               const action = await vscode.window.showInformationMessage(
                 t('common.success.context-updated'),

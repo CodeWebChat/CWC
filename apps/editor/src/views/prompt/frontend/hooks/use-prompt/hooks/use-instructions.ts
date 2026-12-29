@@ -37,7 +37,7 @@ export const use_instructions = (
       post_message(vscode, {
         command: 'SAVE_INSTRUCTIONS',
         instruction: new_state,
-        prompt_type: prompt_type
+        prompt_type
       })
     }
 

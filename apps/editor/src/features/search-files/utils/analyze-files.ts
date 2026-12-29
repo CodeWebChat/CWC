@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
-import { WorkspaceProvider } from '@/context/providers/workspace/workspace-provider'
+import { WorkspaceContext } from '@/context/workspace-context'
 import { shrink_file } from './shrink-file'
 import { t } from '@/i18n'
 import { normalize_path } from '@/utils/normalize-path'
@@ -21,7 +21,7 @@ export interface FileAnalysisResult {
 }
 
 export const analyze_files = async (params: {
-  workspace_provider: WorkspaceProvider
+  workspace_context: WorkspaceContext
   files: string[]
   get_file_content?: (file_path: string) => Promise<string | undefined>
 }): Promise<FileAnalysisResult> => {
@@ -30,7 +30,7 @@ export const analyze_files = async (params: {
   const files_data: FileData[] = []
 
   const multiple_roots =
-    params.workspace_provider.get_workspace_roots().length > 1
+    params.workspace_context.get_workspace_roots().length > 1
 
   await vscode.window.withProgress(
     {
@@ -41,8 +41,8 @@ export const analyze_files = async (params: {
       for (const file_path of params.files) {
         try {
           const file_full_tokens =
-            params.workspace_provider.get_cached_token_count(file_path) ??
-            (await params.workspace_provider.calculate_file_tokens(file_path))
+            params.workspace_context.get_cached_token_count(file_path) ??
+            (await params.workspace_context.calculate_file_tokens(file_path))
           full_tokens += file_full_tokens
 
           let content: string | undefined
@@ -60,7 +60,7 @@ export const analyze_files = async (params: {
             content = buffer.toString('utf8')
           }
 
-          const range = params.workspace_provider.get_range(file_path)
+          const range = params.workspace_context.get_range(file_path)
           if (range) {
             content = apply_range_to_content({ content, range_string: range })
           }
@@ -69,14 +69,14 @@ export const analyze_files = async (params: {
 
           let display_path = normalize_path(file_path)
           const workspace_root =
-            params.workspace_provider.get_workspace_root_for_file(file_path)
+            params.workspace_context.get_workspace_root_for_file(file_path)
           if (workspace_root) {
             const relative_path = normalize_path(
               path.relative(workspace_root, file_path)
             )
             if (multiple_roots) {
               const workspace_name =
-                params.workspace_provider.get_workspace_name(workspace_root)
+                params.workspace_context.get_workspace_name(workspace_root)
               display_path = `${workspace_name}/${relative_path}`
             } else {
               display_path = relative_path
