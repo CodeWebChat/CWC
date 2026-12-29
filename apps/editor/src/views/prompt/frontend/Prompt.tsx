@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { Main } from './Main'
 import { Button as UiButton } from '@ui/components/editor/common/Button'
 import { Page as UiPage } from '@ui/components/editor/prompt-view/Page'
@@ -165,18 +165,6 @@ export const Prompt = () => {
     set_is_code_review_ongoing_modal_visible
   } = use_modal_manager()
 
-  const [is_home_header_hidden, set_is_home_header_hidden] = useState(false)
-  const [has_home_header_transition, set_has_home_header_transition] =
-    useState(false)
-
-  const handle_home_header_visibility_change = useCallback(
-    (is_hidden: boolean, has_transition: boolean) => {
-      set_is_home_header_hidden(is_hidden)
-      set_has_home_header_transition(has_transition)
-    },
-    []
-  )
-
   const handle_review_action_click = useCallback(() => {
     post_message(vscode, {
       command: 'EXECUTE_COMMAND',
@@ -299,15 +287,7 @@ export const Prompt = () => {
             [styles['slot--hidden']]: is_main_slot_hidden
           })}
         >
-          <Layout
-            is_home_active={active_view === 'home'}
-            is_header_actions_hidden={
-              active_view === 'home' && is_home_header_hidden
-            }
-            has_header_actions_transition={
-              active_view === 'home' && has_home_header_transition
-            }
-          >
+          <Layout is_home_active={active_view === 'home'}>
             <div
               className={cn(styles.content, {
                 [styles['content--hidden']]: active_view !== 'main'
@@ -462,9 +442,6 @@ export const Prompt = () => {
                 }
                 on_selected_history_item_change={
                   set_selected_history_item_created_at
-                }
-                on_header_visibility_change={
-                  handle_home_header_visibility_change
                 }
               />
             </div>

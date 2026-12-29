@@ -297,8 +297,6 @@ export const Header: React.FC<Props> = (props) => {
           />
         )}
       </div>
-
-      {!props.is_landscape && <div className={styles.header__right} />}
     </div>
   )
 }

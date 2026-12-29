@@ -15,8 +15,10 @@ type Props = {
 
 export const Footer: React.FC<Props> = (props) => {
   const {
+    can_undo,
     has_git_repository,
     has_changes_to_commit,
+    on_undo_click,
     on_commit_click,
     on_review_click,
     on_run_agent_click
@@ -114,13 +116,20 @@ export const Footer: React.FC<Props> = (props) => {
       <div className={styles.footer__actions}>
         <CompactableActionButton
           is_compact={compact_step >= 1}
+          on_click={on_undo_click}
+          disabled={!can_undo}
+          codicon="discard"
+          label={t('footer.action.undo')}
+        />
+        <CompactableActionButton
+          is_compact={compact_step >= 2}
           on_click={on_commit_click}
           disabled={!has_changes_to_commit}
           codicon="git-pull-request-comment"
           label={t('footer.action.commit-changes')}
         />
         <CompactableActionButton
-          is_compact={compact_step >= 2}
+          is_compact={compact_step >= 3}
           on_click={on_run_agent_click}
           codicon="terminal"
           label={t('footer.action.run-agent')}

@@ -1,22 +1,4 @@
 export const layout = {
-  'layout.undo': {
-    en: 'Undo',
-    pl: 'Cofnij',
-    'zh-cn': '撤销',
-    ja: '元に戻す',
-    'zh-tw': '復原',
-    de: 'Rückgängig',
-    es: 'Deshacer',
-    fr: 'Annuler',
-    'pt-br': 'Desfazer',
-    ru: 'Отменить',
-    ko: '실행 취소',
-    it: 'Annulla',
-    tr: 'Geri Al',
-    cs: 'Zpět',
-    hu: 'Visszavonás',
-    bg: 'Отмяна'
-  },
   'layout.new-code-review': {
     en: 'New code review',
     pl: 'Nowy przegląd kodu',

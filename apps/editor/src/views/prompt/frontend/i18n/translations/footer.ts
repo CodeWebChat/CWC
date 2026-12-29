@@ -53,6 +53,24 @@ export const footer = {
     hu: 'Vegyél részt',
     bg: 'Включете се'
   },
+  'footer.action.undo': {
+    en: 'Undo',
+    pl: 'Cofnij',
+    'zh-cn': '撤销',
+    ja: '元に戻す',
+    'zh-tw': '復原',
+    de: 'Rückgängig',
+    es: 'Deshacer',
+    fr: 'Annuler',
+    'pt-br': 'Desfazer',
+    ru: 'Отменить',
+    ko: '실행 취소',
+    it: 'Annulla',
+    tr: 'Geri Al',
+    cs: 'Zpět',
+    hu: 'Visszavonás',
+    bg: 'Отмяна'
+  },
   'footer.action.commit-changes': {
     en: 'Commit Changes',
     pl: 'Zakomituj zmiany',

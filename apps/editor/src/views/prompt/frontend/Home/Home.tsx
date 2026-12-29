@@ -41,10 +41,6 @@ type Props = {
   on_code_review_list_item_remove: (created_at: number) => void
   selected_history_item_created_at?: number
   on_selected_history_item_change: (created_at: number) => void
-  on_header_visibility_change?: (
-    is_hidden: boolean,
-    has_transition: boolean
-  ) => void
 }
 
 export const Home: React.FC<Props> = (props) => {
@@ -59,17 +55,6 @@ export const Home: React.FC<Props> = (props) => {
     handle_scroll,
     handle_transition_end
   } = use_has_scrolled_past_target_button(props.is_active, is_landscape)
-
-  useEffect(() => {
-    props.on_header_visibility_change?.(
-      has_scrolled_past_target_button,
-      has_sticky_transition
-    )
-  }, [
-    has_scrolled_past_target_button,
-    has_sticky_transition,
-    props.on_header_visibility_change
-  ])
 
   const { is_alt_pressed, clear_keys } = use_keyboard_shortcuts({
     is_active: props.is_active,
