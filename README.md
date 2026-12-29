@@ -73,14 +73,14 @@ Attached files ordered with the most recently modified ones last, followed by ta
 <details>
 <summary><strong>Zero context bloat</strong></summary>
 
-When refining instructions, old ones are not dragged in a session of an excessive reasoning and lower accuracy.
+When refining instructions, old ones are not dragged in a session, avoiding long thinking times and lower accuracy.
 
 </details>
 
 <details>
 <summary><strong>Effective steering</strong></summary>
 
-Selecting reference files guides the model to predictable outputs without the need for custom skills.
+Selecting reference files guides the model to predictable outputs without unnecessary back-and-forths.
 
 </details>
 
