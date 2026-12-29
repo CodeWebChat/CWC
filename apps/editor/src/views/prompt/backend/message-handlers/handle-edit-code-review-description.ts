@@ -4,7 +4,8 @@ import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 
 export const handle_edit_code_review_description = async (
   prompt_view_provider: PromptViewProvider,
-  message: EditCodeReviewDescriptionMessage
+  message: EditCodeReviewDescriptionMessage,
+  options?: { is_generated?: boolean }
 ): Promise<void> => {
   const trimmed = message.value.trim()
   const simplified_instructions = message.instructions
@@ -32,6 +33,7 @@ export const handle_edit_code_review_description = async (
 
   prompt_view_provider.send_message({
     command: 'CODE_REVIEW_DESCRIPTION_UPDATED',
-    code_review_description
+    code_review_description,
+    is_generated: options?.is_generated
   })
 }

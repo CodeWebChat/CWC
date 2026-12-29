@@ -10,6 +10,7 @@ export type PageAction = {
   disabled?: boolean
   title?: string
   is_focused?: boolean
+  focus_key?: number
 }
 
 type Props = {
@@ -52,6 +53,7 @@ const PageActionButton: React.FC<{
         disabled={action.disabled}
         aria_label={action.title}
         is_focused={!is_disabled && action.is_focused}
+        focus_key={action.focus_key}
       />
       {action.title && is_hovered && !is_disabled && (
         <Tooltip

@@ -1005,6 +1005,7 @@ export interface CodeReviewStartedMessage extends BaseMessage {
 export interface CodeReviewDescriptionUpdatedMessage extends BaseMessage {
   command: 'CODE_REVIEW_DESCRIPTION_UPDATED'
   code_review_description?: string
+  is_generated?: boolean
 }
 
 export interface CodeReviewFinishedMessage extends BaseMessage {

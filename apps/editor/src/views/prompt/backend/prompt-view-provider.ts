@@ -789,12 +789,16 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   }
 
   async apply_code_review_description(description: string): Promise<void> {
-    await handlers.handle_edit_code_review_description(this, {
-      command: 'EDIT_CODE_REVIEW_DESCRIPTION',
-      value: description,
-      instructions: this.active_code_review_context?.instructions,
-      created_at: this.active_code_review_context?.created_at
-    })
+    await handlers.handle_edit_code_review_description(
+      this,
+      {
+        command: 'EDIT_CODE_REVIEW_DESCRIPTION',
+        value: description,
+        instructions: this.active_code_review_context?.instructions,
+        created_at: this.active_code_review_context?.created_at
+      },
+      { is_generated: true }
+    )
   }
 
   async handle_clipboard_code_review_description(params: {

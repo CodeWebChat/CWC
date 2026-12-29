@@ -30,6 +30,7 @@ export const use_code_review_manager = (vscode: any) => {
   const [is_started_from_empty_state, set_is_started_from_empty_state] =
     useState<boolean>(false)
   const [is_keep_focused, set_is_keep_focused] = useState<boolean>(false)
+  const [keep_focus_key, set_keep_focus_key] = useState<number>(0)
   const [is_keeping, set_is_keeping] = useState<boolean>(false)
 
   const has_changes_to_review = !!items_in_code_review?.some(
@@ -42,12 +43,17 @@ export const use_code_review_manager = (vscode: any) => {
     items_in_code_review.some((f) => f.type === 'file' && f.is_applying)
 
   useEffect(() => {
-    if (
-      is_keeping ||
-      is_keep_disabled ||
-      !has_changes_to_review ||
-      is_started_from_empty_state
-    ) {
+    if (is_keeping || is_keep_disabled || !has_changes_to_review) {
+      set_is_keep_focused(false)
+      return
+    }
+
+    if (keep_focus_key > 0) {
+      set_is_keep_focused(true)
+      return
+    }
+
+    if (is_started_from_empty_state) {
       set_is_keep_focused(false)
       return
     }
@@ -60,7 +66,8 @@ export const use_code_review_manager = (vscode: any) => {
     is_keeping,
     is_keep_disabled,
     has_changes_to_review,
-    is_started_from_empty_state
+    is_started_from_empty_state,
+    keep_focus_key
   ])
 
   const handle_discard_user_changes_in_code_review = (file: {
@@ -115,6 +122,7 @@ export const use_code_review_manager = (vscode: any) => {
         set_is_started_from_empty_state(
           !message.items.some((f) => f.type === 'file')
         )
+        set_keep_focus_key(0)
         set_is_keeping(false)
       } else if (message.command === 'UPDATE_FILE_IN_CODE_REVIEW') {
         set_items_in_code_review((current_items) => {
@@ -188,6 +196,9 @@ export const use_code_review_manager = (vscode: any) => {
         })
       } else if (message.command === 'CODE_REVIEW_DESCRIPTION_UPDATED') {
         set_code_review_description(message.code_review_description)
+        if (message.is_generated) {
+          set_keep_focus_key((k) => k + 1)
+        }
       } else if (message.command === 'CODE_REVIEW_FINISHED') {
         set_items_in_code_review(undefined)
         set_instructions(undefined)
@@ -199,6 +210,7 @@ export const use_code_review_manager = (vscode: any) => {
         set_is_from_agentic_cli(false)
         set_is_from_code_review_command(false)
         set_is_started_from_empty_state(false)
+        set_keep_focus_key(0)
         set_is_keeping(false)
       }
     }
@@ -223,6 +235,7 @@ export const use_code_review_manager = (vscode: any) => {
     has_changes_to_review,
     is_keep_disabled,
     is_keep_focused,
+    keep_focus_key,
     is_keeping,
     set_is_keeping
   }

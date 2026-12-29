@@ -15,6 +15,7 @@ type Props = {
   style?: React.CSSProperties
   disabled?: boolean
   is_focused?: boolean
+  focus_key?: number
 }
 
 export const IconButton: React.FC<Props> = (props) => {
@@ -34,7 +35,7 @@ export const IconButton: React.FC<Props> = (props) => {
       }, 10)
       return () => clearInterval(interval)
     }
-  }, [props.is_focused, props.disabled])
+  }, [props.is_focused, props.disabled, props.focus_key])
 
   const icon_element = (
     <span className={styles['icon-wrapper']}>

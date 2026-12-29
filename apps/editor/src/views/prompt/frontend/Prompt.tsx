@@ -106,6 +106,7 @@ export const Prompt = () => {
     has_changes_to_review,
     is_keep_disabled,
     is_keep_focused,
+    keep_focus_key,
     is_keeping,
     set_is_keeping
   } = use_code_review_manager(vscode)
@@ -660,6 +661,7 @@ export const Prompt = () => {
                         title: t('code-review.keep-changes'),
                         disabled: is_keep_disabled,
                         is_focused: is_keep_focused,
+                        focus_key: keep_focus_key,
                         on_click: () => {
                           if (is_keeping) return
                           set_is_keeping(true)
