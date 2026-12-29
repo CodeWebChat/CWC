@@ -46,10 +46,9 @@ export const create_discard_user_changes_action = (
         ? undefined
         : 'new'
     }
+    file_to_discard.reviewable_file.is_checked = true
     file_to_discard.reviewable_file.content = proposed
-    if (file_to_discard.content_to_restore !== undefined) {
-      file_to_discard.content_to_restore = proposed
-    }
+    file_to_discard.content_to_restore = undefined
 
     const diff_stats = get_diff_stats({
       original_content: file_to_discard.original_content,

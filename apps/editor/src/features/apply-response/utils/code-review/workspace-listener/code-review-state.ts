@@ -224,10 +224,16 @@ export const create_code_review_state = (params: {
 
   const mark_existing_file_deleted = (pf: PreparedFile) => {
     if (
+      pf.reviewable_file.is_checked &&
       pf.reviewable_file.file_state === 'deleted' &&
       pf.reviewable_file.content === ''
     ) {
       return
+    }
+
+    if (!pf.reviewable_file.is_checked) {
+      pf.reviewable_file.is_checked = true
+      pf.content_to_restore = undefined
     }
 
     pf.reviewable_file.file_state = 'deleted'

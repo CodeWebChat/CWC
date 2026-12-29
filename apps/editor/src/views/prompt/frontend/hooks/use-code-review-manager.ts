@@ -132,7 +132,6 @@ export const use_code_review_manager = (vscode: any) => {
             if (existing_item.type === 'file') {
               new_items[existing_file_index] = {
                 ...message.file,
-                is_checked: existing_item.is_checked,
                 is_applying: existing_item.is_applying,
                 apply_status: existing_item.apply_status,
                 apply_progress: existing_item.apply_progress,

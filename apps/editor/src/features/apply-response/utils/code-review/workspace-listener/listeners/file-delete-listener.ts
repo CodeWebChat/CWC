@@ -135,6 +135,12 @@ const register_did_delete_listener = (
 
         if (existing) {
           ctx.deleted_files_content_cache.delete(deleted_file_path)
+          if (
+            !existing.reviewable_file.is_checked &&
+            existing.reviewable_file.file_state === 'new'
+          ) {
+            return
+          }
           ctx.state.mark_existing_file_deleted(existing)
           return
         }

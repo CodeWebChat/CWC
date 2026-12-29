@@ -55,6 +55,7 @@ export const enqueue_create_single_file = (
 
     if (existing) {
       if (
+        existing.reviewable_file.is_checked &&
         existing.reviewable_file.file_state !== 'deleted' &&
         !options?.allow_overwrite_existing
       ) {
@@ -77,6 +78,7 @@ export const enqueue_create_single_file = (
       ) {
         return
       }
+      const prev_is_checked = existing.reviewable_file.is_checked
       const prev_file_state = existing.reviewable_file.file_state
       if (existing.reviewable_file.file_state === 'deleted') {
         existing.reviewable_file.file_state = existing.file_exists
@@ -88,6 +90,7 @@ export const enqueue_create_single_file = (
         new_content
       })
       if (
+        prev_is_checked &&
         prev_file_state === existing.reviewable_file.file_state &&
         existing.reviewable_file.lines_added === diff_stats.lines_added &&
         existing.reviewable_file.lines_removed === diff_stats.lines_removed &&
@@ -95,11 +98,13 @@ export const enqueue_create_single_file = (
       ) {
         return
       }
+      if (!existing.reviewable_file.is_checked) {
+        existing.reviewable_file.is_checked = true
+        existing.content_to_restore = undefined
+      }
       existing.reviewable_file.lines_added = diff_stats.lines_added
       existing.reviewable_file.lines_removed = diff_stats.lines_removed
-      if (existing.reviewable_file.is_checked) {
-        existing.reviewable_file.content = new_content
-      }
+      existing.reviewable_file.content = new_content
       ctx.state.sync_or_remove_file(existing.reviewable_file)
       return
     }

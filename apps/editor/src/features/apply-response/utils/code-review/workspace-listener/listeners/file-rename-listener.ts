@@ -190,6 +190,8 @@ const handle_rename_onto_baseline_entry = async (params: {
     duplicate_at_new
   } = params
 
+  duplicate_at_new.reviewable_file.is_checked = true
+  duplicate_at_new.content_to_restore = undefined
   duplicate_at_new.reviewable_file.file_state = undefined
   duplicate_at_new.reviewable_file.content = new_content
   const restored_diff_stats = get_diff_stats({
@@ -345,6 +347,8 @@ const handle_tracked_file_rename = async (params: {
   existing.sanitized_path = new_uri.fsPath
   existing.original_uri = create_original_uri(new_uri.fsPath)
   existing.file_exists = false
+  existing.content_to_restore = undefined
+  existing.reviewable_file.is_checked = true
   existing.reviewable_file.file_path = new_relative
   existing.reviewable_file.workspace_name = new_workspace_folder.name
   existing.reviewable_file.file_state = 'new'
