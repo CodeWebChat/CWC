@@ -68,8 +68,7 @@ export const create_checkpoint = async (params: {
       const snapshot_data = await create_workspace_snapshot({
         dest_dir_path: checkpoint_dir_path,
         exclude_paths: params.exclude_paths,
-        override_contents: params.override_contents,
-        workspace_context: params.workspace_context
+        override_contents: params.override_contents
       })
 
       if (

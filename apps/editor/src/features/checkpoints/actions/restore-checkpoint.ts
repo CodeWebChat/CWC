@@ -8,9 +8,13 @@ import {
 import { WorkspaceContext } from '@/context/workspace-context'
 import type { Checkpoint } from '../types'
 import { create_checkpoint } from './create-checkpoint'
+import { delete_checkpoint } from './delete-checkpoint'
 import { get_checkpoints } from './get-checkpoints'
 import { get_checkpoint_path } from '../utils'
-import { restore_workspace_snapshot } from '@/utils/workspace-snapshot'
+import {
+  restore_workspace_snapshot,
+  validate_workspace_snapshot_restore
+} from '@/utils/workspace-snapshot'
 import { has_git_repository } from '@/utils/git-utils'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import {
@@ -35,7 +39,7 @@ export const restore_checkpoint = async (params: {
 }) => {
   const workspace_folders = vscode.workspace.workspaceFolders
   if (!workspace_folders || !(await has_git_repository(workspace_folders))) {
-    return
+    return false
   }
 
   const operation_in_progress =
@@ -46,12 +50,12 @@ export const restore_checkpoint = async (params: {
     vscode.window.showWarningMessage(
       t('feature.checkpoints.warning.operation-in-progress')
     )
-    return
+    return false
   }
 
-  const main_task = async (
-    progress: vscode.Progress<{ message?: string; increment?: number }>
-  ) => {
+  let is_complete = true
+
+  const main_task = async () => {
     if (params.prompt_view_provider.code_review_switch_choice_resolver) {
       params.prompt_view_provider.code_review_switch_choice_resolver(undefined)
     }
@@ -59,21 +63,16 @@ export const restore_checkpoint = async (params: {
 
     params.workspace_context.pause_file_watcher()
     try {
-      if (
-        params.checkpoint.trigger === 'code-reviewed' &&
-        params.checkpoint.description
-      ) {
-        CommitMessageDetails.remove({
-          extension_context: params.extension_context,
-          code_review_description: params.checkpoint.description
-        })
-      }
-
       const open_files = (params.checkpoint.active_tabs ?? []).map((tab) => ({
         uri: vscode.Uri.parse(tab.uri),
         viewColumn: tab.view_column as vscode.ViewColumn,
         isActive: tab.is_active && tab.is_group_active
       }))
+
+      const checkpoint_dir_path = get_checkpoint_path({
+        timestamp: params.checkpoint.timestamp,
+        extension_context: params.extension_context
+      })
 
       if (!params.options?.skip_confirmation) {
         const checkpoints = await get_checkpoints(params.extension_context)
@@ -81,12 +80,47 @@ export const restore_checkpoint = async (params: {
           checkpoints.length > 0 &&
           checkpoints[0].trigger !== 'before-checkpoint-restored'
         ) {
-          await create_checkpoint({
+          let target_folder_keys: string[]
+          try {
+            target_folder_keys = await validate_workspace_snapshot_restore({
+              source_dir_path: checkpoint_dir_path,
+              snapshot_data: {
+                uses_git: params.checkpoint.uses_git ?? false,
+                git_data: params.checkpoint.git_data
+              }
+            })
+          } catch (err) {
+            vscode.window.showErrorMessage(
+              t('feature.checkpoints.error.restore-failed', {
+                error: get_error_message(err)
+              })
+            )
+            throw err
+          }
+
+          const backup = await create_checkpoint({
             workspace_context: params.workspace_context,
             extension_context: params.extension_context,
             prompt_view_provider: params.prompt_view_provider,
             trigger: 'before-checkpoint-restored'
           })
+          const is_incomplete = target_folder_keys.some(
+            (key) => !backup?.git_data?.[key]
+          )
+          if (!backup || is_incomplete) {
+            if (backup) {
+              await delete_checkpoint({
+                extension_context: params.extension_context,
+                checkpoint_to_delete: backup,
+                prompt_view_provider: params.prompt_view_provider
+              })
+            }
+            const error = t('feature.checkpoints.error.backup-not-created')
+            vscode.window.showErrorMessage(
+              t('feature.checkpoints.error.restore-failed', { error })
+            )
+            throw new Error(error)
+          }
         }
       }
 
@@ -96,20 +130,23 @@ export const restore_checkpoint = async (params: {
           Date.now()
         )
 
-        const checkpoint_dir_path = get_checkpoint_path({
-          timestamp: params.checkpoint.timestamp,
-          extension_context: params.extension_context
-        })
-
-        await restore_workspace_snapshot({
+        is_complete = await restore_workspace_snapshot({
           source_dir_path: checkpoint_dir_path,
           snapshot_data: {
             uses_git: params.checkpoint.uses_git ?? false,
             git_data: params.checkpoint.git_data
-          },
-          workspace_context: params.workspace_context,
-          progress
+          }
         })
+
+        if (
+          params.checkpoint.trigger === 'code-reviewed' &&
+          params.checkpoint.description
+        ) {
+          CommitMessageDetails.remove({
+            extension_context: params.extension_context,
+            code_review_description: params.checkpoint.description
+          })
+        }
 
         let loaded_history: CodeReviewListItem[] = []
         try {
@@ -290,7 +327,7 @@ export const restore_checkpoint = async (params: {
 
   try {
     if (params.options?.hide_notification) {
-      await main_task({ report: () => {} })
+      await main_task()
     } else {
       await vscode.window.withProgress(
         {
@@ -302,12 +339,14 @@ export const restore_checkpoint = async (params: {
       )
     }
   } catch {
-    return
+    return false
   }
 
-  if (!params.options?.hide_notification) {
+  if (is_complete && !params.options?.hide_notification) {
     vscode.window.showInformationMessage(
       t('feature.checkpoints.success.restored')
     )
   }
+
+  return is_complete
 }

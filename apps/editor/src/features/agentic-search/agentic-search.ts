@@ -30,7 +30,11 @@ import {
   delete_checkpoint,
   restore_checkpoint
 } from '@/features/checkpoints/actions'
-import { get_checkpoint_path } from '@/features/checkpoints/utils'
+import {
+  get_checkpoint_path,
+  load_checkpoints_metadata,
+  save_checkpoints_metadata
+} from '@/features/checkpoints/utils'
 import { Checkpoint } from '@/features/checkpoints/types'
 import { has_workspace_snapshot_changed } from '@/utils/workspace-snapshot'
 
@@ -330,6 +334,7 @@ export const agentic_search = async (params: {
       })
     } finally {
       if (snapshot_checkpoint) {
+        let can_delete_snapshot = false
         try {
           const checkpoint_dir_path = get_checkpoint_path({
             timestamp: snapshot_checkpoint.timestamp,
@@ -340,19 +345,18 @@ export const agentic_search = async (params: {
             snapshot_data: {
               uses_git: snapshot_checkpoint.uses_git ?? false,
               git_data: snapshot_checkpoint.git_data
-            },
-            workspace_context: params.workspace_context
+            }
           })
 
-          if (has_changed) {
-            await restore_checkpoint({
+          can_delete_snapshot =
+            !has_changed ||
+            (await restore_checkpoint({
               checkpoint: snapshot_checkpoint,
               workspace_context: params.workspace_context,
               extension_context: params.extension_context,
               prompt_view_provider: params.prompt_view_provider,
               options: { skip_confirmation: true, hide_notification: true }
-            })
-          }
+            }))
         } catch (err) {
           Logger.error({
             function_name: 'agentic_search',
@@ -360,14 +364,37 @@ export const agentic_search = async (params: {
             data: err
           })
         } finally {
-          try {
-            await delete_checkpoint({
-              extension_context: params.extension_context,
-              checkpoint_to_delete: snapshot_checkpoint,
-              prompt_view_provider: params.prompt_view_provider
-            })
-          } catch {
-            // Ignore
+          if (can_delete_snapshot) {
+            try {
+              await delete_checkpoint({
+                extension_context: params.extension_context,
+                checkpoint_to_delete: snapshot_checkpoint,
+                prompt_view_provider: params.prompt_view_provider
+              })
+            } catch {
+              // Ignore
+            }
+          } else {
+            try {
+              const checkpoints = await load_checkpoints_metadata(
+                params.extension_context
+              )
+              const updated_checkpoints = checkpoints.map((c) =>
+                c.timestamp === snapshot_checkpoint!.timestamp
+                  ? { ...c, trigger: 'manual' as const }
+                  : c
+              )
+              await save_checkpoints_metadata({
+                extension_context: params.extension_context,
+                checkpoints: updated_checkpoints
+              })
+            } catch (err) {
+              Logger.error({
+                function_name: 'agentic_search',
+                message: 'Failed to preserve snapshot checkpoint',
+                data: err
+              })
+            }
           }
         }
       }
