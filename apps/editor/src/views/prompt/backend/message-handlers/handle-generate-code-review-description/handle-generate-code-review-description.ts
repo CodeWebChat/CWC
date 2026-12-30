@@ -571,7 +571,7 @@ export const handle_generate_code_review_description = async (
         response_text = strip_wrapping_quotes(response_text)
 
         if (!response_text.trim()) {
-          vscode.window.showInformationMessage(
+          vscode.window.showWarningMessage(
             t('command.generate-commit-message-command.info.empty-response')
           )
           current_action = undefined
@@ -628,7 +628,7 @@ export const handle_generate_code_review_description = async (
             continue
           } else {
             if (error_msg === 'API returned an empty response') {
-              vscode.window.showInformationMessage(
+              vscode.window.showWarningMessage(
                 t('command.generate-commit-message-command.info.empty-response')
               )
             }

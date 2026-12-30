@@ -307,14 +307,19 @@
         "icon": "$(history)"
       },
       {
-        "command": "codeWebChat.checkpointsView.star",
-        "title": "%codeWebChat.checkpointsView.star.title%",
+        "command": "codeWebChat.checkpointsView.setDefaultIcon",
+        "title": "%codeWebChat.checkpointsView.changeIcon.title%",
+        "icon": "$(circle-large)"
+      },
+      {
+        "command": "codeWebChat.checkpointsView.setStarIcon",
+        "title": "%codeWebChat.checkpointsView.changeIcon.title%",
         "icon": "$(star-empty)"
       },
       {
-        "command": "codeWebChat.checkpointsView.unstar",
-        "title": "%codeWebChat.checkpointsView.unstar.title%",
-        "icon": "$(star-full)"
+        "command": "codeWebChat.checkpointsView.setHeartIcon",
+        "title": "%codeWebChat.checkpointsView.changeIcon.title%",
+        "icon": "$(heart)"
       },
       {
         "command": "codeWebChat.checkpointsView.editDescription",
@@ -662,11 +667,15 @@
           "when": "false"
         },
         {
-          "command": "codeWebChat.checkpointsView.star",
+          "command": "codeWebChat.checkpointsView.setDefaultIcon",
           "when": "false"
         },
         {
-          "command": "codeWebChat.checkpointsView.unstar",
+          "command": "codeWebChat.checkpointsView.setStarIcon",
+          "when": "false"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.setHeartIcon",
           "when": "false"
         },
         {
@@ -1007,47 +1016,57 @@
         },
         {
           "command": "codeWebChat.checkpointsView.editDescription",
-          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointManual || viewItem == checkpointManualStar || viewItem == checkpointManualHeart)",
           "group": "inline@1"
         },
         {
-          "command": "codeWebChat.checkpointsView.star",
+          "command": "codeWebChat.checkpointsView.setStarIcon",
           "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointManual)",
           "group": "inline@2"
         },
         {
-          "command": "codeWebChat.checkpointsView.unstar",
-          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointStarred || viewItem == checkpointManualStarred)",
+          "command": "codeWebChat.checkpointsView.setHeartIcon",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointStar || viewItem == checkpointManualStar)",
+          "group": "inline@2"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.setDefaultIcon",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointHeart || viewItem == checkpointManualHeart)",
           "group": "inline@2"
         },
         {
           "command": "codeWebChat.checkpointsView.deleteCheckpoint",
-          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStarred || viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStar || viewItem == checkpointHeart || viewItem == checkpointManual || viewItem == checkpointManualStar || viewItem == checkpointManualHeart)",
           "group": "inline@3"
         },
         {
           "command": "codeWebChat.checkpointsView.restoreCheckpoint",
-          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStarred || viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStar || viewItem == checkpointHeart || viewItem == checkpointManual || viewItem == checkpointManualStar || viewItem == checkpointManualHeart)",
           "group": "1_action@1"
         },
         {
-          "command": "codeWebChat.checkpointsView.star",
+          "command": "codeWebChat.checkpointsView.setStarIcon",
           "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointManual)",
           "group": "2_modification@1"
         },
         {
-          "command": "codeWebChat.checkpointsView.unstar",
-          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointStarred || viewItem == checkpointManualStarred)",
+          "command": "codeWebChat.checkpointsView.setHeartIcon",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointStar || viewItem == checkpointManualStar)",
+          "group": "2_modification@1"
+        },
+        {
+          "command": "codeWebChat.checkpointsView.setDefaultIcon",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointHeart || viewItem == checkpointManualHeart)",
           "group": "2_modification@1"
         },
         {
           "command": "codeWebChat.checkpointsView.editDescription",
-          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpointManual || viewItem == checkpointManualStar || viewItem == checkpointManualHeart)",
           "group": "2_modification@2"
         },
         {
           "command": "codeWebChat.checkpointsView.deleteCheckpoint",
-          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStarred || viewItem == checkpointManual || viewItem == checkpointManualStarred)",
+          "when": "view == codeWebChatViewCheckpoints && (viewItem == checkpoint || viewItem == checkpointStar || viewItem == checkpointHeart || viewItem == checkpointManual || viewItem == checkpointManualStar || viewItem == checkpointManualHeart)",
           "group": "3_delete@1"
         }
       ]

@@ -8,6 +8,7 @@ import { CompactableActionButton } from '@ui/components/editor/prompt-view/Compa
 import { Icon as UiIcon } from '@ui/components/editor/common/Icon'
 import { Tooltip } from '@ui/components/editor/common/Tooltip'
 import { use_dimmed_icons } from './hooks/use-dimmed-icons'
+import { use_floating_button_visibility } from './hooks/use-floating-button-visibility'
 
 type Props = {
   is_home_active?: boolean
@@ -31,14 +32,21 @@ export const Footer: React.FC<Props> = (props) => {
   const [is_review_hovered, set_is_review_hovered] = useState(false)
   const [is_review_focused, set_is_review_focused] = useState(false)
 
-  const is_floating_button_hidden = !props.is_home_active
-
   const {
     is_alt,
     clear_leave_timeout,
     handle_left_mouse_enter,
     handle_footer_mouse_leave
   } = use_dimmed_icons(props.is_home_active)
+
+  const {
+    is_hidden: is_floating_button_hidden,
+    handle_mouse_enter: handle_floating_button_mouse_enter,
+    handle_mouse_leave: handle_floating_button_mouse_leave
+  } = use_floating_button_visibility(props.is_home_active)
+
+  const is_floating_button_effectively_hidden =
+    is_floating_button_hidden && !is_review_focused
 
   const is_alt_style = is_alt && !props.is_home_active
 
@@ -51,8 +59,14 @@ export const Footer: React.FC<Props> = (props) => {
     <div
       className={styles.footer}
       ref={container_ref}
-      onMouseEnter={clear_leave_timeout}
-      onMouseLeave={handle_footer_mouse_leave}
+      onMouseEnter={() => {
+        clear_leave_timeout()
+        handle_floating_button_mouse_enter()
+      }}
+      onMouseLeave={() => {
+        handle_footer_mouse_leave()
+        handle_floating_button_mouse_leave()
+      }}
     >
       <div onMouseEnter={handle_left_mouse_enter}>
         <div
@@ -140,8 +154,10 @@ export const Footer: React.FC<Props> = (props) => {
       <div className={styles['floating-button-container']}>
         <div
           className={cn(styles['floating-button'], {
-            [styles['floating-button--hidden']]: is_floating_button_hidden
+            [styles['floating-button--hidden']]:
+              is_floating_button_effectively_hidden
           })}
+          onMouseEnter={handle_floating_button_mouse_enter}
         >
           <div
             className={styles['floating-button__content']}
@@ -154,8 +170,6 @@ export const Footer: React.FC<Props> = (props) => {
             <button
               onClick={on_review_click}
               disabled={!has_git_repository}
-              tabIndex={is_floating_button_hidden ? -1 : undefined}
-              aria-hidden={is_floating_button_hidden}
               aria-label={t('layout.new-code-review')}
               onFocus={(e) => {
                 if (e.currentTarget.matches(':focus-visible')) {
@@ -166,7 +180,7 @@ export const Footer: React.FC<Props> = (props) => {
             >
               <span className={cn('codicon', 'codicon-add')} />
             </button>
-            {!is_floating_button_hidden &&
+            {!is_floating_button_effectively_hidden &&
               (is_review_hovered || is_review_focused) && (
                 <Tooltip
                   message={

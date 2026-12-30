@@ -13,7 +13,7 @@ import {
   get_checkpoints,
   prompt_for_checkpoint_description,
   restore_checkpoint,
-  toggle_checkpoint_star,
+  set_checkpoint_icon,
   update_checkpoint_description
 } from '@/features/checkpoints/actions'
 import { on_did_change_checkpoints } from '@/features/checkpoints/utils/checkpoints-metadata'
@@ -61,9 +61,15 @@ export class CheckpointItem extends vscode.TreeItem {
     this.id = checkpoint.timestamp.toString()
     this.description = description
 
-    if (checkpoint.is_starred) {
+    const icon = checkpoint.icon ?? 'default'
+
+    if (icon === 'star') {
       this.iconPath = new vscode.ThemeIcon(
         is_last_restored ? 'star-full' : 'star-empty'
+      )
+    } else if (icon === 'heart') {
+      this.iconPath = new vscode.ThemeIcon(
+        is_last_restored ? 'heart-filled' : 'heart'
       )
     } else {
       this.iconPath = new vscode.ThemeIcon(
@@ -73,8 +79,10 @@ export class CheckpointItem extends vscode.TreeItem {
 
     const tooltip = new vscode.MarkdownString()
     tooltip.appendMarkdown(`**${trigger_label}**`)
-    if (checkpoint.is_starred) {
+    if (icon === 'star') {
       tooltip.appendMarkdown(` $(star-full)`)
+    } else if (icon === 'heart') {
+      tooltip.appendMarkdown(` $(heart-filled)`)
     }
     if (simplified_description) {
       tooltip.appendMarkdown(`\n\n${simplified_description}`)
@@ -85,15 +93,12 @@ export class CheckpointItem extends vscode.TreeItem {
     tooltip.supportThemeIcons = true
     this.tooltip = tooltip
 
-    if (checkpoint.trigger === 'manual') {
-      this.contextValue = checkpoint.is_starred
-        ? 'checkpointManualStarred'
-        : 'checkpointManual'
-    } else {
-      this.contextValue = checkpoint.is_starred
-        ? 'checkpointStarred'
-        : 'checkpoint'
-    }
+    const icon_suffix =
+      icon === 'star' ? 'Star' : icon === 'heart' ? 'Heart' : ''
+    this.contextValue =
+      checkpoint.trigger === 'manual'
+        ? `checkpointManual${icon_suffix}`
+        : `checkpoint${icon_suffix}`
 
     this.command = {
       command: 'codeWebChat.checkpointsView.restoreCheckpoint',
@@ -356,26 +361,41 @@ export const register_checkpoints_view_commands = (params: {
       }
     ),
     vscode.commands.registerCommand(
-      'codeWebChat.checkpointsView.star',
+      'codeWebChat.checkpointsView.setDefaultIcon',
       async (arg?: CheckpointItem | Checkpoint) => {
         const checkpoint = extract_checkpoint(arg)
         if (!checkpoint) return
 
-        await toggle_checkpoint_star({
+        await set_checkpoint_icon({
           extension_context: params.extension_context,
-          timestamp: checkpoint.timestamp
+          timestamp: checkpoint.timestamp,
+          icon: 'default'
         })
       }
     ),
     vscode.commands.registerCommand(
-      'codeWebChat.checkpointsView.unstar',
+      'codeWebChat.checkpointsView.setStarIcon',
       async (arg?: CheckpointItem | Checkpoint) => {
         const checkpoint = extract_checkpoint(arg)
         if (!checkpoint) return
 
-        await toggle_checkpoint_star({
+        await set_checkpoint_icon({
           extension_context: params.extension_context,
-          timestamp: checkpoint.timestamp
+          timestamp: checkpoint.timestamp,
+          icon: 'star'
+        })
+      }
+    ),
+    vscode.commands.registerCommand(
+      'codeWebChat.checkpointsView.setHeartIcon',
+      async (arg?: CheckpointItem | Checkpoint) => {
+        const checkpoint = extract_checkpoint(arg)
+        if (!checkpoint) return
+
+        await set_checkpoint_icon({
+          extension_context: params.extension_context,
+          timestamp: checkpoint.timestamp,
+          icon: 'heart'
         })
       }
     ),

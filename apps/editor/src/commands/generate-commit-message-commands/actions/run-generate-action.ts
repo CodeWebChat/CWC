@@ -673,7 +673,7 @@ export const run_generate_action = async (params: {
             response_text = response_text.replace(/[<>`$()]/g, '')
 
             if (!response_text.trim()) {
-              vscode.window.showInformationMessage(
+              vscode.window.showWarningMessage(
                 t('command.generate-commit-message-command.info.empty-response')
               )
               current_action = undefined
@@ -742,7 +742,7 @@ export const run_generate_action = async (params: {
                 continue
               } else {
                 if (error_msg === 'API returned an empty response') {
-                  vscode.window.showInformationMessage(
+                  vscode.window.showWarningMessage(
                     t(
                       'command.generate-commit-message-command.info.empty-response'
                     )

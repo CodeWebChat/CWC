@@ -24,11 +24,13 @@ export type CheckpointTrigger =
   | VisibleCheckpointTrigger
   | HiddenCheckpointTrigger
 
+export type CheckpointIcon = 'default' | 'star' | 'heart'
+
 export interface Checkpoint {
   timestamp: number
   trigger: CheckpointTrigger
   description?: string
-  is_starred?: boolean
+  icon?: CheckpointIcon
   git_data?: Record<string, GitCheckpointData>
   uses_git: boolean
   code_review_item_created_at?: number
