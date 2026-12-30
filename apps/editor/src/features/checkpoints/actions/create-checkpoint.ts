@@ -172,11 +172,6 @@ export const create_checkpoint = async (params: {
 
       checkpoints.unshift(checkpoint_object)
 
-      await save_checkpoints_metadata({
-        extension_context: params.extension_context,
-        checkpoints
-      })
-
       if (
         trigger !== 'before-agentic-search' &&
         trigger !== 'before-code-reviewed'
@@ -186,6 +181,11 @@ export const create_checkpoint = async (params: {
           undefined
         )
       }
+
+      await save_checkpoints_metadata({
+        extension_context: params.extension_context,
+        checkpoints
+      })
 
       await params.extension_context.workspaceState.update(
         CHECKPOINT_OPERATION_IN_PROGRESS_STATE_KEY,

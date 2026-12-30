@@ -17,6 +17,7 @@ import {
   update_checkpoint_description
 } from '@/features/checkpoints/actions'
 import { on_did_change_checkpoints } from '@/features/checkpoints/utils/checkpoints-metadata'
+import { find_adjacent_checkpoint } from '@/commands/restore-checkpoint-commands'
 import { WorkspaceContext } from '@/context/workspace-context'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { has_git_repository } from '@/utils/git-utils'
@@ -113,6 +114,9 @@ export class CheckpointsViewProvider
   private _tree_view?: vscode.TreeView<CheckpointItem>
   private _disposables: vscode.Disposable[] = []
   private _refresh_interval?: NodeJS.Timeout
+  private _has_checkpoints?: boolean
+  private _can_restore_older?: boolean
+  private _can_restore_newer?: boolean
 
   constructor(private readonly _extension_context: vscode.ExtensionContext) {
     this._disposables.push(
@@ -157,6 +161,37 @@ export class CheckpointsViewProvider
     }
   }
 
+  private _set_toolbar_context(params: {
+    has_checkpoints: boolean
+    can_restore_older: boolean
+    can_restore_newer: boolean
+  }) {
+    if (this._has_checkpoints !== params.has_checkpoints) {
+      this._has_checkpoints = params.has_checkpoints
+      vscode.commands.executeCommand(
+        'setContext',
+        'codeWebChat.checkpointsView.hasCheckpoints',
+        params.has_checkpoints
+      )
+    }
+    if (this._can_restore_older !== params.can_restore_older) {
+      this._can_restore_older = params.can_restore_older
+      vscode.commands.executeCommand(
+        'setContext',
+        'codeWebChat.checkpointsView.canRestoreOlder',
+        params.can_restore_older
+      )
+    }
+    if (this._can_restore_newer !== params.can_restore_newer) {
+      this._can_restore_newer = params.can_restore_newer
+      vscode.commands.executeCommand(
+        'setContext',
+        'codeWebChat.checkpointsView.canRestoreNewer',
+        params.can_restore_newer
+      )
+    }
+  }
+
   public refresh() {
     this._on_did_change_tree_data.fire()
   }
@@ -172,6 +207,11 @@ export class CheckpointsViewProvider
 
     const workspace_folders = vscode.workspace.workspaceFolders
     if (!workspace_folders || workspace_folders.length === 0) {
+      this._set_toolbar_context({
+        has_checkpoints: false,
+        can_restore_older: false,
+        can_restore_newer: false
+      })
       if (this._tree_view) {
         this._tree_view.message = t(
           'feature.checkpoints.error.checkpoints-only-in-workspace'
@@ -181,6 +221,11 @@ export class CheckpointsViewProvider
     }
 
     if (!(await has_git_repository(workspace_folders))) {
+      this._set_toolbar_context({
+        has_checkpoints: false,
+        can_restore_older: false,
+        can_restore_newer: false
+      })
       if (this._tree_view) {
         this._tree_view.message = t(
           'feature.checkpoints.error.checkpoints-require-git'
@@ -200,6 +245,11 @@ export class CheckpointsViewProvider
       .sort((a, b) => b.timestamp - a.timestamp)
 
     if (visible_checkpoints.length === 0) {
+      this._set_toolbar_context({
+        has_checkpoints: false,
+        can_restore_older: false,
+        can_restore_newer: false
+      })
       if (this._tree_view) {
         this._tree_view.message = t('feature.checkpoints.empty')
       }
@@ -214,6 +264,24 @@ export class CheckpointsViewProvider
       this._extension_context.workspaceState.get<number>(
         LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY
       )
+
+    this._set_toolbar_context({
+      has_checkpoints: true,
+      can_restore_older: Boolean(
+        find_adjacent_checkpoint({
+          checkpoints: visible_checkpoints,
+          last_restored_timestamp,
+          direction: 'older'
+        })
+      ),
+      can_restore_newer: Boolean(
+        find_adjacent_checkpoint({
+          checkpoints: visible_checkpoints,
+          last_restored_timestamp,
+          direction: 'newer'
+        })
+      )
+    })
 
     return visible_checkpoints.map(
       (checkpoint) =>

@@ -846,12 +846,12 @@
         },
         {
           "command": "codeWebChat.restoreNewerCheckpoint",
-          "when": "view == codeWebChatViewCheckpoints",
+          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.canRestoreNewer",
           "group": "navigation@1"
         },
         {
           "command": "codeWebChat.restoreOlderCheckpoint",
-          "when": "view == codeWebChatViewCheckpoints",
+          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.canRestoreOlder",
           "group": "navigation@2"
         },
         {
@@ -861,7 +861,7 @@
         },
         {
           "command": "codeWebChat.checkpointsView.clearAll",
-          "when": "view == codeWebChatViewCheckpoints",
+          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.hasCheckpoints",
           "group": "navigation@4"
         }
       ],
