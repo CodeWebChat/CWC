@@ -112,7 +112,7 @@ const InteractiveCodeReview = (props: any) => {
         fix_all: 'Fix all',
         no_description: 'No description',
         restore_original: 'Restore original',
-        generate: 'Generate',
+        generate_description: 'Generate description',
         empty_state_heading: 'No changes yet',
         empty_state:
           'Start making edits manually, [run agent in terminal] or in your desktop app of choice.',

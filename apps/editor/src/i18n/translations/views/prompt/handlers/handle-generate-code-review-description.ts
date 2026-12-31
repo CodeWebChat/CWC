@@ -55,5 +55,25 @@ export const translations = {
       cs: 'Kontext popisu kontroly kódu',
       hu: 'Kódáttekintés leírásának kontextusa',
       bg: 'Контекст на описанието на прегледа на кода'
+    },
+  'views.prompt.handlers.handle-generate-code-review-description.info.already-in-progress':
+    {
+      en: 'Code review description generation is already in progress.',
+      pl: 'Generowanie opisu przeglądu kodu jest już w toku.',
+      'zh-cn': '代码审查描述生成已在进行中。',
+      ja: 'コードレビューの説明の生成はすでに進行中です。',
+      'zh-tw': '程式碼審查描述產生已在進行中。',
+      de: 'Die Generierung der Beschreibung des Code-Reviews läuft bereits.',
+      es: 'La generación de la descripción de la revisión de código ya está en curso.',
+      fr: 'La génération de la description de la revue de code est déjà en cours.',
+      'pt-br':
+        'A geração da descrição da revisão de código já está em andamento.',
+      ru: 'Генерация описания обзора кода уже выполняется.',
+      ko: '코드 리뷰 설명 생성이 이미 진행 중입니다.',
+      it: 'La generazione della descrizione della revisione del codice è già in corso.',
+      tr: 'Kod incelemesi açıklaması oluşturma işlemi zaten devam ediyor.',
+      cs: 'Generování popisu kontroly kódu již probíhá.',
+      hu: 'A kódáttekintés leírásának generálása már folyamatban van.',
+      bg: 'Генерирането на описание на прегледа на кода вече е в ход.'
     }
 } as const

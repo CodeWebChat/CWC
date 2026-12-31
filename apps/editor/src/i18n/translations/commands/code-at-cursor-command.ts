@@ -163,5 +163,23 @@ export const translations = {
     cs: 'Kód u kurzoru není podporován s aktivním výběrem textu.',
     hu: 'A kód a kurzornál nem támogatott aktív szövegkijelölés esetén.',
     bg: 'Кодът при курсора не се поддържа с активна селекция на текст.'
+  },
+  'command.code-at-cursor-command.info.already-in-progress': {
+    en: 'Code at cursor is already in progress.',
+    pl: 'Kod w miejscu kursora jest już w toku.',
+    'zh-cn': '光标处的代码生成已在进行中。',
+    ja: 'カーソル位置のコード生成はすでに進行中です。',
+    'zh-tw': '游標處的程式碼產生已在進行中。',
+    de: 'Code am Cursor läuft bereits.',
+    es: 'El código en el cursor ya está en curso.',
+    fr: 'Le code au curseur est déjà en cours.',
+    'pt-br': 'O código no cursor já está em andamento.',
+    ru: 'Генерация кода под курсором уже выполняется.',
+    ko: '커서 위치의 코드 생성이 이미 진행 중입니다.',
+    it: 'Il codice al cursore è già in corso.',
+    tr: 'İmleçteki kod işlemi zaten devam ediyor.',
+    cs: 'Kód u kurzoru již probíhá.',
+    hu: 'A kód a kurzornál már folyamatban van.',
+    bg: 'Кодът при курсора вече е в ход.'
   }
 } as const

@@ -344,5 +344,23 @@ export const translations = {
       cs: 'Vyberte popisy kontrol kódu, které chcete zahrnout do zprávy commitu',
       hu: 'Válassza ki a commit üzenetbe belefoglalandó kódáttekintési leírásokat',
       bg: 'Изберете описания на прегледите на кода, които да включите в commit съобщението'
-    }
+    },
+  'command.generate-commit-message-command.info.already-in-progress': {
+    en: 'Commit message generation is already in progress.',
+    pl: 'Generowanie wiadomości commita jest już w toku.',
+    'zh-cn': '提交信息生成已在进行中。',
+    ja: 'コミットメッセージの生成はすでに進行中です。',
+    'zh-tw': '提交訊息產生已在進行中。',
+    de: 'Die Generierung der Commit-Nachricht läuft bereits.',
+    es: 'La generación del mensaje de commit ya está en curso.',
+    fr: 'La génération du message de commit est déjà en cours.',
+    'pt-br': 'A geração da mensagem de commit já está em andamento.',
+    ru: 'Генерация сообщения коммита уже выполняется.',
+    ko: '커밋 메시지 생성이 이미 진행 중입니다.',
+    it: 'La generazione del messaggio di commit è già in corso.',
+    tr: 'Commit mesajı oluşturma işlemi zaten devam ediyor.',
+    cs: 'Generování zprávy commitu již probíhá.',
+    hu: 'A commit üzenet generálása már folyamatban van.',
+    bg: 'Генерирането на commit съобщение вече е в ход.'
+  }
 } as const

@@ -122,6 +122,8 @@ export const reopen_browser = (extension_context: vscode.ExtensionContext) => {
   })
 }
 
+let is_downloading_browser = false
+
 export const handle_run_browser = async (
   prompt_view_provider: PromptViewProvider
 ) => {
@@ -239,6 +241,13 @@ export const handle_run_browser = async (
     return
   }
 
+  if (is_downloading_browser) {
+    vscode.window.showInformationMessage(
+      t('views.prompt.handlers.handle-run-browser.info.already-downloading')
+    )
+    return
+  }
+
   const download_action = t(
     'views.prompt.handlers.handle-run-browser.confirm-download.download'
   )
@@ -256,6 +265,15 @@ export const handle_run_browser = async (
   if (selection !== download_action) {
     return
   }
+
+  if (is_downloading_browser) {
+    vscode.window.showInformationMessage(
+      t('views.prompt.handlers.handle-run-browser.info.already-downloading')
+    )
+    return
+  }
+
+  is_downloading_browser = true
 
   vscode.window.withProgress(
     {
@@ -336,6 +354,8 @@ export const handle_run_browser = async (
           `Failed to install Browser: ${error.message}`
         )
         throw error
+      } finally {
+        is_downloading_browser = false
       }
     }
   )

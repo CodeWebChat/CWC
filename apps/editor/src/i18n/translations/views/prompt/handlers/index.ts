@@ -15,6 +15,7 @@ import { translations as handle_show_accuracy_boost_info } from './handle-show-a
 import { translations as handle_select_terminal_interactivity } from './handle-select-terminal-interactivity'
 import { translations as handle_run_browser } from './handle-run-browser'
 import { translations as handle_generate_code_review_description } from './handle-generate-code-review-description'
+import { translations as handle_paste_url } from './handle-paste-url'
 
 export const translations = {
   ...handle_delete_task,
@@ -33,5 +34,6 @@ export const translations = {
   ...handle_show_accuracy_boost_info,
   ...handle_select_terminal_interactivity,
   ...handle_run_browser,
-  ...handle_generate_code_review_description
+  ...handle_generate_code_review_description,
+  ...handle_paste_url
 }

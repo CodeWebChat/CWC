@@ -125,5 +125,23 @@ export const translations = {
     cs: 'Nepodařilo se odinstalovat prohlížeč: {message}',
     hu: 'Nem sikerült eltávolítani a böngészőt: {message}',
     bg: 'Неуспешно деинсталиране на браузъра: {message}'
+  },
+  'command.uninstall-browser-command.info.already-in-progress': {
+    en: 'Browser uninstallation is already in progress.',
+    pl: 'Odinstalowywanie przeglądarki jest już w toku.',
+    'zh-cn': '浏览器卸载已在进行中。',
+    ja: 'ブラウザのアンインストールはすでに進行中です。',
+    'zh-tw': '瀏覽器解除安裝已在進行中。',
+    de: 'Die Deinstallation des Browsers läuft bereits.',
+    es: 'La desinstalación del navegador ya está en curso.',
+    fr: 'La désinstallation du navigateur est déjà en cours.',
+    'pt-br': 'A desinstalação do navegador já está em andamento.',
+    ru: 'Удаление браузера уже выполняется.',
+    ko: '브라우저 제거가 이미 진행 중입니다.',
+    it: 'La disinstallazione del browser è già in corso.',
+    tr: 'Tarayıcı kaldırma işlemi zaten devam ediyor.',
+    cs: 'Odinstalovávání prohlížeče již probíhá.',
+    hu: 'A böngésző eltávolítása már folyamatban van.',
+    bg: 'Деинсталирането на браузъра вече е в ход.'
   }
 } as const

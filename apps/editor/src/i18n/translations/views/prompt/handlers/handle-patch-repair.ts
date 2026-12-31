@@ -37,5 +37,23 @@ export const translations = {
       cs: 'Při aplikaci změn došlo k chybě ({msg}).',
       hu: 'Hiba történt a változások alkalmazása közben ({msg}).',
       bg: 'Възникна грешка при прилагане на промените ({msg}).'
-    }
+    },
+  'views.prompt.handlers.handle-patch-repair.info.already-in-progress': {
+    en: 'Patch repair is already in progress.',
+    pl: 'Naprawa łatki jest już w toku.',
+    'zh-cn': '补丁修复已在进行中。',
+    ja: 'パッチ修復はすでに進行中です。',
+    'zh-tw': '修補程式修復已在進行中。',
+    de: 'Die Patch-Reparatur läuft bereits.',
+    es: 'La reparación del parche ya está en curso.',
+    fr: 'La réparation du correctif est déjà en cours.',
+    'pt-br': 'O reparo do patch já está em andamento.',
+    ru: 'Исправление патча уже выполняется.',
+    ko: '패치 복구가 이미 진행 중입니다.',
+    it: 'La riparazione della patch è già in corso.',
+    tr: 'Yama onarımı zaten devam ediyor.',
+    cs: 'Oprava záplaty již probíhá.',
+    hu: 'A javítás helyreállítása már folyamatban van.',
+    bg: 'Поправката на пача вече е в ход.'
+  }
 } as const

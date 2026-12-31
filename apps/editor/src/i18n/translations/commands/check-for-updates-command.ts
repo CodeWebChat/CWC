@@ -70,5 +70,23 @@ export const translations = {
     cs: 'Nejsou k dispozici žádné aktualizace.',
     hu: 'Nincsenek elérhető frissítések.',
     bg: 'Няма налични актуализации.'
+  },
+  'command.check-for-updates-command.info.already-in-progress': {
+    en: 'Update check is already in progress.',
+    pl: 'Sprawdzanie aktualizacji jest już w toku.',
+    'zh-cn': '更新检查已在进行中。',
+    ja: 'アップデートの確認はすでに進行中です。',
+    'zh-tw': '更新檢查已在進行中。',
+    de: 'Die Suche nach Updates läuft bereits.',
+    es: 'La búsqueda de actualizaciones ya está en curso.',
+    fr: 'La recherche de mises à jour est déjà en cours.',
+    'pt-br': 'A verificação de atualizações já está em andamento.',
+    ru: 'Проверка обновлений уже выполняется.',
+    ko: '업데이트 확인이 이미 진행 중입니다.',
+    it: 'La ricerca di aggiornamenti è già in corso.',
+    tr: 'Güncelleme kontrolü zaten devam ediyor.',
+    cs: 'Kontrola aktualizací již probíhá.',
+    hu: 'A frissítések keresése már folyamatban van.',
+    bg: 'Проверката за актуализации вече е в ход.'
   }
 } as const

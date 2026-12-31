@@ -445,7 +445,7 @@ export const MainView: React.FC<Props> = (props) => {
             actions={[
               {
                 id: 'apply',
-                icon: 'codicon-sparkle',
+                icon: 'codicon-check',
                 label: t('prompt-field.action.apply'),
                 title: t('prompt-field.action.apply'),
                 on_click: props.on_apply

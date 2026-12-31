@@ -145,5 +145,23 @@ export const translations = {
     cs: 'Stáhnout',
     hu: 'Letöltés',
     bg: 'Изтегляне'
+  },
+  'views.prompt.handlers.handle-run-browser.info.already-downloading': {
+    en: 'Browser download is already in progress.',
+    pl: 'Pobieranie przeglądarki jest już w toku.',
+    'zh-cn': '浏览器下载已在进行中。',
+    ja: 'ブラウザのダウンロードはすでに進行中です。',
+    'zh-tw': '瀏覽器下載已在進行中。',
+    de: 'Der Browser-Download läuft bereits.',
+    es: 'La descarga del navegador ya está en curso.',
+    fr: 'Le téléchargement du navigateur est déjà en cours.',
+    'pt-br': 'O download do navegador já está em andamento.',
+    ru: 'Загрузка браузера уже выполняется.',
+    ko: '브라우저 다운로드가 이미 진행 중입니다.',
+    it: 'Il download del browser è già in corso.',
+    tr: 'Tarayıcı indirme işlemi zaten devam ediyor.',
+    cs: 'Stahování prohlížeče již probíhá.',
+    hu: 'A böngésző letöltése már folyamatban van.',
+    bg: 'Изтеглянето на браузъра вече е в ход.'
   }
 } as const

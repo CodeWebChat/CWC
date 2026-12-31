@@ -693,7 +693,7 @@ export const Prompt = () => {
                   fix_all: t('code-review.fix-all'),
                   no_description: t('code-review.no-description'),
                   restore_original: t('code-review.restore-original'),
-                  generate: t('code-review.generate'),
+                  generate_description: t('code-review.generate-description'),
                   empty_state_heading: t('code-review.empty-state-heading'),
                   empty_state: t('code-review.empty-state')
                 }}

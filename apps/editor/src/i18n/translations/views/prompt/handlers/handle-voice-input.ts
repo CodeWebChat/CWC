@@ -208,8 +208,7 @@ export const translations = {
     de: 'Schließen Sie die API- oder CLI-Einrichtung ab, um die Spracheingabe zu verwenden.',
     es: 'Completa la configuración de API o CLI para usar la entrada de voz.',
     fr: 'Terminez la configuration API ou CLI pour utiliser la saisie vocale.',
-    'pt-br':
-      'Conclua a configuração de API ou CLI para usar a entrada de voz.',
+    'pt-br': 'Conclua a configuração de API ou CLI para usar a entrada de voz.',
     ru: 'Завершите настройку API или CLI, чтобы использовать голосовой ввод.',
     ko: '음성 입력을 사용하려면 API 또는 CLI 설정을 완료하세요.',
     it: 'Completa la configurazione API o CLI per utilizzare l’input vocale.',
@@ -217,5 +216,23 @@ export const translations = {
     cs: 'Dokončete nastavení API nebo CLI pro použití hlasového vstupu.',
     hu: 'Fejezze be az API vagy CLI beállítását a hangbemenet használatához.',
     bg: 'Завършете настройката на API или CLI, за да използвате гласово въвеждане.'
+  },
+  'views.prompt.handlers.handle-voice-input.info.already-in-progress': {
+    en: 'Voice input processing is already in progress.',
+    pl: 'Przetwarzanie dyktowania jest już w toku.',
+    'zh-cn': '语音输入处理已在进行中。',
+    ja: '音声入力の処理はすでに進行中です。',
+    'zh-tw': '語音輸入處理已在進行中。',
+    de: 'Die Verarbeitung der Spracheingabe läuft bereits.',
+    es: 'El procesamiento de la entrada de voz ya está en curso.',
+    fr: 'Le traitement de la saisie vocale est déjà en cours.',
+    'pt-br': 'O processamento da entrada de voz já está em andamento.',
+    ru: 'Обработка голосового ввода уже выполняется.',
+    ko: '음성 입력 처리가 이미 진행 중입니다.',
+    it: 'L’elaborazione dell’input vocale è già in corso.',
+    tr: 'Sesli giriş işleme zaten devam ediyor.',
+    cs: 'Zpracování hlasového vstupu již probíhá.',
+    hu: 'A hangbemenet feldolgozása már folyamatban van.',
+    bg: 'Обработката на гласовия вход вече е в ход.'
   }
 } as const

@@ -1,7 +1,7 @@
 const intro = `Whenever showing a new, updated, renamed, or deleted file, provide a brief explanation, then print the path in a markdown heading (e.g. ### New file: \`src/examples/hello.py\`, ### Updated file: \`src/examples/hello.py\`, ### Renamed file: \`src/examples/hello.py\` (old) \`src/welcome.py\` (new), ### Deleted file: \`src/examples/hello.py\`)`
 
 const unapplied_changes_note =
-  'Always assume none of your previously suggested changes have been applied, and base all changes on the originally provided files.'
+  'When iteracted with the user, always assume none of your previously suggested changes have been applied, and base all changes on the originally provided files.'
 
 export const EDIT_FORMAT_INSTRUCTIONS_WHOLE = `${intro}, followed by a markdown code block with the file's FULL (from cover to cover) contents. ${unapplied_changes_note} Example:
 Updated the greeting text.

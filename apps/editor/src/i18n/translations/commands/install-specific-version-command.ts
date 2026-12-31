@@ -178,5 +178,23 @@ export const translations = {
     cs: 'před {months} měsíci',
     hu: '{months} hónapja',
     bg: 'преди {months} месеца'
+  },
+  'command.install-specific-version-command.info.already-in-progress': {
+    en: 'Version selection is already in progress.',
+    pl: 'Wybór wersji jest już w toku.',
+    'zh-cn': '版本选择已在进行中。',
+    ja: 'バージョンの選択はすでに進行中です。',
+    'zh-tw': '版本選擇已在進行中。',
+    de: 'Die Versionsauswahl läuft bereits.',
+    es: 'La selección de versión ya está en curso.',
+    fr: 'La sélection de version est déjà en cours.',
+    'pt-br': 'A seleção de versão já está em andamento.',
+    ru: 'Выбор версии уже выполняется.',
+    ko: '버전 선택이 이미 진행 중입니다.',
+    it: 'La selezione della versione è già in corso.',
+    tr: 'Sürüm seçimi zaten devam ediyor.',
+    cs: 'Výběr verze již probíhá.',
+    hu: 'A verzió kiválasztása már folyamatban van.',
+    bg: 'Изборът на версия вече е в ход.'
   }
 } as const

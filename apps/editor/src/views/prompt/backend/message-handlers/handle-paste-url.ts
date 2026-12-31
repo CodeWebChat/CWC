@@ -1,13 +1,23 @@
 import * as vscode from 'vscode'
+import { t } from '@/i18n'
 import { PasteUrlMessage } from '../../types/messages'
 import { PromptViewProvider } from '../prompt-view-provider'
 import { fetch_website } from '../utils/website-fetcher'
 import { PersistentPromptStorage } from '../utils/persistent-prompt-storage'
 
+let is_fetching_url = false
+
 export const handle_paste_url = async (
   prompt_view_provider: PromptViewProvider,
   message: PasteUrlMessage
 ) => {
+  if (is_fetching_url) {
+    vscode.window.showInformationMessage(
+      t('views.prompt.handlers.handle-paste-url.info.already-in-progress')
+    )
+    return
+  }
+
   const paste_as_text = async () => {
     const selection = await vscode.window.showInformationMessage(
       'Failed to parse the website. Place URL instead?',
@@ -19,6 +29,7 @@ export const handle_paste_url = async (
     }
   }
 
+  is_fetching_url = true
   try {
     const storage = new PersistentPromptStorage(
       prompt_view_provider.extension_context,
@@ -76,5 +87,7 @@ export const handle_paste_url = async (
     }
   } catch {
     await paste_as_text()
+  } finally {
+    is_fetching_url = false
   }
 }

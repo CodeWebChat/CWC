@@ -115,6 +115,7 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
   private _symbol_invalidation_timeout: NodeJS.Timeout | null = null
   private _pending_invalidation_prefixes = new Set<string>()
   public agentic_search_state: AgenticSearchState
+  public is_generating_code_review_description = false
   public completed_tasks: string[] = []
   public update_info: UpdateInfo = { is_available: false }
   public is_updating: boolean = false

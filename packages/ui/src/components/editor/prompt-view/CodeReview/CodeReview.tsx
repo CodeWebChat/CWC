@@ -67,7 +67,7 @@ type Props = {
     fix_all: string
     no_description: string
     restore_original: string
-    generate: string
+    generate_description: string
     empty_state_heading: string
     empty_state: string
   }
@@ -330,7 +330,7 @@ export const CodeReview: FC<Props> = (props) => {
                       {files_in_code_review.length > 0 && (
                         <TextareaActionButton
                           codicon_icon="wand"
-                          title={props.translations.generate}
+                          title={props.translations.generate_description}
                           on_click={props.on_generate_code_review_description}
                           style={{ marginTop: '3px' }}
                         />
