@@ -115,7 +115,7 @@ const InteractiveCodeReview = (props: any) => {
         generate_description: 'Generate description',
         empty_state_heading: 'No changes yet',
         empty_state:
-          'Start making edits manually, [run agent in terminal] or in your desktop app of choice.',
+          'Edits you make will show up here. [Run agent in the integrated terminal] or in a desktop app of choice.',
         ...props.translations
       }}
       on_edit_code_review_description={(value) => {

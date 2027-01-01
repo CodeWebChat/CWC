@@ -707,12 +707,17 @@ const merge_diffs_per_file = (items: DiffParserItem[]): DiffParserItem[] => {
         const existing_is_new_file = existing_lines.some(
           (l) => l === '--- /dev/null'
         )
+        const incoming_is_new_file = item.content.includes('--- /dev/null')
         const incoming_is_modification =
-          !item.content.includes('--- /dev/null') && item.content.includes('@@')
+          !incoming_is_new_file && item.content.includes('@@')
+        const existing_is_deletion = existing_lines.some(
+          (l) => l === '+++ /dev/null'
+        )
 
         if (
           !existing_has_real_hunks ||
-          (existing_is_new_file && incoming_is_modification)
+          (existing_is_new_file && incoming_is_modification) ||
+          (existing_is_deletion && incoming_is_new_file)
         ) {
           existing_diff.content = item.content
         } else {

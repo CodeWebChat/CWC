@@ -308,24 +308,24 @@ export const code_review = {
     bg: 'Все още няма промени'
   },
   'code-review.empty-state': {
-    en: 'Start making edits manually, [run agent in the integrated terminal] or in a desktop app of choice.',
-    pl: 'Zacznij wprowadzać zmiany ręcznie, [uruchom agenta w zintegrowanym terminalu] lub w wybranej aplikacji desktopowej.',
+    en: 'Edits you make will show up here. [Run agent in the integrated terminal] or in a desktop app of choice.',
+    pl: 'Wprowadzone zmiany pojawią się tutaj. [Uruchom agenta w zintegrowanym terminalu] lub w wybranej aplikacji desktopowej.',
     'zh-cn':
-      '开始手动进行编辑，[在集成终端中运行代理]或在所选的桌面应用中运行。',
-    ja: '手動で編集を開始するか、[統合ターミナルでエージェントを実行]するか、お好みのデスクトップアプリを使用してください。',
+      '您所做的编辑将显示在此处。[在集成终端中运行代理]或在所选的桌面应用中运行。',
+    ja: '行った編集はここに表示されます。[統合ターミナルでエージェントを実行]するか、お好みのデスクトップアプリで実行してください。',
     'zh-tw':
-      '開始手動進行編輯，[在整合終端機中執行代理程式]或在所選的桌面應用程式中執行。',
-    de: 'Beginnen Sie mit manuellen Änderungen, [führen Sie den Agenten im integrierten Terminal aus] oder in einer Desktop-App Ihrer Wahl.',
-    es: 'Comienza a realizar ediciones manualmente, [ejecuta el agente en la terminal integrada] o en una aplicación de escritorio de tu elección.',
-    fr: 'Commencez à effectuer des modifications manuellement, [exécutez l’agent dans le terminal intégré] ou dans l’application de bureau de votre choix.',
+      '您所做的編輯會顯示在此處。[在整合終端機中執行代理程式]或在所選的桌面應用程式中執行。',
+    de: 'Ihre Änderungen werden hier angezeigt. [Führen Sie den Agenten im integrierten Terminal aus] oder in einer Desktop-App Ihrer Wahl.',
+    es: 'Las ediciones que realices aparecerán aquí. [Ejecuta el agente en la terminal integrada] o en una aplicación de escritorio de tu elección.',
+    fr: 'Vos modifications apparaîtront ici. [Exécutez l’agent dans le terminal intégré] ou dans l’application de bureau de votre choix.',
     'pt-br':
-      'Comece a fazer edições manualmente, [execute o agente no terminal integrado] ou em um aplicativo de desktop de sua escolha.',
-    ru: 'Начните вносить правки вручную, [запустите агента во встроенном терминале] или в выбранном настольном приложении.',
-    ko: '수동으로 편집을 시작하거나, [통합 터미널에서 에이전트를 실행]하거나, 원하는 데스크톱 앱에서 실행하세요.',
-    it: 'Inizia ad apportare modifiche manualmente, [esegui l’agente nel terminale integrato] o in un’app desktop a tua scelta.',
-    tr: 'Manuel olarak düzenleme yapmaya başlayın, [aracıyı tümleşik terminalde çalıştırın] veya seçtiğiniz bir masaüstü uygulamasında çalıştırın.',
-    cs: 'Začněte provádět úpravy ručně, [spusťte agenta v integrovaném terminálu] nebo ve zvolené desktopové aplikaci.',
-    hu: 'Kezdjen el manuálisan szerkeszteni, [futtassa az ügynököt az integrált terminálban] vagy egy választott asztali alkalmazásban.',
-    bg: 'Започнете да правите редакции ръчно, [стартирайте агента в интегрирания терминал] или в избрано настолно приложение.'
+      'As edições que você fizer aparecerão aqui. [Execute o agente no terminal integrado] ou em um aplicativo de desktop de sua escolha.',
+    ru: 'Ваши правки появятся здесь. [Запустите агента во встроенном терминале] или в выбранном настольном приложении.',
+    ko: '편집한 내용이 여기에 표시됩니다. [통합 터미널에서 에이전트를 실행]하거나 원하는 데스크톱 앱에서 실행하세요.',
+    it: 'Le modifiche che apporti appariranno qui. [Esegui l’agente nel terminale integrato] o in un’app desktop a tua scelta.',
+    tr: 'Yaptığınız düzenlemeler burada görünecek. [Aracıyı tümleşik terminalde çalıştırın] veya seçtiğiniz bir masaüstü uygulamasında çalıştırın.',
+    cs: 'Provedené úpravy se zobrazí zde. [Spusťte agenta v integrovaném terminálu] nebo ve zvolené desktopové aplikaci.',
+    hu: 'Az elvégzett szerkesztések itt jelennek meg. [Futtassa az ügynököt az integrált terminálban] vagy egy választott asztali alkalmazásban.',
+    bg: 'Направените от вас редакции ще се покажат тук. [Стартирайте агента в интегрирания терминал] или в избрано настолно приложение.'
   }
 } as const

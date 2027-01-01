@@ -1,0 +1,7 @@
+### Deleted file: `src/index.ts`
+
+### Created file: `src/index.ts`
+
+```ts
+console.log('Hello, world!')
+```

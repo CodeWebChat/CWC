@@ -76,9 +76,7 @@ export const create_or_update_file_item = (params: {
       existing_file.renamed_from_workspace = params.renamed_from_workspace
     }
 
-    if (params.is_deleted !== undefined) {
-      existing_file.is_deleted = params.is_deleted
-    }
+    existing_file.is_deleted = params.is_deleted
   } else {
     const new_file: FileItem = {
       type: 'file' as const,

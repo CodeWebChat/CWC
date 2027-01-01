@@ -243,6 +243,23 @@ describe('standard-parser', () => {
       })
     })
 
+    it('re-creates a file that is deleted and then created in the same response', () => {
+      const test_case = 'delete-and-create-same-file'
+      const text = load_test_case_file(test_case, `${test_case}.txt`)
+      const result = parse_response({
+        response: text,
+        is_single_root_folder_workspace: true
+      })
+
+      expect(result).toHaveLength(1)
+      expect(result[0]).toMatchObject({
+        type: 'file',
+        file_path: 'src/index.ts',
+        content: load_test_case_file(test_case, '1-file.txt')
+      })
+      expect(result[0]).not.toHaveProperty('is_deleted', true)
+    })
+
     it('returns text item when response is just regular text', () => {
       const text = 'This is just regular text without a file path'
       const result = parse_response({
