@@ -116,12 +116,14 @@ export const context_initialization = async (
       context_token_count =
         await workspace_context.get_selected_files_token_count()
 
-      workspace_view.badge = {
-        value: round_token_count_for_badge(context_token_count),
-        tooltip: context_token_count
-          ? `About ${context_token_count} tokens in context`
-          : ''
-      }
+      workspace_view.badge = workspace_context.is_target_chosen
+        ? {
+            value: round_token_count_for_badge(context_token_count),
+            tooltip: context_token_count
+              ? `About ${context_token_count} tokens in context`
+              : ''
+          }
+        : undefined
       selected_files_view.badge = undefined
     }
     token_count_emitter.emit('token-count-updated', context_token_count)

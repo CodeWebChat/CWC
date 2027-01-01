@@ -35,7 +35,14 @@ export class WorkspaceViewProvider
   }
 
   getTreeItem(element: FileItem): vscode.TreeItem {
-    return format_workspace_tree_item(element)
+    const item = format_workspace_tree_item(element)
+
+    if (!this._workspace_context.is_target_chosen) {
+      item.checkboxState = undefined
+      item.description = element.range
+    }
+
+    return item
   }
 
   async getChildren(element?: FileItem): Promise<FileItem[]> {

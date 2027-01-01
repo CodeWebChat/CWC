@@ -216,6 +216,13 @@ export const use_prompt = (vscode: any) => {
     return () => window.removeEventListener('message', handle_message)
   }, [])
 
+  useEffect(() => {
+    post_message(vscode, {
+      command: 'TARGET_CHOSEN_CHANGED',
+      is_target_chosen: active_view === 'main'
+    })
+  }, [active_view])
+
   const handle_prompt_type_change = (prompt_type: PromptType) => {
     set_prompt_type(prompt_type)
     set_chat_input_focus_and_select_key((k) => k + 1)

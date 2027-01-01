@@ -108,8 +108,7 @@ export const code_at_cursor_commands = (params: {
         workspace_context: params.workspace_context,
         extension_context: params.extension_context,
         websocket_manager: params.websocket_manager,
-        with_completion_instructions: false,
-        show_quick_pick: false
+        with_completion_instructions: false
       })
     ),
     vscode.commands.registerCommand(
@@ -119,28 +118,7 @@ export const code_at_cursor_commands = (params: {
           workspace_context: params.workspace_context,
           extension_context: params.extension_context,
           websocket_manager: params.websocket_manager,
-          with_completion_instructions: true,
-          show_quick_pick: false
-        })
-    ),
-    vscode.commands.registerCommand('codeWebChat.codeAtCursorUsing', async () =>
-      perform_code_at_cursor({
-        workspace_context: params.workspace_context,
-        extension_context: params.extension_context,
-        websocket_manager: params.websocket_manager,
-        with_completion_instructions: false,
-        show_quick_pick: true
-      })
-    ),
-    vscode.commands.registerCommand(
-      'codeWebChat.codeAtCursorWithInstructionsUsing',
-      async () =>
-        perform_code_at_cursor({
-          workspace_context: params.workspace_context,
-          extension_context: params.extension_context,
-          websocket_manager: params.websocket_manager,
-          with_completion_instructions: true,
-          show_quick_pick: true
+          with_completion_instructions: true
         })
     )
   ]

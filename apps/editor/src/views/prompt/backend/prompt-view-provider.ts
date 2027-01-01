@@ -860,12 +860,25 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
     return true
   }
 
+  private _set_is_target_chosen(is_target_chosen: boolean) {
+    vscode.commands.executeCommand(
+      'setContext',
+      'codeWebChat.promptView.isTargetChosen',
+      is_target_chosen
+    )
+    this.workspace_context.set_is_target_chosen(is_target_chosen)
+  }
+
   async resolveWebviewView(
     webview_view: vscode.WebviewView,
     _: vscode.WebviewViewResolveContext,
     __: vscode.CancellationToken
   ) {
     this.webview_view = webview_view
+
+    webview_view.onDidDispose(() => {
+      this._set_is_target_chosen(false)
+    })
 
     webview_view.webview.options = {
       enableScripts: true,
@@ -1126,6 +1139,8 @@ export class PromptViewProvider implements vscode.WebviewViewProvider {
             await handlers.handle_voice_input(this, message)
           } else if (message.command === 'GET_SETUP_PROGRESS') {
             await this.send_setup_progress()
+          } else if (message.command === 'TARGET_CHOSEN_CHANGED') {
+            this._set_is_target_chosen(message.is_target_chosen)
           } else if (message.command === 'REQUEST_RETURN_HOME') {
             await handlers.handle_request_return_home(this)
           } else if (message.command === 'GET_VOICE_INPUT_PUSH_TO_TALK') {

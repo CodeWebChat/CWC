@@ -98,7 +98,18 @@ export class WorkspaceContext implements vscode.Disposable, IWorkspaceContext {
   private _is_deferring_reconcile = false
   private _needs_deferred_reconcile = false
   private _is_disposed = false
+  private _is_target_chosen = false
   private _workspace_folders_update_queue: Promise<void> = Promise.resolve()
+
+  get is_target_chosen(): boolean {
+    return this._is_target_chosen
+  }
+
+  set_is_target_chosen(is_target_chosen: boolean) {
+    if (this._is_target_chosen === is_target_chosen) return
+    this._is_target_chosen = is_target_chosen
+    this.refresh()
+  }
 
   get selection_state(): SelectionState {
     return this._selection_state

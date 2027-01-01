@@ -23,13 +23,14 @@ import { show_configurations_quick_pick } from '@/utils/show-configurations-quic
 import {
   get_last_used_web_configuration_key,
   LAST_COMPLETION_INSTRUCTIONS_STATE_KEY,
-  LAST_USED_CODE_AT_CURSOR_ACTION_STATE_KEY,
+  PROMPT_VIEW_TARGET_STATE_KEY,
   LAST_SELECTED_WORKSPACE_FOR_CODE_AT_CURSOR_STATE_KEY,
   LAST_USED_AGENT_FOR_CODE_AT_CURSOR_STATE_KEY
 } from '@/constants/state-keys'
 import { show_incomplete_setup_warning } from '@/utils/show-missing-configuration-notification'
 import { ConfigWebConfigurationFormat } from '@/utils/web-configuration-format-converters'
 import { is_openai_base_url } from '../../../utils/provider-base-url'
+import { Target } from '@shared/types/target'
 
 let is_code_at_cursor_in_progress = false
 
@@ -38,8 +39,6 @@ export const perform_code_at_cursor = async (params: {
   extension_context: vscode.ExtensionContext
   websocket_manager: WebSocketManager
   with_completion_instructions: boolean
-  show_quick_pick?: boolean
-  completion_instructions?: string
   api_configuration_id?: string
 }): Promise<void> => {
   if (is_code_at_cursor_in_progress) {
@@ -65,176 +64,73 @@ export const perform_code_at_cursor = async (params: {
       return
     }
 
-    let completion_instructions: string | undefined =
-      params.completion_instructions
-    let action: string | undefined = 'make-api'
+    const target =
+      params.extension_context.workspaceState.get<Target>(
+        PROMPT_VIEW_TARGET_STATE_KEY
+      ) ??
+      params.extension_context.globalState.get<Target>(
+        PROMPT_VIEW_TARGET_STATE_KEY
+      ) ??
+      'WEB'
 
-    while (true) {
-      if (
-        params.with_completion_instructions &&
-        !params.completion_instructions
-      ) {
-        const last_value =
-          params.extension_context.workspaceState.get<string>(
-            LAST_COMPLETION_INSTRUCTIONS_STATE_KEY
-          ) || ''
+    let completion_instructions: string | undefined
 
-        completion_instructions = await new Promise<string | undefined>(
-          (resolve) => {
-            const input = vscode.window.createInputBox()
-            input.title = t('command.code-at-cursor-command.progress.title')
-            input.placeholder = t(
-              'command.code-at-cursor-command.instructions.placeholder'
-            )
-            input.prompt = t(
-              'command.code-at-cursor-command.instructions.prompt'
-            )
-            input.value = last_value
+    if (params.with_completion_instructions) {
+      const last_value =
+        params.extension_context.workspaceState.get<string>(
+          LAST_COMPLETION_INSTRUCTIONS_STATE_KEY
+        ) || ''
 
-            const close_button = {
-              iconPath: new vscode.ThemeIcon('close'),
-              tooltip: t('common.close')
-            }
-
-            input.buttons = [close_button]
-
-            let is_resolved = false
-
-            input.onDidTriggerButton((button) => {
-              if (button === close_button) {
-                is_resolved = true
-                resolve(undefined)
-                input.hide()
-              }
-            })
-
-            input.onDidAccept(() => {
-              is_resolved = true
-              resolve(input.value)
-              input.hide()
-            })
-
-            input.onDidHide(() => {
-              if (!is_resolved) {
-                resolve(undefined)
-              }
-              input.dispose()
-            })
-
-            input.show()
-          }
-        )
-
-        if (completion_instructions === undefined) return
-
-        await params.extension_context.workspaceState.update(
-          LAST_COMPLETION_INSTRUCTIONS_STATE_KEY,
-          completion_instructions || ''
-        )
-      }
-
-      if (params.show_quick_pick) {
-        action = await new Promise<string | undefined | 'back'>((resolve) => {
-          const quick_pick = vscode.window.createQuickPick<
-            vscode.QuickPickItem & { id: string }
-          >()
-          quick_pick.items = [
-            {
-              label: t('common.action.send-request'),
-              id: 'make-api'
-            },
-            {
-              label: t('common.action.invoke-agent'),
-              id: 'invoke-agent'
-            },
-            ...(params.websocket_manager.is_connected_with_browser()
-              ? [
-                  {
-                    label: t('common.action.autofill-chatbot'),
-                    id: 'autofill'
-                  }
-                ]
-              : []),
-            {
-              label: t('common.action.copy-prompt'),
-              id: 'copy'
-            }
-          ]
-
-          const last_action_id =
-            params.extension_context.workspaceState.get<string>(
-              LAST_USED_CODE_AT_CURSOR_ACTION_STATE_KEY
-            )
-
-          const active_item = last_action_id
-            ? quick_pick.items.find((i) => i.id === last_action_id)
-            : undefined
-
-          if (active_item) {
-            quick_pick.activeItems = [active_item]
-          } else if (quick_pick.items.length > 0) {
-            quick_pick.activeItems = [quick_pick.items[0]]
-          }
-
-          quick_pick.title = t('command.code-at-cursor-command.progress.title')
-          quick_pick.placeholder = t(
-            'common.action-quick-pick.placeholder.no-tokens'
+      completion_instructions = await new Promise<string | undefined>(
+        (resolve) => {
+          const input = vscode.window.createInputBox()
+          input.title = t('command.code-at-cursor-command.progress.title')
+          input.placeholder = t(
+            'command.code-at-cursor-command.instructions.placeholder'
           )
+          input.prompt = t('command.code-at-cursor-command.instructions.prompt')
+          input.value = last_value
 
           const close_button = {
             iconPath: new vscode.ThemeIcon('close'),
             tooltip: t('common.close')
           }
 
-          quick_pick.buttons =
-            params.with_completion_instructions &&
-            !params.completion_instructions
-              ? [vscode.QuickInputButtons.Back, close_button]
-              : [close_button]
+          input.buttons = [close_button]
 
           let is_resolved = false
 
-          quick_pick.onDidTriggerButton((button) => {
-            if (button === vscode.QuickInputButtons.Back) {
-              is_resolved = true
-              resolve('back')
-              quick_pick.hide()
-            } else if (button === close_button) {
+          input.onDidTriggerButton((button) => {
+            if (button === close_button) {
               is_resolved = true
               resolve(undefined)
-              quick_pick.hide()
+              input.hide()
             }
           })
 
-          quick_pick.onDidAccept(() => {
+          input.onDidAccept(() => {
             is_resolved = true
-            resolve(quick_pick.selectedItems[0]?.id)
-            quick_pick.hide()
+            resolve(input.value)
+            input.hide()
           })
 
-          quick_pick.onDidHide(() => {
+          input.onDidHide(() => {
             if (!is_resolved) {
               resolve(undefined)
             }
-            quick_pick.dispose()
+            input.dispose()
           })
 
-          quick_pick.show()
-        })
-
-        if (action === 'back') {
-          continue
+          input.show()
         }
+      )
 
-        if (!action) return
+      if (completion_instructions === undefined) return
 
-        params.extension_context.workspaceState.update(
-          LAST_USED_CODE_AT_CURSOR_ACTION_STATE_KEY,
-          action
-        )
-      }
-
-      break
+      await params.extension_context.workspaceState.update(
+        LAST_COMPLETION_INSTRUCTIONS_STATE_KEY,
+        completion_instructions || ''
+      )
     }
 
     const document = editor.document
@@ -257,7 +153,7 @@ export const perform_code_at_cursor = async (params: {
       exclude_paths: [active_file_path_fs]
     })
 
-    if (action === 'copy' || action === 'autofill') {
+    if (target === 'WEB') {
       const chatbot_instructions =
         code_at_cursor_output_formatting_for_chatbots({
           file_path: active_file_path,
@@ -280,7 +176,7 @@ export const perform_code_at_cursor = async (params: {
         user_instructions: code_at_cursor_user_instructions
       })
 
-      if (action === 'copy') {
+      if (!params.websocket_manager.is_connected_with_browser()) {
         await vscode.env.clipboard.writeText(chatbot_prompt)
         vscode.window.showInformationMessage(
           t('common.info.copied-to-clipboard', { item: 'Prompt' })
@@ -288,83 +184,81 @@ export const perform_code_at_cursor = async (params: {
         return
       }
 
-      if (action === 'autofill') {
-        const config = vscode.workspace.getConfiguration('codeWebChat')
-        const default_web_configurations =
-          config.inspect<ConfigWebConfigurationFormat[]>(
-            'chatbots'
-          )!.defaultValue!
-        const all_web_configurations =
-          config.get<ConfigWebConfigurationFormat[]>('chatbots') ??
-          default_web_configurations
-        const valid_web_configurations = all_web_configurations.filter(
-          (c) => c.chatbot
-        )
+      const config = vscode.workspace.getConfiguration('codeWebChat')
+      const default_web_configurations =
+        config.inspect<ConfigWebConfigurationFormat[]>(
+          'chatbots'
+        )!.defaultValue!
+      const all_web_configurations =
+        config.get<ConfigWebConfigurationFormat[]>('chatbots') ??
+        default_web_configurations
+      const valid_web_configurations = all_web_configurations.filter(
+        (c) => c.chatbot
+      )
 
-        if (valid_web_configurations.length === 0) {
-          show_incomplete_setup_warning('web')
-          return
-        }
-
-        let selected_web_configuration_name: string | undefined
-
-        const default_web_config = valid_web_configurations.find(
-          (c) => c.isDefaultForCodeAtCursor
-        )
-
-        if (default_web_config) {
-          selected_web_configuration_name = default_web_config.name
-        } else if (valid_web_configurations.length === 1) {
-          selected_web_configuration_name = valid_web_configurations[0].name
-        } else {
-          const recents_key =
-            get_last_used_web_configuration_key('code-at-cursor')
-          const last_selected_name =
-            params.extension_context.workspaceState.get<string>(recents_key) ??
-            params.extension_context.globalState.get<string>(recents_key)
-
-          const result = await show_configurations_quick_pick({
-            items: valid_web_configurations,
-            type: 'web',
-            last_selected_id: last_selected_name,
-            show_back_button: false
-          })
-
-          if (!result || result === 'back') {
-            return
-          }
-          selected_web_configuration_name = result.item.name
-
-          if (selected_web_configuration_name) {
-            params.extension_context.workspaceState.update(
-              recents_key,
-              selected_web_configuration_name
-            )
-            params.extension_context.globalState.update(
-              recents_key,
-              selected_web_configuration_name
-            )
-          }
-        }
-
-        if (selected_web_configuration_name) {
-          const sent = await params.websocket_manager.initialize_chat({
-            text: chatbot_prompt,
-            web_configuration_name: selected_web_configuration_name,
-            inject_apply_response_button: true
-          })
-          if (sent) {
-            vscode.window.showInformationMessage(
-              t('common.info.continue-in-browser')
-            )
-          }
-        }
-
+      if (valid_web_configurations.length === 0) {
+        show_incomplete_setup_warning('web')
         return
       }
+
+      let selected_web_configuration_name: string | undefined
+
+      const default_web_config = valid_web_configurations.find(
+        (c) => c.isDefaultForCodeAtCursor
+      )
+
+      if (default_web_config) {
+        selected_web_configuration_name = default_web_config.name
+      } else if (valid_web_configurations.length === 1) {
+        selected_web_configuration_name = valid_web_configurations[0].name
+      } else {
+        const recents_key =
+          get_last_used_web_configuration_key('code-at-cursor')
+        const last_selected_name =
+          params.extension_context.workspaceState.get<string>(recents_key) ??
+          params.extension_context.globalState.get<string>(recents_key)
+
+        const result = await show_configurations_quick_pick({
+          items: valid_web_configurations,
+          type: 'web',
+          last_selected_id: last_selected_name,
+          show_back_button: false
+        })
+
+        if (!result || result === 'back') {
+          return
+        }
+        selected_web_configuration_name = result.item.name
+
+        if (selected_web_configuration_name) {
+          params.extension_context.workspaceState.update(
+            recents_key,
+            selected_web_configuration_name
+          )
+          params.extension_context.globalState.update(
+            recents_key,
+            selected_web_configuration_name
+          )
+        }
+      }
+
+      if (selected_web_configuration_name) {
+        const sent = await params.websocket_manager.initialize_chat({
+          text: chatbot_prompt,
+          web_configuration_name: selected_web_configuration_name,
+          inject_apply_response_button: true
+        })
+        if (sent) {
+          vscode.window.showInformationMessage(
+            t('common.info.continue-in-browser')
+          )
+        }
+      }
+
+      return
     }
 
-    if (action === 'invoke-agent') {
+    if (target === 'CLI') {
       const { full_prompt: cli_prompt } = PromptBuilder.build_prompt({
         files_context_part1: collected.other_files,
         files_context_part2: collected.recent_files,
@@ -394,22 +288,11 @@ export const perform_code_at_cursor = async (params: {
           LAST_SELECTED_WORKSPACE_FOR_CODE_AT_CURSOR_STATE_KEY,
         agent_state_key: LAST_USED_AGENT_FOR_CODE_AT_CURSOR_STATE_KEY,
         default_agent_key: 'isDefaultForCodeAtCursor',
-        show_back_button: true,
+        show_back_button: false,
         isolate_in_temp_dir: true
       })
 
-      if (invoke_cli_result === 'back') {
-        return perform_code_at_cursor({
-          workspace_context: params.workspace_context,
-          extension_context: params.extension_context,
-          websocket_manager: params.websocket_manager,
-          with_completion_instructions: params.with_completion_instructions,
-          show_quick_pick: true,
-          completion_instructions
-        })
-      }
-
-      if (!invoke_cli_result) {
+      if (!invoke_cli_result || invoke_cli_result === 'back') {
         return
       }
 
@@ -473,7 +356,7 @@ export const perform_code_at_cursor = async (params: {
       return
     }
 
-    let show_quick_pick = params.show_quick_pick || false
+    let show_quick_pick = false
     let current_api_configuration_id = params.api_configuration_id
 
     while (true) {

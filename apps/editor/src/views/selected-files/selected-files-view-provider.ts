@@ -37,6 +37,8 @@ export class SelectedFilesViewProvider
   }
 
   async getChildren(element?: FileItem): Promise<FileItem[]> {
+    if (!this._workspace_context.is_target_chosen) return []
+
     return get_workspace_tree_children({
       workspace_context: this._workspace_context,
       collapsible_state: this._collapsible_state,

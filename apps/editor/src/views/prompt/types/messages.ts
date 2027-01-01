@@ -588,6 +588,11 @@ export interface RequestReturnHomeMessage extends BaseMessage {
   command: 'REQUEST_RETURN_HOME'
 }
 
+export interface TargetChosenChangedMessage extends BaseMessage {
+  command: 'TARGET_CHOSEN_CHANGED'
+  is_target_chosen: boolean
+}
+
 export interface GetVoiceInputPushToTalkMessage extends BaseMessage {
   command: 'GET_VOICE_INPUT_PUSH_TO_TALK'
 }
@@ -766,6 +771,7 @@ export type FrontendMessage =
   | ShowAtSignQuickPickMessage
   | ShowHashSignQuickPickMessage
   | SavePromptTypeMessage
+  | TargetChosenChangedMessage
   | GetPromptTypeMessage
   | InvokeAgenticCliMessage
   | GetApiConfigurationsMessage

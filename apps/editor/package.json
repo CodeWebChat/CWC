@@ -215,22 +215,14 @@
       {
         "command": "codeWebChat.codeAtCursor",
         "title": "%codeWebChat.codeAtCursor.title%",
-        "category": "%codeWebChat.category%"
-      },
-      {
-        "command": "codeWebChat.codeAtCursorUsing",
-        "title": "%codeWebChat.codeAtCursorUsing.title%",
-        "category": "%codeWebChat.category%"
+        "category": "%codeWebChat.category%",
+        "enablement": "codeWebChat.promptView.isTargetChosen"
       },
       {
         "command": "codeWebChat.codeAtCursorWithInstructions",
         "title": "%codeWebChat.codeAtCursorWithInstructions.title%",
-        "category": "%codeWebChat.category%"
-      },
-      {
-        "command": "codeWebChat.codeAtCursorWithInstructionsUsing",
-        "title": "%codeWebChat.codeAtCursorWithInstructionsUsing.title%",
-        "category": "%codeWebChat.category%"
+        "category": "%codeWebChat.category%",
+        "enablement": "codeWebChat.promptView.isTargetChosen"
       },
       {
         "command": "codeWebChat.selectAllFiles",
@@ -383,7 +375,8 @@
       {
         "command": "codeWebChat.selectReferencingFiles",
         "title": "%codeWebChat.selectReferencingFiles.title%",
-        "category": "%codeWebChat.category%"
+        "category": "%codeWebChat.category%",
+        "enablement": "codeWebChat.promptView.isTargetChosen"
       },
       {
         "command": "codeWebChat.selectImportedFiles",
@@ -403,7 +396,8 @@
       {
         "command": "codeWebChat.selectDefinitionFile",
         "title": "%codeWebChat.selectDefinitionFile.title%",
-        "category": "%codeWebChat.category%"
+        "category": "%codeWebChat.category%",
+        "enablement": "codeWebChat.promptView.isTargetChosen"
       },
       {
         "command": "codeWebChat.openInIntegratedTerminal",
@@ -495,14 +489,6 @@
         {
           "command": "codeWebChat.codeAtCursorWithInstructions",
           "group": "1_action@2"
-        },
-        {
-          "command": "codeWebChat.codeAtCursorUsing",
-          "group": "1_action@3"
-        },
-        {
-          "command": "codeWebChat.codeAtCursorWithInstructionsUsing",
-          "group": "1_action@4"
         },
         {
           "command": "codeWebChat.selectReferencingFiles",
@@ -690,47 +676,47 @@
       "view/title": [
         {
           "command": "codeWebChat.undoSelection",
-          "when": "view == codeWebChatViewSelectedFiles",
+          "when": "view == codeWebChatViewSelectedFiles && codeWebChat.promptView.isTargetChosen",
           "group": "navigation@2"
         },
         {
           "command": "codeWebChat.redoSelection",
-          "when": "view == codeWebChatViewSelectedFiles",
+          "when": "view == codeWebChatViewSelectedFiles && codeWebChat.promptView.isTargetChosen",
           "group": "navigation@3"
         },
         {
           "command": "codeWebChat.expandContextFolders",
-          "when": "view == codeWebChatViewSelectedFiles",
+          "when": "view == codeWebChatViewSelectedFiles && codeWebChat.promptView.isTargetChosen",
           "group": "navigation@6"
         },
         {
           "command": "codeWebChat.collapseContextFolders",
-          "when": "view == codeWebChatViewSelectedFiles",
+          "when": "view == codeWebChatViewSelectedFiles && codeWebChat.promptView.isTargetChosen",
           "group": "navigation@7"
         },
         {
           "command": "codeWebChat.selectReferencingFilesForSelected",
-          "when": "view == codeWebChatViewSelectedFiles",
+          "when": "view == codeWebChatViewSelectedFiles && codeWebChat.promptView.isTargetChosen",
           "group": "1_more@1"
         },
         {
           "command": "codeWebChat.selectImportedFilesForSelected",
-          "when": "view == codeWebChatViewSelectedFiles",
+          "when": "view == codeWebChatViewSelectedFiles && codeWebChat.promptView.isTargetChosen",
           "group": "1_more@2"
         },
         {
           "command": "codeWebChat.copyMarkdown",
-          "when": "view == codeWebChatViewSelectedFiles",
+          "when": "view == codeWebChatViewSelectedFiles && codeWebChat.promptView.isTargetChosen",
           "group": "3_more@1"
         },
         {
           "command": "codeWebChat.copyPaths",
-          "when": "view == codeWebChatViewSelectedFiles",
+          "when": "view == codeWebChatViewSelectedFiles && codeWebChat.promptView.isTargetChosen",
           "group": "3_more@2"
         },
         {
           "command": "codeWebChat.clearContext",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "navigation@3"
         },
         {
@@ -750,42 +736,42 @@
         },
         {
           "command": "codeWebChat.searchFilesWorkspaceAction",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "navigation@1"
         },
         {
           "command": "codeWebChat.restoreContext",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "1_more@1"
         },
         {
           "command": "codeWebChat.saveContext",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "1_more@2"
         },
         {
           "command": "codeWebChat.selectFile",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "2_more@1"
         },
         {
           "command": "codeWebChat.selectAllFiles",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "2_more@2"
         },
         {
           "command": "codeWebChat.selectClipboardPaths",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "2_more@3"
         },
         {
           "command": "codeWebChat.selectModifiedFiles",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "2_more@4"
         },
         {
           "command": "codeWebChat.selectFilesOfCommit",
-          "when": "view == codeWebChatViewWorkspace",
+          "when": "view == codeWebChatViewWorkspace && codeWebChat.promptView.isTargetChosen",
           "group": "2_more@5"
         },
         {
@@ -795,12 +781,12 @@
         },
         {
           "command": "codeWebChat.checkAllOpenEditors",
-          "when": "view == codeWebChatViewOpenEditors",
+          "when": "view == codeWebChatViewOpenEditors && codeWebChat.promptView.isTargetChosen",
           "group": "navigation@1"
         },
         {
           "command": "codeWebChat.copyMarkdownOpenEditors",
-          "when": "view == codeWebChatViewOpenEditors",
+          "when": "view == codeWebChatViewOpenEditors && codeWebChat.promptView.isTargetChosen",
           "group": "1_more@1"
         },
         {
@@ -810,7 +796,7 @@
         },
         {
           "command": "codeWebChat.copyPathsOpenEditors",
-          "when": "view == codeWebChatViewOpenEditors",
+          "when": "view == codeWebChatViewOpenEditors && codeWebChat.promptView.isTargetChosen",
           "group": "1_more@2"
         },
         {

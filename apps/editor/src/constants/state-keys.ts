@@ -48,8 +48,6 @@ export const HISTORY_EDIT_FILES_STATE_KEY = 'history-edit-files'
 
 export const LAST_USED_CODE_AT_CURSOR_CONFIG_ID_STATE_KEY =
   'last-used-code-at-cursor-config-id'
-export const LAST_USED_CODE_AT_CURSOR_ACTION_STATE_KEY =
-  'last-used-code-at-cursor-action'
 export const LAST_COMPLETION_INSTRUCTIONS_STATE_KEY =
   'last-completion-instructions'
 export const LAST_USED_INTELLIGENT_FILE_SEARCH_CONFIG_ID_STATE_KEY =

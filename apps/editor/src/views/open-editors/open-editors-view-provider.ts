@@ -110,7 +110,12 @@ export class OpenEditorsViewProvider
   }
 
   getTreeItem(element: FileItem): vscode.TreeItem {
-    const token_count = element.tokenCount
+    const is_target_chosen = this._workspace_context.is_target_chosen
+    const token_count = is_target_chosen ? element.tokenCount : undefined
+
+    if (!is_target_chosen) {
+      element.checkboxState = undefined
+    }
 
     let final_description = element.description || ''
 
