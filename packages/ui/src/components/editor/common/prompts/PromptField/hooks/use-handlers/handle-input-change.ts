@@ -57,7 +57,9 @@ export const create_handle_input_change =
         is_after_whitespace = /\s/.test(char_before_slash)
       }
 
-      if (is_at_start || is_after_whitespace) {
+      const is_before_text = /^\S/.test(new_display_value.slice(caret_position))
+
+      if ((is_at_start || is_after_whitespace) && !is_before_text) {
         props.on_slash_click()
       }
     }
