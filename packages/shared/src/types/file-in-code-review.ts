@@ -27,13 +27,4 @@ export type TextContentInCodeReview = {
   content: string
 }
 
-export type InlineFileInCodeReview = {
-  type: 'inline-file'
-  content: string
-  language?: string
-}
-
-export type ItemInCodeReview =
-  | FileInCodeReview
-  | TextContentInCodeReview
-  | InlineFileInCodeReview
+export type ItemInCodeReview = FileInCodeReview | TextContentInCodeReview

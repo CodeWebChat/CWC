@@ -25,6 +25,23 @@ import { ItemInCodeReview } from '@shared/types/file-in-code-review'
 import { WorkspaceContext } from '@/context/workspace-context'
 import { get_workspace_map_and_default } from '../workspace'
 
+const append_text = (items: ItemInCodeReview[], content: string) => {
+  const last_item = items[items.length - 1]
+  if (last_item?.type === 'text') {
+    last_item.content += `\n\n${content}`
+  } else {
+    items.push({ type: 'text', content })
+  }
+}
+
+const to_fenced_code_block = (content: string, language = '') => {
+  const backtick_runs = content.match(/`+/g) ?? []
+  const fence = '`'.repeat(
+    Math.max(3, ...backtick_runs.map((run) => run.length + 1))
+  )
+  return `${fence}${language}\n${content}\n${fence}`
+}
+
 export const code_review = async (params: {
   original_states: OriginalFileState[]
   prompt_view_provider: PromptViewProvider
@@ -105,13 +122,12 @@ export const code_review = async (params: {
 
       for (const item of response_items) {
         if (item.type === 'text') {
-          items_for_code_review.push({ type: 'text', content: item.content })
+          append_text(items_for_code_review, item.content)
         } else if (item.type === 'inline-file') {
-          items_for_code_review.push({
-            type: 'inline-file',
-            content: item.content,
-            language: item.language
-          })
+          append_text(
+            items_for_code_review,
+            to_fenced_code_block(item.content, item.language)
+          )
         } else if (
           item.type === 'file' ||
           item.type === 'diff' ||

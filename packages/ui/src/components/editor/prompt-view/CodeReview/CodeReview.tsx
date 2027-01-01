@@ -11,7 +11,7 @@ import {
 import { simplify_prompt_symbols } from '@shared/utils/simplify-prompt-symbols'
 import cn from '@shared/utils/classnames'
 import styles from './CodeReview.module.scss'
-import { TextItem, InlineFileItem, FileItem } from './components'
+import { TextItem, FileItem } from './components'
 import { Scrollable } from '../../common/Scrollable'
 import { Textarea, TextareaActionButton } from '../../common/Textarea'
 import { StatusBar } from '../StatusBar'
@@ -507,18 +507,6 @@ export const CodeReview: FC<Props> = (props) => {
                           file_path: file.file_path,
                           workspace_name: file.workspace_name
                         })
-                      }
-                    />
-                  )
-                } else if (item.type === 'inline-file') {
-                  return (
-                    <InlineFileItem
-                      key={index}
-                      content={item.content}
-                      language={item.language}
-                      is_expanded={expanded_text_items.has(index)}
-                      on_toggle={(element) =>
-                        toggle_expanded_text_item({ index, element })
                       }
                     />
                   )
