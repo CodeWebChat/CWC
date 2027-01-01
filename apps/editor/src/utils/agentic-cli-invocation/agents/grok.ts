@@ -1,48 +1,33 @@
-import { CodingAgent } from '../types'
+import { CodingAgent, StreamParser } from '../types'
 import { check_command_exists } from '../utils/check-command-exists'
 import { get_progress_dots } from '../utils/get-progress-dots'
 import { AGENTS } from '../../../constants/agents'
 
-let last_action_name = ''
-let action_count = 0
-let accumulated_output = ''
+const create_stream_parser = (): StreamParser => {
+  let last_action_name = ''
+  let action_count = 0
+  let accumulated_output = ''
 
-const report_action_progress = (
-  raw_name: string,
-  report_progress: (msg: string) => void
-) => {
-  const action_name = raw_name.replace(/_/g, ' ').toLowerCase()
+  const report_action_progress = (
+    raw_name: string,
+    report_progress: (msg: string) => void
+  ) => {
+    const action_name = raw_name.replace(/_/g, ' ').toLowerCase()
 
-  if (action_name === last_action_name) {
-    action_count++
-  } else {
-    last_action_name = action_name
-    action_count = 1
+    if (action_name === last_action_name) {
+      action_count++
+    } else {
+      last_action_name = action_name
+      action_count = 1
+    }
+
+    report_progress(`${action_name}${get_progress_dots(action_count)}`)
   }
 
-  report_progress(`${action_name}${get_progress_dots(action_count)}`)
-}
-
-const agent_name = 'Grok Build'
-
-export const grok_agent: CodingAgent = {
-  id: 'grok',
-  label: agent_name,
-  cmd: 'grok',
-  is_installed: () => check_command_exists('grok'),
-  get_documentation_url: () => AGENTS[agent_name].docs_url,
-  get_prompt_file_args: (temp_prompt_path) => [
-    '--prompt-file',
-    temp_prompt_path
-  ],
-  get_headless_args: () => {
-    last_action_name = ''
-    action_count = 0
-    accumulated_output = ''
-    return ['--yolo', '--output-format', 'streaming-json']
-  },
-  // get_post_integrated_terminal_args: () => ['continue'], // Broken on their end
-  parse_stream_line: (parsed, report_progress) => {
+  const parse_stream_line: NonNullable<StreamParser['parse_stream_line']> = (
+    parsed,
+    report_progress
+  ) => {
     if (parsed.type === 'tool_call' && parsed.tool) {
       report_action_progress(parsed.tool, report_progress)
     } else if (parsed.type === 'step_update' && parsed.step) {
@@ -79,23 +64,44 @@ export const grok_agent: CodingAgent = {
       accumulated_output += parsed.text
       return { output: accumulated_output }
     }
-  },
-  parse_final_output: (parsed, current_output) => {
-    last_action_name = ''
-    action_count = 0
-    if (parsed.type === 'result' && parsed.result) {
-      return typeof parsed.result === 'string'
-        ? parsed.result
-        : parsed.result.text || parsed.result.response || ''
-    } else if (parsed.text) {
-      return parsed.text
-    } else if (parsed.response) {
+  }
+
+  const parse_final_output: NonNullable<StreamParser['parse_final_output']> = (
+    parsed,
+    current_output
+  ) => {
+    // The last line may lack a newline and still be a chunk to append
+    const result = parse_stream_line(parsed, () => {})
+    if (result?.output !== undefined) {
+      return result.output
+    }
+
+    if (parsed.response) {
       return parsed.response
     } else if (parsed.output) {
       return typeof parsed.output === 'string'
         ? parsed.output
         : parsed.output.text || ''
     }
-    return current_output || accumulated_output
+    return current_output || parsed.text || ''
   }
+
+  return { parse_stream_line, parse_final_output }
+}
+
+const agent_name = 'Grok Build'
+
+export const grok_agent: CodingAgent = {
+  id: 'grok',
+  label: agent_name,
+  cmd: 'grok',
+  is_installed: () => check_command_exists('grok'),
+  get_documentation_url: () => AGENTS[agent_name].docs_url,
+  get_prompt_file_args: (temp_prompt_path) => [
+    '--prompt-file',
+    temp_prompt_path
+  ],
+  get_headless_args: () => ['--yolo', '--output-format', 'streaming-json'],
+  // get_post_integrated_terminal_args: () => ['continue'], // Broken on their end
+  create_stream_parser
 }

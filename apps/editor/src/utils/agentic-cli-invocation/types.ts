@@ -1,4 +1,15 @@
-export type CodingAgent = {
+export type StreamParser = {
+  parse_stream_line?: (
+    parsed: any,
+    report_progress: (msg: string) => void
+  ) => { output?: string } | undefined
+  parse_final_output?: (
+    parsed: any,
+    current_output: string
+  ) => string | undefined
+}
+
+export type CodingAgent = StreamParser & {
   id: string
   label: string
   cmd: string
@@ -13,12 +24,5 @@ export type CodingAgent = {
   get_run_in_terminal_args?: (params: { custom_args: string[] }) => string[]
   get_prompt_file_args?: (temp_prompt_path: string) => string[]
   get_integrated_terminal_prompt_args?: (temp_prompt_path: string) => string
-  parse_stream_line?: (
-    parsed: any,
-    report_progress: (msg: string) => void
-  ) => { output?: string } | undefined
-  parse_final_output?: (
-    parsed: any,
-    current_output: string
-  ) => string | undefined
+  create_stream_parser?: () => StreamParser
 }

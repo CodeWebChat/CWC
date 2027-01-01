@@ -962,6 +962,9 @@ export const invoke_agentic_cli = async (params: {
         ) => {
           const invocation_agent_info = invocation_agent.agent_info
           const invocation_executable = invocation_agent_info.cmd
+          const stream_parser =
+            invocation_agent_info.create_stream_parser?.() ??
+            invocation_agent_info
           const invocation_custom_args = parse_flags(
             invocation_agent.flags_string
           )
@@ -1076,7 +1079,7 @@ export const invoke_agentic_cli = async (params: {
                   child.stdout?.on('data', (data) => {
                     const chunk = data.toString()
                     output_channel.append(chunk)
-                    if (invocation_agent_info.parse_stream_line) {
+                    if (stream_parser.parse_stream_line) {
                       current_raw_stream_output += chunk
                       const lines = current_raw_stream_output.split('\n')
                       current_raw_stream_output = lines.pop() || ''
@@ -1085,16 +1088,15 @@ export const invoke_agentic_cli = async (params: {
                         if (!trimmed) continue
                         try {
                           const parsed = JSON.parse(trimmed)
-                          const result =
-                            invocation_agent_info.parse_stream_line(
-                              parsed,
-                              (msg) => {
-                                progress.report({ message: msg })
-                                if (msg && msg !== waiting_msg) {
-                                  gate?.release()
-                                }
+                          const result = stream_parser.parse_stream_line(
+                            parsed,
+                            (msg) => {
+                              progress.report({ message: msg })
+                              if (msg && msg !== waiting_msg) {
+                                gate?.release()
                               }
-                            )
+                            }
+                          )
 
                           if (result?.output !== undefined) {
                             current_agent_output = result.output
@@ -1129,7 +1131,7 @@ export const invoke_agentic_cli = async (params: {
                     }
 
                     if (
-                      invocation_agent_info.parse_final_output &&
+                      stream_parser.parse_final_output &&
                       current_raw_stream_output.trim()
                     ) {
                       try {
@@ -1137,7 +1139,7 @@ export const invoke_agentic_cli = async (params: {
                           current_raw_stream_output.trim()
                         )
                         current_agent_output =
-                          invocation_agent_info.parse_final_output(
+                          stream_parser.parse_final_output(
                             parsed,
                             current_agent_output
                           ) ?? current_agent_output
