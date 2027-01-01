@@ -1,4 +1,5 @@
 import * as vscode from 'vscode'
+import { LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY } from '@/constants/state-keys'
 import type { Checkpoint } from '../types'
 import { get_checkpoint_path, get_incremented_description } from '../utils'
 import { CodeReviewListItem } from '@shared/types/code-review-list-item'
@@ -72,6 +73,11 @@ export const accept_checkpoint = async (params: {
     }
 
     checkpoints.sort((a, b) => b.timestamp - a.timestamp)
+
+    await params.extension_context.workspaceState.update(
+      LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
+      undefined
+    )
 
     await save_checkpoints_metadata({
       extension_context: params.extension_context,
