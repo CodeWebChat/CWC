@@ -1,6 +1,5 @@
 import * as vscode from 'vscode'
 import {
-  LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY,
   LAST_REVIEWED_CHANGES_STATE_KEY,
   LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY,
   LAST_CODE_REVIEW_DESCRIPTION_STATE_KEY
@@ -13,10 +12,6 @@ export const update_undo_button_state = (params: {
   prompt_view_provider: PromptViewProvider
   states: OriginalFileState[] | null
   reviewed_content?: string | null
-  original_editor_state?: {
-    file_path: string
-    position: { line: number; character: number }
-  } | null
   code_review_description?: string | null
 }) => {
   if (params.states && params.states.length > 0) {
@@ -27,10 +22,6 @@ export const update_undo_button_state = (params: {
     params.extension_context.workspaceState.update(
       LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY,
       params.reviewed_content
-    )
-    params.extension_context.workspaceState.update(
-      LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY,
-      params.original_editor_state
     )
     params.extension_context.workspaceState.update(
       LAST_CODE_REVIEW_DESCRIPTION_STATE_KEY,
@@ -44,10 +35,6 @@ export const update_undo_button_state = (params: {
     )
     params.extension_context.workspaceState.update(
       LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY,
-      null
-    )
-    params.extension_context.workspaceState.update(
-      LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY,
       null
     )
     params.extension_context.workspaceState.update(

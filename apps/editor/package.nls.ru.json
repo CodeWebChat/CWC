@@ -65,7 +65,6 @@
   "codeWebChat.copyMergeCommitDetails.title": "Копировать сведения об объединенных коммитах",
   "codeWebChat.checkForUpdates.title": "Проверить обновления",
   "codeWebChat.installSpecificVersion.title": "Установить конкретную версию...",
-  "codeWebChat.newCodeReview.title": "Новый обзор кода...",
   "codeWebChat.uninstallBrowser.title": "Удалить браузер",
   "codeWebChat.runAgentInTerminal.title": "Запустить агента в терминале...",
   "codeWebChat.category": "CWC"

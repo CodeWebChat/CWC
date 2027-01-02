@@ -20,7 +20,7 @@ import {
   show_diff_with_actions,
   wait_for_code_review_decision
 } from './vscode-ui'
-import { PreparedFile, CodeReviewFile, PrecomputedGitBaseline } from './types'
+import { PreparedFile, CodeReviewFile, LiveReviewStart } from './types'
 import { ItemInCodeReview } from '@shared/types/file-in-code-review'
 import { WorkspaceContext } from '@/context/workspace-context'
 import { get_workspace_map_and_default } from '../workspace'
@@ -56,23 +56,22 @@ export const code_review = async (params: {
   workspace_context: WorkspaceContext
   is_from_agentic_cli?: boolean
   is_from_code_review_command?: boolean
-  precomputed_git_baseline?: PrecomputedGitBaseline
+  live_review_start?: LiveReviewStart
   sandbox_dir?: string
   on_code_review_started?: () => void
-  skip_finish_message?: boolean
 }): Promise<{
   accepted_files: CodeReviewFile[]
   rejected_states: OriginalFileState[]
   created_at?: number
   code_review_description?: string
-  is_dropped?: boolean
+  is_interrupted?: boolean
   active_editor_state?: {
     file_path: string
     position: vscode.Position
   }
 } | null> => {
   if (!vscode.workspace.workspaceFolders?.length) {
-    params.prompt_view_provider?.send_message({ command: 'HIDE_PROGRESS' })
+    params.prompt_view_provider.send_message({ command: 'HIDE_PROGRESS' })
     vscode.window.showErrorMessage(
       t('command.apply-response-command.error.no-workspace-folder')
     )
@@ -80,10 +79,10 @@ export const code_review = async (params: {
   }
 
   if (
-    !params.original_states ||
-    (params.original_states.length === 0 && !params.is_from_code_review_command)
+    params.original_states.length === 0 &&
+    !params.is_from_code_review_command
   ) {
-    params.prompt_view_provider?.send_message({ command: 'HIDE_PROGRESS' })
+    params.prompt_view_provider.send_message({ command: 'HIDE_PROGRESS' })
     return null
   }
 
@@ -98,6 +97,23 @@ export const code_review = async (params: {
       default_workspace,
       workspace_map
     })
+
+    listener_disposer = await setup_workspace_listeners({
+      prepared_files,
+      original_states: params.original_states,
+      prompt_view_provider: params.prompt_view_provider,
+      workspace_map,
+      default_workspace,
+      created_at: params.created_at,
+      workspace_context: params.workspace_context,
+      is_from_code_review_command: params.is_from_code_review_command,
+      live_review_start: params.live_review_start
+    })
+
+    if (prepared_files.length === 0) {
+      params.prompt_view_provider.send_message({ command: 'HIDE_PROGRESS' })
+      return null
+    }
 
     const is_single_root_folder_workspace =
       (vscode.workspace.workspaceFolders?.length ?? 0) <= 1
@@ -128,11 +144,7 @@ export const code_review = async (params: {
             items_for_code_review,
             to_fenced_code_block(item.content, item.language)
           )
-        } else if (
-          item.type === 'file' ||
-          item.type === 'diff' ||
-          item.type === 'code-at-cursor'
-        ) {
+        } else if (item.type === 'file' || item.type === 'diff') {
           const key = is_single_root_folder_workspace
             ? item.file_path
             : `${item.workspace_name || ''}:${item.file_path}`
@@ -162,100 +174,57 @@ export const code_review = async (params: {
       )
     }
 
-    if (prepared_files.length === 0 && !params.is_from_code_review_command) {
-      params.prompt_view_provider?.send_message({ command: 'HIDE_PROGRESS' })
-      return null
-    }
-
-    listener_disposer = await setup_workspace_listeners({
-      prepared_files,
-      original_states: params.original_states,
-      prompt_view_provider: params.prompt_view_provider,
-      workspace_map,
-      default_workspace,
-      created_at: params.created_at,
-      workspace_context: params.workspace_context,
-      is_from_code_review_command: params.is_from_code_review_command,
-      precomputed_git_baseline: params.precomputed_git_baseline
-    })
-
     create_temp_files_with_original_content(prepared_files)
 
-    if (params.prompt_view_provider) {
-      params.prompt_view_provider.active_code_review_context = {
-        created_at: params.created_at,
-        instructions: params.instructions,
-        prepared_files,
-        is_from_code_review_command: params.is_from_code_review_command
-      }
-      params.prompt_view_provider.send_message({
-        command: 'HIDE_PROGRESS'
-      })
-      params.prompt_view_provider.send_message({
-        command: 'CODE_REVIEW_STARTED',
-        items: items_for_code_review,
-        instructions: params.instructions,
-        code_review_description: params.code_review_description,
-        created_at: params.created_at,
-        api_configuration_details: params.api_configuration_details,
-        cli_configuration_details: params.cli_configuration_details,
-        web_configuration_details: params.web_configuration_details,
-        is_from_agentic_cli: params.is_from_agentic_cli,
-        is_from_code_review_command: params.is_from_code_review_command
-      })
-      params.prompt_view_provider.update_code_review_list()
+    params.prompt_view_provider.active_code_review_context = {
+      created_at: params.created_at,
+      instructions: params.instructions,
+      prepared_files,
+      is_from_code_review_command: params.is_from_code_review_command
     }
+    params.prompt_view_provider.send_message({
+      command: 'HIDE_PROGRESS'
+    })
+    params.prompt_view_provider.send_message({
+      command: 'CODE_REVIEW_STARTED',
+      items: items_for_code_review,
+      instructions: params.instructions,
+      code_review_description: params.code_review_description,
+      created_at: params.created_at,
+      api_configuration_details: params.api_configuration_details,
+      cli_configuration_details: params.cli_configuration_details,
+      web_configuration_details: params.web_configuration_details,
+      is_from_agentic_cli: params.is_from_agentic_cli,
+      is_from_code_review_command: params.is_from_code_review_command
+    })
+    params.prompt_view_provider.update_code_review_list()
 
     set_active_code_review_sandbox_dir(params.sandbox_dir)
     params.on_code_review_started?.()
 
-    const code_review_items = prepared_files.map((file) => ({
-      file,
-      status: 'pending' as 'pending' | 'accepted' | 'rejected'
-    }))
-
-    let current_index = code_review_items.length > 0 ? 0 : -1
-    const first_non_deleted_index = code_review_items.findIndex(
-      (item) => item.file.reviewable_file.file_state !== 'deleted'
+    let current_index = 0
+    const first_non_deleted_index = prepared_files.findIndex(
+      (file) => file.reviewable_file.file_state !== 'deleted'
     )
     if (first_non_deleted_index !== -1) {
       current_index = first_non_deleted_index
     }
+    // Opening a diff would take focus away from the user's editing
+    if (params.live_review_start) current_index = -1
 
     while (
       params.is_from_code_review_command ||
-      (current_index >= 0 && current_index < code_review_items.length)
+      (current_index >= 0 && current_index < prepared_files.length)
     ) {
-      const code_review_item =
-        current_index >= 0 && current_index < code_review_items.length
-          ? code_review_items[current_index]
-          : undefined
+      const current_file: PreparedFile | undefined =
+        prepared_files[current_index]
 
-      if (code_review_item && code_review_item.status !== 'pending') {
-        current_index++
-        continue
-      }
-
-      const result = code_review_item
-        ? await show_diff_with_actions(code_review_item.file)
+      const result = current_file
+        ? await show_diff_with_actions(current_file)
         : await wait_for_code_review_decision()
 
-      for (let i = code_review_items.length - 1; i >= 0; i--) {
-        if (!prepared_files.includes(code_review_items[i].file)) {
-          code_review_items.splice(i, 1)
-        }
-      }
-      for (const pf of prepared_files) {
-        if (!code_review_items.some((item) => item.file === pf)) {
-          code_review_items.push({
-            file: pf,
-            status: 'pending'
-          })
-        }
-      }
-
-      if (code_review_item) {
-        code_review_item.file.reviewable_file.content = result.new_content
+      if (current_file) {
+        current_file.reviewable_file.content = result.new_content
       }
       const { decision } = result
 
@@ -326,24 +295,20 @@ export const code_review = async (params: {
           rejected_states,
           created_at: decision.created_at,
           code_review_description: decision.code_review_description,
-          is_dropped: decision.is_dropped,
+          is_interrupted: decision.is_interrupted,
           active_editor_state
         }
       }
 
       if ('jump_to' in decision) {
         const jump_target = decision.jump_to
-        const new_index = code_review_items.findIndex(
-          (item) =>
-            item.file.reviewable_file.file_path === jump_target.file_path &&
-            item.file.reviewable_file.workspace_name ===
-              jump_target.workspace_name
+        const new_index = prepared_files.findIndex(
+          (file) =>
+            file.reviewable_file.file_path === jump_target.file_path &&
+            file.reviewable_file.workspace_name === jump_target.workspace_name
         )
 
         if (new_index !== -1) {
-          if (code_review_items[new_index].status !== 'pending') {
-            code_review_items[new_index].status = 'pending'
-          }
           current_index = new_index
         } else {
           current_index = params.is_from_code_review_command
@@ -354,38 +319,14 @@ export const code_review = async (params: {
       }
     }
 
-    const accepted_files = code_review_items
-      .filter((item) => item.status === 'accepted')
-      .map((item) => item.file.reviewable_file)
-
-    const rejected_items = code_review_items.filter(
-      (item) => item.status === 'rejected'
-    )
-    const rejected_states = rejected_items
-      .map((item) => {
-        return params.original_states.find(
-          (state) =>
-            state.file_path === item.file.reviewable_file.file_path &&
-            state.workspace_name === item.file.reviewable_file.workspace_name
-        )
-      })
-      .filter((state): state is OriginalFileState => state !== undefined)
-
-    return { accepted_files, rejected_states }
+    return { accepted_files: [], rejected_states: [] }
   } finally {
     set_active_code_review_sandbox_dir(undefined)
     listener_disposer?.dispose()
     await close_code_review_diff_editors(prepared_files)
     cleanup_temp_files(prepared_files)
 
-    if (params.prompt_view_provider) {
-      params.prompt_view_provider.active_code_review_context = undefined
-      params.prompt_view_provider.cancel_all_patch_repairs()
-      if (!params.skip_finish_message) {
-        params.prompt_view_provider.send_message({
-          command: 'CODE_REVIEW_FINISHED'
-        })
-      }
-    }
+    params.prompt_view_provider.active_code_review_context = undefined
+    params.prompt_view_provider.cancel_all_patch_repairs()
   }
 }

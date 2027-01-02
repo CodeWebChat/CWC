@@ -204,7 +204,6 @@ export const handle_make_api_call = async (
           apply_response({
             response: result.response,
             instructions: current_instructions,
-            edit_format: edit_format as any,
             api_configuration_details
           })
         }

@@ -291,11 +291,6 @@ export const undo_files = async (params: {
                 )
               })
 
-              if (state.cursor_offset !== undefined) {
-                const position = document.positionAt(state.cursor_offset)
-                editor.selection = new vscode.Selection(position, position)
-              }
-
               await document.save()
             } else {
               await vscode.workspace.fs.writeFile(

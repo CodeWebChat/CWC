@@ -1,6 +1,4 @@
 export const LAST_REVIEWED_CHANGES_STATE_KEY = 'last-reviewed-changes-state'
-export const LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY =
-  'last-reviewed-changes-editor-state'
 export const LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY =
   'last-reviewed-clipboard-content'
 export const LAST_CODE_REVIEW_DESCRIPTION_STATE_KEY =

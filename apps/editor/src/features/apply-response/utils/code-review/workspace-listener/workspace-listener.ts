@@ -1,4 +1,5 @@
 import * as vscode from 'vscode'
+import { get_code_review_promise_resolve } from '../vscode-ui'
 import { create_code_review_state } from './code-review-state'
 import {
   SandboxFileChange,
@@ -8,17 +9,26 @@ import {
 import { create_path_event_queue } from './utils/concurrency'
 import { INTERNAL_WRITE_IGNORE_MS } from './utils/fs-utils'
 import { create_git_baseline_tracker } from './utils/git-baseline'
-import { register_text_document_listener } from './listeners/text-document-listener'
+import { is_path_excluded_from_code_review } from './utils/is-path-excluded'
+import {
+  handle_document_change,
+  register_text_document_listener
+} from './listeners/text-document-listener'
 import { register_file_create_listener } from './listeners/file-create-listener'
 import { register_file_delete_listeners } from './listeners/file-delete-listener'
 import { register_file_rename_listener } from './listeners/file-rename-listener'
-import { register_fs_watcher_listeners } from './listeners/fs-watcher-listener'
+import {
+  register_fs_watcher_listeners,
+  replay_path_change
+} from './listeners/fs-watcher-listener'
 import {
   create_discard_user_changes_action,
   create_set_file_applied_with_patch_repair_action,
   create_toggle_file_state_action
 } from './actions/code-review-actions'
 import { create_update_code_review_from_sandbox_action } from './actions/sandbox-sync'
+
+const CLOSE_EMPTIED_REVIEW_DELAY_MS = 300
 
 export let update_code_review_from_sandbox:
   | ((params: {
@@ -61,30 +71,23 @@ export const setup_workspace_listeners = async (
     workspace_root: string,
     is_directory = false
   ): boolean => {
-    if (relative_path === '.git' || relative_path.startsWith('.git/')) {
-      return true
-    }
-    const excluded_target =
-      is_directory && relative_path && !relative_path.endsWith('/')
-        ? `${relative_path}/`
-        : relative_path
-    return (
-      params.workspace_context.is_ignored_by_patterns({
-        file_path: abs_path,
-        is_directory
-      }) ||
-      params.workspace_context.is_excluded({
-        relative_path: excluded_target,
-        workspace_root
-      })
-    )
+    return is_path_excluded_from_code_review({
+      workspace_context: params.workspace_context,
+      abs_path,
+      relative_path,
+      workspace_root,
+      is_directory
+    })
   }
 
-  const git_baseline = await create_git_baseline_tracker({
-    precomputed_git_baseline: params.precomputed_git_baseline,
-    prepared_files: params.prepared_files,
-    is_path_excluded
-  })
+  const git_baseline =
+    params.live_review_start?.git_baseline ??
+    (await create_git_baseline_tracker({
+      excluded_paths: new Set(
+        params.prepared_files.map((file) => file.sanitized_path)
+      ),
+      is_path_excluded
+    }))
 
   const should_ignore_path = (
     abs_path: string,
@@ -168,7 +171,26 @@ export const setup_workspace_listeners = async (
     return baseline.content
   }
 
+  let emptied_timeout: NodeJS.Timeout | undefined
+
+  const close_if_emptied = () => {
+    clearTimeout(emptied_timeout)
+    emptied_timeout = setTimeout(() => {
+      if (is_disposed || params.prepared_files.length > 0) return
+      const resolve_fn = get_code_review_promise_resolve()
+      if (resolve_fn) {
+        params.prompt_view_provider.send_message({
+          command: 'CODE_REVIEW_FINISHED'
+        })
+        resolve_fn({ accepted_files: [], is_interrupted: true })
+      } else {
+        close_if_emptied()
+      }
+    }, CLOSE_EMPTIED_REVIEW_DELAY_MS)
+  }
+
   const state = create_code_review_state({
+    on_file_removed: close_if_emptied,
     prepared_files: params.prepared_files,
     original_states: params.original_states,
     prompt_view_provider: params.prompt_view_provider,
@@ -211,8 +233,22 @@ export const setup_workspace_listeners = async (
   update_code_review_from_sandbox =
     create_update_code_review_from_sandbox_action(ctx)
 
+  const replays = (params.live_review_start?.changed_paths ?? []).map(
+    (changed_path) => {
+      const uri = vscode.Uri.file(changed_path)
+      const dirty_document = vscode.workspace.textDocuments.find(
+        (doc) => doc.isDirty && doc.uri.fsPath === changed_path
+      )
+      return dirty_document
+        ? handle_document_change(ctx, dirty_document)
+        : replay_path_change(ctx, uri)
+    }
+  )
+  await Promise.all(replays)
+
   const dispose = () => {
     is_disposed = true
+    clearTimeout(emptied_timeout)
     for (const disposable of disposables) {
       disposable.dispose()
     }

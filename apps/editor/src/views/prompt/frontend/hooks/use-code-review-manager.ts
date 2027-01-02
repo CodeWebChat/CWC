@@ -27,15 +27,10 @@ export const use_code_review_manager = (vscode: any) => {
     useState<boolean>(false)
   const [is_from_code_review_command, set_is_from_code_review_command] =
     useState<boolean>(false)
-  const [is_started_from_empty_state, set_is_started_from_empty_state] =
-    useState<boolean>(false)
   const [is_keep_focused, set_is_keep_focused] = useState<boolean>(false)
   const [keep_focus_key, set_keep_focus_key] = useState<number>(0)
   const [is_keeping, set_is_keeping] = useState<boolean>(false)
 
-  const has_changes_to_review = !!items_in_code_review?.some(
-    (f) => f.type === 'file'
-  )
   const is_keep_disabled =
     !items_in_code_review ||
     items_in_code_review.filter((f) => f.type === 'file' && f.is_checked)
@@ -43,7 +38,7 @@ export const use_code_review_manager = (vscode: any) => {
     items_in_code_review.some((f) => f.type === 'file' && f.is_applying)
 
   useEffect(() => {
-    if (is_keeping || is_keep_disabled || !has_changes_to_review) {
+    if (is_keeping || is_keep_disabled) {
       set_is_keep_focused(false)
       return
     }
@@ -53,7 +48,7 @@ export const use_code_review_manager = (vscode: any) => {
       return
     }
 
-    if (is_started_from_empty_state) {
+    if (is_from_code_review_command) {
       set_is_keep_focused(false)
       return
     }
@@ -65,8 +60,7 @@ export const use_code_review_manager = (vscode: any) => {
   }, [
     is_keeping,
     is_keep_disabled,
-    has_changes_to_review,
-    is_started_from_empty_state,
+    is_from_code_review_command,
     keep_focus_key
   ])
 
@@ -118,9 +112,6 @@ export const use_code_review_manager = (vscode: any) => {
         set_is_from_agentic_cli(message.is_from_agentic_cli ?? false)
         set_is_from_code_review_command(
           message.is_from_code_review_command ?? false
-        )
-        set_is_started_from_empty_state(
-          !message.items.some((f) => f.type === 'file')
         )
         set_keep_focus_key(0)
         set_is_keeping(false)
@@ -209,7 +200,6 @@ export const use_code_review_manager = (vscode: any) => {
         set_web_configuration_details(undefined)
         set_is_from_agentic_cli(false)
         set_is_from_code_review_command(false)
-        set_is_started_from_empty_state(false)
         set_keep_focus_key(0)
         set_is_keeping(false)
       }
@@ -232,7 +222,6 @@ export const use_code_review_manager = (vscode: any) => {
     web_configuration_details,
     is_from_agentic_cli,
     is_from_code_review_command,
-    has_changes_to_review,
     is_keep_disabled,
     is_keep_focused,
     keep_focus_key,

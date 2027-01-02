@@ -8,12 +8,6 @@ export let code_review_promise_resolve:
 
 export const get_code_review_promise_resolve = () => code_review_promise_resolve
 
-export const set_code_review_promise_resolve = (
-  resolve: ((decision: CodeReviewDecision) => void) | undefined
-) => {
-  code_review_promise_resolve = resolve
-}
-
 let active_code_review_sandbox_dir: string | undefined
 
 export const get_active_code_review_sandbox_dir = () =>
@@ -106,7 +100,6 @@ export const wait_for_code_review_decision =
         resolve({
           decision,
           new_content: '',
-          original_uri: '',
           active_file_uri,
           active_position
         })
@@ -164,7 +157,6 @@ export const show_diff_with_actions = async (
       resolve({
         decision,
         new_content: final_content,
-        original_uri: prepared_file.original_uri,
         active_file_uri,
         active_position
       })

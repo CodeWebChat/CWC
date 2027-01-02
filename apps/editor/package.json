@@ -465,11 +465,6 @@
         "category": "%codeWebChat.category%"
       },
       {
-        "command": "codeWebChat.newCodeReview",
-        "title": "%codeWebChat.newCodeReview.title%",
-        "category": "%codeWebChat.category%"
-      },
-      {
         "command": "codeWebChat.uninstallBrowser",
         "title": "%codeWebChat.uninstallBrowser.title%",
         "category": "%codeWebChat.category%"

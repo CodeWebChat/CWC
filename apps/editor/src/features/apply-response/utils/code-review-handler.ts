@@ -10,7 +10,7 @@ import {
 } from '@shared/types/code-review-list-item'
 import { undo_files } from './file-operations'
 import { code_review } from './code-review'
-import { PrecomputedGitBaseline } from './code-review/types'
+import { LiveReviewStart } from './code-review/types'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { update_undo_button_state } from './state-manager'
 import { CommitMessageDetails } from '@/utils/commit-message-details'
@@ -23,6 +23,9 @@ import {
 
 export let ongoing_code_review_cleanup_promise: Promise<void> | null = null
 
+// A live code review holds edits which were already in the workspace
+export let is_live_code_review_active = false
+
 export const code_review_handler = async (params: {
   selected_paths_before?: string[]
   original_states: OriginalFileState[]
@@ -30,20 +33,15 @@ export const code_review_handler = async (params: {
   prompt_view_provider: PromptViewProvider
   workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
-  original_editor_state?: {
-    file_path: string
-    position: { line: number; character: number }
-  }
   instructions?: string
   code_review_description?: string
   created_at?: number
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
-  is_code_at_cursor?: boolean
   is_from_agentic_cli?: boolean
   is_from_code_review_command?: boolean
-  precomputed_git_baseline?: PrecomputedGitBaseline
+  live_review_start?: LiveReviewStart
   sandbox_dir?: string
   on_code_review_started?: () => void
   on_kept?: (params: {
@@ -52,7 +50,7 @@ export const code_review_handler = async (params: {
   }) => Promise<void>
 }): Promise<{
   is_kept: boolean
-  is_dropped?: boolean
+  is_interrupted?: boolean
   code_review_description?: string
   accepted_states?: OriginalFileState[]
 }> => {
@@ -60,6 +58,8 @@ export const code_review_handler = async (params: {
   ongoing_code_review_cleanup_promise = new Promise((resolve) => {
     resolve_cleanup_promise = resolve
   })
+
+  is_live_code_review_active = !!params.live_review_start
 
   try {
     await sync_workspace_selection_for_states({
@@ -81,11 +81,23 @@ export const code_review_handler = async (params: {
       workspace_context: params.workspace_context,
       is_from_agentic_cli: params.is_from_agentic_cli,
       is_from_code_review_command: params.is_from_code_review_command,
-      precomputed_git_baseline: params.precomputed_git_baseline,
+      live_review_start: params.live_review_start,
       sandbox_dir: params.sandbox_dir,
-      on_code_review_started: params.on_code_review_started,
-      skip_finish_message: true
+      on_code_review_started: params.on_code_review_started
     })
+
+    if (
+      is_live_code_review_active &&
+      (code_review_result?.is_interrupted ||
+        params.original_states.length === 0)
+    ) {
+      params.prompt_view_provider.code_review_list =
+        params.prompt_view_provider.code_review_list.filter(
+          (item) => item.created_at !== params.created_at
+        )
+      params.prompt_view_provider.update_code_review_list()
+      return { is_kept: false, is_interrupted: true }
+    }
 
     if (
       code_review_result === null ||
@@ -115,30 +127,6 @@ export const code_review_handler = async (params: {
         params.prompt_view_provider.code_review_list = new_history
         params.prompt_view_provider.update_code_review_list()
       }
-      if (params.original_editor_state) {
-        try {
-          const uri = vscode.Uri.file(params.original_editor_state.file_path)
-          const document = await vscode.workspace.openTextDocument(uri)
-          const editor = await vscode.window.showTextDocument(document, {
-            preview: false
-          })
-          const position = new vscode.Position(
-            params.original_editor_state.position.line,
-            params.original_editor_state.position.character
-          )
-          editor.selection = new vscode.Selection(position, position)
-          editor.revealRange(
-            new vscode.Range(position, position),
-            vscode.TextEditorRevealType.InCenter
-          )
-        } catch (error) {
-          Logger.error({
-            function_name: 'code_review_handler',
-            message: 'Error restoring original editor state',
-            data: error
-          })
-        }
-      }
       params.workspace_context.pause_file_watcher()
       try {
         await undo_files({
@@ -161,10 +149,7 @@ export const code_review_handler = async (params: {
         prompt_view_provider: params.prompt_view_provider,
         states: null
       })
-      return {
-        is_kept: false,
-        is_dropped: code_review_result?.is_dropped
-      }
+      return { is_kept: false }
     }
 
     if (code_review_result.rejected_states.length > 0) {
@@ -267,17 +252,14 @@ export const code_review_handler = async (params: {
       const code_review_description =
         code_review_result.code_review_description ?? params.instructions
 
-      if (!params.is_code_at_cursor) {
-        for (const [workspace_root, files] of files_by_workspace.entries()) {
-          CommitMessageDetails.add({
-            extension_context: params.extension_context,
-            workspace_root,
-            code_review_description,
-            files,
-            selected_files:
-              selected_files_by_workspace.get(workspace_root) || []
-          })
-        }
+      for (const [workspace_root, files] of files_by_workspace.entries()) {
+        CommitMessageDetails.add({
+          extension_context: params.extension_context,
+          workspace_root,
+          code_review_description,
+          files,
+          selected_files: selected_files_by_workspace.get(workspace_root) || []
+        })
       }
 
       update_undo_button_state({
@@ -285,7 +267,6 @@ export const code_review_handler = async (params: {
         prompt_view_provider: params.prompt_view_provider,
         states: accepted_states,
         reviewed_content: params.chat_response,
-        original_editor_state: params.original_editor_state,
         code_review_description
       })
 
@@ -341,6 +322,7 @@ export const code_review_handler = async (params: {
       return { is_kept: false }
     }
   } finally {
+    is_live_code_review_active = false
     params.prompt_view_provider.send_message({
       command: 'CODE_REVIEW_FINISHED'
     })

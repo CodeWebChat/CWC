@@ -12,6 +12,7 @@ import { get_code_review_promise_resolve } from './utils/code-review'
 import { build_history_files } from './utils/code-review/build-history-files'
 import {
   code_review_handler,
+  is_live_code_review_active,
   ongoing_code_review_cleanup_promise
 } from './utils/code-review-handler'
 import {
@@ -20,9 +21,9 @@ import {
   get_apply_response_output_channel
 } from './response-processor'
 import { CodeReviewListItem } from '@shared/types/code-review-list-item'
-import { FileInCodeReview } from '@shared/types/file-in-code-review'
 import { PromptViewApiCallsManager } from '@/services/prompt-view-api-calls-manager'
 import { t } from '@/i18n'
+import { run_without_auto_code_review } from '@/features/auto-code-review/suspension'
 import {
   code_review_document_provider,
   CwcCodeReviewProvider
@@ -206,7 +207,6 @@ export const setup_apply_response = (params: {
     let response: string | undefined
     let response_items: ReturnType<typeof parse_response> = []
     let is_intelligent_file_search_results = false
-    let is_code_at_cursor = false
     let are_changes_accepted = true
 
     try {
@@ -220,7 +220,6 @@ export const setup_apply_response = (params: {
       response = args.response ?? ''
       if (
         !response &&
-        !args.is_from_code_review_command &&
         !args.files_with_content?.length &&
         args.original_states === undefined
       ) {
@@ -337,7 +336,7 @@ export const setup_apply_response = (params: {
         return true
       }
 
-      is_code_at_cursor = response_items.some(
+      const is_code_at_cursor = response_items.some(
         (item) => item.type === 'code-at-cursor'
       )
 
@@ -365,19 +364,11 @@ export const setup_apply_response = (params: {
 
       const has_valid_blocks =
         (args?.files_with_content && args.files_with_content.length > 0) ||
-        (args?.original_states && args.original_states.length > 0) ||
         response_items.some(
           (item) => item.type === 'file' || item.type === 'diff'
         )
 
-      if (
-        !has_valid_blocks &&
-        !is_intelligent_file_search_results &&
-        !is_code_at_cursor &&
-        !commit_message_item &&
-        !code_review_description_item &&
-        patch_repair_items.length === 0
-      ) {
+      if (!has_valid_blocks && !is_intelligent_file_search_results) {
         if ((args as any)?.is_from_agentic_cli) {
           params.prompt_view_provider.send_message({
             command: 'HIDE_PROGRESS'
@@ -388,7 +379,6 @@ export const setup_apply_response = (params: {
 
       if (resolve_fn && !is_intelligent_file_search_results) {
         let created_at_for_switch: number | undefined
-        let did_push_code_review_list_item = false
 
         if (!args?.created_at && args?.original_states === undefined) {
           const new_item: CodeReviewListItem = {
@@ -400,12 +390,10 @@ export const setup_apply_response = (params: {
             web_configuration_details: args?.web_configuration_details,
             is_not_looked_at: true,
             is_from_agentic_cli: args?.is_from_agentic_cli,
-            is_from_code_review_command: args?.is_from_code_review_command,
             tab_id: args?.tab_id
           }
 
           created_at_for_switch = new_item.created_at
-          did_push_code_review_list_item = true
           params.prompt_view_provider.code_review_list.push(new_item)
           params.prompt_view_provider.update_code_review_list()
         } else {
@@ -433,6 +421,11 @@ export const setup_apply_response = (params: {
         }
 
         const choice = await new Promise<'Switch' | undefined>((resolve) => {
+          // Nothing is lost by leaving a live code review
+          if (is_live_code_review_active) {
+            resolve('Switch')
+            return
+          }
           params.prompt_view_provider.send_message({
             command: 'HIDE_PROGRESS'
           })
@@ -444,44 +437,13 @@ export const setup_apply_response = (params: {
           undefined
 
         if (choice === 'Switch') {
-          if (!did_push_code_review_list_item && !created_at_for_switch) {
-            let files_for_history: FileInCodeReview[] | undefined
-            let total_lines_added: number | undefined
-            let total_lines_removed: number | undefined
-            if (args?.original_states?.length) {
-              const history_data = await build_history_files({
-                original_states: args.original_states
-              })
-              files_for_history = history_data.files_for_history
-              total_lines_added = history_data.total_lines_added
-              total_lines_removed = history_data.total_lines_removed
-            }
-            const new_item: CodeReviewListItem = {
-              response,
-              instructions: args?.instructions,
-              created_at: Date.now(),
-              lines_added: total_lines_added,
-              lines_removed: total_lines_removed,
-              files: files_for_history,
-              api_configuration_details: args?.api_configuration_details,
-              cli_configuration_details: args?.cli_configuration_details,
-              web_configuration_details: args?.web_configuration_details,
-              is_not_looked_at: true,
-              is_from_agentic_cli: args?.is_from_agentic_cli,
-              is_from_code_review_command: args?.is_from_code_review_command,
-              tab_id: args?.tab_id
-            }
-            created_at_for_switch = new_item.created_at
-            params.prompt_view_provider.code_review_list.push(new_item)
-            params.prompt_view_provider.update_code_review_list()
-          }
           params.prompt_view_provider.send_message({
             command: 'SHOW_PROGRESS',
             title: t('common.progress.code-review'),
             subtitle: t('common.progress.preparing')
           })
           args = { ...args, created_at: created_at_for_switch }
-          resolve_fn({ accepted_files: [] })
+          resolve_fn({ accepted_files: [], is_interrupted: true })
           if (ongoing_code_review_cleanup_promise) {
             await ongoing_code_review_cleanup_promise
           }
@@ -532,16 +494,11 @@ export const setup_apply_response = (params: {
 
         const has_valid_blocks =
           (args?.files_with_content && args.files_with_content.length > 0) ||
-          (args?.original_states && args.original_states.length > 0) ||
           response_items.some(
             (item) => item.type === 'file' || item.type === 'diff'
           )
 
-        if (
-          (has_valid_blocks || args?.is_from_code_review_command) &&
-          !is_code_at_cursor &&
-          args?.original_states === undefined
-        ) {
+        if (has_valid_blocks && args?.original_states === undefined) {
           params.prompt_view_provider.send_message({
             command: 'SHOW_PROGRESS',
             title: t('common.progress.code-review'),
@@ -568,8 +525,7 @@ export const setup_apply_response = (params: {
         response_items,
         extension_context: params.extension_context,
         prompt_view_provider: params.prompt_view_provider,
-        workspace_context: params.workspace_context,
-        websocket_manager: params.websocket_manager
+        workspace_context: params.workspace_context
       })
 
       if (!code_review_data) {
@@ -658,17 +614,15 @@ export const setup_apply_response = (params: {
           prompt_view_provider: params.prompt_view_provider,
           workspace_context: params.workspace_context,
           extension_context: params.extension_context,
-          original_editor_state: args?.original_editor_state,
           instructions: args?.instructions,
           code_review_description: args?.code_review_description,
           created_at: created_at_for_code_review,
           api_configuration_details: args?.api_configuration_details,
           cli_configuration_details: args?.cli_configuration_details,
           web_configuration_details: args?.web_configuration_details,
-          is_code_at_cursor,
           is_from_agentic_cli: args?.is_from_agentic_cli,
           is_from_code_review_command: args?.is_from_code_review_command,
-          precomputed_git_baseline: args?.precomputed_git_baseline,
+          live_review_start: args?.live_review_start,
           sandbox_dir: args?.sandbox_dir ?? sandbox_session?.sandbox_dir,
           on_code_review_started:
             args?.on_code_review_started ??
@@ -774,7 +728,7 @@ export const setup_apply_response = (params: {
           }
 
           before_checkpoint = undefined
-        } else if (saved_tab_groups) {
+        } else if (saved_tab_groups && !code_review_result.is_interrupted) {
           await restore_tab_groups(saved_tab_groups)
         }
 
@@ -783,8 +737,7 @@ export const setup_apply_response = (params: {
           sandbox_session?.on_code_review_finished
 
         on_code_review_finished?.({
-          is_kept: code_review_result.is_kept,
-          is_dropped: code_review_result.is_dropped
+          is_kept: code_review_result.is_kept
         })
 
         if (code_review_result.is_kept) {
@@ -800,11 +753,6 @@ export const setup_apply_response = (params: {
             }
           }
           sandbox_sessions_by_created_at.clear()
-        } else if (
-          created_at_for_code_review !== undefined &&
-          code_review_result.is_dropped
-        ) {
-          sandbox_sessions_by_created_at.delete(created_at_for_code_review)
         }
 
         are_changes_accepted = code_review_result.is_kept
@@ -904,7 +852,7 @@ export const abort_ongoing_code_review = async (): Promise<void> => {
 
   const resolve_fn = get_code_review_promise_resolve()
   if (resolve_fn) {
-    resolve_fn({ accepted_files: [] })
+    resolve_fn({ accepted_files: [], is_interrupted: true })
   }
 
   if (ongoing_code_review_cleanup_promise) {
@@ -922,7 +870,8 @@ export const apply_response = async (
   if (!apply_response_instance) {
     throw new Error('apply_response is not initialized')
   }
-  return apply_response_instance(args)
+  const instance = apply_response_instance
+  return run_without_auto_code_review(() => instance(args))
 }
 
 export const apply_from_clipboard = async (

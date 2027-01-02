@@ -1,11 +1,11 @@
 import * as vscode from 'vscode'
 import {
-  LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY,
   LAST_REVIEWED_CHANGES_STATE_KEY,
   LAST_REVIEWED_CLIPBOARD_CONTENT_STATE_KEY,
   LAST_CODE_REVIEW_DESCRIPTION_STATE_KEY
 } from '@/constants/state-keys'
 import { t } from '@/i18n'
+import { run_without_auto_code_review } from '@/features/auto-code-review/suspension'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
 import { undo_files } from '@/features/apply-response/utils/file-operations'
@@ -19,13 +19,6 @@ export const handle_undo = async (
   const original_states = extension_context.workspaceState.get<
     OriginalFileState[]
   >(LAST_REVIEWED_CHANGES_STATE_KEY)
-  const editor_state = extension_context.workspaceState.get<
-    | {
-        file_path: string
-        position: { line: number; character: number }
-      }
-    | undefined
-  >(LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY)
   const code_review_description = extension_context.workspaceState.get<
     string | undefined
   >(LAST_CODE_REVIEW_DESCRIPTION_STATE_KEY)
@@ -38,7 +31,9 @@ export const handle_undo = async (
   }
 
   try {
-    const success = await undo_files({ original_states })
+    const success = await run_without_auto_code_review(() =>
+      undo_files({ original_states })
+    )
 
     if (!success) {
       return
@@ -51,33 +46,8 @@ export const handle_undo = async (
       })
     }
 
-    if (editor_state) {
-      try {
-        const uri = vscode.Uri.file(editor_state.file_path)
-        const document = await vscode.workspace.openTextDocument(uri)
-        const editor = await vscode.window.showTextDocument(document, {
-          preview: false
-        })
-        const position = new vscode.Position(
-          editor_state.position.line,
-          editor_state.position.character
-        )
-        editor.selection = new vscode.Selection(position, position)
-        editor.revealRange(
-          new vscode.Range(position, position),
-          vscode.TextEditorRevealType.InCenter
-        )
-      } catch (error) {
-        console.error('Error restoring editor state:', error)
-      }
-    }
-
     extension_context.workspaceState.update(
       LAST_REVIEWED_CHANGES_STATE_KEY,
-      null
-    )
-    extension_context.workspaceState.update(
-      LAST_REVIEWED_CHANGES_EDITOR_STATE_STATE_KEY,
       null
     )
     extension_context.workspaceState.update(

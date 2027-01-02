@@ -387,10 +387,7 @@ const handle_tracked_file_rename = async (params: {
 
   const deleted_prepared = build_prepared_file({
     file_path: old_relative,
-    workspace_name:
-      old_workspace_folder.name ??
-      old_workspace_name ??
-      existing.reviewable_file.workspace_name,
+    workspace_name: old_workspace_folder.name,
     sanitized_path: old_uri.fsPath,
     original_content: old_original_content,
     new_content: '',

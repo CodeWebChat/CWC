@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { Main } from './Main'
 import { Button as UiButton } from '@ui/components/editor/common/Button'
 import { Page as UiPage } from '@ui/components/editor/prompt-view/Page'
@@ -86,7 +85,6 @@ export const Prompt = () => {
     currently_open_file_text,
     selected_files,
     workspace_folder_count,
-    has_git_repository,
     has_changes_to_commit
   } = use_editor_sync(vscode)
 
@@ -103,7 +101,6 @@ export const Prompt = () => {
     web_configuration_details,
     is_from_agentic_cli,
     is_from_code_review_command,
-    has_changes_to_review,
     is_keep_disabled,
     is_keep_focused,
     keep_focus_key,
@@ -164,13 +161,6 @@ export const Prompt = () => {
     is_code_review_ongoing_modal_visible,
     set_is_code_review_ongoing_modal_visible
   } = use_modal_manager()
-
-  const handle_review_action_click = useCallback(() => {
-    post_message(vscode, {
-      command: 'EXECUTE_COMMAND',
-      command_id: 'codeWebChat.newCodeReview'
-    })
-  }, [])
 
   if (
     ask_about_context_instructions === undefined ||
@@ -262,12 +252,10 @@ export const Prompt = () => {
 
   const layout_context_value = {
     can_undo,
-    has_git_repository,
     has_changes_to_commit,
     target,
     on_undo_click: handle_undo_click,
     on_commit_click: handle_commit_action_click,
-    on_review_click: handle_review_action_click,
     on_run_agent_click: handle_run_agent_action_click
   }
 
@@ -618,9 +606,7 @@ export const Prompt = () => {
               left_actions={[
                 {
                   icon: 'chevron-left',
-                  title: has_changes_to_review
-                    ? t('code-review.put-back')
-                    : t('code-review.abort'),
+                  title: t('code-review.put-back'),
                   on_click: () => {
                     if (is_keeping) return
                     post_message(vscode, {
@@ -630,34 +616,30 @@ export const Prompt = () => {
                   }
                 }
               ]}
-              right_actions={
-                has_changes_to_review
-                  ? [
-                      {
-                        icon: 'check',
-                        title: t('code-review.keep-changes'),
-                        disabled: is_keep_disabled,
-                        is_focused: is_keep_focused,
-                        focus_key: keep_focus_key,
-                        on_click: () => {
-                          if (is_keeping) return
-                          set_is_keeping(true)
-                          const kept_files = items_in_code_review.filter(
-                            (f) => f.type === 'file' && f.is_checked
-                          ) as any
-                          set_code_review_list([])
-                          set_selected_history_item_created_at(undefined)
-                          post_message(vscode, {
-                            command: 'CODE_REVIEW',
-                            files: kept_files,
-                            created_at: code_review_item_created_at,
-                            code_review_description
-                          })
-                        }
-                      }
-                    ]
-                  : undefined
-              }
+              right_actions={[
+                {
+                  icon: 'check',
+                  title: t('code-review.keep-changes'),
+                  disabled: is_keep_disabled,
+                  is_focused: is_keep_focused,
+                  focus_key: keep_focus_key,
+                  on_click: () => {
+                    if (is_keeping) return
+                    set_is_keeping(true)
+                    const kept_files = items_in_code_review.filter(
+                      (f) => f.type === 'file' && f.is_checked
+                    ) as any
+                    set_code_review_list([])
+                    set_selected_history_item_created_at(undefined)
+                    post_message(vscode, {
+                      command: 'CODE_REVIEW',
+                      files: kept_files,
+                      created_at: code_review_item_created_at,
+                      code_review_description
+                    })
+                  }
+                }
+              ]}
             >
               <UiCodeReview
                 items={items_in_code_review}
@@ -693,11 +675,8 @@ export const Prompt = () => {
                   fix_all: t('code-review.fix-all'),
                   no_description: t('code-review.no-description'),
                   restore_original: t('code-review.restore-original'),
-                  generate_description: t('code-review.generate-description'),
-                  empty_state_heading: t('code-review.empty-state-heading'),
-                  empty_state: t('code-review.empty-state')
+                  generate_description: t('code-review.generate-description')
                 }}
-                on_run_agent={handle_run_agent_action_click}
                 api_configuration_details={api_configuration_details}
                 cli_configuration_details={cli_configuration_details}
                 web_configuration_details={web_configuration_details}

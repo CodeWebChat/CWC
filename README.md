@@ -585,7 +585,6 @@ Respond with the audio transcription or the word INAUDIBLE, without explanations
 
 ### Misc
 
-- `CWC: New Code Review...` - See manual or external edits as they come in.
 - `CWC: Run Agent in Terminal...` - Use a configuration for a traditional session.
 - `CWC: Duplicate Workspace` - Copy the extension's state in a new window.
 - `CWC: Check for Updates` - Check for extension updates.

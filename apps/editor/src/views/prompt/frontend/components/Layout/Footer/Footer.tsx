@@ -8,7 +8,6 @@ import { CompactableActionButton } from '@ui/components/editor/prompt-view/Compa
 import { Icon as UiIcon } from '@ui/components/editor/common/Icon'
 import { Tooltip } from '@ui/components/editor/common/Tooltip'
 import { use_dimmed_icons } from './hooks/use-dimmed-icons'
-import { use_floating_button_visibility } from './hooks/use-floating-button-visibility'
 
 type Props = {
   is_home_active?: boolean
@@ -17,11 +16,9 @@ type Props = {
 export const Footer: React.FC<Props> = (props) => {
   const {
     can_undo,
-    has_git_repository,
     has_changes_to_commit,
     on_undo_click,
     on_commit_click,
-    on_review_click,
     on_run_agent_click
   } = useContext(LayoutContext)
   const { t } = use_translation()
@@ -29,8 +26,6 @@ export const Footer: React.FC<Props> = (props) => {
 
   const [is_discord_hovered, set_is_discord_hovered] = useState(false)
   const [is_donate_hovered, set_is_donate_hovered] = useState(false)
-  const [is_review_hovered, set_is_review_hovered] = useState(false)
-  const [is_review_focused, set_is_review_focused] = useState(false)
 
   const {
     is_alt,
@@ -38,15 +33,6 @@ export const Footer: React.FC<Props> = (props) => {
     handle_left_mouse_enter,
     handle_footer_mouse_leave
   } = use_dimmed_icons(props.is_home_active)
-
-  const {
-    is_hidden: is_floating_button_hidden,
-    handle_mouse_enter: handle_floating_button_mouse_enter,
-    handle_mouse_leave: handle_floating_button_mouse_leave
-  } = use_floating_button_visibility(props.is_home_active)
-
-  const is_floating_button_effectively_hidden =
-    is_floating_button_hidden && !is_review_focused
 
   const is_alt_style = is_alt && !props.is_home_active
 
@@ -61,11 +47,9 @@ export const Footer: React.FC<Props> = (props) => {
       ref={container_ref}
       onMouseEnter={() => {
         clear_leave_timeout()
-        handle_floating_button_mouse_enter()
       }}
       onMouseLeave={() => {
         handle_footer_mouse_leave()
-        handle_floating_button_mouse_leave()
       }}
     >
       <div onMouseEnter={handle_left_mouse_enter}>
@@ -149,51 +133,6 @@ export const Footer: React.FC<Props> = (props) => {
           label={t('footer.action.run-agent')}
           tooltip_align="right"
         />
-      </div>
-
-      <div className={styles['floating-button-container']}>
-        <div
-          className={cn(styles['floating-button'], {
-            [styles['floating-button--hidden']]:
-              is_floating_button_effectively_hidden
-          })}
-          onMouseEnter={handle_floating_button_mouse_enter}
-        >
-          <div
-            className={styles['floating-button__content']}
-            onMouseEnter={() => set_is_review_hovered(true)}
-            onMouseMove={() => {
-              if (!is_review_hovered) set_is_review_hovered(true)
-            }}
-            onMouseLeave={() => set_is_review_hovered(false)}
-          >
-            <button
-              onClick={on_review_click}
-              disabled={!has_git_repository}
-              aria-label={t('layout.new-code-review')}
-              onFocus={(e) => {
-                if (e.currentTarget.matches(':focus-visible')) {
-                  set_is_review_focused(true)
-                }
-              }}
-              onBlur={() => set_is_review_focused(false)}
-            >
-              <span className={cn('codicon', 'codicon-add')} />
-            </button>
-            {!is_floating_button_effectively_hidden &&
-              (is_review_hovered || is_review_focused) && (
-                <Tooltip
-                  message={
-                    has_git_repository
-                      ? t('layout.new-code-review')
-                      : t('layout.git-repository-required')
-                  }
-                  theme={!has_git_repository ? 'warning' : undefined}
-                  position="left"
-                />
-              )}
-          </div>
-        </div>
       </div>
     </div>
   )

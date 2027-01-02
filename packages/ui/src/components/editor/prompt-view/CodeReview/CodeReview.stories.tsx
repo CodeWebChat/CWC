@@ -112,11 +112,7 @@ const InteractiveCodeReview = (props: any) => {
         fix_all: 'Fix all',
         no_description: 'No description',
         restore_original: 'Restore original',
-        generate_description: 'Generate description',
-        empty_state_heading: 'No changes yet',
-        empty_state:
-          'Edits you make will show up here. [Run agent in the integrated terminal] or in a desktop app of choice.',
-        ...props.translations
+        generate_description: 'Generate description'
       }}
       on_edit_code_review_description={(value) => {
         const trimmed = value.trim()
@@ -140,7 +136,6 @@ const InteractiveCodeReview = (props: any) => {
       on_discard_user_changes={log_action('on_discard_user_changes')}
       on_preview_generated_code={log_action('on_preview_generated_code')}
       on_fix_all_failed={log_action('on_fix_all_failed')}
-      on_run_agent={log_action('on_run_agent')}
     />
   )
 }

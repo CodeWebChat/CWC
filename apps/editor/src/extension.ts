@@ -48,7 +48,6 @@ import {
   copy_merge_commit_details_command,
   check_for_updates_command,
   install_specific_version_command,
-  new_code_review_command,
   uninstall_browser_command,
   run_agent_in_terminal_command
 } from './commands'
@@ -65,6 +64,7 @@ import {
   CheckpointsViewProvider,
   register_checkpoints_view_commands
 } from './views/checkpoints/checkpoints-view-provider'
+import { setup_auto_code_review } from './features/auto-code-review'
 
 let websocket_server_instance: WebSocketManager | null = null
 
@@ -143,6 +143,10 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     agentic_search_state
   })
 
+  extension_context.subscriptions.push(
+    setup_auto_code_review({ workspace_context, agentic_search_state })
+  )
+
   const checkpoints_view_provider = new CheckpointsViewProvider(
     extension_context
   )
@@ -199,7 +203,6 @@ export const activate = async (extension_context: vscode.ExtensionContext) => {
     }),
     check_for_updates_command(prompt_view_provider),
     install_specific_version_command(extension_context),
-    new_code_review_command(),
     uninstall_browser_command()
   )
 

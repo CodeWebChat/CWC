@@ -2,7 +2,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { OriginalFileState } from '../types/original-file-state'
-import { PrecomputedGitBaseline } from '../utils/code-review/types'
+import { LiveReviewStart } from '../utils/code-review/types'
 import {
   ApiConfigurationDetails,
   CliConfigurationDetails,
@@ -33,7 +33,6 @@ import { WorkspaceContext } from '@/context/workspace-context'
 import { natural_sort } from '@/utils/natural-sort'
 import { t } from '@/i18n'
 import { is_truncation_line } from '@/utils/changes-integration/truncations-processor/utils/is-truncation-line'
-import { WebSocketManager } from '@/services/websocket-manager'
 import {
   get_workspace_map_and_default,
   resolve_workspace_root
@@ -58,10 +57,6 @@ export type ApplyResponseArgs = {
   response?: string
   instructions?: string
   code_review_description?: string
-  original_editor_state?: {
-    file_path: string
-    position: { line: number; character: number }
-  }
   files_with_content?: FileInCodeReview[]
   original_states?: OriginalFileState[]
   created_at?: number
@@ -70,8 +65,7 @@ export type ApplyResponseArgs = {
   web_configuration_details?: WebConfigurationDetails
   is_from_agentic_cli?: boolean
   is_from_code_review_command?: boolean
-  precomputed_git_baseline?: PrecomputedGitBaseline
-  edit_format?: string
+  live_review_start?: LiveReviewStart
   tab_id?: number
   sandbox_dir?: string
   on_code_review_started?: () => void
@@ -88,7 +82,6 @@ export const process_response = async (params: {
   extension_context: vscode.ExtensionContext
   prompt_view_provider: PromptViewProvider
   workspace_context: WorkspaceContext
-  websocket_manager: WebSocketManager
 }): Promise<CodeReviewData | null> => {
   const on_progress = (progress: number) => {
     params.prompt_view_provider.send_message({
@@ -100,16 +93,6 @@ export const process_response = async (params: {
   }
 
   if (params.args?.original_states !== undefined) {
-    if (params.args.original_states.length > 0) {
-      update_undo_button_state({
-        extension_context: params.extension_context,
-        prompt_view_provider: params.prompt_view_provider,
-        states: params.args.original_states,
-        reviewed_content: params.response,
-        original_editor_state: params.args?.original_editor_state,
-        code_review_description: params.args?.instructions
-      })
-    }
     return {
       original_states: params.args.original_states,
       response: params.response
@@ -155,7 +138,6 @@ export const process_response = async (params: {
           prompt_view_provider: params.prompt_view_provider,
           states: augmented_states,
           reviewed_content: params.response,
-          original_editor_state: params.args?.original_editor_state,
           code_review_description: params.args?.instructions
         })
         return {
@@ -340,11 +322,6 @@ export const process_response = async (params: {
     const { workspace_map, default_workspace } = get_workspace_map_and_default()
 
     let all_original_states: OriginalFileState[] = []
-    const applied_patches: {
-      patch: DiffItem
-      original_states: OriginalFileState[]
-      diff_application_method?: 'recount' | 'search_and_replace'
-    }[] = []
 
     const total_patches = patches.length
 
@@ -381,11 +358,6 @@ export const process_response = async (params: {
             all_original_states = all_original_states.concat(
               result.original_states
             )
-            applied_patches.push({
-              patch,
-              original_states: result.original_states,
-              diff_application_method: result.diff_application_method
-            })
           }
         } else {
           if (result.original_states) {
@@ -409,7 +381,6 @@ export const process_response = async (params: {
           prompt_view_provider: params.prompt_view_provider,
           states: all_original_states,
           reviewed_content: params.response,
-          original_editor_state: params.args?.original_editor_state,
           code_review_description: params.args?.instructions
         })
       }
@@ -431,13 +402,6 @@ export const process_response = async (params: {
     )
 
     if (files.length === 0) {
-      if (params.args?.is_from_code_review_command) {
-        return {
-          original_states: [],
-          response: params.response
-        }
-      }
-
       const output_channel = get_apply_response_output_channel()
       output_channel.show(true)
 
@@ -563,7 +527,6 @@ export const process_response = async (params: {
         prompt_view_provider: params.prompt_view_provider,
         states: final_original_states,
         reviewed_content: params.response,
-        original_editor_state: params.args?.original_editor_state,
         code_review_description: params.args?.instructions
       })
 

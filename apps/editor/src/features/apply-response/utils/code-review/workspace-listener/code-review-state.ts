@@ -82,6 +82,7 @@ export const create_code_review_state = (params: {
   original_states: OriginalFileState[]
   prompt_view_provider: PromptViewProvider
   created_at?: number
+  on_file_removed: () => void
 }) => {
   const find_history_item = (): CodeReviewListItem | undefined => {
     if (!params.created_at) return undefined
@@ -153,7 +154,11 @@ export const create_code_review_state = (params: {
     params.prompt_view_provider.update_code_review_list()
   }
 
+  let send_held_removal: (() => void) | undefined
+
   const notify_file_updated = (file: CodeReviewFile) => {
+    send_held_removal?.()
+    send_held_removal = undefined
     update_history_list(file)
     params.prompt_view_provider.send_message({
       command: 'UPDATE_FILE_IN_CODE_REVIEW',
@@ -162,12 +167,19 @@ export const create_code_review_state = (params: {
   }
 
   const notify_file_removed = (file_path: string, workspace_name?: string) => {
-    params.prompt_view_provider.send_message({
-      command: 'REMOVE_FILE_FROM_CODE_REVIEW',
-      file_path,
-      workspace_name
-    })
+    const send_removal = () =>
+      params.prompt_view_provider.send_message({
+        command: 'REMOVE_FILE_FROM_CODE_REVIEW',
+        file_path,
+        workspace_name
+      })
+    if (params.prepared_files.length === 0) {
+      send_held_removal = send_removal
+    } else {
+      send_removal()
+    }
     remove_from_history_list(file_path, workspace_name)
+    params.on_file_removed()
   }
 
   const remove_from_code_review = (
@@ -277,10 +289,8 @@ export const create_code_review_state = (params: {
     workspace_name?: string
     sanitized_path: string
     original_content: string
-    is_added_in_code_review?: boolean
-    add_original_state?: boolean
     require_non_empty_diff?: boolean
-  }): PreparedFile | undefined => {
+  }) => {
     const prepared_file = build_prepared_file({
       file_path: input.file_path,
       workspace_name: input.workspace_name,
@@ -289,7 +299,7 @@ export const create_code_review_state = (params: {
       new_content: '',
       file_state: 'deleted',
       file_exists: true,
-      is_added_in_code_review: input.is_added_in_code_review ?? true
+      is_added_in_code_review: true
     })
 
     if (
@@ -297,24 +307,19 @@ export const create_code_review_state = (params: {
       prepared_file.reviewable_file.lines_added === 0 &&
       prepared_file.reviewable_file.lines_removed === 0
     ) {
-      return undefined
+      return
     }
 
     add_tracked_file({
       prepared_file,
-      original_state:
-        input.add_original_state !== false
-          ? {
-              file_path: input.file_path,
-              content: input.original_content,
-              workspace_name: input.workspace_name,
-              is_added_in_code_review: input.is_added_in_code_review ?? true
-            }
-          : undefined,
+      original_state: {
+        file_path: input.file_path,
+        content: input.original_content,
+        workspace_name: input.workspace_name,
+        is_added_in_code_review: true
+      },
       skip_unmodified_check: input.require_non_empty_diff
     })
-
-    return prepared_file
   }
 
   const find_prepared_file_by_path = (
@@ -343,8 +348,6 @@ export const create_code_review_state = (params: {
   }
 
   return {
-    update_history_list,
-    remove_from_history_list,
     set_history_file_checked,
     set_history_response,
     notify_file_updated,

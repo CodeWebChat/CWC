@@ -53,7 +53,6 @@ type Props = {
   created_at?: number
   on_edit_code_review_description: (value: string) => void
   on_generate_code_review_description: () => void
-  on_run_agent?: () => void
   api_configuration_details?: ApiConfigurationDetails
   cli_configuration_details?: CliConfigurationDetails
   web_configuration_details?: WebConfigurationDetails
@@ -68,8 +67,6 @@ type Props = {
     no_description: string
     restore_original: string
     generate_description: string
-    empty_state_heading: string
-    empty_state: string
   }
 }
 
@@ -259,35 +256,6 @@ export const CodeReview: FC<Props> = (props) => {
     props.on_edit_code_review_description(value)
   }
 
-  const render_empty_state = () => {
-    const message = props.translations.empty_state
-    const match = message.match(/^(.*)\[(.*?)\](.*)$/)
-    if (!match) {
-      return message
-    }
-    const [, before, link_text, after] = match
-    return (
-      <>
-        {before}
-        {props.on_run_agent ? (
-          <a
-            href="#"
-            className={styles['empty__link']}
-            onClick={(e) => {
-              e.preventDefault()
-              props.on_run_agent?.()
-            }}
-          >
-            {link_text}
-          </a>
-        ) : (
-          link_text
-        )}
-        {after}
-      </>
-    )
-  }
-
   return (
     <Scrollable
       top_shadow
@@ -300,47 +268,39 @@ export const CodeReview: FC<Props> = (props) => {
     >
       <div className={styles.container}>
         <div className={styles.content}>
-          {(description || files_in_code_review.length > 0) && (
-            <div className={styles['description-section']}>
-              <Textarea
-                className={cn(
-                  styles.description,
-                  get_description_font_size_class(description)
-                )}
-                value={description}
-                on_change={handle_description_change}
-                placeholder={props.translations.no_description}
-                min_rows={1}
-                action={
-                  (simplified_instructions &&
-                    description !== simplified_instructions) ||
-                  files_in_code_review.length > 0 ? (
-                    <>
-                      {simplified_instructions &&
-                        description !== simplified_instructions && (
-                          <TextareaActionButton
-                            codicon_icon="discard"
-                            title={props.translations.restore_original}
-                            on_click={() =>
-                              handle_description_change(simplified_instructions)
-                            }
-                            style={{ marginTop: '3px' }}
-                          />
-                        )}
-                      {files_in_code_review.length > 0 && (
-                        <TextareaActionButton
-                          codicon_icon="wand"
-                          title={props.translations.generate_description}
-                          on_click={props.on_generate_code_review_description}
-                          style={{ marginTop: '3px' }}
-                        />
-                      )}
-                    </>
-                  ) : undefined
-                }
-              />
-            </div>
-          )}
+          <div className={styles['description-section']}>
+            <Textarea
+              className={cn(
+                styles.description,
+                get_description_font_size_class(description)
+              )}
+              value={description}
+              on_change={handle_description_change}
+              placeholder={props.translations.no_description}
+              min_rows={1}
+              action={
+                <>
+                  {simplified_instructions &&
+                    description !== simplified_instructions && (
+                      <TextareaActionButton
+                        codicon_icon="discard"
+                        title={props.translations.restore_original}
+                        on_click={() =>
+                          handle_description_change(simplified_instructions)
+                        }
+                        style={{ marginTop: '3px' }}
+                      />
+                    )}
+                  <TextareaActionButton
+                    codicon_icon="wand"
+                    title={props.translations.generate_description}
+                    on_click={props.on_generate_code_review_description}
+                    style={{ marginTop: '3px' }}
+                  />
+                </>
+              }
+            />
+          </div>
 
           {applying_files.length > 0 && is_fixing_all && (
             <div className={styles['fix-all-progress']}>
@@ -433,18 +393,13 @@ export const CodeReview: FC<Props> = (props) => {
           )}
 
           {aggressive_fallback_count > 1 && (
-            <div className={styles.status}>
-              <StatusBar
-                theme="warning"
-                icon="codicon-warning"
-                label={props.translations.files_applied_with_fallback
-                  .replace('{count}', String(aggressive_fallback_count))
-                  .replace(
-                    '{total_count}',
-                    String(files_in_code_review.length)
-                  )}
-              />
-            </div>
+            <StatusBar
+              theme="warning"
+              icon="codicon-warning"
+              label={props.translations.files_applied_with_fallback
+                .replace('{count}', String(aggressive_fallback_count))
+                .replace('{total_count}', String(files_in_code_review.length))}
+            />
           )}
 
           {props.items.length > 0 && (
@@ -523,14 +478,6 @@ export const CodeReview: FC<Props> = (props) => {
                   )
                 }
               })}
-            </div>
-          )}
-          {files_in_code_review.length === 0 && (
-            <div className={styles.empty}>
-              <h2 className={styles['empty__heading']}>
-                {props.translations.empty_state_heading}
-              </h2>
-              <div>{render_empty_state()}</div>
             </div>
           )}
           {props.api_configuration_details && (

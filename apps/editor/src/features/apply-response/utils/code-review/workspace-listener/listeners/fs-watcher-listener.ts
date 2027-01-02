@@ -171,7 +171,7 @@ const handle_external_file_create = (
   const workspace_folder = vscode.workspace.getWorkspaceFolder(uri)
   if (!workspace_folder) return
 
-  void (async () => {
+  return (async () => {
     let stat: fs.Stats
     try {
       stat = await fs.promises.lstat(abs_path)
@@ -324,7 +324,7 @@ const handle_external_file_delete = (
     return
   }
 
-  void (async () => {
+  return (async () => {
     if (ctx.is_disposed() || ctx.is_syncing_from_sandbox()) return
 
     const prefix = abs_path + path.sep
@@ -388,6 +388,16 @@ const handle_external_file_delete = (
 
     await enqueue_delete_single_file(ctx, uri)
   })()
+}
+
+export const replay_path_change = (
+  ctx: WorkspaceListenerContext,
+  uri: vscode.Uri
+) => {
+  if (fs.existsSync(uri.fsPath)) {
+    return handle_external_file_create(ctx, uri)
+  }
+  return handle_external_file_delete(ctx, uri)
 }
 
 export const register_fs_watcher_listeners = (

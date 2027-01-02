@@ -1,3 +1,4 @@
+import { run_without_auto_code_review } from '@/features/auto-code-review/suspension'
 import * as vscode from 'vscode'
 import {
   LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY,
@@ -79,7 +80,7 @@ const is_current_state_backed_up = async (params: {
   }))
 }
 
-export const restore_checkpoint = async (params: {
+const restore_checkpoint_snapshot = async (params: {
   checkpoint: Checkpoint
   workspace_context: WorkspaceContext
   extension_context: vscode.ExtensionContext
@@ -405,3 +406,7 @@ export const restore_checkpoint = async (params: {
 
   return is_complete
 }
+
+export const restore_checkpoint = (
+  params: Parameters<typeof restore_checkpoint_snapshot>[0]
+) => run_without_auto_code_review(() => restore_checkpoint_snapshot(params))

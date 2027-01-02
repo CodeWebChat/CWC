@@ -344,7 +344,6 @@ export interface CodeReviewMessage extends BaseMessage {
   files: FileInCodeReview[]
   created_at?: number
   code_review_description?: string
-  is_dropped?: boolean
 }
 
 export interface EditCodeReviewDescriptionMessage extends BaseMessage {
@@ -1026,7 +1025,6 @@ export interface CodeReviewFinishedMessage extends BaseMessage {
 export interface WorkspaceStateMessage extends BaseMessage {
   command: 'WORKSPACE_STATE'
   folder_count: number
-  has_git_repository?: boolean
   has_changes_to_commit?: boolean
 }
 

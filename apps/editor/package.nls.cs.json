@@ -65,7 +65,6 @@
   "codeWebChat.copyMergeCommitDetails.title": "Kopírovat podrobnosti sloučených commitů",
   "codeWebChat.checkForUpdates.title": "Zkontrolovat aktualizace",
   "codeWebChat.installSpecificVersion.title": "Nainstalovat konkrétní verzi...",
-  "codeWebChat.newCodeReview.title": "Nová kontrola kódu...",
   "codeWebChat.uninstallBrowser.title": "Odinstalovat prohlížeč",
   "codeWebChat.runAgentInTerminal.title": "Spustit agenta v terminálu...",
   "codeWebChat.category": "CWC"

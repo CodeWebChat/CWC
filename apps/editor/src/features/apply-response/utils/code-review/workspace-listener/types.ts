@@ -2,7 +2,7 @@ import * as vscode from 'vscode'
 import { OriginalFileState } from '@/features/apply-response/types/original-file-state'
 import { PromptViewProvider } from '@/views/prompt/backend/prompt-view-provider'
 import { WorkspaceContext } from '@/context/workspace-context'
-import { PreparedFile, PrecomputedGitBaseline } from '../types'
+import { PreparedFile, LiveReviewStart } from '../types'
 import { CodeReviewState } from './code-review-state'
 import { GitBaselineTracker } from './utils/git-baseline'
 import { PathEventQueue } from './utils/concurrency'
@@ -23,7 +23,7 @@ export type SetupWorkspaceListenersParams = {
   created_at?: number
   workspace_context: WorkspaceContext
   is_from_code_review_command?: boolean
-  precomputed_git_baseline?: PrecomputedGitBaseline
+  live_review_start?: LiveReviewStart
 }
 
 export type WorkspaceListenerContext = {
