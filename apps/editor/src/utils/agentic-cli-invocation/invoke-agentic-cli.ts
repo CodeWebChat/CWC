@@ -49,6 +49,17 @@ type AgentSelectionResult =
   | undefined
   | { cmd: string; flag_value: string; config_name: string }
 
+const is_unnamed_config = (config_name?: string): boolean =>
+  !config_name || /^\(\d+\)$/.test(config_name.trim())
+
+const get_config_display_name = (params: {
+  config_name?: string
+  agent_label: string
+}): string =>
+  is_unnamed_config(params.config_name)
+    ? params.agent_label
+    : params.config_name!.replace(/ \(\d+\)$/, '')
+
 const build_agent_picks = (): AgentPickItem[] => {
   const agent_picks: AgentPickItem[] = []
   const config = vscode.workspace.getConfiguration('codeWebChat')
@@ -61,11 +72,11 @@ const build_agent_picks = (): AgentPickItem[] => {
     const agent_info = CLI_AGENTS.find((a) => a.label === agent_config.agent)
     if (!agent_info) continue
 
-    const is_unnamed =
-      !agent_config.name || /^\(\d+\)$/.test(agent_config.name.trim())
-    const display_name = is_unnamed
-      ? agent_config.agent!
-      : agent_config.name!.replace(/ \(\d+\)$/, '')
+    const is_unnamed = is_unnamed_config(agent_config.name)
+    const display_name = get_config_display_name({
+      config_name: agent_config.name,
+      agent_label: agent_config.agent!
+    })
 
     const details: string[] = []
     if (!is_unnamed && agent_config.agent) {
@@ -736,7 +747,10 @@ export const invoke_agentic_cli = async (params: {
         }
 
         const terminal = vscode.window.createTerminal({
-          name: agent_info.label,
+          name: get_config_display_name({
+            config_name: selected_config_name,
+            agent_label: agent_info.label
+          }),
           cwd: selected_root
         })
 
@@ -1478,7 +1492,10 @@ export const open_agentic_cli_in_terminal = async (params: {
     const command = [agent_info.cmd, ...args.map(quote_arg)].join(' ')
 
     const terminal = vscode.window.createTerminal({
-      name: agent_info.label,
+      name: get_config_display_name({
+        config_name: agent_selection_result.config_name,
+        agent_label: agent_info.label
+      }),
       cwd: selected_root
     })
     terminal.show()
