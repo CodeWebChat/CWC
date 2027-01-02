@@ -34,6 +34,7 @@
   "codeWebChat.findInFolder.title": "Najít ve složce...",
   "codeWebChat.restoreOlderCheckpoint.title": "Obnovit starší kontrolní bod",
   "codeWebChat.restoreNewerCheckpoint.title": "Obnovit novější kontrolní bod",
+  "codeWebChat.restoreLatestCheckpoint.title": "Obnovit nejnovější kontrolní bod",
   "codeWebChat.createNewCheckpoint.title": "Vytvořit nový kontrolní bod",
   "codeWebChat.checkpointsView.clearAll.title": "Vymazat kontrolní body",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "Obnovit kontrolní bod",

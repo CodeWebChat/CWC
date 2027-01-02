@@ -34,6 +34,7 @@
   "codeWebChat.findInFolder.title": "Klasörde Bul...",
   "codeWebChat.restoreOlderCheckpoint.title": "Daha Eski Kontrol Noktasını Geri Yükle",
   "codeWebChat.restoreNewerCheckpoint.title": "Daha Yeni Kontrol Noktasını Geri Yükle",
+  "codeWebChat.restoreLatestCheckpoint.title": "En Son Kontrol Noktasını Geri Yükle",
   "codeWebChat.createNewCheckpoint.title": "Yeni Kontrol Noktası Oluştur",
   "codeWebChat.checkpointsView.clearAll.title": "Kontrol Noktalarını Temizle",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "Kontrol Noktasını Geri Yükle",

@@ -34,6 +34,7 @@
   "codeWebChat.findInFolder.title": "Rechercher dans le dossier...",
   "codeWebChat.restoreOlderCheckpoint.title": "Restaurer le point de contrôle précédent",
   "codeWebChat.restoreNewerCheckpoint.title": "Restaurer le point de contrôle suivant",
+  "codeWebChat.restoreLatestCheckpoint.title": "Restaurer le dernier point de contrôle",
   "codeWebChat.createNewCheckpoint.title": "Créer un nouveau point de contrôle",
   "codeWebChat.checkpointsView.clearAll.title": "Effacer les points de contrôle",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "Restaurer le point de contrôle",

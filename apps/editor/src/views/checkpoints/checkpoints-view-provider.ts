@@ -122,6 +122,8 @@ export class CheckpointsViewProvider
   private _has_checkpoints?: boolean
   private _can_restore_older?: boolean
   private _can_restore_newer?: boolean
+  private _older_is_latest?: boolean
+  private _newer_is_latest?: boolean
 
   constructor(private readonly _extension_context: vscode.ExtensionContext) {
     this._disposables.push(
@@ -170,6 +172,8 @@ export class CheckpointsViewProvider
     has_checkpoints: boolean
     can_restore_older: boolean
     can_restore_newer: boolean
+    older_is_latest?: boolean
+    newer_is_latest?: boolean
   }) {
     if (this._has_checkpoints !== params.has_checkpoints) {
       this._has_checkpoints = params.has_checkpoints
@@ -193,6 +197,24 @@ export class CheckpointsViewProvider
         'setContext',
         'codeWebChat.checkpointsView.canRestoreNewer',
         params.can_restore_newer
+      )
+    }
+    const older_is_latest = !!params.older_is_latest
+    if (this._older_is_latest !== older_is_latest) {
+      this._older_is_latest = older_is_latest
+      vscode.commands.executeCommand(
+        'setContext',
+        'codeWebChat.checkpointsView.olderIsLatest',
+        older_is_latest
+      )
+    }
+    const newer_is_latest = !!params.newer_is_latest
+    if (this._newer_is_latest !== newer_is_latest) {
+      this._newer_is_latest = newer_is_latest
+      vscode.commands.executeCommand(
+        'setContext',
+        'codeWebChat.checkpointsView.newerIsLatest',
+        newer_is_latest
       )
     }
   }
@@ -270,22 +292,23 @@ export class CheckpointsViewProvider
         LAST_RESTORED_CHECKPOINT_TIMESTAMP_STATE_KEY
       )
 
+    const older_target = find_adjacent_checkpoint({
+      checkpoints: visible_checkpoints,
+      last_restored_timestamp,
+      direction: 'older'
+    })
+    const newer_target = find_adjacent_checkpoint({
+      checkpoints: visible_checkpoints,
+      last_restored_timestamp,
+      direction: 'newer'
+    })
+
     this._set_toolbar_context({
       has_checkpoints: true,
-      can_restore_older: Boolean(
-        find_adjacent_checkpoint({
-          checkpoints: visible_checkpoints,
-          last_restored_timestamp,
-          direction: 'older'
-        })
-      ),
-      can_restore_newer: Boolean(
-        find_adjacent_checkpoint({
-          checkpoints: visible_checkpoints,
-          last_restored_timestamp,
-          direction: 'newer'
-        })
-      )
+      can_restore_older: Boolean(older_target),
+      can_restore_newer: Boolean(newer_target),
+      older_is_latest: older_target === visible_checkpoints[0],
+      newer_is_latest: newer_target === visible_checkpoints[0]
     })
 
     return visible_checkpoints.map(

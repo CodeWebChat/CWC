@@ -283,6 +283,18 @@
         "icon": "$(arrow-up)"
       },
       {
+        "command": "codeWebChat.restoreLatestCheckpointDown",
+        "title": "%codeWebChat.restoreLatestCheckpoint.title%",
+        "category": "%codeWebChat.category%",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "codeWebChat.restoreLatestCheckpointUp",
+        "title": "%codeWebChat.restoreLatestCheckpoint.title%",
+        "category": "%codeWebChat.category%",
+        "icon": "$(arrow-up)"
+      },
+      {
         "command": "codeWebChat.createNewCheckpoint",
         "title": "%codeWebChat.createNewCheckpoint.title%",
         "category": "%codeWebChat.category%",
@@ -500,6 +512,14 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "codeWebChat.restoreLatestCheckpointDown",
+          "when": "false"
+        },
+        {
+          "command": "codeWebChat.restoreLatestCheckpointUp",
+          "when": "false"
+        },
         {
           "command": "codeWebChat.undoSelection",
           "when": "false"
@@ -841,12 +861,22 @@
         },
         {
           "command": "codeWebChat.restoreNewerCheckpoint",
-          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.canRestoreNewer",
+          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.canRestoreNewer && !codeWebChat.checkpointsView.newerIsLatest",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeWebChat.restoreLatestCheckpointUp",
+          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.newerIsLatest",
           "group": "navigation@1"
         },
         {
           "command": "codeWebChat.restoreOlderCheckpoint",
-          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.canRestoreOlder",
+          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.canRestoreOlder && !codeWebChat.checkpointsView.olderIsLatest",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codeWebChat.restoreLatestCheckpointDown",
+          "when": "view == codeWebChatViewCheckpoints && codeWebChat.checkpointsView.olderIsLatest",
           "group": "navigation@2"
         },
         {

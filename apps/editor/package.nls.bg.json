@@ -34,6 +34,7 @@
   "codeWebChat.findInFolder.title": "Намери в папката...",
   "codeWebChat.restoreOlderCheckpoint.title": "Възстанови по-стара контролна точка",
   "codeWebChat.restoreNewerCheckpoint.title": "Възстанови по-нова контролна точка",
+  "codeWebChat.restoreLatestCheckpoint.title": "Възстанови най-новата контролна точка",
   "codeWebChat.createNewCheckpoint.title": "Създай нова контролна точка",
   "codeWebChat.checkpointsView.clearAll.title": "Изчисти контролните точки",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "Възстанови контролна точка",

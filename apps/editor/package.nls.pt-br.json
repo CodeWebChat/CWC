@@ -34,6 +34,7 @@
   "codeWebChat.findInFolder.title": "Localizar na Pasta...",
   "codeWebChat.restoreOlderCheckpoint.title": "Restaurar Checkpoint Anterior",
   "codeWebChat.restoreNewerCheckpoint.title": "Restaurar Checkpoint Mais Recente",
+  "codeWebChat.restoreLatestCheckpoint.title": "Restaurar o Último Checkpoint",
   "codeWebChat.createNewCheckpoint.title": "Criar Novo Checkpoint",
   "codeWebChat.checkpointsView.clearAll.title": "Limpar Checkpoints",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "Restaurar Checkpoint",

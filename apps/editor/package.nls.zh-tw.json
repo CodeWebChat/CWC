@@ -34,6 +34,7 @@
   "codeWebChat.findInFolder.title": "在資料夾中尋找...",
   "codeWebChat.restoreOlderCheckpoint.title": "還原更早的檢查點",
   "codeWebChat.restoreNewerCheckpoint.title": "還原更新的檢查點",
+  "codeWebChat.restoreLatestCheckpoint.title": "還原最新的檢查點",
   "codeWebChat.createNewCheckpoint.title": "建立新檢查點",
   "codeWebChat.checkpointsView.clearAll.title": "清除檢查點",
   "codeWebChat.checkpointsView.restoreCheckpoint.title": "還原檢查點",

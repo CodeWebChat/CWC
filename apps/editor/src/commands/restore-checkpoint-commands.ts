@@ -109,6 +109,14 @@ export const restore_checkpoint_commands = (params: {
     ),
     vscode.commands.registerCommand('codeWebChat.restoreNewerCheckpoint', () =>
       restore_adjacent('newer')
+    ),
+    vscode.commands.registerCommand(
+      'codeWebChat.restoreLatestCheckpointDown',
+      () => restore_adjacent('older')
+    ),
+    vscode.commands.registerCommand(
+      'codeWebChat.restoreLatestCheckpointUp',
+      () => restore_adjacent('newer')
     )
   ]
 }
